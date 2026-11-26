@@ -76,11 +76,12 @@ const forbrugTekst = (loft, r) => {
 // Brug denne i stedet for getGenerativeModel.
 export function hentModel(genAI, opts) {
   const navn = opts?.model || GEMINI_MODEL;
+  const medSoeg = (opts?.tools || []).some((t) => t && ('googleSearch' in t || 'googleSearchRetrieval' in t));
   const m = genAI.getGenerativeModel({ model: GEMINI_MODEL, ...opts });
   return {
     generateContent: async (input) => {
       const r = await medGentag(() => m.generateContent(input));
-      taelForbrug(navn, r);
+      taelForbrug(navn, r, medSoeg);
       // Klippet svar (14/10): to gange (1/10 og 14/10) gav et for lavt maxOutputTokens et tomt
       // eller halvt svar, som koden tavst behandlede som "intet svar". Tænkningen tæller med i
       // loftet. Nu står det i loggen, hver gang et svar rammer loftet — ét sted for alle kald.
@@ -96,7 +97,7 @@ export function hentModel(genAI, opts) {
           console.log(`   ↻ Gemini-svar ramte loftet (${forbrugTekst(loft, r)}) — prøver igen med ${nytLoft}.`);
           const m2 = genAI.getGenerativeModel({ model: GEMINI_MODEL, ...opts, generationConfig: { ...opts.generationConfig, maxOutputTokens: nytLoft } });
           const r2 = await medGentag(() => m2.generateContent(input));
-          taelForbrug(navn, r2);
+          taelForbrug(navn, r2, medSoeg);
           if (!erKlippet(r2)) return r2;
           console.log(`   ⚠️ Gemini-svar KLIPPET ved loftet (${forbrugTekst(nytLoft, r2)}) — også efter nyt forsøg med dobbelt loft.`);
           return r2;
@@ -116,26 +117,44 @@ export function hentModel(genAI, opts) {
 // tog 306 kr. (2.471 søgninger 20.-26/10 = 228 kr. på fakturaen). Nu prissættes HVER søgning med
 // 0,014 USD. Tidligt på måneden (før de 5.000 gratis er brugt) er tallet derfor lidt for højt - hellere
 // det end for lavt.
+//
+// 26/11-2026 (Lære): kontrollanten talte 0-4 søgninger, Google tog for flere hundrede kr. Årsager (Googles
+// docs + forum, nov. 2026): 1) søgninger, modellen laver MENS DEN TÆNKER, faktureres, men står IKKE i
+// groundingMetadata - kontrollanten tænker i alle kald; 2) søgeresultaternes tokens (toolUsePromptTokenCount)
+// faktureres som input, men blev ikke talt; 3) Google tager betaling for UNIKKE, ikke-tomme søgninger.
+// Nu: unikke søgninger tælles, tool-tokens tælles, og et kald MED søgning, hvor ingen søgning er synlig,
+// får et skøn (SKJULTE_SOEG_SKOEN søgninger) - "soegSkjulte" i FORBRUG-linjen. usd = synligt + skøn
+// (hellere for højt end for lavt); usdSet = kun det, svarene viser. Skønnet er groft (20/11: ca. 180 kr.
+// hos Google mod ca. 2 USD set) og skal kalibreres med AI Studio før/efter ved første måling.
 const PRIS_SOEGNING = 0.014;
+const SKJULTE_SOEG_SKOEN = 10;
 const PRIS = {
   'gemini-3.8-flash': { ind: 0.75, ud: 3.75 },
   'gemini-nano-banana-2.1': { ind: 1.5, ud: 7.5, billede: 30 },
 };
-export const forbrug = { kald: 0, ind: 0, ud: 0, billedTokens: 0, soegninger: 0, usd: 0 };
-export function taelForbrug(navn, r) {
+export const forbrug = { kald: 0, ind: 0, ud: 0, billedTokens: 0, soegninger: 0, usd: 0, soegKald: 0, soegSkjulte: 0, usdSet: 0 };
+export function taelForbrug(navn, r, medSoeg = false) {
   const u = r?.response?.usageMetadata || {};
   const p = PRIS[navn] || PRIS['gemini-3.8-flash'];
   const billed = (u.candidatesTokensDetails || []).filter((d) => d.modality === 'IMAGE').reduce((s, d) => s + (d.tokenCount || 0), 0);
   const ud = (u.candidatesTokenCount || 0) - billed + (u.thoughtsTokenCount || 0);
+  const ind = (u.promptTokenCount || 0) + (u.toolUsePromptTokenCount || 0);
   forbrug.kald++;
-  forbrug.ind += u.promptTokenCount || 0;
+  forbrug.ind += ind;
   forbrug.ud += ud;
   forbrug.billedTokens += billed;
-  const soeg = (r?.response?.candidates || []).reduce((n, c) => n + (c?.groundingMetadata?.webSearchQueries?.length || 0), 0);
+  const q = new Set();
+  for (const c of r?.response?.candidates || []) for (const s of c?.groundingMetadata?.webSearchQueries || []) { const t = String(s || '').trim(); if (t) q.add(t); }
+  const soeg = q.size;
+  const skjult = medSoeg && !soeg ? SKJULTE_SOEG_SKOEN : 0;
+  if (medSoeg) forbrug.soegKald++;
   forbrug.soegninger += soeg;
-  forbrug.usd += ((u.promptTokenCount || 0) * p.ind + ud * p.ud + billed * (p.billede || 0)) / 1e6 + soeg * PRIS_SOEGNING;
+  forbrug.soegSkjulte += skjult;
+  const set = (ind * p.ind + ud * p.ud + billed * (p.billede || 0)) / 1e6 + soeg * PRIS_SOEGNING;
+  forbrug.usdSet += set;
+  forbrug.usd += set + skjult * PRIS_SOEGNING;
 }
 // Skrives når processen slutter. Linjen læses af målingerne. Ændr ikke formatet.
 process.on('exit', () => {
-  if (forbrug.kald) console.log(`FORBRUG: ${JSON.stringify({ ...forbrug, usd: Math.round(forbrug.usd * 10000) / 10000 })}`);
+  if (forbrug.kald) console.log(`FORBRUG: ${JSON.stringify({ ...forbrug, usd: Math.round(forbrug.usd * 10000) / 10000, usdSet: Math.round(forbrug.usdSet * 10000) / 10000 })}`);
 });
