@@ -5,7 +5,8 @@ import SourceLine from '../components/SourceLine.astro';
 import MainLayout from '../layouts/MainLayout.astro'; 
 import { tagSlug as slugify } from '../lib/tags';
 
-const allVideos = kunAabne(Object.values(import.meta.glob('../content/videos/*.md', { eager: true })));
+const alleArtikler = Object.values(import.meta.glob('../content/videos/*.md', { eager: true }));
+const allVideos = kunAabne(alleArtikler);
 
 
 // Antal nyeste videoer der vises pr. emne på hub-siden
@@ -33,7 +34,7 @@ const tagSections = uniqueTags.map((tag: string) => {
 
 // Byg måneds-arkiv (kun artikler, ikke shorts) sorteret nyeste først
 const monthMap = new Map<string, { label: string; count: number }>();
-allVideos
+alleArtikler // månedsarkivet viser alle artikler, også de lukkede - tallet skal passe
   .filter((v: any) => !v.frontmatter.isShort)
   .forEach((v: any) => {
     const d = new Date(v.frontmatter.date);
