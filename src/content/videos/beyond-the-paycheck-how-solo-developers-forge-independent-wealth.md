@@ -14,8 +14,8 @@ summary: "The pursuit of independent wealth through software development is incr
 metaDescription: "The pursuit of independent wealth through software development is increasingly viable for solo practitioners."
 targetQuestion: "how much do solo developers make"
 duration: "8:51"
-viewCount: 2492212
-viewsUpdated: "2026-11-25"
+viewCount: 2492671
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 revised: true

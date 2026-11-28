@@ -13,8 +13,8 @@ summary: "AI engineering includes the systems engineering, software infrastructu
 metaDescription: "Discover what AI engineering includes, from foundation model integration and systems architecture to resolving production bottlenecks and GPU expenses."
 targetQuestion: "what does ai engineering include"
 duration: "6:09"
-viewCount: 136813
-viewsUpdated: "2026-11-25"
+viewCount: 137649
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 recipe: 3

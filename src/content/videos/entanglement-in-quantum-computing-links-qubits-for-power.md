@@ -12,8 +12,8 @@ summary: "Quantum entanglement links two or more qubits so their physical proper
 metaDescription: "Learn what entanglement in quantum computing means, how circuits generate entangled qubits."
 targetQuestion: "what is entanglement in quantum computing"
 duration: "34:42"
-viewCount: 15
-viewsUpdated: "2026-11-20"
+viewCount: 16
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 recipe: 3

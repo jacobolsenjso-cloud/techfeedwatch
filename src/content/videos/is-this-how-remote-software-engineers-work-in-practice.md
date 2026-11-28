@@ -12,8 +12,8 @@ summary: "Modern software development has shifted away from isolated, heads-down
 metaDescription: "Discover how software engineers work day to day, from triaging code reviews and remote pair programming to managing AI coding assistants."
 targetQuestion: "how do software engineers work"
 duration: "19:59"
-viewCount: 366622
-viewsUpdated: "2026-11-25"
+viewCount: 372715
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 faqs:

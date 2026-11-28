@@ -13,8 +13,8 @@ summary: "The future of AI infrastructure is evolving beyond massive, centralize
 metaDescription: "The future of AI infrastructure is evolving beyond massive, centralized data centers."
 targetQuestion: "what are ai chips used for"
 duration: "9:54"
-viewCount: 7947
-viewsUpdated: "2026-11-25"
+viewCount: 7949
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 faqs:

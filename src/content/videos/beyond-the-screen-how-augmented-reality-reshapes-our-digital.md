@@ -13,8 +13,8 @@ summary: "Augmented Reality (AR) seeks to merge digital information with our phy
 metaDescription: "Augmented Reality (AR) seeks to merge digital information with our physical world, promising to enhance interaction rather than create distraction."
 targetQuestion: "what does augmented reality do"
 duration: "10:55"
-viewCount: 378542
-viewsUpdated: "2026-11-25"
+viewCount: 378580
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 revised: true

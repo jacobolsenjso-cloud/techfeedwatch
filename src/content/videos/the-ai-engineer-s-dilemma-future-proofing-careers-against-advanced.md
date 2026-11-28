@@ -16,8 +16,8 @@ summary: "The rise of AI coding agents prompts a critical re-evaluation of essen
 metaDescription: "The rise of AI coding agents prompts a critical re-evaluation of essential skills for programmers and machine learning engineers."
 targetQuestion: "what is ai developer skills"
 duration: "14:41"
-viewCount: 8681
-viewsUpdated: "2026-11-25"
+viewCount: 8690
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 revised: true

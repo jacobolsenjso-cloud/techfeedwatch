@@ -12,8 +12,8 @@ summary: "Coding bootcamps are intensive, short-term educational programs design
 metaDescription: "Understand what coding bootcamps are, how they work, and their increasing relevance for aspiring software engineers in the AI era."
 targetQuestion: "what are coding bootcamps"
 duration: "11:06"
-viewCount: 42
-viewsUpdated: "2026-11-22"
+viewCount: 43
+viewsUpdated: "2026-11-28"
 thumbMax: true
 isShort: false
 faqs:
