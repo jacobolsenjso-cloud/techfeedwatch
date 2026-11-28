@@ -1,9 +1,10 @@
 ---
+import { kunAabne } from '../lib/aabne-artikler.mjs';
 import MainLayout from '../layouts/MainLayout.astro';
 import ListeTop from '../components/ListeTop.astro';
 import StortKort from '../components/StortKort.astro';
 
-const allVideos = Object.values(import.meta.glob('../content/videos/*.md', { eager: true }));
+const allVideos = kunAabne(Object.values(import.meta.glob('../content/videos/*.md', { eager: true })));
 
 const toDay = (d) => new Date(d).toISOString().split('T')[0];
 const todayStr = new Date().toISOString().split('T')[0];

@@ -1,4 +1,5 @@
 ---
+import { kunAabne } from '../../lib/aabne-artikler.mjs';
 import { TAG_COLORS } from '../../lib/tags';
 import fs from 'node:fs';
 import MainLayout from '../../layouts/MainLayout.astro';
@@ -23,7 +24,9 @@ export async function getStaticPaths() {
   });
 }
 
-const { video, allVideos, slug } = Astro.props as { video: any, allVideos: any[], slug: string };
+const { video, allVideos: alleArtikler, slug } = Astro.props as { video: any, allVideos: any[], slug: string };
+// 28/11-2026: relaterede, forrige/næste og anbefalinger peger kun på artikler, der er åbne for Google
+const allVideos: any[] = kunAabne(alleArtikler);
 const { title, youtubeId, date, summary, isShort } = video.frontmatter;
 // Sættes KUN når artiklens indhold faktisk er ændret — se stamp-updated.mjs.
 // Robotten rører alle filer hver tredje dag for at opfriske visningstal, og

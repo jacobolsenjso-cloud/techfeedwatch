@@ -1,4 +1,5 @@
 ---
+import { tilEmneside } from '../../../../lib/aabne-artikler.mjs';
 import { TAG_COLORS } from '../../../../lib/tags';
 import SourceLine from '../../../../components/SourceLine.astro';
 import MainLayout from '../../../../layouts/MainLayout.astro'; 
@@ -21,13 +22,13 @@ export async function getStaticPaths() {
 
   const paths: any[] = [];
   uniqueTags.forEach((tag: any) => {
-    const filtered = videos
+    const filtered = tilEmneside(videos
       .filter((v: any) => {
         const vTags = v.frontmatter.tags || v.frontmatter.tag || [];
         const tagsArray = Array.isArray(vTags) ? vTags : [vTags];
         return tagsArray.includes(tag);
       })
-      .sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
+      .sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf()));
 
     const lastPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const tagSlug = toTagSlug(tag);

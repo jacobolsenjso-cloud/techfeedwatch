@@ -1,9 +1,10 @@
 ---
+import { kunAabne } from '../lib/aabne-artikler.mjs';
 import MainLayout from '../layouts/MainLayout.astro';
 import channelData from '../data/channel-averages.json';
 import { tagSlug } from '../lib/tags';
 
-const allVideos = Object.values(import.meta.glob('../content/videos/*.md', { eager: true })) as any[];
+const allVideos = kunAabne(Object.values(import.meta.glob('../content/videos/*.md', { eager: true }))) as any[];
 const averages: Record<string, number> = channelData.averageViewsPerVideo;
 
 // Under denne grænse afgør tilfældigheder rangeringen: en video med 300

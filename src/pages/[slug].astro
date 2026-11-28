@@ -1,4 +1,5 @@
 ---
+import { kunAabne } from '../lib/aabne-artikler.mjs';
 import { ORG_ID, PERSON_ID, BESKRIVELSE } from '../lib/entitet.mjs';
 import MainLayout from '../layouts/MainLayout.astro';
 import { durationToSeconds, formatSpan } from '../lib/time-saved.mjs';
@@ -21,11 +22,29 @@ const { title, description } = page.frontmatter;
 // "thirty-four free tools" mens der var 35, og forsiden sagde 35 — to tal
 // for det samme, ét af dem forkert. Nu er der ét sted der tæller.
 const glossaryCount = Object.keys(import.meta.glob('../content/glossary/*.md')).length;
+// Start here (28/11-2026): den nyeste åbne artikel i hvert emne - linkede før til 0 artikler.
+function nyestePrEmne(): string {
+  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const artikler = (kunAabne(Object.values(import.meta.glob('../content/videos/*.md', { eager: true }))) as any[])
+    .filter((v) => !v.frontmatter.isShort)
+    .sort((a, b) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
+  const brugt = new Set();
+  const punkter = [];
+  for (const emne of ALLE_EMNER) {
+    const v = artikler.find((x) => (Array.isArray(x.frontmatter.tags) ? x.frontmatter.tags[0] : x.frontmatter.tags) === emne && !brugt.has(x.file));
+    if (!v) continue;
+    brugt.add(v.file);
+    const s = v.file.split(/[\\/]/).pop().replace('.md', '');
+    punkter.push(`<li><strong>${esc(emne)}</strong>: <a href="/video/${s}/">${esc(v.frontmatter.title)}</a></li>`);
+  }
+  return `<ul>${punkter.join('')}</ul>`;
+}
 const html = (await page.compiledContent())
   .replaceAll('{{TOOLS}}', String(TOOLS.length))
   .replaceAll('{{GLOSSARY}}', String(glossaryCount))
   // Antal emner (17/10) - samme liste som robotten bruger (src/lib/emner.mjs).
-  .replaceAll('{{TOPICS}}', String(ALLE_EMNER.length));
+  .replaceAll('{{TOPICS}}', String(ALLE_EMNER.length))
+  .replaceAll('<p>{{NEWEST_PER_TOPIC}}</p>', nyestePrEmne());
 
 // Samlet video-tid mod samlet læsetid. Regnes ved build, så tallet vokser af
 // sig selv når robotten udgiver — ingen har et tal at huske at rette.

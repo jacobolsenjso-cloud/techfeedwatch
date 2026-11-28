@@ -63,6 +63,10 @@ That is also why the articles are written plainly. I have not watched all of the
 
 The [about page](/about) has the longer version, and the [corrections policy](/corrections) explains what happens when something here is wrong.
 
+## The newest article in each topic
+
+{{NEWEST_PER_TOPIC}}
+
 ## Five minutes, well spent
 
 If you have never used the site before, try this: open [Best of each topic](/popular), pick the subject you care about, and read the top article in it. Then decide whether the video underneath it is worth your time.

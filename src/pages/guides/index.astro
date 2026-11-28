@@ -1,9 +1,10 @@
 ---
+import { kunAabne } from '../../lib/aabne-artikler.mjs';
 import { TAG_COLORS } from '../../lib/tags';
 import MainLayout from '../../layouts/MainLayout.astro';
 
 const allGuidesRaw = Object.values(import.meta.glob('../../content/guides/*.md', { eager: true }));
-const videos = Object.values(import.meta.glob('../../content/videos/*.md', { eager: true }));
+const videos = kunAabne(Object.values(import.meta.glob('../../content/videos/*.md', { eager: true })));
 
 
 const guides = allGuidesRaw

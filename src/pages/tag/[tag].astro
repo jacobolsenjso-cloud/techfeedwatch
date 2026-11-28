@@ -1,4 +1,5 @@
 ---
+import { tilEmneside } from '../../lib/aabne-artikler.mjs';
 import { TAG_COLORS } from '../../lib/tags';
 import SourceLine from '../../components/SourceLine.astro';
 import MainLayout from '../../layouts/MainLayout.astro'; 
@@ -30,7 +31,7 @@ export async function getStaticPaths() {
       .sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
     return {
       params: { tag: tagSlug(tag) },
-      props: { tagName: tag, videos: filteredVideos },
+      props: { tagName: tag, videos: tilEmneside(filteredVideos) },
     };
   });
 }

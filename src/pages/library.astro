@@ -1,10 +1,11 @@
 ---
+import { kunAabne } from '../lib/aabne-artikler.mjs';
 import { TAG_COLORS } from '../lib/tags';
 import SourceLine from '../components/SourceLine.astro';
 import MainLayout from '../layouts/MainLayout.astro'; 
 import { tagSlug as slugify } from '../lib/tags';
 
-const allVideos = Object.values(import.meta.glob('../content/videos/*.md', { eager: true }));
+const allVideos = kunAabne(Object.values(import.meta.glob('../content/videos/*.md', { eager: true })));
 
 
 // Antal nyeste videoer der vises pr. emne på hub-siden

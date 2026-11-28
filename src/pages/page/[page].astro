@@ -1,11 +1,12 @@
 ---
+import { kunAabne } from '../../lib/aabne-artikler.mjs';
 import MainLayout from '../../layouts/MainLayout.astro';
 import SourceLine from '../../components/SourceLine.astro';
 import ListeTop from '../../components/ListeTop.astro';
 import StortKort from '../../components/StortKort.astro';
 
 export async function getStaticPaths({ paginate }: any) {
-  const allVideos = Object.values(import.meta.glob('../../content/videos/*.md', { eager: true }));
+  const allVideos = kunAabne(Object.values(import.meta.glob('../../content/videos/*.md', { eager: true })));
   const regularVideos = allVideos
     .filter((v: any) => !v.frontmatter.isShort)
     .sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
@@ -17,7 +18,7 @@ export async function getStaticPaths({ paginate }: any) {
 
 const { page } = Astro.props as { page: any };
 
-const allVideos = Object.values(import.meta.glob('../../content/videos/*.md', { eager: true }));
+const allVideos = kunAabne(Object.values(import.meta.glob('../../content/videos/*.md', { eager: true })));
 
 // Samme tag-bar-beregning som forsiden, så chip-listen er ens på alle sider
 const tagCounts = allVideos.reduce((acc: any, video: any) => {

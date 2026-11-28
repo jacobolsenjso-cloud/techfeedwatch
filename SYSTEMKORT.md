@@ -9,6 +9,7 @@ Robotten skriver **kladder** → Jacob trykker **Godkend / Omskriv / Afvis** på
 
 ## Stakken
 - **Site:** Astro (statisk) bygget af Cloudflare Pages ved hvert push til `main` (commits, der kun rører robotdata, får `[CF-Pages-Skip]` af `.github/commit.sh`). Artikler: `src/content/videos/*.md`, guides `src/content/guides`, ordbog `src/content/glossary`, sider `src/content/pages`.
+- **Lister og relaterede** viser kun artikler, der er åbne for Google (`src/lib/aabne-artikler.mjs`, 28/11-2026); de lukkede (`src/lib/noindex-gamle.mjs`) findes i søgning og månedsarkiv. `/start-here/` viser den nyeste åbne artikel pr. emne (regnet ved byg).
 - **Robotten:** GitHub Actions (repoet er OFFENTLIGT). Skriver med Gemini (`src/lib/model.mjs`), søgetal fra DataForSEO (`src/lib/dataforseo.mjs`, konto fælles med techmediaarch, mærket `tfw`), Jacobs stemme fra det private repo `jacob-hjerne`.
 - **Starteren:** Cloudflare Worker `tfw-starter` (`cloudflare/starter/`) — GitHubs egen tidsplan dropper de fleste kørsler, så starteren starter dem (xx:17 og xx:37 UTC).
 
