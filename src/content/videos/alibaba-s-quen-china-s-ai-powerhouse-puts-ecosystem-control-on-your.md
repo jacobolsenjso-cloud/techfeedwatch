@@ -68,7 +68,7 @@ The OECD links AI patenting to faster markup growth (price increases above produ
 
 ## Can smaller firms use AI to challenge market incumbents?
 
-Bruegel found in July 2024 that escalating computational training costs for frontier foundation models create steep barriers to entry. These rising costs force AI startups into distribution deals and partnerships with incumbent hyperscale tech companies. Many [AI-native startups](/video/ai-native-companies-how-startups-are-redefining-business-operations) still run lean operations by using external models.
+Bruegel found in July 2024 that escalating computational training costs for frontier foundation models create steep barriers to entry. These rising costs force AI startups into distribution deals and partnerships with incumbent hyperscale tech companies. Many AI-native startups still run lean operations by using external models.
 
 Meanwhile, an OECD report published in July 2026 showed that concentration in AI innovation directly matches higher sales concentration. The organization also found that dominant corporate incumbents routinely acquire dynamic early-stage startups.
 

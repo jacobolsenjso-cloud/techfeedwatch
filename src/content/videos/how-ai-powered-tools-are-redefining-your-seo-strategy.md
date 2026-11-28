@@ -55,7 +55,7 @@ For content optimization specifically, AI helps prepare material for citation by
 
 This involves optimizing content to a specific structure, ensuring passages are the right length to be easily processed by AI agents. Content outside the optimal passage length might be skipped by AI agents, which are "quite, quite lazy." AI tools can analyze existing content against these parameters and generate optimized versions.
 
-For instance, an AI might take an existing page with an "AI search readiness" score of fifty seven out of one hundred and propose modifications to boost it. Discussions on AI for bottom-funnel content and [how generative AI changes SEO](/video/optimizing-for-generative-ai-search-the-new-frontier-beyond) explore this further.
+For instance, an AI might take an existing page with an "AI search readiness" score of fifty seven out of one hundred and propose modifications to boost it. Discussions on AI for bottom-funnel content and [how generative AI changes SEO](/video/master-the-digital-spotlight-your-essential-guide-to-search-engine/) explore this further.
 
 The output from these AI systems is not just data; it includes actionable recommendations and even ready-to-use code. For example, after a schema analysis for a page like rankenstein.pro's "about" section reveals a "current health" of four out of ten with three identical JSON-LD blocks, the AI can generate optimized schema JSON.
 
@@ -69,7 +69,7 @@ AI for SEO and content optimization is beneficial for a broad spectrum of users,
 
 * **Gain efficiency:** Businesses needing to perform frequent, comprehensive audits and implement changes quickly without dedicating extensive human hours. The speed, like an audit in two to three minutes, is a major advantage.
 * **Improve technical SEO:** Users struggling with complex technical aspects like schema markup (JSON-LD, microdata, RDFa), sitemap integrity, or image optimization, which AI can detect, validate, and generate with precision.
-* **Optimize for AI search:** Content creators and marketers who understand the growing importance of being cited by LLMs like ChatGPT and Gemini, and need tools to structure their content accordingly. [How to Optimize Content for Google AI Overview](/video/google-s-ai-overviews-why-your-ai-hacks-are-dead-on-arrival) offers related insights.
+* **Optimize for AI search:** Content creators and marketers who understand the growing importance of being cited by LLMs like ChatGPT and Gemini, and need tools to structure their content accordingly. How to Optimize Content for Google AI Overview offers related insights.
 * **Streamline workflows:** Teams looking to integrate SEO analysis and implementation into a continuous, automated workflow, using AI agents to act on recommendations directly.
 * **Reduce tool sprawl:** Organizations aiming to consolidate their SEO tool stack into a single, comprehensive AI platform.
 

@@ -76,11 +76,11 @@ Consider an instance where an EOA owner decides to swap tokens on a decentralize
 
 The smart contract, acting as a Contract Account, processes this request. It might then interact with another liquidity pool contract (another Contract Account) to facilitate the swap, deducting the appropriate gas fees, and finally sending the newly acquired tokens back to the user's EOA.
 
-All these steps are executed by the smart contract's pre-written code, ensuring trustless and automated operations. For a deeper dive into the underlying architecture, explore [how Ethereum smart contracts run](/video/the-world-computer-vision-deconstructing-ethereum-s-smart-contract) on the EVM.
+All these steps are executed by the smart contract's pre-written code, ensuring trustless and automated operations. For a deeper dive into the underlying architecture, explore [how Ethereum smart contracts run](/video/unlocking-ethereum-s-power-your-first-smart-contract-with-solidity/) on the EVM.
 
 This cooperative model is what enables the rich functionality of decentralized applications. EOAs provide the human interface and initial impetus, while Contract Accounts provide the automation, logic, and state management that defines the application itself.
 
-The security and immutability of these interactions are guaranteed by the underlying blockchain principles. For a more comprehensive overview of Ethereum's foundational purpose, explore [what Ethereum is used for](/video/ethereum-s-enduring-vision-more-than-just-digital-money).
+The security and immutability of these interactions are guaranteed by the underlying blockchain principles. For a more comprehensive overview of Ethereum's foundational purpose, explore what Ethereum is used for.
 
 ## Practical Tips for Handling EOAs and Smart Contracts
 

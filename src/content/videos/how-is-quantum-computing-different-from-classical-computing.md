@@ -64,7 +64,7 @@ Accessing quantum computing capabilities typically involves cloud-based platform
 
 However, the limited availability of high-fidelity qubits means that true "quantum advantage" – where a quantum computer definitively outperforms the best classical computer for a practical problem – is still a developing area for many applications. It is not a technology that will soon reside on a desktop, nor is it a simple upgrade to existing systems.
 
-Organizations considering security implications, for instance, must also think about how new computational power interacts with concepts like the [zero trust security model](/video/zero-trust-the-essential-security-shift-your-business-needs-now) in a future where quantum machines might challenge current encryption standards.
+Organizations considering security implications, for instance, must also think about how new computational power interacts with concepts like the zero trust security model in a future where quantum machines might challenge current encryption standards.
 
 ## How to prepare your organization for quantum computing
 

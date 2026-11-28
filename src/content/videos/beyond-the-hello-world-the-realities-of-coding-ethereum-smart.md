@@ -32,7 +32,7 @@ faqs:
 rewrittenAt: "2026-08-17"
 ---
 
-Coding [Ethereum smart contracts](/video/the-world-computer-vision-deconstructing-ethereum-s-smart-contract/) involves writing self-executing digital agreements using the Solidity programming language, which then operate on the Ethereum blockchain. These contracts form the backbone of decentralized applications (dApps) and the broader Web3 ecosystem, enabling trustless interactions without intermediaries.
+Coding [Ethereum smart contracts](/video/unlocking-ethereum-s-power-your-first-smart-contract-with-solidity/) involves writing self-executing digital agreements using the Solidity programming language, which then operate on the Ethereum blockchain. These contracts form the backbone of decentralized applications (dApps) and the broader Web3 ecosystem, enabling trustless interactions without intermediaries.
 
 Developers often begin this journey with browser-based Integrated Development Environments (IDEs) like Remix, which provide an accessible platform for writing, compiling, and deploying contracts without complex setup.
 

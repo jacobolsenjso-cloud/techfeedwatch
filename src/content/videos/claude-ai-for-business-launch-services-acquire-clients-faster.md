@@ -57,7 +57,7 @@ Claude's ability to ask clarifying questions ensures that its recommendations ar
 
 Once initial service ideas are identified, Claude assists in developing a concrete action plan. A subsequent prompt can ask Claude to identify the single most successful person to learn from in the chosen field. This helps users find relevant role models whose strategies and content can be studied for inspiration.
 
-For example, if the chosen path involves LinkedIn [content creation](/video/ai-seo-content-automation-strategies-for-google-ranking/), Claude might suggest a prominent figure like Justin Welsh. Importantly, Claude often includes a warning against excessive consumption of content, advising users to cap study time (e.g., 3 to 4 hours) and prioritize immediate action, such as sending direct messages (DMs).
+For example, if the chosen path involves LinkedIn content creation, Claude might suggest a prominent figure like Justin Welsh. Importantly, Claude often includes a warning against excessive consumption of content, advising users to cap study time (e.g., 3 to 4 hours) and prioritize immediate action, such as sending direct messages (DMs).
 
 Following this, Claude can be instructed to generate a detailed 20-day plan, designed to achieve the first paying customer with less than $1,000 in upfront investment. A key instruction in this prompt is to ensure customer acquisition begins on day one.
 

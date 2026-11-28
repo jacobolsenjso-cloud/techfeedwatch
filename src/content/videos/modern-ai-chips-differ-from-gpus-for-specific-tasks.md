@@ -73,7 +73,7 @@ For instance, the demand for real-time inference on your phone to power features
 
 Companies like NVIDIA, Google, Apple, and Amazon all design custom AI chips to meet their specific needs, recognizing that each chip architecture plays a different role in the AI ecosystem. This strategic move allows them to optimize performance, power consumption, and cost for their unique AI services and hardware products.
 
-NVIDIA continues to innovate with its GPUs, focusing on memory technology as a secret weapon to boost performance in its AI chips. [NVIDIA AI Chips: Why Memory Technology Is Their Secret Weapon](/video/nvidia-ai-chips-why-memory-technology-is-their-secret-weapon) explains this in detail.
+NVIDIA continues to innovate with its GPUs, focusing on memory technology as a secret weapon to boost performance in its AI chips. NVIDIA AI Chips: Why Memory Technology Is Their Secret Weapon explains this in detail.
 
 Meanwhile, Apple designs custom NPUs for its devices, and Google leverages TPUs for its cloud AI services. This bespoke approach highlights the trade-offs between flexibility, raw processing power, and energy efficiency.
 

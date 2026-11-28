@@ -118,7 +118,7 @@ Congress has failed to enact a unified digital asset statutory framework. This l
 
 Legislators attempted to solve this inter-agency overlap through statutory reform. According to the U.S. House of Representatives, lawmakers passed H.R. 4763, the Financial Innovation and Technology for the 21st Century Act.
 
-They approved it on May 22, 2024, by a bipartisan vote of 279 to 136. The [bipartisan FIT21 vote](/video/us-crypto-regulation-fit21-bill-vote-implications) sought to assign regulatory authority over digital assets between the SEC and the CFTC.
+They approved it on May 22, 2024, by a bipartisan vote of 279 to 136. The bipartisan FIT21 vote sought to assign regulatory authority over digital assets between the SEC and the CFTC.
 
 Despite House approval, the legislation stalled in the upper chamber. According to law firm Mayer Brown, the Senate took no action on the bill following the May 2024 House passage.
 
@@ -133,7 +133,7 @@ Much of the debate gets stuck on the hype around Bitcoin, but this is already a 
 ## Bloomberg Television covers congressional crypto legislation and Trump earnings
 Bloomberg Television reported on legislative negotiations surrounding the Clarity Act. The network highlighted ethics disputes linked to presidential crypto earnings. It also examined the political tensions shaping new financial legislation in Washington.
 
-Bloomberg Television noted that Bitcoin fell below $60,000 after dropping about 10.5% between early June and late July. During this market drop, congressional negotiators sought [clarity on crypto rules](/video/clarity-act-discussions-signal-major-shift-for-crypto-regulatory) under the Clarity Act. They worked to define joint regulatory authority between the SEC and the CFTC.
+Bloomberg Television noted that Bitcoin fell below $60,000 after dropping about 10.5% between early June and late July. During this market drop, congressional negotiators sought clarity on crypto rules under the Clarity Act. They worked to define joint regulatory authority between the SEC and the CFTC.
 
 Bloomberg Television cited a disclosure released by the U.S. Office of Government Ethics. The filing revealed that Donald Trump brought in at least $1.4 billion from cryptocurrency operations. That figure exceeded the $1.25 billion in net income that public exchange Coinbase reported, according to Bloomberg Television.
 

@@ -121,7 +121,7 @@ The creator also explains that the ISO 20022 messaging standard became the unive
 
 The wealth matrix notes that apps are adopting passkey logins. Passkeys replace passwords with biometric device authentication (security tools like fingerprints or facial scans).
 
-Biometrics help defend consumers as criminals deploy voice cloning and deepfakes to trick legacy verification steps. Financial apps increasingly adopt automated [fraud detection systems](/video/fintech-ai-beyond-the-hype-toward-a-more-intelligent-financial-future). These tools identify unauthorized account takeovers in real time.
+Biometrics help defend consumers as criminals deploy voice cloning and deepfakes to trick legacy verification steps. Financial apps increasingly adopt automated fraud detection systems. These tools identify unauthorized account takeovers in real time.
 
 ## Sources
 

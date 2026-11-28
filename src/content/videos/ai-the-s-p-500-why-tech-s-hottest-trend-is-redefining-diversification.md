@@ -71,7 +71,7 @@ Holding the market-cap-weighted index presents three distinct structural trade-o
 - Asymmetrical downside risk, where poor earnings from two mega-caps can erase positive gains across smaller index constituents.
 - Muted exposure to mid-cap outperformance and traditional value sectors during cyclical economic rebounds.
 
-For instance, [AI token consumption overstating demand](/video/ai-demand-are-token-consumption-metrics-inflating-valuations) highlights how speculative usage metrics can distort corporate fundamentals. If cloud revenues contract, market-cap-weighted funds experience the full force of that correction.
+For instance, AI token consumption overstating demand highlights how speculative usage metrics can distort corporate fundamentals. If cloud revenues contract, market-cap-weighted funds experience the full force of that correction.
 
 ## Using Equal-Weight Funds and International Stocks to Spread Risk
 

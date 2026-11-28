@@ -102,7 +102,7 @@ However, using automation primarily to manipulate search rankings directly viola
 
 Search algorithms aggressively target low-value production runs. Google Search Central notes that publishing automated content to manipulate search rankings directly violates Google's spam policies. Mass-produced pages created without editorial oversight face swift indexing penalties (removal from search results).
 
-Audiences abandon sites that publish thin summaries. Building a durable [content engine](/video/ai-content-optimization-how-ai-transforms-creator-workflows) requires careful editorial checks before any post goes live. Teams must protect their domain authority (a website's ranking strength in search results) through rigorous review.
+Audiences abandon sites that publish thin summaries. Building a durable content engine requires careful editorial checks before any post goes live. Teams must protect their domain authority (a website's ranking strength in search results) through rigorous review.
 
 Push-button tools often promise that you can plug in a few terms and effortlessly climb search rankings, but that never holds true. Visitors quickly recognize when an article lacks real substance and leave without a second thought. If you want people to stick around, you must weave genuine personal viewpoints and verified research into every draft.
 

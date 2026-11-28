@@ -53,7 +53,7 @@ This material is deployed across network nodes via signed transactions. Every pa
 
 According to Ethereum.org, a smart contract acts as an autonomous account. It holds its own unique address and crypto balance. The program activates when an external wallet or another contract sends a transaction to that address.
 
-The host network processes the instructions through the [Ethereum Virtual Machine](/video/the-world-computer-vision-deconstructing-ethereum-s-smart-contract). This processing calculates updated account balances and state variables (stored contract values).
+The host network processes the instructions through the [Ethereum Virtual Machine](/video/unlocking-ethereum-s-power-your-first-smart-contract-with-solidity/). This processing calculates updated account balances and state variables (stored contract values).
 
 Execution follows a strict, step-by-step path:
 

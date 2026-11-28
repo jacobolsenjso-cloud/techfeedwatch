@@ -88,7 +88,7 @@ According to Wondershare, the system automatically builds a cohesive project. It
 
 The software creates separate timeline tracks for media, titles, and sound. You can replace an inaccurate stock clip with personal footage without deleting the underlying voice track. You can also retime subtitles, change font styles, and adjust narration pitch.
 
-According to Wondershare, creators can trim individual clips, swap background music tracks, adjust audio levels, and apply visual color filters before final export. According to Wondershare, using [AI video generators](/video/ai-video-generators-transforming-content-creation-with-text-to-video) imports media directly into the standard Filmora timeline.
+According to Wondershare, creators can trim individual clips, swap background music tracks, adjust audio levels, and apply visual color filters before final export. According to Wondershare, using [AI video generators](/video/best-text-to-video-ai-tools-for-free-clips/) imports media directly into the standard Filmora timeline.
 
 That manual cleanup on the timeline is where I think AI actually works best. In my view, using AI as an editing helper is great, whereas fully automated videos usually end up looking artificial and stiff. Taking the time to review the cuts and add your own footage is just sound common sense.
 

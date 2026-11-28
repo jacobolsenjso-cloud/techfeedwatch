@@ -95,4 +95,4 @@ Blockchain technology effectively addresses trust issues by building a system wh
 
 This fosters a new economic paradigm, described by TED as one that will "radically transform the economy," where interactions can occur with unprecedented levels of verifiable integrity, bypassing traditional gatekeepers.
 
-[How Blockchain Builds Trust Beyond Crypto](/video/blockchain-s-quiet-revolution-beyond-crypto-hype-to-real-world) offers further insight into these applications. While not without its complexities and limitations, blockchain offers a compelling framework for a future where trust is no longer a leap of faith but a cryptographic certainty.
+How Blockchain Builds Trust Beyond Crypto offers further insight into these applications. While not without its complexities and limitations, blockchain offers a compelling framework for a future where trust is no longer a leap of faith but a cryptographic certainty.

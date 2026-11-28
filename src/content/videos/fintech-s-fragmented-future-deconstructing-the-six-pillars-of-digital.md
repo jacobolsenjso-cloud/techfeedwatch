@@ -31,7 +31,7 @@ faqs:
 rewrittenAt: "2026-08-18"
 ---
 
-FinTech, or financial technology, has evolved into a sophisticated ecosystem of specialized subdomains, each addressing distinct aspects of [financial services](/video/agentic-ai-supercharges-open-banking-the-quiet-revolution-reshaping/). This diversification moves beyond a single concept, using advanced technologies to enhance efficiency, accessibility, and personalization across the global financial system.
+FinTech, or financial technology, has evolved into a sophisticated ecosystem of specialized subdomains, each addressing distinct aspects of financial services. This diversification moves beyond a single concept, using advanced technologies to enhance efficiency, accessibility, and personalization across the global financial system.
 
 The journey of FinTech has been shaped by large global events, from the 2008 financial crisis which spurred regulatory focus and innovation, to the 2020 pandemic that made digital transactions a necessity.
 

@@ -43,7 +43,7 @@ Small businesses automate repetitive data entry, bookkeeping routines, appointme
 
 Many small operations start with administrative duties that consume hours each week. According to the U.S. Small Business Administration, approximately 36 million small businesses operate in the United States. The same agency notes that 88% of those businesses maintain fewer than 20 employees.
 
-Small teams often lack dedicated administrative staff to handle paperwork. Intelligent software steps in to organize messy receipts, categorize ledger expenses, and verify vendor invoices. Teams learn [how AI automates routine tasks](/video/beyond-buzzwords-how-ai-productivity-tools-reshape-real-world) across their standard office software.
+Small teams often lack dedicated administrative staff to handle paperwork. Intelligent software steps in to organize messy receipts, categorize ledger expenses, and verify vendor invoices. Teams learn how AI automates routine tasks across their standard office software.
 
 The software checks calendar openings, sends confirmations, and updates availability automatically. In warehouses and retail stockrooms, tracking systems analyze past orders to predict inventory needs. These digital assistants flag low inventory before items sell out completely.
 

@@ -101,7 +101,7 @@ The following table, based on Anthropic's documentation and official GitHub repo
 | Frontend Design Skill | GitHub skills repository module | Guarantees mobile responsiveness and accessibility compliance |
 | Model Context Protocol | External design token integration | Aligns code directly with established component libraries |
 
-This structured approach mirrors the control seen when [code agents on Gemini platform](/video/ai-code-agents-on-google-cloud-reshaping-software-development) integrate with enterprise software pipelines.
+This structured approach mirrors the control seen when code agents on Gemini platform integrate with enterprise software pipelines.
 
 ## Automated design skills hit aesthetic ceilings without human evaluation
 Automated skills eventually hit an aesthetic ceiling. AI models cannot judge subjective taste or emotional impact without human oversight.

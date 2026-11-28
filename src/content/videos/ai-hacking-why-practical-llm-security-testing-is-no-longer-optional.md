@@ -77,7 +77,7 @@ Another pitfall is focusing solely on direct data extraction and ignoring more s
 
 The methodologies developed by pioneers like Jason Haddix are designed to move beyond rudimentary hacks and explore the full spectrum of adversarial capabilities against AI. Understanding these complexities is vital for anyone aiming to master AI interaction or secure AI systems.
 
-Effective prompt engineering, therefore, becomes not just about eliciting desired responses, but also about building resilient systems that withstand hostile prompts. [What Prompt Engineering Means for Generative AI Interaction](/video/the-ai-whisperers-dissecting-the-rise-and-realities-of-prompt) These advanced threats are also contributing to new forms of cyberattacks, such as AI security promptware attacks targeting cloud and operational technology defenses. [AI Security Promptware Attacks Target Cloud OT Defenses](/video/ai-security-promptware-evolving-cyber-threats-in-cloud-and-ot)
+Effective prompt engineering, therefore, becomes not just about eliciting desired responses, but also about building resilient systems that withstand hostile prompts. [What Prompt Engineering Means for Generative AI Interaction](/video/the-ai-whisperers-dissecting-the-rise-and-realities-of-prompt) These advanced threats are also contributing to new forms of cyberattacks, such as AI security promptware attacks targeting cloud and operational technology defenses. AI Security Promptware Attacks Target Cloud OT Defenses
 
 ### Where This Lands
 

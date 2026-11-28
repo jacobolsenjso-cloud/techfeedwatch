@@ -49,7 +49,7 @@ He adds, "I have no affiliate links on any of the websites or on any of the stuf
 - **Charter financial analysts**
 - **Charter in investment manager**
 
-The broader financial field for **Canadians**, who are the primary demographic for this advice, includes leveraging platforms like Well Simple for comprehensive financial services, or exploring online banks such as Tangerine and EQ for nearly free products with competitive interest rates. Understanding these strategic steps is key to [building financial freedom](/video/financial-freedom-investing-building-wealth-intentionally) with strategic investment allocation and ensuring sustainable progress.
+The broader financial field for **Canadians**, who are the primary demographic for this advice, includes leveraging platforms like Well Simple for comprehensive financial services, or exploring online banks such as Tangerine and EQ for nearly free products with competitive interest rates. Understanding these strategic steps is key to building financial freedom with strategic investment allocation and ensuring sustainable progress.
 
 The overall cost of poor debt management often manifests as compounded interest payments and missed opportunities for wealth growth. By systematically tackling debt and building savings, individuals reduce these "costs" and free up capital for future investments or large purchases.
 

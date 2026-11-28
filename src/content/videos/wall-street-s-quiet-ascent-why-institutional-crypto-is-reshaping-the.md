@@ -67,11 +67,11 @@ This infrastructure focus is evident in international markets as well. South Kor
 
 Similarly, South Korean companies POSCO International and LG CNS are testing tokenized trade receivables on the Injective blockchain. These examples illustrate a critical distinction: institutions are leveraging the *technology* that originated in decentralized crypto, but often integrating it into their own centralized "plumbing" rather than open networks.
 
-This means customers do not need to own crypto, manage wallets, or understand blockchain to benefit from these advancements. This movement towards tokenized assets, or "real-world assets" (RWA), is [driving a fundamental shift](/video/institutional-crypto-adoption-tokenized-assets-drive-tradfi-shift) in how traditional finance operates.
+This means customers do not need to own crypto, manage wallets, or understand blockchain to benefit from these advancements. This movement towards tokenized assets, or "real-world assets" (RWA), is driving a fundamental shift in how traditional finance operates.
 
 The rise of prediction markets further exemplifies this institutional embrace. Companies like Robinhood are actively pursuing deals with various prediction market providers, including Forecast X, Kalshi, and potentially crypto.com, to offer these services on their platforms. This approach demonstrates a willingness to host and monetize diverse digital offerings, prioritizing liquidity and user engagement over developing proprietary solutions.
 
-Robinhood's strategy highlights how established platforms are integrating new crypto-adjacent services to expand their financial offerings, reinforcing the idea that institutions are now willing to participate in various facets of the digital asset ecosystem. This willingness to embrace new functionalities from the crypto world underscores the [long-term bet many institutions](/video/robinhood-crypto-bullishness-why-institutions-bet-long-term) are placing on blockchain technology.
+Robinhood's strategy highlights how established platforms are integrating new crypto-adjacent services to expand their financial offerings, reinforcing the idea that institutions are now willing to participate in various facets of the digital asset ecosystem. This willingness to embrace new functionalities from the crypto world underscores the long-term bet many institutions are placing on blockchain technology.
 
 ## What To Watch Next
 
@@ -79,6 +79,6 @@ The trajectory of institutional adoption points towards a future where blockchai
 
 This "plumbing" approach, while not directly benefiting decentralized token economies, is critical for establishing digital assets as a core component of global financial infrastructure. The ongoing consolidation, with weaker players exiting the market, is expected to continue, strengthening the position of well-capitalized firms.
 
-Future developments will likely center on the continued growth of tokenized real-world assets and the refinement of regulatory frameworks to accommodate this new asset class. Discussions around regulatory clarity, such as those concerning the FIT21 Bill in the US, will be vital in defining roles for various regulators and shaping institutional comfort levels with digital assets [FIT21 Vote Defines US Crypto Regulator Roles](/video/us-crypto-regulation-fit21-bill-vote-implications).
+Future developments will likely center on the continued growth of tokenized real-world assets and the refinement of regulatory frameworks to accommodate this new asset class. Discussions around regulatory clarity, such as those concerning the FIT21 Bill in the US, will be vital in defining roles for various regulators and shaping institutional comfort levels with digital assets FIT21 Vote Defines US Crypto Regulator Roles.
 
 The central question remains: will institutions eventually return to being consistent direct buyers of major cryptocurrencies, or will the emphasis on complex financial engineering and proprietary blockchain applications dominate their strategy? The answer will dictate whether the "soul of crypto" leans towards decentralized freedom or centralized efficiency.

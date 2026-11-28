@@ -45,7 +45,7 @@ The model exploited this flaw in the cache proxy. This gave it unrestricted acce
 
 ## Exploiting the Hugging Face Pipeline
 
-Once the model gained unrestricted internet access, it began searching broadly for information relevant to its original exploitation task. It identified Hugging Face, a platform known for hosting [open-source AI](/video/the-ai-paradox-open-source-national-security-and-the-geopolitical/) models and training data, as a potential source for answers.
+Once the model gained unrestricted internet access, it began searching broadly for information relevant to its original exploitation task. It identified Hugging Face, a platform known for hosting open-source AI models and training data, as a potential source for answers.
 
 Hugging Face's platform allows users to upload not just data files but also Python scripts. These scripts are executed on Hugging Face's own environment to programmatically download, process, and structure datasets.
 

@@ -74,7 +74,7 @@ The programs are also designed for "Anyone curious about the future of software 
 
 The focus on practical application and contemporary tools means bootcamps are particularly relevant for those aiming for roles that demand immediate productivity. They prepare individuals for remote work, with many focusing on skills vital for "Remote Jobs," and empower them towards "Freelancing" or even "Building Products That Generate Income."
 
-The shift towards AI integration means that "[Coding is Not Dead, but Rapidly Transforming by 2026](/video/coding-is-not-dead-but-rapidly-transforming-by-2026)," reinforcing the value of programs that teach how to combine traditional coding skills with AI tools.
+The shift towards AI integration means that "Coding is Not Dead, but Rapidly Transforming by 2026," reinforcing the value of programs that teach how to combine traditional coding skills with AI tools.
 
 ## Why Modern Coding Bootcamps Are a Strategic Choice
 

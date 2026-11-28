@@ -72,7 +72,7 @@ The ability to accumulate wealth has profound real-world implications, not just 
 
 It empowers individuals to fund retirement, education, or significant life events without relying solely on future earnings, which are susceptible to economic fluctuations.
 
-For businesses, understanding wealth accumulation principles can inform corporate investment strategies, ensuring capital is deployed in growth-oriented assets that enhance shareholder value and long-term viability. For instance, the strategic development of direct software products, as seen in how [solo developers build wealth](/video/beyond-the-paycheck-how-solo-developers-forge-independent-wealth) selling software, leverages consistent effort and compounding returns in a different asset class.
+For businesses, understanding wealth accumulation principles can inform corporate investment strategies, ensuring capital is deployed in growth-oriented assets that enhance shareholder value and long-term viability. For instance, the strategic development of direct software products, as seen in how solo developers build wealth selling software, leverages consistent effort and compounding returns in a different asset class.
 
 Wealth accumulation impacts social mobility. By providing a pathway to financial independence, it can reduce reliance on social safety nets and foster economic resilience across communities. The quiet multiplication of wealth, free from the volatility of "viral crypto bets" or "lottery wins," creates a stable foundation for future generations.
 

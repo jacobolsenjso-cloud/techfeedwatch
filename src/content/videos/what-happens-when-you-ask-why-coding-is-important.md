@@ -55,7 +55,7 @@ True development competency means knowing which parts of a technical solution ca
 
 People who understand how to code are better vibe-coders precisely because they can read the abstraction layer resting directly beneath the prompt. When an automated agent outputs flawed routines, classically trained engineers look directly at the underlying Python, C++, or database queries to locate the structural breakdown.
 
-Analysis exploring the [rapid transformation of coding by 2026](/video/coding-is-not-dead-but-rapidly-transforming-by-2026) confirms that technical discernment, rather than raw typing speed, defines developer value.
+Analysis exploring the rapid transformation of coding by 2026 confirms that technical discernment, rather than raw typing speed, defines developer value.
 
 ## Why automation amplifies technical expertise rather than replacing it
 

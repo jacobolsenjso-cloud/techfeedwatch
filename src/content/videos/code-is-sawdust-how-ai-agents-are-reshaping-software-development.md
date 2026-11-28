@@ -31,7 +31,7 @@ faqs:
 rewrittenAt: "2026-08-17"
 ---
 
-[AI agents](/video/ai-agents-automate-small-business-operations-impact-on-healthcare/) are fundamentally reshaping how software is developed, moving the core activity from manual coding to intelligent orchestration. This transformation positions developers as supervisors and architects, guiding AI systems to generate solutions rather than writing every line of code themselves.
+AI agents are fundamentally reshaping how software is developed, moving the core activity from manual coding to intelligent orchestration. This transformation positions developers as supervisors and architects, guiding AI systems to generate solutions rather than writing every line of code themselves.
 
 The shift empowers development teams to accelerate cycles and tackle more complex projects, but also introduces new considerations for architectural oversight and code quality.
 

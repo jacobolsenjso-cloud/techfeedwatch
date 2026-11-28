@@ -61,7 +61,7 @@ This degradation of quality creates a negative user experience that is falsely a
 
 The AI version, with small ingredient alterations, led to a "big disappointment," demonstrating how slight variations can significantly compromise the integrity and quality associated with a brand. This challenge is not confined to food blogs; it affects any site dependent on specific instructions or expert advice, from travel planning to home improvement guides.
 
-The fundamental issue lies in Google AI search's inherent incentive to keep users on the SERP, a goal that inherently conflicts with publishers' need to drive users to their websites. [How Generative AI Changes SEO and Search](/video/optimizing-for-generative-ai-search-the-new-frontier-beyond) examines this tension in more detail.
+The fundamental issue lies in Google AI search's inherent incentive to keep users on the SERP, a goal that inherently conflicts with publishers' need to drive users to their websites. [How Generative AI Changes SEO and Search](/video/master-the-digital-spotlight-your-essential-guide-to-search-engine/) examines this tension in more detail.
 
 ## How Creators Are Tracking Misuse and Adapting Their Strategies
 
@@ -77,4 +77,4 @@ The creator community is also actively pressuring for specific user experience c
 - A commitment to not rewrite directions or core information
 - Clear, unambiguous attribution for all referenced material
 
-Understanding how to [optimize content for Google AI Overviews](/video/google-s-ai-overviews-why-your-ai-hacks-are-dead-on-arrival) remains a key part of these discussions. The ongoing tension between AI search platforms aiming to keep users on their pages and content publishers needing to draw traffic to their sites will continue to shape the future of digital content and its discoverability.
+Understanding how to optimize content for Google AI Overviews remains a key part of these discussions. The ongoing tension between AI search platforms aiming to keep users on their pages and content publishers needing to draw traffic to their sites will continue to shape the future of digital content and its discoverability.

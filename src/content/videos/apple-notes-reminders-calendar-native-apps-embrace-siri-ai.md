@@ -63,7 +63,7 @@ This demonstrates that native apps are not closed systems but rather foundations
 
 While Parchment is a third-party app, its utility is significantly enhanced by its ability to interact with Apple's native ecosystem. An "Export Parchment Daily Note" shortcut, for example, allows users to smoothly move structured daily information into Apple's native Notes app, illustrating how external tools can leverage the strength of the built-in applications.
 
-This collaboration underscores a powerful trend: third-party innovation is increasingly focused on enhancing the native experience, not merely replacing it. Such approaches reflect principles seen in how [AI-native startups reshape business](/video/ai-native-companies-how-startups-are-redefining-business-operations), where integration and leveraging core platforms are key.
+This collaboration underscores a powerful trend: third-party innovation is increasingly focused on enhancing the native experience, not merely replacing it. Such approaches reflect principles seen in how AI-native startups reshape business, where integration and leveraging core platforms are key.
 
 ## The Overlooked Value of System Cohesion
 

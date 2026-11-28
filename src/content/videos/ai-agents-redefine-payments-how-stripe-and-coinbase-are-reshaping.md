@@ -29,7 +29,7 @@ faqs:
     answer: "The x402 Protocol is a significant development designed to enable AI agent payments. It offers a framework for programmatic transactions, which is critical for autonomous agents to interact and exchange value without human intervention.  AI agents are beginning to execute automated payments by utilizing specialized cryptocurrency networks and financial services designed for this purpose."
 ---
 
-AI agents facilitate payments through cryptocurrency transactions on decentralized blockchain networks, circumventing the need for traditional banking intermediaries. This infrastructure allows autonomous software entities to execute swift, cost-effective payments for resources and services without human intervention. This fundamental shift reshapes how [digital value](/video/beyond-bitcoin-decoding-crypto-s-enduring-foundations-and-evolving/) is exchanged in the burgeoning machine economy.
+AI agents facilitate payments through cryptocurrency transactions on decentralized blockchain networks, circumventing the need for traditional banking intermediaries. This infrastructure allows autonomous software entities to execute swift, cost-effective payments for resources and services without human intervention. This fundamental shift reshapes how digital value is exchanged in the burgeoning machine economy.
 
 ## Why traditional finance fails for AI agent payments
 
@@ -73,7 +73,7 @@ The risk of centralized control over autonomous funds is not merely theoretical;
 
 Certain blockchain networks are particularly well-suited to benefit from this transformation. As Coin Bureau host Louis points out, networks like Solana, Base, and Tron are positioned to thrive due to their high transaction throughput, low fees, and developer-friendly environments. These characteristics are critical for handling the immense volume and speed of AI-driven micro-transactions.
 
-Conversely, less efficient or more expensive networks may struggle to compete for this machine-to-machine payment volume. The ability of AI agents to [work through recursive loops](/video/beyond-chatbots-how-hermes-agent-s-7-levels-transform-you-into-an-ai/) and self-improving behaviors, often requiring continuous transactions, is a key driver for this demand.
+Conversely, less efficient or more expensive networks may struggle to compete for this machine-to-machine payment volume. The ability of AI agents to work through recursive loops and self-improving behaviors, often requiring continuous transactions, is a key driver for this demand.
 
 ## Regulatory hurdles and blockchain competition shaping AI payments
 

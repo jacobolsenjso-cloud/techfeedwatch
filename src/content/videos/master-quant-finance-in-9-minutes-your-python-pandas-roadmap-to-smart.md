@@ -80,7 +80,7 @@ The official yfinance documentation on GitHub Pages notes that the library inclu
 
 The Python Package Index describes yfinance as a wrapper around Yahoo Finance's public web endpoints. The underlying endpoints are restricted to personal, non-commercial research and educational use. yfinance is not affiliated, endorsed, or vetted by Yahoo, Inc.
 
-According to the official documentation, the library also provides WebSocket and AsyncWebSocket classes for live streaming. These programming tools create continuous connections for live data transfer. Applications receive live market quotes rather than waiting on delayed page scrapes. When evaluating valuation metrics alongside [alternative data APIs](/video/the-algorithmic-edge-deconstructing-the-apis-powering-modern), fundamental indicators confirm operational health.
+According to the official documentation, the library also provides WebSocket and AsyncWebSocket classes for live streaming. These programming tools create continuous connections for live data transfer. Applications receive live market quotes rather than waiting on delayed page scrapes. When evaluating valuation metrics alongside alternative data APIs, fundamental indicators confirm operational health.
 
 - Multi-year financial statements, including balance sheets and cash flow disclosures.
 - Live market quote streams through dedicated WebSocket and AsyncWebSocket modules.

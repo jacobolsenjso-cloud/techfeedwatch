@@ -115,7 +115,7 @@ For an individual creator or small business, high search rankings deliver consis
 
 A single technical error can block web crawlers and drop pages from the search index entirely. Regular audits (routine inspections) of page titles, broken links, and site speed keep pages competitive in search results.
 
-Publishers who study [how generative AI changes SEO](/video/optimizing-for-generative-ai-search-the-new-frontier-beyond) know that modern search systems continually refine quality evaluations. Focusing on genuine facts and clear writing protects visibility through algorithm updates.
+Publishers who study how generative AI changes SEO know that modern search systems continually refine quality evaluations. Focusing on genuine facts and clear writing protects visibility through algorithm updates.
 
 Building steady traffic without paying for ads requires patience, which is something I experience firsthand running my own sites. My goal has always been to build a useful reference where regular people can look up tech topics and get straight answers. When you put real substance first instead of clickbait, discovery tends to take care of itself.
 

@@ -52,7 +52,7 @@ Data movement within and between these powerful processing units is critical for
 
 This level of interconnectivity allows GPUs and CPUs to exchange data at speeds previously unattainable, minimizing bottlenecks that often plague large-scale AI training and inference.
 
-The importance of memory technology in NVIDIA AI chips is consistently highlighted by the industry, as memory bandwidth and capacity are as critical as raw compute power. [NVIDIA AI Chips: Why Memory Technology Is Their Secret Weapon](/video/nvidia-ai-chips-why-memory-technology-is-their-secret-weapon) underscores this point.
+The importance of memory technology in NVIDIA AI chips is consistently highlighted by the industry, as memory bandwidth and capacity are as critical as raw compute power. NVIDIA AI Chips: Why Memory Technology Is Their Secret Weapon underscores this point.
 
 Beyond the core processors and interconnects, the platform integrates specialized networking hardware. The BlueField-4 DPU (Data Processing Unit) offloads network and storage processing from the CPUs, enhancing overall system efficiency and security.
 
@@ -74,7 +74,7 @@ As Evolving AI points out, NVIDIA claims up to 10x lower AI inference costs than
 
 The sheer computational power and memory capacity, such as 288GB of HBM4 memory per GPU, enable the training and deployment of much larger and more sophisticated AI models. This directly impacts the capabilities of AI, allowing for more nuanced understanding, complex problem-solving, and higher-fidelity outputs across various domains.
 
-The adoption of such advanced platforms underpins the growth of the overall AI compute ecosystem. [What NVIDIA GTC Means for Its AI Compute Ecosystem Strategy](/video/nvidia-gtc-jensen-huang-keynote-ai-chip-deals-cloud-strategy) highlights this strategic vision.
+The adoption of such advanced platforms underpins the growth of the overall AI compute ecosystem. What NVIDIA GTC Means for Its AI Compute Ecosystem Strategy highlights this strategic vision.
 
 Leading AI companies are already recognizing these advantages. Companies like Microsoft, OpenAI, Anthropic, Meta, xAI, Google, AWS, Oracle, and CoreWeave are actively adopting the Rubin platform. This widespread adoption by industry leaders underscores the platform's perceived value and its potential to become the standard for high-performance AI infrastructure.
 

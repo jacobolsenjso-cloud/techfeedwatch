@@ -93,7 +93,7 @@ These tools handle routine operational decisions that previously required manual
 
 According to Gartner, agentic AI is forecast to autonomously resolve 80% of common customer service issues without human intervention by 2029. Gartner projects that this level of automation will drive an estimated 30% reduction in operational support costs.
 
-Autonomous agents process structured paperwork, verify vendor invoices, and update records across fragmented corporate systems. Companies often deploy these systems so internal engineering teams can accelerate [enterprise developer velocity](/video/agentic-ai-transforms-developer-velocity-in-enterprise-tech).
+Autonomous agents process structured paperwork, verify vendor invoices, and update records across fragmented corporate systems. Companies often deploy these systems so internal engineering teams can accelerate enterprise developer velocity.
 
 According to Google Cloud, a core architectural implementation framework is the iterative execution loop. Another implementation framework utilizes vendor forward-deployed engineering, where external engineers build custom systems on-site.
 

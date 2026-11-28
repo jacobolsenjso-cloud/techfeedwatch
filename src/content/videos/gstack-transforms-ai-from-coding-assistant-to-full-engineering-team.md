@@ -45,7 +45,7 @@ One of G-Stack's most distinctive features is "Office Hours," a skill directly m
 
 It starts by posing six forcing questions to challenge and refine a startup idea. In the tax app example, Office Hours guided the concept from a basic document aggregation service, potentially earning $2 to $5 a month or year, to a more solid CPA matchmaking and lead generation business model with the potential for 10x more revenue by charging a percentage of transactions.
 
-This demonstrates how G-Stack encourages deeper strategic thinking, rather than merely executing instructions, an approach essential as [Coding is Not Dead, but Rapidly Transforming by 2026](/video/coding-is-not-dead-but-rapidly-transforming-by-2026).
+This demonstrates how G-Stack encourages deeper strategic thinking, rather than merely executing instructions, an approach essential as Coding is Not Dead, but Rapidly Transforming by 2026.
 
 Beyond ideation, G-Stack supports a comprehensive development workflow. The "Design Shotgun" tool, for instance, leverages OpenAI Codex for Image Gen to rapidly generate three versions of UI designs in about 60 seconds, allowing users to select and refine visual interfaces.
 

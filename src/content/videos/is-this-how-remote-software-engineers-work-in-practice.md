@@ -37,7 +37,7 @@ A heavy part of that early rhythm involves pull requests (PRs). When teammates s
 
 As an engineer comes back from time off, dozens of PR notifications can queue up. A professional triages these by operational risk. Routine interface adjustments or basic UI updates demand far less mental overhead than complex system design shifts.
 
-Clearing these blockers for teammates keeps the entire team moving forward before individual feature tickets take priority. Those considering whether to [pursue software engineering](/video/reasons-why-you-should-pursue-software-engineering) often overlook this reality: writing code is a team sport where collaborative verification takes priority over solo production.
+Clearing these blockers for teammates keeps the entire team moving forward before individual feature tickets take priority. Those considering whether to pursue software engineering often overlook this reality: writing code is a team sport where collaborative verification takes priority over solo production.
 
 Communication also extends into live technical alignment. Engineers do not build complex software in total isolation; they run pair programming sessions to diagnose elusive runtime errors or architect complex modules together.
 

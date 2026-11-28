@@ -72,7 +72,7 @@ Prompt engineering is expanding beyond simple text inputs. Modern generative AI 
 
 This can involve inputting "brand colors," personal selfies for style transfer (seen in the popularity of tools like profilepicture.ai), or a set of core images to generate infinite variations. This shift allows for a "baseline" or "visual base" from which to generate content, moving beyond starting every creation from scratch.
 
-These advancements mean that prompt engineers must understand not just textual nuances but also how visual inputs combine with verbal cues to influence AI outputs, opening up entirely new creative possibilities. To explore how AI can assist in content creation, learn how to build an [AI-powered content engine](/video/ai-content-optimization-how-ai-transforms-creator-workflows).
+These advancements mean that prompt engineers must understand not just textual nuances but also how visual inputs combine with verbal cues to influence AI outputs, opening up entirely new creative possibilities. To explore how AI can assist in content creation, learn how to build an AI-powered content engine.
 
 ## Dealing with black box unpredictability and generative model glitches
 

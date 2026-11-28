@@ -42,7 +42,7 @@ Generative bots do not invent knowledge out of thin air; they pull from live ind
 * The current low-friction window for organic discovery will close within the next 18, 24 months as algorithmic qualification tightens.
 
 ## How AI chat engines rely on search rankings
-To grasp [how SEO works](/video/search-engine-optimization-what-seo-is-and-how-it-works), engineering teams must study retrieval mechanics. When users submit prompts into conversational engines, the underlying system executes fan-out queries across external databases.
+To grasp [how SEO works](/video/search-engine-optimization-how-seo-actually-works/), engineering teams must study retrieval mechanics. When users submit prompts into conversational engines, the underlying system executes fan-out queries across external databases.
 
 What most people don't understand is that these chat bots and the these different chat platforms and AI platforms, they actually use [Google](https://www.google.com/) Search as the number one thing that pulls information in for what you're ask asking about, what you're actually looking for.
 

@@ -36,7 +36,7 @@ It arises from basic structural differences between traditional index mutual fun
 
 ## Understanding Index Funds and ETFs
 
-On the surface, [index funds](/video/index-funds-explained-the-core-of-long-term-investing/) and ETFs appear quite similar. Both investment vehicles aim to track a specific market index, such as the S&P 500.
+On the surface, index funds and ETFs appear quite similar. Both investment vehicles aim to track a specific market index, such as the S&P 500.
 
 They offer investors broad diversification and passive exposure to a basket of stocks or bonds. They are designed for long-term wealth building, often with lower expense ratios compared to actively managed funds.
 

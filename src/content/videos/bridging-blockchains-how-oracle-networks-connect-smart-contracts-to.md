@@ -31,7 +31,7 @@ faqs:
 rewrittenAt: "2026-08-17"
 ---
 
-An oracle network serves as a vital bridge, connecting blockchain-based [smart contracts](/video/compact-language-architecting-privacy-first-smart-contracts-for/) with real-world data and events. Blockchains, by their design, are isolated environments, unable to access information from outside their own network. Oracle networks solve this fundamental limitation by securely and reliably feeding external data into these decentralized applications, enabling them to execute agreements based on verifiable facts.
+An oracle network serves as a vital bridge, connecting blockchain-based smart contracts with real-world data and events. Blockchains, by their design, are isolated environments, unable to access information from outside their own network. Oracle networks solve this fundamental limitation by securely and reliably feeding external data into these decentralized applications, enabling them to execute agreements based on verifiable facts.
 
 ## The "Definitive Truth" Problem
 

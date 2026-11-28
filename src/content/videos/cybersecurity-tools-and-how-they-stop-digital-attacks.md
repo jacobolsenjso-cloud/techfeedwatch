@@ -41,7 +41,7 @@ These tools block unauthorized users and scan network traffic for suspicious act
 
 Together, these tools protect personal devices and large corporate systems against theft. They prevent system disruptions as well.
 
-Managing [cyber risks](/video/cyber-risks-what-are-cybersecurity-risks) requires clear defenses rather than random software downloads.
+Managing cyber risks requires clear defenses rather than random software downloads.
 
 ## What are the main categories of cybersecurity tools?
 

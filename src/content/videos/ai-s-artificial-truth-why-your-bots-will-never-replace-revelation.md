@@ -74,7 +74,7 @@ AI scaling faces hard physical limits. Training and running big models consumes 
 
 Power grids worldwide now strain to support expanding data centers. The International Energy Agency projects data center power use will jump from 485 terawatt-hours in 2025 to 950 terawatt-hours in 2030, with AI driving most of this growth.
 
-Expanding [physical AI infrastructure](/video/silicon-to-sentience-the-industrial-underbelly-of-every-ai-interaction) also clashes with local clean energy targets and strained municipal lines. Compute clusters (groups of connected computers) require high-density power hookups that local substations cannot provide without years of upgrades. When hardware supplies tighten and power runs short, smaller teams lose access to model training.
+Expanding physical AI infrastructure also clashes with local clean energy targets and strained municipal lines. Compute clusters (groups of connected computers) require high-density power hookups that local substations cannot provide without years of upgrades. When hardware supplies tighten and power runs short, smaller teams lose access to model training.
 
 ## Advanced reasoning architectures narrow errors but leave critical blind spots
 Advanced reasoning architectures reduce simple math and logic mistakes by spending more processing steps before answering. However, they still fail on complex, novel tasks.
@@ -103,7 +103,7 @@ That lack of real understanding is why I dislike reaching an automated voice whe
 ## How to safely manage AI limitations in production
 Teams safely manage AI limitations by enforcing human oversight, limiting autonomous access, and validating model outputs. Treating language models as fallible statistical calculators protects companies from costly legal and financial disasters. Deploying systems without safeguards invites dirty data and downtime.
 
-Successful teams run [quality engineering checks](/video/ai-s-confidence-game-why-quality-engineering-defines-its-future-not) to catch hallucinations early. Clear boundaries protect staff and stop algorithms from taking unauthorized actions in core databases.
+Successful teams run quality engineering checks to catch hallucinations early. Clear boundaries protect staff and stop algorithms from taking unauthorized actions in core databases.
 
 Engineers keep production systems reliable through structured operating rules:
 - Require human experts to review sensitive legal and healthcare decisions.

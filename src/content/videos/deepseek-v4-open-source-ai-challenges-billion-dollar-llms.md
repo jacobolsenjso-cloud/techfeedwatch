@@ -29,7 +29,7 @@ faqs:
 rewrittenAt: "2026-08-17"
 ---
 
-DeepSeek V4 Flash is a smaller, highly efficient version of the DeepSeek V4 large language model. It offers competitive performance while drastically reducing computational requirements. This [open-source AI](/video/the-ai-paradox-open-source-national-security-and-the-geopolitical/) model makes advanced capabilities more accessible to a wider range of users and applications.
+DeepSeek V4 Flash is a smaller, highly efficient version of the DeepSeek V4 large language model. It offers competitive performance while drastically reducing computational requirements. This open-source AI model makes advanced capabilities more accessible to a wider range of users and applications.
 
 ## DeepSeek V4 Flash: A Lighter, Faster AI Model
 

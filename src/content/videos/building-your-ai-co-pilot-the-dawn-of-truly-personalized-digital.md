@@ -39,7 +39,7 @@ While this article explores such custom AI systems, it's important to clarify th
 
 The concept of a personalized AI operating system moves beyond the limitations of off-the-shelf software-as-a-service (SaaS) tools, which are built for a broad user base. Instead, these systems are purpose-built to address an individual's specific pain points and priorities.
 
-They aim to centralize and automate various aspects of daily life that would otherwise be managed across disparate applications, such as task managers, financial trackers, calendars, and note-taking apps. The core idea is to create a [unified digital](/video/craft-app-review-digital-productivity-knowledge-management/) "brain" that learns and adapts to the user's habits, preferences, and goals.
+They aim to centralize and automate various aspects of daily life that would otherwise be managed across disparate applications, such as task managers, financial trackers, calendars, and note-taking apps. The core idea is to create a unified digital "brain" that learns and adapts to the user's habits, preferences, and goals.
 
 For many, traditional methods of organization, like manually logging tasks in a generic application, prove inefficient. Information can be missed, leading to lost opportunities or forgotten responsibilities.
 

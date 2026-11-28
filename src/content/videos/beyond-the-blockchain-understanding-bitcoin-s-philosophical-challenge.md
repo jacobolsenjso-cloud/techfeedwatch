@@ -83,7 +83,7 @@ The historical record shows that even nations like the US, which "outcompeted co
 
 Satoshi Nakamoto’s innovation made it possible, "for the first time in history," to have money that "cannot be monopolized, cannot be corrupted, cannot be changed... cannot be weaponized." This technological shift offers a potential pathway to bolster individual economic sovereignty by removing the ability of a central authority to manipulate the monetary system, thereby providing individuals with greater control over the value they create.
 
-Questions about authority in new territories, such as "Elon Musk and Mars" with SpaceX suggesting that "nobody on Earth has any Authority on mars," also highlight the ongoing evolution of how property and governance are defined. For further insights into the regulatory field around such innovations, consider how the [FIT21 vote defines regulatory roles](/video/us-crypto-regulation-fit21-bill-vote-implications) in US crypto.
+Questions about authority in new territories, such as "Elon Musk and Mars" with SpaceX suggesting that "nobody on Earth has any Authority on mars," also highlight the ongoing evolution of how property and governance are defined. For further insights into the regulatory field around such innovations, consider how the FIT21 vote defines regulatory roles in US crypto.
 
 ## What To Actually Do
 

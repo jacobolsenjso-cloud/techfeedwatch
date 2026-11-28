@@ -99,7 +99,7 @@ I rely on AI tools when building websites because I know how I want the final re
 
 Constitutional AI trains the model to evaluate and fix its own outputs. It relies on an explicit set of written ethical principles. The system prioritizes helpful, honest, and harmless answers during every chat.
 
-This training limits harmful responses in workplace environments. Businesses handle sensitive data, so they need models that decline risky or abusive requests. Understanding these controls helps teams implement [AI quality engineering](/video/ai-s-confidence-game-why-quality-engineering-defines-its-future-not) when testing output reliability.
+This training limits harmful responses in workplace environments. Businesses handle sensitive data, so they need models that decline risky or abusive requests. Understanding these controls helps teams implement AI quality engineering when testing output reliability.
 
 Teaching a model to evaluate its own behavior makes good sense to me. With so many security flaws appearing in modern software, systems that act independently risk stepping outside their intended boundaries. Establishing clear internal guardrails from the beginning provides a welcome layer of safety while development moves at such high speed.
 

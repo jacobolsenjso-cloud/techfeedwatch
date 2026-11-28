@@ -99,7 +99,7 @@ Pre-IPO transactions create substantial risks due to transfer limits, high fees,
 
 Private companies often block secondary transfers. Marketplace Forge Global notes that share sales require formal corporate transfer approval from SpaceX. The company may also exercise its right of first refusal and buy back the stock itself, causing the planned deal to collapse after weeks of waiting.
 
-Investors seeking [strategic investment allocation](/video/financial-freedom-investing-building-wealth-intentionally) must weigh private valuation multiples against their cash needs. These multiples compare company value to benchmarks like revenue or earnings. Private shares cannot be sold rapidly during market drops.
+Investors seeking strategic investment allocation must weigh private valuation multiples against their cash needs. These multiples compare company value to benchmarks like revenue or earnings. Private shares cannot be sold rapidly during market drops.
 
 ## Yahoo Finance breaks down retail paths to SpaceX pre-IPO
 

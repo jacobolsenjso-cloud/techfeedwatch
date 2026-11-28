@@ -29,7 +29,7 @@ faqs:
 rewrittenAt: "2026-08-19"
 ---
 
-The United States' approach to artificial intelligence currently emphasizes the physical infrastructure of AI, such as advanced chips and data centers. This focus, however, largely overlooks the rapidly expanding ecosystem of [open-source AI](/video/the-ai-paradox-open-source-national-security-and-the-geopolitical/) models.
+The United States' approach to artificial intelligence currently emphasizes the physical infrastructure of AI, such as advanced chips and data centers. This focus, however, largely overlooks the rapidly expanding ecosystem of open-source AI models.
 
 This creates a significant strategic vulnerability. Global competitors, notably China, are making substantial progress in developing foundational open-weight models.
 

@@ -49,7 +49,7 @@ It handles these chores without replacing the editor's deliberate narrative stru
 
 According to [Adobe](https://www.adobe.com/au/products/firefly/discover/ai-video-creation-vs-traditional-editing.html) documentation comparing AI generation and traditional editing, manual workflows rely on filmed footage and pre-production planning. They use timeline assembly for frame-level precision.
 
-In contrast, generative systems manufacture motion and assets automatically from scripts or reference images. These prompt systems show how [AI video generators harness text](/video/ai-video-generators-transforming-content-creation-with-text-to-video) to manufacture raw visual assets.
+In contrast, generative systems manufacture motion and assets automatically from scripts or reference images. These prompt systems show how [AI video generators harness text](/video/best-text-to-video-ai-tools-for-free-clips/) to manufacture raw visual assets.
 
 Professional platforms now integrate these computational models directly into standard editing tracks. According to Adobe Premiere Pro documentation, AI-driven Speech to Text automates sequence transcription across 18 languages.
 

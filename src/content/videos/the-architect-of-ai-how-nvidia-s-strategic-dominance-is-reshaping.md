@@ -45,7 +45,7 @@ This structural shift fundamentally redefines data center architecture:
 
 Where traditional facilities measure uptime and server virtualization ratios, AI factories prioritize token generation throughput per unit of energy.
 
-Building these modern processing plants requires [specialized physical infrastructure](/video/silicon-to-sentience-the-industrial-underbelly-of-every-ai-interaction) to support continuous compute loads. Without synchronized hardware and low-latency networking fabrics, standard data center nodes experience communication stalls that leave processors idle.
+Building these modern processing plants requires specialized physical infrastructure to support continuous compute loads. Without synchronized hardware and low-latency networking fabrics, standard data center nodes experience communication stalls that leave processors idle.
 
 ## Silicon, Interconnects, and Networking Powering the Hardware Architecture
 
