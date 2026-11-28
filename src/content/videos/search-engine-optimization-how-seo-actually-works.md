@@ -79,7 +79,7 @@ Site optimization generally breaks down into three distinct operational categori
 2. On-page targeting: writers structure clear headings and place descriptive terms in title tags. They also provide comprehensive answers to search queries.
 3. Authority building: websites publish primary research and original data. This encourages external publications to reference their work.
 
-These fundamental practices allow [search engines and how SEO works](/video/search-engines-and-how-seo-works-to-rank-websites) to connect relevant web addresses to real user problems. For businesses, this alignment means acquiring interested readers without paying direct advertising fees.
+These fundamental practices allow [search engines and how SEO works](/video/master-the-digital-spotlight-your-essential-guide-to-search-engine/) to connect relevant web addresses to real user problems. For businesses, this alignment means acquiring interested readers without paying direct advertising fees.
 
 Getting these nuts and bolts right is something I pay close attention to on my own web projects. When meta tags and structural markers are properly arranged, automated indexing runs far more smoothly. Clean technical groundwork simply ensures that your factual research reaches the people looking for it.
 

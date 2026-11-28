@@ -105,7 +105,7 @@ Search engine optimization differs fundamentally from paid digital marketing cha
 
 According to BrightEdge Research, organic search drives 53% of all trackable website traffic across industries. This total outpaces paid search at 15% and organic social media at 5%.
 
-A business can purchase temporary ad placement. However, organic visibility sustains traffic over time without per-click fees. Learning [how SEO works to rank websites](/video/search-engines-and-how-seo-works-to-rank-websites) helps creators build lasting digital visibility.
+A business can purchase temporary ad placement. However, organic visibility sustains traffic over time without per-click fees. Learning how SEO works to rank websites helps creators build lasting digital visibility.
 
 ## Organic search drives over half of all website traffic
 

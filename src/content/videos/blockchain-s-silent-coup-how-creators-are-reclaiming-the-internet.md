@@ -55,7 +55,7 @@ A new internet, often referred to as Web3, is now on the horizon, built on radic
 - Social tokens
 - Non-fungible tokens (NFTs)
 - Decentralized autonomous organizations (DAOs)
-- [Smart contracts](/video/smart-contracts-demystified-how-to-investigate-blockchain-s-core-even/)
+- [Smart contracts](/video/unlocking-ethereum-s-power-your-first-smart-contract-with-solidity/)
 
 The most significant aspect of blockchain is its ability to eliminate the need for intermediaries.
 

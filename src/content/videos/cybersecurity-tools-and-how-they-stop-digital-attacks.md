@@ -107,7 +107,7 @@ CISA identifies detecting malicious activity quickly and responding effectively 
 
 They build this base before integrating endpoint, identity, and cloud security tools. Starting at the network level provides clear visibility into data moving between corporate assets.
 
-When an attacker strikes, stopping a [cybersecurity incident](/video/what-happens-when-a-cybersecurity-incident-is-detected) requires rapid coordination. Unified setups allow automated policies to isolate a compromised laptop. At the same time, they revoke that user's cloud access.
+When an attacker strikes, stopping a cybersecurity incident requires rapid coordination. Unified setups allow automated policies to isolate a compromised laptop. At the same time, they revoke that user's cloud access.
 
 Governments apply strict standards to verify that commercial products integrate reliably. According to CISA, the Continuous Diagnostics and Mitigation (CDM) Program maintains an Approved Products List (APL).
 

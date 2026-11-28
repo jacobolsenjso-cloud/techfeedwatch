@@ -49,7 +49,7 @@ Crowdsourced blind testing produces a different order. Arena AI's leaderboard fr
 | FLUX 3 Video | Arena AI (891,840 votes) | 1,491 Elo Score | Rank 3 (out of 50 models) |
 | Runway Gen-3 | Video-Bench (35,196 ratings) | 4.74 Temporal Consistency | Rank 1 in Overall Quality |
 
-Prompting technique heavily shapes visual output on every system. Learning [prompt chaining](/video/prompt-chaining-shows-the-best-way-to-create-ai-videos) lets you break complex scenes into steps, which keeps characters looking consistent from shot to shot.
+Prompting technique heavily shapes visual output on every system. Learning prompt chaining lets you break complex scenes into steps, which keeps characters looking consistent from shot to shot.
 
 ## Text-to-video generators differ fundamentally from enterprise avatar platforms
 

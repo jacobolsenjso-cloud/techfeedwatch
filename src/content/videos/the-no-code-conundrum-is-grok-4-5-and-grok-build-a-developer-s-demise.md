@@ -84,7 +84,7 @@ The most critical insight, as JustAIWorld points out, is that "tools do not equa
 
 This means the strategic challenge shifts from technical development to marketing and visibility. Building the tools has become easy, but driving actual traffic remains the "real challenge." This critical distinction emphasizes that while no-code AI democratizes creation, it does not inherently guarantee business success.
 
-Users must still focus on SEO, content strategy, and other promotional efforts to ensure their AI-generated assets achieve their intended purpose. Understanding the broader context and [impact of no-code AI platforms](/video/unleashing-the-niche-economy-ai-no-code-redefine-digital/) is vital for users.
+Users must still focus on SEO, content strategy, and other promotional efforts to ensure their AI-generated assets achieve their intended purpose. Understanding the broader context and impact of no-code AI platforms is vital for users.
 
 ## Why strategy matters more than code for future success
 

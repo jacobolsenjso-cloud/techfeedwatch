@@ -50,7 +50,7 @@ Internal sensors turn head motion into digital movement. Accelerometers, which m
 
 Software standards ensure these visual feeds communicate smoothly across different computer programs. The Khronos Group established the open, royalty-free OpenXR standard [S2]. This framework provides universal application programming interfaces, or rules that help software talk to hardware [S2]. It tracks headsets, handles input controllers, and renders graphical output across diverse hardware ecosystems [S2].
 
-These optical systems examine whether [virtual reality glasses trick human senses](/video/how-do-virtual-reality-glasses-work-to-trick-your-brain) into accepting artificial environments as physical locations. Every headset system combines several core physical parts:
+These optical systems examine whether [virtual reality glasses trick human senses](/video/how-do-you-apply-virtual-reality-in-healthcare/) into accepting artificial environments as physical locations. Every headset system combines several core physical parts:
 
 - Stereoscopic optical lenses that bend display images to fill human peripheral vision (side vision).
 - Motion-tracking sensors that measure physical head rotation and spatial movement.

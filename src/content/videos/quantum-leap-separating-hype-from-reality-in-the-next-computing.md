@@ -72,7 +72,7 @@ This complex physical design is necessary to maintain the delicate quantum state
 
 Quantum computers have existed in various forms for several years. Some technology companies already operate quantum computers. These machines serve as valuable resources for developing new software and programming languages.
 
-A major advancement in quantum computing occurred in October 2019. Google announced at that point that its custom Sycamore processor had reached [quantum supremacy](/video/what-is-the-concept-of-quantum-supremacy/).
+A major advancement in quantum computing occurred in October 2019. Google announced at that point that its custom Sycamore processor had reached [quantum supremacy](/video/is-quantum-supremacy-achieved-in-modern-computing/).
 
 Quantum supremacy refers to executing a particular calculation with far greater speed and efficiency than the strongest conventional supercomputer can manage. Google's test confirmed that quantum devices can truly outperform standard computers when handling particular operations. They can execute operations that classical computers cannot.
 

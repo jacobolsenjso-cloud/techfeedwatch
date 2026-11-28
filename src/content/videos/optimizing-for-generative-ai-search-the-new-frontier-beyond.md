@@ -72,7 +72,7 @@ Finally, **information architecture** is important. The way a website's content 
 
 Businesses can use AI assistants to streamline and enhance their content optimization efforts for AI search. These tools, often equipped with specialized plugins, can act as a dedicated optimization team.
 
-The process typically begins with **integrating the AI assistant with [Google Search Console](/video/unlocking-organic-growth-your-essential-guide-to-google-s-seo-power/)**. This connection provides the AI with programmatic access to valuable site performance data, including what people search for to find the site, and which queries are not leading to discovery.
+The process typically begins with **integrating the AI assistant with [Google Search Console](/video/your-google-drive-just-went-pro-gemini-unlocks-ai-superpowers-for/)**. This connection provides the AI with programmatic access to valuable site performance data, including what people search for to find the site, and which queries are not leading to discovery.
 
 Setting this up usually involves:
 

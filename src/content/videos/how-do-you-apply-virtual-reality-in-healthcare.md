@@ -120,7 +120,7 @@ Healthcare institutions face substantial operational hurdles when introducing im
 According to a scoping review published in PubMed Central, clinical uptake of virtual reality remains in its early stages due to these organizational barriers.
 
 ## Knoxlabs webinar on implementing virtual reality in surgical nursing education
-In a specialized training webinar, technology supplier [Knoxlabs](https://www.knoxlabs.com/blogs/articles/live-webinar-learn-about-4-different-xr-nurse-training-platforms-in-1-hour) showed how hospital programs deploy [virtual reality technology in education](/video/how-to-use-virtual-reality-technology-in-education). These programs accelerate skills acquisition for operating room nurses.
+In a specialized training webinar, technology supplier [Knoxlabs](https://www.knoxlabs.com/blogs/articles/live-webinar-learn-about-4-different-xr-nurse-training-platforms-in-1-hour) showed how hospital programs deploy virtual reality technology in education. These programs accelerate skills acquisition for operating room nurses.
 
 Knoxlabs organized the event alongside hardware partner [Meta](https://www.meta.com/) to address workforce shortages across surgical services. Taron, founder at Knoxlabs, explained that the company has operated in the immersive technology space for 10 to 11 years.
 

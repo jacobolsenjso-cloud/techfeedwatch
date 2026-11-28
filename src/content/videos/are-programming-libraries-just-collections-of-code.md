@@ -56,7 +56,7 @@ Static linking makes software easy to distribute because all instructions stay i
 
 Dynamic linking saves storage because multiple separate programs can share the exact same library file in system memory. Microsoft Learn notes that dynamic-link library files let teams patch security bugs in a single shared file. They can do this without rebuilding every connected application. 
 
-A developer imports a library into their code using an import command. The program's instructions point toward the library whenever a complex task arises. A developer building network tools can study [architectural differences](/video/architectural-differences-between-programming-languages) to see how underlying platforms handle these operational calls.
+A developer imports a library into their code using an import command. The program's instructions point toward the library whenever a complex task arises. A developer building network tools can study [architectural differences](/video/difference-between-an-ai-assistant-and-a-chatbot/) to see how underlying platforms handle these operational calls.
 
 ## What is the difference between standard and third-party libraries?
 

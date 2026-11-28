@@ -70,7 +70,7 @@ Canonical tags are another vital technical element, designed to prevent content 
 
 ## Monitoring and Management Tools
 
-Effective on-page SEO relies on continuous monitoring and management, supported by powerful tools. [Google Search Console](/video/unlocking-organic-growth-your-essential-guide-to-google-s-seo-power/) is a free service that helps website owners monitor, maintain, and troubleshoot their site's presence in Google search results.
+Effective on-page SEO relies on continuous monitoring and management, supported by powerful tools. [Google Search Console](/video/your-google-drive-just-went-pro-gemini-unlocks-ai-superpowers-for/) is a free service that helps website owners monitor, maintain, and troubleshoot their site's presence in Google search results.
 
 It allows users to:
 

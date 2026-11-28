@@ -86,7 +86,7 @@ Relying exclusively on paid ad pipelines also exposes businesses to systemic pla
 
 If infrastructure costs spike or the AI bubble bursts, discovery tool pricing will explode. Advertising networks will raise bids to protect margins. Organizations that abandoned organic channels will have no defensive cushion when ad rates surge.
 
-Businesses must evaluate [how AI changes SEO](/video/the-ai-content-deluge-how-automation-reshapes-seo-and-digital) for automated content ranking across enterprise workflows. One, AI lead generation is easier now than it's ever been, but that accessibility creates severe distribution noise.
+Businesses must evaluate how AI changes SEO for automated content ranking across enterprise workflows. One, AI lead generation is easier now than it's ever been, but that accessibility creates severe distribution noise.
 
 Search systems respond to automated spam by raising qualification filters. Teams that delay structuring high-value content will find organic indexing far more punitive 18, 24 months from now.
 

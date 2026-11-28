@@ -62,7 +62,7 @@ Commercial placements do not belong automatically to the highest monetary bidder
 
 The formula combines the monetary bid with expected click-through rate (the estimated likelihood that people will click the ad). It also includes ad relevance and landing page experience (the quality of the destination webpage).
 
-Platforms charge advertisers strictly through [pay-per-click bidding](/video/difference-between-search-engine-optimization-and-pay-per-click) when a visitor clicks a sponsored link. Marketers must build pages that convert visitors quickly to justify these ongoing auction expenses.
+Platforms charge advertisers strictly through [pay-per-click bidding](/video/how-do-you-effectively-use-search-engine-optimization/) when a visitor clicks a sponsored link. Marketers must build pages that convert visitors quickly to justify these ongoing auction expenses.
 
 Search engines enforce specific operational and regulatory boundaries across these auctions:
 - The Federal Trade Commission requires platforms to distinguish ads with clear labels like "Sponsored"

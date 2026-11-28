@@ -40,7 +40,7 @@ Guidance from the National Institute of Standards and Technology (NIST) notes th
 
 Looking at their practical integration, MIT quantum researcher William Oliver explained their future role in an analysis published by the MIT Sloan School of Management in December 2025. Oliver stated that quantum processors will serve as specialized accelerators. They will assist normal supercomputers with specific math calculations rather than replacing standard computer chips. Engineers build these machines to complement classical processors inside high-performance computing centers.
 
-The architectural differences between classical systems and [practical quantum systems](/video/is-quantum-computing-possible-in-practical-systems) include several core factors:
+The architectural differences between classical systems and [practical quantum systems](/video/does-quantum-computing-have-anything-to-do-with-ai/) include several core factors:
 
 - Data storage: Classical systems store information as individual bits. In contrast, quantum machines store data across interacting qubits.
 - Computational mechanics: Classical processors execute sequential binary logic. In contrast, quantum algorithms alter probability waves.

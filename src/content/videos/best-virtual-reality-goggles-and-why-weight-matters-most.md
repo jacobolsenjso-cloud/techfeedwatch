@@ -83,7 +83,7 @@ Controller freedom defines the user experience, yet flexibility remains intact. 
 
 For complex gaming sessions, the goggles smoothly pair with standard Quest Touch Plus controllers, retaining access to established software libraries. The display engine operates at a baseline 90 fps, scaling smoothly to 96 fps for media partnerships and cinematic documentaries, with developer support reaching up to 120 fps for low-latency interactive applications.
 
-Beyond entertainment, spatial productivity highlights how the [best mixed reality headsets](/video/how-the-best-mixed-reality-headset-changes-spatial-work) can transform spatial work. The headset links directly to external machines via DisplayPort over USB-C, or over wireless protocols. In collaboration with Microsoft, the system projects floating connect buttons over Windows hardware, allowing users to pull multiple independent virtual desktops out of a laptop and float them throughout physical space.
+Beyond entertainment, spatial productivity highlights how the [best mixed reality headsets](/video/what-happens-when-you-step-into-mixed-reality/) can transform spatial work. The headset links directly to external machines via DisplayPort over USB-C, or over wireless protocols. In collaboration with Microsoft, the system projects floating connect buttons over Windows hardware, allowing users to pull multiple independent virtual desktops out of a laptop and float them throughout physical space.
 
 When typing without a physical peripheral, you can tap an icon on the floating keyboard to recognize a plane; putting both hands on the table makes a grid of dots appear, and after a few seconds, a virtual keyboard appears mapped to the firm desk surface.
 

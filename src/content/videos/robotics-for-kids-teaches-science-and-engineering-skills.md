@@ -100,7 +100,7 @@ The October 2025 survey from Taylor & Francis documented widespread administrati
 
 Curricular design presents another hurdle for schools. According to Purdue University's Journal of Pre-College Engineering Education Research in a systematic review of 147 studies, robotics positively impacts learner motivation and skill transfer across K–12 classrooms, but the lack of standardized teacher training and curriculum scaffolding limits consistent educational outcomes. Teachers often receive hardware kits without clear lesson plans.
 
-School systems must allocate funds for teacher workshops alongside hardware purchases. According to Purdue University's Journal of Pre-College Engineering Education Research, the lack of standardized teacher training limits consistent educational outcomes. Effective [robotics education in schools](/video/robotics-education-expands-in-national-school-curriculum) depends entirely on supported, well-trained classroom instructors.
+School systems must allocate funds for teacher workshops alongside hardware purchases. According to Purdue University's Journal of Pre-College Engineering Education Research, the lack of standardized teacher training limits consistent educational outcomes. Effective robotics education in schools depends entirely on supported, well-trained classroom instructors.
 
 ## Make Life Smart explores five interactive learning robots for kids
 Make Life Smart reviews five dedicated consumer robots designed to support literacy, basic coding, conversational social development, and general home tutoring for children.

@@ -25,7 +25,7 @@ faqs:
     answer: "CapCut deploys Dreamina Seedance 2.0 alongside Seedance 2.0 Mini for motion generation. Users can alternate between them depending on generation speed, credit cost, and visual fidelity requirements."
 ---
 
-To use [text to video](/video/imovie-text-guide-can-you-add-text-to-video-in-imovie/) in CapCut, launch the AI Video Studio tool and type your descriptive concept prompt into the project creation window. Next, select either the Standard or Director option to generate a structured storyboard, lock your character references, and render individual video shots.
+To use text to video in CapCut, launch the AI Video Studio tool and type your descriptive concept prompt into the project creation window. Next, select either the Standard or Director option to generate a structured storyboard, lock your character references, and render individual video shots.
 
 Moving past standard timeline templates into this dedicated workspace structures text-to-video production as a modular directing pipeline rather than relying on a one-click automated export that sacrifices consistency.
 
@@ -65,7 +65,7 @@ Managing resource consumption is part of the process. Users can opt for Seedance
 
 Iterating on imperfect outputs does not require starting over. Whenever an output strays from your vision, hitting Tab on that canvas lets you state precise corrections, such as having the character advance toward the structures.
 
-The system modifies the shot while honoring the locked references. As Ninja Tech notes, the creator's identity is unimportant compared to understanding the technique used to produce it. Structuring iterative prompts across scenes mirrors the best practices for using [prompt chaining to create AI videos](/video/prompt-chaining-shows-the-best-way-to-create-ai-videos).
+The system modifies the shot while honoring the locked references. As Ninja Tech notes, the creator's identity is unimportant compared to understanding the technique used to produce it. Structuring iterative prompts across scenes mirrors the best practices for using prompt chaining to create AI videos.
 
 ## How Do You Edit and Refine Generative Shots?
 

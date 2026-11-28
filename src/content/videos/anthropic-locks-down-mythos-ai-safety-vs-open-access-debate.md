@@ -43,7 +43,7 @@ Testing revealed that Claude Mythos operates with unprecedented autonomous softw
 
 Beyond simply identifying coding errors, Mythos can turn theoretical flaws into active exploits. According to PwC's cybersecurity analysis on April 17, 2026, Anthropic reported that Claude Mythos Preview is approximately 100 times more successful at generating working exploits for discovered software flaws than Claude Opus 4.6.
 
-These breakthroughs highlight how [AI-powered cyberattacks](/video/ai-hacking-autonomous-agents-threaten-corporate-networks) are transforming digital security across public and private sectors.
+These breakthroughs highlight how AI-powered cyberattacks are transforming digital security across public and private sectors.
 
 Organizations monitoring frontier models point to several core operational concerns:
 - Autonomous detection of memory corruption flaws across decades-old legacy codebases

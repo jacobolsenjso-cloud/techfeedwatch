@@ -80,7 +80,7 @@ Systems analyzing chemical bonds or crystalline structures do not need complex c
 
 Healthcare and materials research represent the initial proving grounds. According to the Cleveland Clinic Lerner Research Institute in July 2024, quantum computing will not outright replace classical AI architectures, but rather operate in hybrid classical-quantum configurations where quantum processors are deployed specifically for intractable sub-problems in molecular biology and drug discovery.
 
-A classical system manages patient databases and training pipelines, while an integrated quantum co-processor calculates molecular binding energies. Those exploring deployment viability can examine [is practical quantum computing achievable](/video/is-quantum-computing-possible-in-practical-systems) in current operational environments.
+A classical system manages patient databases and training pipelines, while an integrated quantum co-processor calculates molecular binding energies. Those exploring deployment viability can examine [is practical quantum computing achievable](/video/does-quantum-computing-have-anything-to-do-with-ai/) in current operational environments.
 
 ## Classical AI actively accelerates quantum hardware design
 
