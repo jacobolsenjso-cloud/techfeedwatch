@@ -12,7 +12,9 @@
 //   - en sætning med et tal har mistet sin kilde (så faktatjekket stadig kan binde tallet til kilden)
 //   - længden eller sætningslængden ændrer sig for meget
 // Afvises en sektion, bruges den gamle. Kører FØR slutkontrollen, så den endelige tekst faktatjekkes.
-import { talMaengde } from './faktatjek.mjs';
+import { talMaengde, klassetrin, KLASSETRIN_MAKS } from './faktatjek.mjs';
+import { tungeOrd, HVERDAGSORD, eksempler } from './readability.mjs';
+import { klistretSoegeord } from './skriveregler.mjs';
 import { lasJsonListe } from './sammenhaeng.mjs';
 
 const SOURCES = /\n## Sources\s*\n/;
@@ -52,6 +54,9 @@ const flereAbsolutte = (g, n) => (String(n).match(ABSOLUT) || []).length > (Stri
 
 // Afvisningsgrunden på engelsk til andet forsøg (modellens prompt er engelsk). Den danske grund står med i [ ].
 const GRUNDE_EN = [
+  [/^sværere at læse/, 'the rewrite is harder to read than the original - use shorter everyday words and simpler sentences, keep the technical terms'],
+  [/^(for langt felt|for kort felt)/, 'this summary or meta description must keep its length limits (see the numbers)'],
+  [/^klistret søgeord/, 'the search words are pasted in where they are not grammatical - rephrase them'],
   [/^længere sætninger/, 'the average sentence got too long - keep the average at 17 words or less by splitting long sentences (9th-10th grade readers)'],
   [/^et tal har mistet sin kilde/, 'a sentence with a number no longer names its source, and neither does the sentence right before it in the same paragraph - name the source in that sentence or the one before'],
   [/^tal ændret/, 'numbers changed - keep every number exactly as in the original (see missing/new)'],
@@ -64,6 +69,26 @@ const GRUNDE_EN = [
   [/^(links|tabel) ændret/, 'links or tables changed - keep them character for character'],
 ];
 const engelsk = (g) => `${(GRUNDE_EN.find(([re]) => re.test(g)) || [null, 'rejected by the check'])[1]} [${g}]`;
+
+// 29/11-2026 (hul 1): redaktøren kører EFTER forenklingen og kendte ikke de lette regler, så en let sektion kunne blive svær
+// igen. En sektion må ikke blive mere end et halvt klassetrin sværere, når den ligger over målet. Korte tekster måles ikke
+// (under 40 ord hopper tallet for meget).
+export function svaerere(g, n) {
+  if (ordTal(n) < 40 || ordTal(g) < 40) return '';
+  const a = klassetrin(g).klassetrin, b = klassetrin(n).klassetrin;
+  return b > KLASSETRIN_MAKS && b > a + 0.5 ? `sværere at læse (klassetrin ${b} mod ${a})` : '';
+}
+
+// Resumé og beskrivelse til Google (hul 2): samme lås som et FAQ-svar, plus feltets egen længde og ingen klistret søgning.
+export function holderFelt(felt, gammel, ny, navne = [], spoergsmaal = '', artikel = '') {
+  const n = String(ny || '').trim();
+  const grund = holderFaq(gammel, n, navne, spoergsmaal, artikel, 1.3);
+  if (grund) return grund;
+  if (felt.maks && n.length > felt.maks) return `for langt felt (${n.length} tegn, højst ${felt.maks})`;
+  if (felt.min && n.length < felt.min) return `for kort felt (${n.length} tegn, mindst ${felt.min})`;
+  if (spoergsmaal && klistretSoegeord(n, spoergsmaal).length) return 'klistret søgeord';
+  return '';
+}
 
 // kendt (9/11): hele artiklen - et navn, der står andre steder i artiklen (fx "SEO" i titlen), er ikke opdigtet.
 export function holderSektion(gammel, ny, navne = [], tidligere = '', kendt = '') {
@@ -92,13 +117,14 @@ export function holderSektion(gammel, ny, navne = [], tidligere = '', kendt = ''
   if (flereAbsolutte(g, n)) return `flere forstærkende ord (nye: ${nyeAbsolutte(g, n).join(', ')})`;
   const iPerson = (t) => (t.match(/\b(I|I'm|I've|my|me)\b/g) || []).length;
   if (iPerson(n) !== iPerson(g)) return 'første person ændret';
-  return '';
+  return svaerere(g, n);
 }
 
 // FAQ-svar (6/11-2026, Jacob: "det skal selvfølgelig rettes"): målt i Claude-artiklen startede 3 af 4 svar
 // med "According to Anthropic". Samme lås som brødteksten, plus: ingen links eller markdown, svaret må ikke
 // blive en liste, og "according to" højst én gang.
-export function holderFaq(gammel, ny, navne = [], spoergsmaal = '', artikel = '') {
+// laengst: et lettere resumé bruger flere små ord - det må blive 30 % længere, et FAQ-svar 10 % (feltets egne grænser gælder stadig).
+export function holderFaq(gammel, ny, navne = [], spoergsmaal = '', artikel = '', laengst = 1.1) {
   const g = String(gammel), n = String(ny || '').trim();
   if (!n) return 'tomt svar';
   if (/\n|\[|\]\(|^#|^\s*[-*]\s|\|/.test(n)) return 'markdown eller linjeskift i svaret';
@@ -109,7 +135,7 @@ export function holderFaq(gammel, ny, navne = [], spoergsmaal = '', artikel = ''
   if (nyeNavne.length) return `nye navne: ${nyeNavne.slice(0, 5).join(', ')}`;
   if (talSaetningerUdenKilde(n, navne) > talSaetningerUdenKilde(g, navne)) return `et tal har mistet sin kilde: "${nyUdenKilde(g, n, navne).slice(0, 160)}"`;
   const lg = ordTal(g), ln = ordTal(n);
-  if (ln > lg * 1.1 + 4 || ln < lg * 0.7) return `længde ${ln} mod ${lg} ord`;
+  if (ln > lg * laengst + 4 || ln < lg * 0.7) return `længde ${ln} mod ${lg} ord`;
   if (antalAccording(n) > Math.min(1, antalAccording(g))) return `"according to" ${antalAccording(n)} gange`;
   const faste = (t) => (String(t).match(/\baccording to\b|\b(reports|notes|states|explains|highlights|emphasizes|points out) that\b/gi) || []).length;
   if (faste(n) > faste(g)) return `flere faste kildevendinger (${faste(n)} mod ${faste(g)}: "according to", "X notes/states/reports that")`;
@@ -118,6 +144,7 @@ export function holderFaq(gammel, ny, navne = [], spoergsmaal = '', artikel = ''
 }
 
 function prompt(dele, spoergsmaal, faqs = []) {
+  const tunge = tungeOrd(dele.map((d) => `${d.overskrift ? `## ${d.overskrift}\n` : ''}${d.tekst}`).join('\n\n'), spoergsmaal);
   return `You are the senior editor of a plain-English tech site. The article answers "${spoergsmaal}". Below are its sections (body text only). Rewrite each so it reads like a knowledgeable person explaining things to a friend - natural, flowing, human - while keeping every fact exactly.
 
 WHAT TO FIX
@@ -127,6 +154,7 @@ WHAT TO FIX
 - AI-sounding phrasing: labels like "Why this matters for your setup:", "Here's the thing", "In today's world", "It's worth noting", "plays a crucial role", "key takeaway", "game-changer", "seamless", "robust", "landscape", "unlock", "harness", "elevate", "navigate", "delve"; empty wrap-up sentences; stiff connectors ("Additionally,", "Furthermore,", "Moreover,", "Conversely,") at the start of many sentences.
 - Choppy runs of very short sentences that belong together: join a few with "and", "but", "so", "because" - but keep sentences short: aim for 14-16 words on average, never above 17, for readers at a 9th-10th grade level. Join only where it truly helps the flow.
 - A term explained in brackets "(...)" should be explained only the first time.
+- Hard words and heavy sentences. A 9th grader must read every sentence without effort. Use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}. Where a plain word says it all, use ONLY the plain word ("heat", not "thermal energy (heat)"). Never make a sentence harder than it was. Style examples (never copy their content): ${eksempler()}${tunge.length ? ` Long words repeated in this article - use a shorter word or rephrase where the meaning stays exactly the same, and keep any that is a technical term, part of a name or inside a quotation: ${tunge.join(', ')}.` : ''}
 
 STRICT RULES
 - Keep every fact, number, date, name and claim (only a fact repeated from an earlier section may be dropped). Add nothing - no new facts, names, examples or opinions.
@@ -136,11 +164,11 @@ STRICT RULES
 - Paragraphs written in the first person ("I", "my") are the site owner's own words: keep them exactly as they are.
 - Keep the length about the same or a little shorter.
 
-${faqs.length ? `FAQ ANSWERS (items ${dele.length + 1}-${dele.length + faqs.length}): rewrite each answer so it starts by answering the question directly in plain words, then gives the support. Name the source once, naturally ("X says ...", "X's guide lists ..."), never open with "According to". Same facts and numbers, 1-3 sentences, plain text only - no links, no lists, no line breaks.
+${faqs.length ? `FAQ ANSWERS (items ${dele.length + 1}-${dele.length + faqs.length}): rewrite each answer so it starts by answering the question directly in plain words, then gives the support. Name the source once, naturally ("X says ...", "X's guide lists ..."), never open with "According to". Same facts and numbers, 1-3 sentences, plain text only - no links, no lists, no line breaks. Same easy words as the sections. An item marked SUMMARY or META DESCRIPTION is not a FAQ answer: keep what it says and about the same length (META DESCRIPTION: 70-155 characters, one line), only make it easier to read.
 
 ` : ''}Return ONLY a JSON array: [{"n":1,"tekst":"<the rewritten section body in markdown, or the rewritten FAQ answer>"}]
 
-${dele.map((d, i) => `### SECTION ${i + 1}${d.overskrift ? ` - "${d.overskrift}"` : ' (introduction)'}\n${d.tekst}`).join('\n\n')}${faqs.map((q, i) => `\n\n### ${dele.length + i + 1}. FAQ - question: "${q.question}"\n${q.answer}`).join('')}`;
+${dele.map((d, i) => `### SECTION ${i + 1}${d.overskrift ? ` - "${d.overskrift}"` : ' (introduction)'}\n${d.tekst}`).join('\n\n')}${faqs.map((q, i) => `\n\n### ${dele.length + i + 1}. ${q.felt ? q.felt : `FAQ - question: "${q.question}"`}\n${q.answer}`).join('')}`;
 }
 
 // Deler brødteksten (uden kildeliste) i sektioner ved ## overskrifter.
@@ -156,11 +184,13 @@ function sektioner(md) {
 
 // Returnerer { md, rap }. Fejl i kaldet = artiklen uændret.
 // faqs: [{question, answer}] - svarene rettes på stedet (6/11).
-export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', navne = [], faqs = [], log = console.log } = {}) {
+// felter (29/11): [{ felt: 'SUMMARY'|'META DESCRIPTION', answer, maks, min }] - rettes på stedet i SAMME kald, så det ikke koster et ekstra.
+export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', navne = [], faqs = [], felter = [], log = console.log } = {}) {
   const s = sektioner(md);
   const kand = s.dele.map((d, i) => ({ ...d, i })).filter((d) => ordTal(d.tekst) >= 25);
-  const fq = (faqs || []).filter((q) => q && q.answer && ordTal(q.answer) >= 5);
-  const rap = { sektioner: kand.length, omskrevet: 0, afvist: 0, faq: fq.length, faqOmskrevet: 0, faqAfvist: 0, accordingFoer: (md.match(/\baccording to\b/gi) || []).length, accordingEfter: 0, faqAccordingFoer: fq.reduce((a, q) => a + antalAccording(q.answer), 0), faqAccordingEfter: 0 };
+  const rigtigeFaq = (faqs || []).filter((q) => q && q.answer && ordTal(q.answer) >= 5);
+  const fq = [...rigtigeFaq, ...(felter || []).filter((q) => q && q.answer && ordTal(q.answer) >= 5)];
+  const rap = { sektioner: kand.length, omskrevet: 0, afvist: 0, faq: rigtigeFaq.length, felter: fq.length - rigtigeFaq.length, felterOmskrevet: 0, faqOmskrevet: 0, faqAfvist: 0, accordingFoer: (md.match(/\baccording to\b/gi) || []).length, accordingEfter: 0, faqAccordingFoer: rigtigeFaq.reduce((a, q) => a + antalAccording(q.answer), 0), faqAccordingEfter: 0 };
   if (!kand.length && !fq.length) return { md, rap };
   let svar = [];
   try {
@@ -173,7 +203,7 @@ export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', 
   // Målt 9/11: SEO-artiklen 0 af 6 sektioner + 0 af 3 FAQ (alle afvist), og 4 testartikler 13/23 + 7/12.
   const svarFor = (liste, n) => String((Array.isArray(liste) ? liste : []).find((y) => y && y.n === n)?.tekst || '').trim();
   const tjekSek = (d, ny) => holderSektion(d.tekst, ny, navne, s.dele.slice(0, d.i).map((x) => x.tekst).join('\n\n'), md);
-  const tjekFaq = (q, ny) => holderFaq(q.answer, ny, navne, q.question, md);
+  const tjekFaq = (q, ny) => (q.felt ? holderFelt(q, q.answer, ny, navne, spoergsmaal, md) : holderFaq(q.answer, ny, navne, q.question, md));
   const nyeSek = new Map(), nyeFaq = new Map(), afviste = [];
   kand.forEach((d, k) => {
     const ny = svarFor(svar, k + 1);
@@ -185,7 +215,7 @@ export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', 
     const ny = svarFor(svar, kand.length + j + 1).replace(/^["“]|["”]$/g, '');
     if (!ny || ny === q.answer) return;
     const grund = tjekFaq(q, ny);
-    if (grund) { afviste.push({ q, ny, grund }); log(`   ✗ FAQ-svar afvist (${grund}): ${q.question.slice(0, 60)}`); } else nyeFaq.set(q, ny);
+    if (grund) { afviste.push({ q, ny, grund }); log(`   ✗ FAQ-svar afvist (${grund}): ${(q.felt || q.question).slice(0, 60)}`); } else nyeFaq.set(q, ny);
   });
   rap.andetForsoeg = afviste.length; rap.reddet = 0;
   if (afviste.length) {
@@ -203,7 +233,7 @@ export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', 
       fk.forEach((a, k) => {
         const ny = svarFor(svar2, sk.length + k + 1).replace(/^["“]|["”]$/g, '');
         const grund = !ny || ny === a.q.answer ? 'intet nyt svar' : tjekFaq(a.q, ny);
-        if (grund) { log(`   ✗ andet forsøg afvist (${grund}): ${a.q.question.slice(0, 60)}`); return; }
+        if (grund) { log(`   ✗ andet forsøg afvist (${grund}): ${(a.q.felt || a.q.question).slice(0, 60)}`); return; }
         nyeFaq.set(a.q, ny); rap.reddet++;
       });
     } catch (e) { log(`   ⚠️ naturligt sprog, andet forsøg: intet svar (${String(e.message).split('\n')[0].slice(0, 120)})`); }
@@ -219,8 +249,9 @@ export async function flydende(genAI, hentModel, model, md, { spoergsmaal = '', 
   }
   rap.omskrevet = nyeSek.size; rap.afvist = afviste.filter((a) => a.d && !nyeSek.has(a.d)).length;
   for (const [q, ny] of nyeFaq) q.answer = ny.replace(/"/g, "'"); // som robottens egen FAQ-rensning: ingen dobbelte anførselstegn
-  rap.faqOmskrevet = nyeFaq.size; rap.faqAfvist = afviste.filter((a) => a.q && !nyeFaq.has(a.q)).length;
-  rap.faqAccordingEfter = fq.reduce((a, q) => a + antalAccording(q.answer), 0);
+  rap.felterOmskrevet = [...nyeFaq.keys()].filter((q) => q.felt).length;
+  rap.faqOmskrevet = nyeFaq.size - rap.felterOmskrevet; rap.faqAfvist = afviste.filter((a) => a.q && !a.q.felt && !nyeFaq.has(a.q)).length;
+  rap.faqAccordingEfter = rigtigeFaq.reduce((a, q) => a + antalAccording(q.answer), 0);
   const ud = krop + s.kilder;
   rap.accordingEfter = (ud.match(/\baccording to\b/gi) || []).length;
   return { md: ud, rap };

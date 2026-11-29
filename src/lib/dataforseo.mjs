@@ -265,5 +265,24 @@ export async function hentSpoergsmaal(froer, praefikser, godt = () => true, { nu
   return { spoergsmaal: ud, log };
 }
 
+// Hul 4 (29/11-2026): beslægtede spørgsmål med søgetal fra det, der ALLEREDE er hentet (forslag + søgetal). Intet net, 0 kr.
+// Kun rigtige spørgsmål (robottens præfikser), som handler om emnet som samlet frase, har mindst MIN_SOEGNINGER og består
+// robottens filtre. Gamle svar op til 90 dage bruges: et søgetal er her kun en rækkefølge. Bedst match med læserens
+// spørgsmål først, derefter mest søgt.
+export function gemteSpoergsmaal(emne, spoergsmaal, praefikser, godt = () => true, { nu = Date.now(), fil = forslagFil(), husk_ = huskFil(), maks = 6 } = {}) {
+  const frase = normaliser(emne || '');
+  if (!frase) return [];
+  const laes = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
+  const frisk = (d) => Date.parse(d) >= nu - 90 * 864e5;
+  const kand = new Map();
+  for (const x of Object.values(laes(fil))) if (frisk(x?.d)) for (const { q, t } of x.s || []) kand.set(q, t);
+  for (const [q, x] of Object.entries(laes(husk_))) if (frisk(x?.d) && x.t && !kand.has(q)) kand.set(q, x.t);
+  const eget = normaliser(spoergsmaal || '');
+  const ord = new Set(eget.split(' ').filter((w) => w.length > 3));
+  const faelles = (q) => new Set(q.split(' ').filter((w) => ord.has(w))).size;
+  return [...kand].filter(([q, t]) => q !== eget && t && t.v >= MIN_SOEGNINGER && praefiksFor(q, praefikser) && indeholderFrase(q, frase) && godt(q, frase))
+    .map(([q, t]) => ({ q, v: t.v, f: faelles(q) })).sort((a, b) => b.f - a.f || b.v - a.v || (a.q < b.q ? -1 : 1)).slice(0, maks).map(({ q, v }) => ({ q, v }));
+}
+
 // Én linje til robottens log (offentlig: kun startord-antal, antal og pris).
 export const forslagLinje = (log) => `SOEGEFORSLAG: ${JSON.stringify(log)}`;

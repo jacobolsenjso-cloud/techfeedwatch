@@ -233,6 +233,17 @@ export function klassetrin(md) {
 
 // 25/10: jegStemme = artiklen har ejerens jeg-afsnit (Jacobs hjerne). Før stod der altid "No first
 // person" her, og forenklingen fjernede Jacobs afsnit igen (målt: 2 artikler med hjernen, 0 jeg-afsnit).
+// Hul 3 (29/11-2026): hvor let er den FÆRDIGE artikel? Vises på /godkend og i loggen. Brødteksten afgør niveauet; resumé, FAQ og
+// beskrivelse måles samlet for sig. Over 16 ord pr. sætning er aldrig "let".
+export function laesNiveau({ brodtekst: md = '', resume = '', meta = '', faqs = [] } = {}) {
+  const niveau = (k) => (k.klassetrin <= KLASSETRIN_MAKS && k.ordPrSaetning <= ORD_MAAL ? 'let' : k.klassetrin <= KLASSETRIN_STOP && k.ordPrSaetning <= ORD_STOP ? 'middel' : 'svær');
+  const krop = String(md).replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace(/\r\n/g, '\n');
+  const b = klassetrin(krop);
+  const korte = [resume, meta, ...faqs.map((q) => q?.answer || '')].filter((t) => String(t).trim()).join('\n');
+  const k = klassetrin(korte);
+  return { tekst: niveau(b), klassetrin: b.klassetrin, ordPrSaetning: b.ordPrSaetning, korte: korte ? niveau(k) : null, korteKlassetrin: k.klassetrin, tunge: tungeOrd(brodtekst(krop)) };
+}
+
 export function forenklPrompt(md, maal = KLASSETRIN_MAAL, jegStemme = false, spoergsmaal = '') {
   const tunge = tungeOrd(md, spoergsmaal);
   return `Rewrite the article below so a curious 15-year-old can read it easily (Flesch-Kincaid grade ${maal} or lower). It is for a general audience, written like a good newspaper explainer.

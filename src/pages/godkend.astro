@@ -164,6 +164,8 @@
     if (billedSrc) { const img = lav('img', 'billede'); img.src = billedSrc; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); kort.append(img); kort.append(lav('p', 'meta', k.billede ? 'Nyt billede – kommer først på sitet, når du godkender.' : 'Artiklens nuværende billede (uændret).')); }
     else kort.append(lav('p', 'meta', 'Intet billede – artiklen får sitets emnekort.'));
     const meta = lav('p', 'meta', `Skrevet ${tidTekst(k.skrevet)} · ${v.ord} ord`);
+    // 29/11-2026: hvor let den FÆRDIGE tekst er at læse (laesNiveau i src/lib/faktatjek.mjs). Ældre kladder har intet tal.
+    if (v.laes) kort.append(lav('p', 'meta', `Læsbarhed: teksten er ${v.laes.tekst}${v.laes.korte ? `, resumé og FAQ er ${v.laes.korte}` : ''}${v.laes.tekst !== 'let' && v.laes.tunge?.length ? ` · tunge ord: ${v.laes.tunge.slice(0, 5).join(', ')}` : ''}`));
     if (k.type !== 'ny') { const a = lav('a', '', 'se den nuværende udgave'); a.href = `/video/${k.slug}/`; a.target = '_blank'; a.rel = 'noopener'; meta.append(' · ', a); }
     kort.append(meta);
 

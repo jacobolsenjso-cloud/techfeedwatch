@@ -13,6 +13,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { krypterJson, dekrypterJson } from './kryptering.mjs';
 import { laesFelter } from './artikelfelter.mjs';
+import { laesNiveau } from './faktatjek.mjs';
 
 const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til test-kladder.mjs
 export const KLADDE_DIR = 'public/_kladder';
@@ -53,6 +54,7 @@ export async function visning(markdown) {
   return {
     title: felt('title'), meta: felt('metaDescription'), summary: felt('summary'), targetQuestion: felt('targetQuestion'),
     date: felt('date'), youtubeId: felt('youtubeId'), faqs, keyFacts: faktaboks, html,
+    laes: laesNiveau({ brodtekst: krop, resume: felt('summary'), meta: felt('metaDescription'), faqs }),
     ord: krop.replace(/[#>*_`|[\]()-]/g, ' ').split(/\s+/).filter(Boolean).length,
   };
 }

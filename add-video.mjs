@@ -25,14 +25,15 @@ import { undersoegSoegning, soegningTekst, daekning } from './src/lib/soegning.m
 import { videoAndel, videoAfsnit, talUdenKilde, brugteKilder, kildelisteMd, noegleFakta, VIDEO_ANDEL_MAAL, VIDEO_ANDEL_MAKS, MAKS_TAL_UDEN_KILDE, MIN_KILDER_BRUGT } from './src/lib/kildetjek.mjs';
 import { redaktoerTjek } from './src/lib/redaktoertjek.mjs';
 // Faktatjek og læsbarhed før udgivelse (25/10): kildebinding, mål/datoer, skeptisk faktatjekker, klassetrin.
-import { klassetrin, forenklPrompt, skalForenkles, KLASSETRIN_MAAL, KLASSETRIN_STOP, ORD_STOP } from './src/lib/faktatjek.mjs';
+import { klassetrin, forenklPrompt, skalForenkles, laesNiveau, KLASSETRIN_MAAL, KLASSETRIN_STOP, ORD_STOP } from './src/lib/faktatjek.mjs';
 import { HVERDAGSORD, eksempler } from './src/lib/readability.mjs';
+import { gemteSpoergsmaal } from './src/lib/dataforseo.mjs';
 import { slutkontrol } from './src/lib/slutkontrol.mjs';
 import { vaerktoejTil, brugsSaetning } from './src/lib/vaerktoej.mjs';
 import { ALLE_EMNER } from './src/lib/emner.mjs';
 // Outline før tekst + FAQ fra rigtige Google-søgninger (12/10)
 import { lavOutline, strukturTekst, outlineBrugt, faqFraSoegninger } from './src/lib/artikelplan.mjs';
-import { hentForslag } from './src/lib/suggest.mjs';
+import { hentForslag, PRAEFIKSER, godtForslag } from './src/lib/suggest.mjs';
 // 19/11-2026 (Jacob): intet går live uden hans Godkend - artiklen gemmes som krypteret kladde (src/lib/kladder.mjs)
 import { gemKladde } from './src/lib/kladder.mjs';
 // Videoen må højst levere så mange konkrete detaljer, at den forbliver et supplement (var 5).
@@ -655,7 +656,11 @@ async function run() {
       if (soeg.emne) {
         try { rigtigeSoegninger = (await hentForslag(soeg.emne)).filter((q) => q !== targetQuestion.toLowerCase()).slice(0, 10); } catch { /* FAQ som før */ }
       }
-      console.log(`❓ FAQ: ${rigtigeSoegninger.length} rigtige Google-søgninger om "${soeg.emne || '?'}"`);
+      // 29/11-2026: spørgsmål med søgetal fra DataForSEO, som allerede er hentet (intet opkald, 0 kr.), kommer først.
+      let medTal = [];
+      try { medTal = gemteSpoergsmaal(soeg.emne, targetQuestion, PRAEFIKSER, godtForslag); } catch { /* FAQ som før */ }
+      rigtigeSoegninger = [...new Set([...medTal.map((x) => x.q), ...rigtigeSoegninger])].slice(0, 10);
+      console.log(`❓ FAQ: ${rigtigeSoegninger.length} rigtige søgninger om "${soeg.emne || '?'}" (${medTal.length} med søgetal)`);
     }
 
     // Jacobs hjerne (trin 5, 21/10): stemme + holdninger ind i skriveprompten, med
@@ -687,7 +692,7 @@ async function run() {
     Return EXACTLY in this format:
     TITLE: A headline of 40-62 characters that includes the primary keyword/topic the way people search for it. REQUIRED FORM: ${TITLE_FORMS[hashString(videoId + 'titelform') % TITLE_FORMS.length]} Never use an ampersand. Never open with any of these words (recent headlines already do): ${senesteAabningsord().join(', ') || '(none)'}. Be concrete and specific; search clarity comes first. NEVER use vague or poetic openers such as "Understanding", "Beyond", "The Quiet", "The Dawn of", "Rethinking", "Inside", "Unpacking", "Decoding", "Navigating", "Demystifying", "Unlocking", "Exploring", or "The New Frontier" - start with the subject or the question word. Whatever the form, write it like a newspaper headline that tells the searcher plainly what they will learn about their question - never an abstract claim about the subject such as "PC Building Assembles Hardware Through Open Standards".
     TAGS: Choose 1-2 tags that best fit the video, ONLY from this exact list: ${ALLOWED_TAGS.join(', ')}. Return them comma-separated, e.g. 'SEO, AI Video'. Do not invent new tags.
-    SUMMARY: A sharp, analytical 3-4 sentence introduction or TL;DR.
+    SUMMARY: A clear 3-4 sentence introduction that a 9th grader understands, in the same plain words as rule 25.
     META: A single-line search meta description, MAX 155 characters, written to earn clicks in Google and naturally including the main keyword. It must be correct, natural English: Google searches are often fragments (e.g. "can i ai videos"), so never paste the search words verbatim unless they already form a correct sentence - rephrase them instead (e.g. "Can you make AI videos?"). Plain text, no quotes.
     FAQ:
     Generate exactly 3-4 frequently asked questions a searcher has about "${targetQuestion}", with concise answers based on the RESEARCH (not on details only the video gives). A number in an answer must come from the RESEARCH FACTS and name its source.${rigtigeSoegninger.length >= 3 ? ` Take the questions from these REAL GOOGLE SEARCHES that people type about this topic: pick the 3-4 that the RESEARCH can answer and that the article's headings do not already answer; fix their grammar but keep their meaning and words: ${rigtigeSoegninger.map((q) => `"${q}"`).join(', ')}.` : ''} Format each strictly as:
@@ -1361,8 +1366,10 @@ ${content}`);
       // en sektion med ændrede tal, links, tabeller eller nye navne. Før links, stemme og slutkontrol.
       {
         // 6/11: FAQ-svarene med i samme kald (rettes på stedet i faqs).
-        const fl = await flydende(genAI, hentModel, GEMINI_MODEL, content, { spoergsmaal: targetQuestion || safeTitle, navne: [...(soeg.navne || []), kildeNavn(channelTitle), channelTitle].filter(Boolean), faqs });
+        const korteFelter = [{ felt: 'SUMMARY', answer: safeSummary }, { felt: 'META DESCRIPTION', answer: safeMeta, maks: 155, min: 70 }];
+        const fl = await flydende(genAI, hentModel, GEMINI_MODEL, content, { felter: korteFelter, spoergsmaal: targetQuestion || safeTitle, navne: [...(soeg.navne || []), kildeNavn(channelTitle), channelTitle].filter(Boolean), faqs });
         content = fl.md;
+        safeSummary = fjernForbudteOrd(korteFelter[0].answer); safeMeta = fjernForbudteOrd(korteFelter[1].answer);
         console.log(`FLYD: ${JSON.stringify(fl.rap)}`);
       }
 
@@ -1446,6 +1453,9 @@ ${content}`);
       faqs.splice(0, faqs.length, ...felter.faqs);
       // Linjen læses af målingerne og den daglige stikprøve. Ændr ikke formatet.
       console.log(`SLUTKONTROL: ${JSON.stringify(rap)}`);
+      // Hul 3 (29/11): læsbarheden på den FÆRDIGE tekst, også resumé, beskrivelse og FAQ. Står også på /godkend.
+      const ln = laesNiveau({ brodtekst: content, resume: safeSummary, meta: safeMeta, faqs });
+      console.log(`LAESBARHED-SLUT: ${JSON.stringify(ln)}`);
     }
 
     // Ved omskrivning beholdes den oprindelige udgivelsesdato; rewrittenAt viser hvornår.
