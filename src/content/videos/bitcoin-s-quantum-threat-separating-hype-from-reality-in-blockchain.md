@@ -61,7 +61,7 @@ In such a scenario, the attacker could effectively:
 - Censor transactions
 - Double-spend their own coins, fundamentally compromising Bitcoin's decentralized security model
 
-[Quantum Computing Today: Limits and Potential](/video/do-we-know-what-quantum-computers-are-used-for/) details how such attacks could affect various cryptographic systems.
+[What is quantum computing used for today and in the future?](/video/do-we-know-what-quantum-computers-are-used-for/) details how such attacks could affect various cryptographic systems.
 
 The timeline for "Q Day," the hypothetical moment when a quantum machine can successfully crack Bitcoin's cryptography, is a subject of ongoing debate. One popular fear is that “Q Day,” where a quantum machine cracks Bitcoin’s cryptography, is closer than we think. Others insist it’s still decades away.
 
