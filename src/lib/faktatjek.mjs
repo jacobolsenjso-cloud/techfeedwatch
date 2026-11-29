@@ -12,7 +12,7 @@
 // Plus læsbarhed: Flesch-Kincaid-klassetrin (alle 456 artikler lå på median 15,2; målet er 9-10).
 import { saetninger, harKildenavn } from './kildetjek.mjs';
 import { domaeneLed } from './soegning.mjs';
-import { stavelser, tungeOrd, HVERDAGSORD } from './readability.mjs';
+import { stavelser, tungeOrd, HVERDAGSORD, eksempler } from './readability.mjs';
 
 // ---------- Tal: cifre og skrevne tal, normaliseret til samme form ----------
 const ORDTAL = {
@@ -197,23 +197,23 @@ export function anvendRettelser(md, fund) {
 }
 
 // ---------- Læsbarhed: Flesch-Kincaid-klassetrin på brødteksten ----------
-// 29/11-2026 (Jacobs ja til regel B): 12 i stedet for 9 og 10,5. Med den rettede stavelsestæller lå 5 af 100 nye artikler
-// på 10,5 eller derunder, og 0 af 18 aflæste kørsler kom derned - så næsten hver artikel betalte for to forenklinger.
-export const KLASSETRIN_MAAL = 12;    // det prompten beder om (eller lavere)
-export const KLASSETRIN_MAKS = 12;    // over dette: én forenkling
+// 29/11-2026 (Jacob: en 9.-klasse skal forstå teksten forholdsvis let): målet 9 bliver stående. Det var opskriften, der ikke
+// virkede (5 af 100 nye artikler på 10,5 eller derunder), ikke målet, der var umuligt - se FOER_EFTER i readability.mjs.
+export const KLASSETRIN_MAAL = 9;     // det prompten beder om (eller lavere)
+export const KLASSETRIN_MAKS = 10.5;  // over dette: én forenkling
 // Prøverne 25/10 (pc-bygning, kryptovolatilitet, Google TPU): sætningerne kom ned på 12,8-13,7 ord,
 // men klassetrinnet stod på 12,0 / 14,4 / 14,2 efter forenkling. Flesch-Kincaid tæller stavelser,
 // og emnets egne ord ("cryptocurrency", "volatility", "inference") kan ikke skiftes ud - folk søger
 // på dem. Klassetrinnet er derfor kun nødbremse; selve kravet er korte sætninger + forklarede fagord
 // (læsertjekkets JARGON-fund, src/lib/laesertjek.mjs).
-export const KLASSETRIN_STOP = 16;
+export const KLASSETRIN_STOP = 12;    // over dette efter første forenkling: én til; stadig over: advarsel i loggen (før 16)
 export const ORD_MAAL = 16;           // gennemsnitlige ord pr. sætning: over dette forenkles
 export const ORD_STOP = 18;           // stadig over dette efter forenkling: ingen artikel
 // Skal teksten forenkles i denne runde (0 = første)? Første gang ved for højt klassetrin eller for lange sætninger. Anden gang
-// KUN hvis artiklen ellers bliver stoppet (ORD_STOP) - fx fordi første forsøg blev kasseret.
+// KUN hvis teksten stadig er langt fra målet (KLASSETRIN_STOP) eller ellers bliver stoppet (ORD_STOP). Aldrig en tredje.
 export function skalForenkles(kt, runde) {
   if (runde === 0) return kt.klassetrin > KLASSETRIN_MAKS || kt.ordPrSaetning > ORD_MAAL;
-  return runde === 1 && kt.ordPrSaetning > ORD_STOP;
+  return runde === 1 && (kt.klassetrin > KLASSETRIN_STOP || kt.ordPrSaetning > ORD_STOP);
 }
 export function klassetrin(md) {
   const tekst = udenLinks(brodtekst(md)).split('\n')
@@ -241,6 +241,8 @@ Rules:
 - Split long sentences. Aim for 12-16 words per sentence on average; no sentence over 25 words.
 - Prefer common words. The first time a technical term appears, explain it in a few plain words (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it.
 - Use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}. Prefer a verb to a noun: "they check it", not "they perform verification".
+- Say the sentence again the way you would explain it to a 15-year-old; do not only swap words. Where the plain word says it all, use ONLY the plain word ("heat", not "thermal energy (heat)"). Brackets are only for terms the reader must learn. Style examples (never copy their content): ${eksempler()}
+- It is still journalism: calm, precise, fair. No slang, no talking down to the reader, and no loss of who says what.
 ${tunge.length ? `- These long words are repeated in the article: ${tunge.join(', ')}. Use a shorter everyday word or rephrase the sentence where the meaning stays exactly the same; keep any that is a technical term, part of a name or inside a quotation.\n` : ''}- Keep EVERY number, date, name, quotation and source attribution exactly as written ("According to X" stays with the same figure).
 - Keep every "## " heading word for word, every markdown link, every list and table, and the order of the sections.
 - Do not add facts, opinions or examples. Do not remove facts.

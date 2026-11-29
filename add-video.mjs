@@ -26,7 +26,7 @@ import { videoAndel, videoAfsnit, talUdenKilde, brugteKilder, kildelisteMd, noeg
 import { redaktoerTjek } from './src/lib/redaktoertjek.mjs';
 // Faktatjek og læsbarhed før udgivelse (25/10): kildebinding, mål/datoer, skeptisk faktatjekker, klassetrin.
 import { klassetrin, forenklPrompt, skalForenkles, KLASSETRIN_MAAL, KLASSETRIN_STOP, ORD_STOP } from './src/lib/faktatjek.mjs';
-import { HVERDAGSORD } from './src/lib/readability.mjs';
+import { HVERDAGSORD, eksempler } from './src/lib/readability.mjs';
 import { slutkontrol } from './src/lib/slutkontrol.mjs';
 import { vaerktoejTil, brugsSaetning } from './src/lib/vaerktoej.mjs';
 import { ALLE_EMNER } from './src/lib/emner.mjs';
@@ -722,7 +722,7 @@ async function run() {
     22. Do not write a sources or references section - it is added automatically.
     23. If the reader's question assumes something (that X is better than Y, that Z is safe, that W is dead), never state that assumption as settled fact. Show where it holds and where it does not, using the RESEARCH FACTS on both sides, and end with a fair, evidence-based verdict. No sweeping judgments ("clear superiority", "always", "the best") without evidence in the same sentence. Fair does NOT mean hedged: state a limitation as its own plain sentence with its source, never as a qualifying clause tacked onto another sentence.
     24. WRITE LIKE A PERSON, NOT A MODEL: say each point once, plainly. Never use these machine patterns: "not just X, but Y" / "isn't just X; it's Y", "it is worth noting" / "it is important to note", "plays a key/pivotal/vital role", opening a sentence with "Ultimately," "At its core," "In essence," or "In short,", clichés like "game-changer", "double-edged sword", "ever-evolving", and hedges like "does not invariably" or "though ... not always". Take a clear position where the evidence supports one.
-    25. PLAIN LANGUAGE (reading level of a 15-year-old, US grade ${KLASSETRIN_MAAL} or lower): sentences of 12-16 words on average, every sentence under 25 words; use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}; prefer a verb to a noun ("they check it", not "they perform verification"); explain every technical term in a few plain words the first time it appears (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it.
+    25. PLAIN LANGUAGE (reading level of a 15-year-old, US grade ${KLASSETRIN_MAAL} or lower - a 9th grader reads it without effort): sentences of 12-16 words on average, every sentence under 25 words; use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}; prefer a verb to a noun ("they check it", not "they perform verification"); explain every technical term in a few plain words the first time it appears (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it. Where a plain word says it all, use ONLY the plain word ("heat", not "thermal energy (heat)"). Style examples (never copy their content): ${eksempler()}
     26. A JOURNALIST CHECKS BEFORE WRITING: every fact says who says it. Attribute a figure to a publisher ONLY if that figure comes from that publisher's page in the RESEARCH (its [S#] tag); never move a figure from one source to another. A claim from the video is the creator's claim ("${kildeNavn(channelTitle) || 'The creator'} says ...") - never state it as fact unless the RESEARCH FACTS confirm it. Never write a date, month, duration, size, weight, price, count or speed that is not in the RESEARCH FACTS or the VIDEO FACT SHEET - this includes written-out numbers ("a minute", "ten seconds", "two hours", "single-nanosecond") and a month or year for an event the sources do not date. Never name a study's authors or journal unless the RESEARCH gives them.
     27. WHY IT MATTERS: include one short passage that tells the reader what this means for them in practice.
     28. LIMITS: where the RESEARCH FACTS state a limit, a risk or a disagreement, say so plainly in its own sentence and name its source. Never invent an uncertainty, and never claim that a source says something is unknown.
@@ -1281,13 +1281,13 @@ ${content}`);
       const kildeTekst = `${videoTekst}\n${soegFaktaTekst}`;
       const cifre = (md) => [...md.matchAll(/(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/,/g, '')).sort().join(' ');
 
-      // A. Læsbarhed: klassetrin højst 12 (Jacob 29/11, før 9-10). Én forenkling, der ikke må ændre tal, overskrifter eller links.
+      // A. Læsbarhed: mål 9. klasse (Jacob 25/10 og 29/11). Højst to forenklinger, der ikke må ændre tal, overskrifter eller links.
       let kt = klassetrin(content);
       const ktFoer = kt.klassetrin;
       let forenklet = false;
       // 25/10: op til TO forenklinger. Målt: kvantecomputer-artiklen stod på 16,4 efter én og blev
       // stoppet - og en stoppet artikel prøves aldrig igen (Jacob: artikler må ikke springes over).
-      // 29/11: anden runde kun, hvis artiklen ellers stoppes (skalForenkles i faktatjek.mjs).
+      // 29/11: anden runde kun, hvis teksten stadig er over KLASSETRIN_STOP, eller artiklen ellers stoppes (skalForenkles i faktatjek.mjs).
       for (let runde = 0; skalForenkles(kt, runde); runde++) {
         const foerF = content;
         try {

@@ -52,6 +52,15 @@ export function stavelser(ord) {
 // aldrig som maskinel udskiftning. Samme ordklasse på begge sider - se læren ved TUNGE_ORD nedenfor.
 export const HVERDAGSORD = 'use, not utilize; test, not evaluate; run, not execute; people, not individuals; show, not demonstrate';
 
+// Før/efter-eksempler (29/11-2026). Målt: tre rigtige afsnit omskrevet i hånden på denne måde gik fra klassetrin 11,8 / 18,4 /
+// 12,6 til 4,3 / 8,0 / 6,8 - emnets egne ord blev stående. 9. klasse kan altså nås; det kræver nye sætninger, ikke kun
+// kortere ord. Eksemplerne er bevidst uden tal og kilder, så modellen ikke kan låne fakta fra dem.
+export const FOER_EFTER = [
+  ['The device lacks mechanical cooling fans, and intense heat indicates heavy computational stress.', 'The phone has no fan. If it gets very hot, it is working hard.'],
+  ['These professionals keep essential systems running safely across private corporations, healthcare institutions, and government agencies.', 'They keep systems safe at firms, hospitals and public offices.'],
+  ['Leading technology companies operate working quantum processors built from physical matter.', 'Big tech firms run quantum computers that work today.'],
+];
+export const eksempler = () => FOER_EFTER.map(([f, e]) => `HARD: "${f}" EASY: "${e}"`).join(' ');
 // Artiklens egne tunge ord (E): mindst 4 stavelser, brugt mindst 2 gange, de hyppigste først. Ord fra overskrifter og
 // læserens spørgsmål tælles ikke med (folk søger på dem), og heller ikke navne eller fx "AI-powered" med stort.
 // Sitets fagord bliver stående, også når de ikke står i en overskrift.
