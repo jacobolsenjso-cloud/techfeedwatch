@@ -25,7 +25,8 @@ import { undersoegSoegning, soegningTekst, daekning } from './src/lib/soegning.m
 import { videoAndel, videoAfsnit, talUdenKilde, brugteKilder, kildelisteMd, noegleFakta, VIDEO_ANDEL_MAAL, VIDEO_ANDEL_MAKS, MAKS_TAL_UDEN_KILDE, MIN_KILDER_BRUGT } from './src/lib/kildetjek.mjs';
 import { redaktoerTjek } from './src/lib/redaktoertjek.mjs';
 // Faktatjek og læsbarhed før udgivelse (25/10): kildebinding, mål/datoer, skeptisk faktatjekker, klassetrin.
-import { klassetrin, forenklPrompt, KLASSETRIN_MAAL, KLASSETRIN_MAKS, KLASSETRIN_STOP, ORD_MAAL, ORD_STOP } from './src/lib/faktatjek.mjs';
+import { klassetrin, forenklPrompt, skalForenkles, KLASSETRIN_MAAL, KLASSETRIN_STOP, ORD_STOP } from './src/lib/faktatjek.mjs';
+import { HVERDAGSORD } from './src/lib/readability.mjs';
 import { slutkontrol } from './src/lib/slutkontrol.mjs';
 import { vaerktoejTil, brugsSaetning } from './src/lib/vaerktoej.mjs';
 import { ALLE_EMNER } from './src/lib/emner.mjs';
@@ -700,7 +701,7 @@ async function run() {
     3. Do NOT start with an H1 or the video title (the page already shows the title). Start directly with 2-3 sentences that answer the reader's question, no label.
     4. Avoid commodity/listicle filler unless backed by real analysis.
     5. BANNED WORDS - never use: delve, tapestry, realm, navigate, landscape, testament, crucial, robust, demystify, unlock, unleash, elevate, seamless, paradigm shift, "in today's digital age", firstly, moreover, furthermore, "in conclusion".
-    6. Write with high burstiness: mix short punchy sentences with longer analytical ones. Active voice only.
+    6. Vary sentence length, but keep every sentence under 25 words. Active voice only.
     7. Aim for approximately ${targetWords} words.
     8. Never use filler like "in this video" or "the video discusses", and never write "the source material", "the transcript" or "the source" - the reader does not know there is one. Write as an independent editorial piece. The exception is the video section (rule 14), where the creator is named.
     8b. The transcript is machine-generated speech-to-text: a name may be misheard. A fact-sheet item marked "(spelling uncertain)" must NOT be used as a name - describe the thing generically instead ("a Nigerian savings app").
@@ -721,7 +722,7 @@ async function run() {
     22. Do not write a sources or references section - it is added automatically.
     23. If the reader's question assumes something (that X is better than Y, that Z is safe, that W is dead), never state that assumption as settled fact. Show where it holds and where it does not, using the RESEARCH FACTS on both sides, and end with a fair, evidence-based verdict. No sweeping judgments ("clear superiority", "always", "the best") without evidence in the same sentence. Fair does NOT mean hedged: state a limitation as its own plain sentence with its source, never as a qualifying clause tacked onto another sentence.
     24. WRITE LIKE A PERSON, NOT A MODEL: say each point once, plainly. Never use these machine patterns: "not just X, but Y" / "isn't just X; it's Y", "it is worth noting" / "it is important to note", "plays a key/pivotal/vital role", opening a sentence with "Ultimately," "At its core," "In essence," or "In short,", clichés like "game-changer", "double-edged sword", "ever-evolving", and hedges like "does not invariably" or "though ... not always". Take a clear position where the evidence supports one.
-    25. PLAIN LANGUAGE (reading level of a 15-year-old, US grade ${KLASSETRIN_MAAL}-10): sentences of 12-16 words on average, none over 25 words; everyday words; explain every technical term in a few plain words the first time it appears (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it.
+    25. PLAIN LANGUAGE (reading level of a 15-year-old, US grade ${KLASSETRIN_MAAL} or lower): sentences of 12-16 words on average, every sentence under 25 words; use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}; prefer a verb to a noun ("they check it", not "they perform verification"); explain every technical term in a few plain words the first time it appears (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it.
     26. A JOURNALIST CHECKS BEFORE WRITING: every fact says who says it. Attribute a figure to a publisher ONLY if that figure comes from that publisher's page in the RESEARCH (its [S#] tag); never move a figure from one source to another. A claim from the video is the creator's claim ("${kildeNavn(channelTitle) || 'The creator'} says ...") - never state it as fact unless the RESEARCH FACTS confirm it. Never write a date, month, duration, size, weight, price, count or speed that is not in the RESEARCH FACTS or the VIDEO FACT SHEET - this includes written-out numbers ("a minute", "ten seconds", "two hours", "single-nanosecond") and a month or year for an event the sources do not date. Never name a study's authors or journal unless the RESEARCH gives them.
     27. WHY IT MATTERS: include one short passage that tells the reader what this means for them in practice.
     28. LIMITS: where the RESEARCH FACTS state a limit, a risk or a disagreement, say so plainly in its own sentence and name its source. Never invent an uncertainty, and never claim that a source says something is unknown.
@@ -1280,16 +1281,17 @@ ${content}`);
       const kildeTekst = `${videoTekst}\n${soegFaktaTekst}`;
       const cifre = (md) => [...md.matchAll(/(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/,/g, '')).sort().join(' ');
 
-      // A. Læsbarhed: klassetrin 9-10 (Jacob). Én forenkling, der ikke må ændre tal, overskrifter eller links.
+      // A. Læsbarhed: klassetrin højst 12 (Jacob 29/11, før 9-10). Én forenkling, der ikke må ændre tal, overskrifter eller links.
       let kt = klassetrin(content);
       const ktFoer = kt.klassetrin;
       let forenklet = false;
       // 25/10: op til TO forenklinger. Målt: kvantecomputer-artiklen stod på 16,4 efter én og blev
       // stoppet - og en stoppet artikel prøves aldrig igen (Jacob: artikler må ikke springes over).
-      for (let runde = 0; runde < 2 && (kt.klassetrin > KLASSETRIN_MAKS || kt.ordPrSaetning > ORD_MAAL); runde++) {
+      // 29/11: anden runde kun, hvis artiklen ellers stoppes (skalForenkles i faktatjek.mjs).
+      for (let runde = 0; skalForenkles(kt, runde); runde++) {
         const foerF = content;
         try {
-          const r = await hentModel(genAI, { model: GEMINI_MODEL, generationConfig: { maxOutputTokens: 32768, temperature: 0.3 } }).generateContent(forenklPrompt(content));
+          const r = await hentModel(genAI, { model: GEMINI_MODEL, generationConfig: { maxOutputTokens: 32768, temperature: 0.3 } }).generateContent(forenklPrompt(content, KLASSETRIN_MAAL, false, targetQuestion || ''));
           const ny = sanitizeLinks((r.response.text() || '').replace(/^```(markdown)?\s*/i, '').replace(/\s*```$/i, '').trim());
           const h2 = (md) => (md.match(/^##\s.+$/gm) || []).map((h) => h.trim()).join('\n');
           const laengde = ny.split(/\s+/).length / Math.max(1, content.split(/\s+/).length);
@@ -1304,7 +1306,7 @@ ${content}`);
       if (kt.ordPrSaetning > ORD_STOP) throw new Error(`Læsbarhed: ${kt.ordPrSaetning} ord pr. sætning efter forenkling (højst ${ORD_STOP}). Artiklen skrives ikke.`);
       // Klassetrinnet er kun nødbremse (emnets egne ord, fx "quantum", kan ikke skiftes ud); kravet er
       // korte sætninger (stopper ovenfor). Over bremsen efter to forenklinger: advarsel, ikke stop.
-      if (kt.klassetrin > KLASSETRIN_STOP) console.log(`   ⚠️ Læsbarhed: klassetrin ${kt.klassetrin} efter to forenklinger (bremse ${KLASSETRIN_STOP}) - sætningerne er korte nok, artiklen skrives.`);
+      if (kt.klassetrin > KLASSETRIN_STOP) console.log(`   ⚠️ Læsbarhed: klassetrin ${kt.klassetrin} efter forenkling (bremse ${KLASSETRIN_STOP}) - sætningerne er korte nok, artiklen skrives.`);
 
       // B+C (faktatjek af alt, læseren ser) ligger nu i SLUTKONTROLLEN til sidst — src/lib/slutkontrol.mjs.
       console.log(k.m.length

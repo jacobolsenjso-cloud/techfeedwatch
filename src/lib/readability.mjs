@@ -48,6 +48,26 @@ export function stavelser(ord) {
   return dele.reduce((s, d) => s + delord(d), 0);
 }
 
+// Hverdagsord i stedet for lange ord (29/11-2026, Jacobs ja til regel D og E). Sendes til modellen som eksempler,
+// aldrig som maskinel udskiftning. Samme ordklasse på begge sider - se læren ved TUNGE_ORD nedenfor.
+export const HVERDAGSORD = 'use, not utilize; test, not evaluate; run, not execute; people, not individuals; show, not demonstrate';
+
+// Artiklens egne tunge ord (E): mindst 4 stavelser, brugt mindst 2 gange, de hyppigste først. Ord fra overskrifter og
+// læserens spørgsmål tælles ikke med (folk søger på dem), og heller ikke navne eller fx "AI-powered" med stort.
+// Sitets fagord bliver stående, også når de ikke står i en overskrift.
+const FAGORD = new Set('security cybersecurity artificial intelligence technology technologies algorithm algorithms database databases authentication authorization vulnerability vulnerabilities virtualization cryptography cryptographic cryptocurrency cryptocurrencies decentralized decentralization blockchain generative autonomous architecture computational processor processors university universities experimental experiment experiments variables mathematical monetization demonetization regulatory regulation regulations historical original energy'.split(' '));
+export function tungeOrd(md, spoergsmaal = '', maks = 10) {
+  const tekst = md.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\S+/g, ' ');
+  const linjer = tekst.split(/\r?\n/);
+  const holdes = new Set((linjer.filter((l) => /^\s*#/.test(l)).join(' ') + ' ' + spoergsmaal).toLowerCase().match(/[a-z]+/g) || []);
+  const antal = new Map();
+  for (const l of linjer) {
+    if (/^\s*[#|]/.test(l)) continue;
+    for (const w of l.match(/(?<![A-Za-z-])[a-z]{6,}(?![A-Za-z-])/g) || []) if (!holdes.has(w) && !FAGORD.has(w) && stavelser(w) >= 4) antal.set(w, (antal.get(w) || 0) + 1);
+  }
+  return [...antal].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, maks).map(([w]) => w);
+}
+
 export function flesch(tekst) {
   // Markdown-støj væk: overskrifter, links, punktopstilling, fed skrift.
   const ren = tekst

@@ -12,7 +12,7 @@
 // Plus læsbarhed: Flesch-Kincaid-klassetrin (alle 456 artikler lå på median 15,2; målet er 9-10).
 import { saetninger, harKildenavn } from './kildetjek.mjs';
 import { domaeneLed } from './soegning.mjs';
-import { stavelser } from './readability.mjs';
+import { stavelser, tungeOrd, HVERDAGSORD } from './readability.mjs';
 
 // ---------- Tal: cifre og skrevne tal, normaliseret til samme form ----------
 const ORDTAL = {
@@ -197,8 +197,10 @@ export function anvendRettelser(md, fund) {
 }
 
 // ---------- Læsbarhed: Flesch-Kincaid-klassetrin på brødteksten ----------
-export const KLASSETRIN_MAAL = 9;     // det prompten beder om (9.-10. klasse, Jacob 25/10)
-export const KLASSETRIN_MAKS = 10.5;  // over dette: én forenkling
+// 29/11-2026 (Jacobs ja til regel B): 12 i stedet for 9 og 10,5. Med den rettede stavelsestæller lå 5 af 100 nye artikler
+// på 10,5 eller derunder, og 0 af 18 aflæste kørsler kom derned - så næsten hver artikel betalte for to forenklinger.
+export const KLASSETRIN_MAAL = 12;    // det prompten beder om (eller lavere)
+export const KLASSETRIN_MAKS = 12;    // over dette: én forenkling
 // Prøverne 25/10 (pc-bygning, kryptovolatilitet, Google TPU): sætningerne kom ned på 12,8-13,7 ord,
 // men klassetrinnet stod på 12,0 / 14,4 / 14,2 efter forenkling. Flesch-Kincaid tæller stavelser,
 // og emnets egne ord ("cryptocurrency", "volatility", "inference") kan ikke skiftes ud - folk søger
@@ -207,6 +209,12 @@ export const KLASSETRIN_MAKS = 10.5;  // over dette: én forenkling
 export const KLASSETRIN_STOP = 16;
 export const ORD_MAAL = 16;           // gennemsnitlige ord pr. sætning: over dette forenkles
 export const ORD_STOP = 18;           // stadig over dette efter forenkling: ingen artikel
+// Skal teksten forenkles i denne runde (0 = første)? Første gang ved for højt klassetrin eller for lange sætninger. Anden gang
+// KUN hvis artiklen ellers bliver stoppet (ORD_STOP) - fx fordi første forsøg blev kasseret.
+export function skalForenkles(kt, runde) {
+  if (runde === 0) return kt.klassetrin > KLASSETRIN_MAKS || kt.ordPrSaetning > ORD_MAAL;
+  return runde === 1 && kt.ordPrSaetning > ORD_STOP;
+}
 export function klassetrin(md) {
   const tekst = udenLinks(brodtekst(md)).split('\n')
     .filter((l) => l.trim() && !/^\s*#/.test(l) && !/^\s*\|/.test(l))
@@ -225,13 +233,15 @@ export function klassetrin(md) {
 
 // 25/10: jegStemme = artiklen har ejerens jeg-afsnit (Jacobs hjerne). Før stod der altid "No first
 // person" her, og forenklingen fjernede Jacobs afsnit igen (målt: 2 artikler med hjernen, 0 jeg-afsnit).
-export function forenklPrompt(md, maal = KLASSETRIN_MAAL, jegStemme = false) {
-  return `Rewrite the article below so a curious 15-year-old can read it easily (Flesch-Kincaid grade ${maal}). It is for a general audience, written like a good newspaper explainer.
+export function forenklPrompt(md, maal = KLASSETRIN_MAAL, jegStemme = false, spoergsmaal = '') {
+  const tunge = tungeOrd(md, spoergsmaal);
+  return `Rewrite the article below so a curious 15-year-old can read it easily (Flesch-Kincaid grade ${maal} or lower). It is for a general audience, written like a good newspaper explainer.
 
 Rules:
 - Split long sentences. Aim for 12-16 words per sentence on average; no sentence over 25 words.
 - Prefer common words. The first time a technical term appears, explain it in a few plain words (for example "latency (the delay before data arrives)"). Keep the term itself - readers search for it.
-- Keep EVERY number, date, name, quotation and source attribution exactly as written ("According to X" stays with the same figure).
+- Use the short everyday word unless the long one is a technical term: ${HVERDAGSORD}. Prefer a verb to a noun: "they check it", not "they perform verification".
+${tunge.length ? `- These long words are repeated in the article: ${tunge.join(', ')}. Use a shorter everyday word or rephrase the sentence where the meaning stays exactly the same; keep any that is a technical term, part of a name or inside a quotation.\n` : ''}- Keep EVERY number, date, name, quotation and source attribution exactly as written ("According to X" stays with the same figure).
 - Keep every "## " heading word for word, every markdown link, every list and table, and the order of the sections.
 - Do not add facts, opinions or examples. Do not remove facts.
 ${jegStemme ? '- Keep the ONE first-person passage (the site owner\'s own view) - simplify its sentences, but keep it in the first person and keep its meaning. No other first person, no hype words.' : '- No first person, no hype words.'}
