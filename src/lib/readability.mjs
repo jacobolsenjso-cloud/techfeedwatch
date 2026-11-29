@@ -15,26 +15,37 @@ import path from 'node:path';
 
 const DIR = 'src/content/videos';
 
-export function stavelser(ord) {
-  let o = ord.toLowerCase().replace(/[^a-z]/g, '');
-  if (!o) return 0;
-  if (o.length <= 3) return 1;
+// Rettet 29/11-2026: den gamle talte ca. 170 af 430 ord i test-readability.mjs forkert, næsten altid for højt ("information" 5,
+// "security" 4, "year" 2). Den lagde én til for hvert "ea"/"io" (også i read, -tion), talte stumt e i -es/-ed med
+// og havde -le-reglen vendt om. Prøves mod en facitliste i test-readability.mjs.
+// Ord, reglerne ikke kan ramme. De hyppigste undtagelser.
+const FACIT = { area: 3, areas: 3, idea: 3, ideas: 3, real: 1, really: 2, reality: 4, realities: 4, realize: 3, create: 2, creates: 2, created: 3,
+  people: 2, business: 2, businesses: 3, every: 2, everything: 3, everyone: 3, everyday: 3, being: 2, experience: 4, experiences: 5, science: 2, quiet: 2, client: 2, clients: 2,
+  fuel: 2, trial: 2, trials: 2, something: 2, sometimes: 2, someone: 2, somewhere: 2, therefore: 2, themselves: 2, maybe: 2, argue: 2, argued: 2, colleagues: 2, buyer: 2, buyers: 2, framework: 2, frameworks: 2, firewall: 2, firewalls: 2, safety: 2,
+  society: 4, variety: 4, scientist: 3, scientists: 3, algorithm: 4, algorithms: 4, moreover: 3, museum: 3, fluid: 2, nuclear: 3, linear: 3, rhythm: 2 };
 
-  // Stumt e til sidst tæller ikke: "make" = 1, "creates" = 2.
-  // Første udgave fjernede også konsonanten foran ("create" -> "crea" = 1),
-  // hvilket undertalte alle ord på -ate, -ite, -ize. Kun e'et fjernes nu, og
-  // ikke når det bæres af -le ("table" = 2).
-  o = o.replace(/(?<![aeiouy])e?s$/, '');
-  if (!/[aeiouy]le$/.test(o)) o = o.replace(/(?<=[^aeiouy])e$/, '');
-  o = o.replace(/^y/, '');
-
+function delord(o) {
+  if (Object.hasOwn(FACIT, o)) return FACIT[o];
+  if (o.length <= 2) return 1;
+  // -tion, -sion, -cial, -tial, -cious: én stavelse.
+  o = o.replace(/(t|s|c|g)io(n|us)/g, '$1o$2').replace(/(c|t)ia(l|n)/g, '$1a$2').replace(/cien(t|c)/g, 'cen$1');
+  o = o.replace(/([a-z]i)ll?ion/, '$1llon');                       // million = 2
+  o = o.replace(/ically$/, 'icly').replace(/(g|q)u(e|es|ed)$/, '$1$2');  // typically = 3, unique = 2
+  // Stumt e: -es (ikke efter s, z, x, ch, sh, c, g), -ed (ikke efter t, d), -e, og e foran -ly/-ment/-ful/-less.
+  if (!/(s|z|x|ch|sh|c|g)es$/.test(o) && !/[^aeiouy]les$/.test(o)) o = o.replace(/([^aeiouy])es$/, '$1s');
+  if (!/([td]|[^aeiouylr]l)ed$/.test(o)) o = o.replace(/([^aeiouy])ed$/, '$1d');
+  if (!/[^aeiouy]le$/.test(o)) o = o.replace(/([^aeiouy]|u)e$/, (m, a) => (a === 'u' ? m : a));
+  o = o.replace(/(?<![aeiouy]l)e(ly|ment|ments|ful|fully|less)$/, (m, b) => b).replace(/ware(?=[a-z])/, 'war');
   let n = (o.match(/[aeiouy]+/g) || []).length;
-
-  // Nogle vokalpar udtales som to stavelser men tælles som én gruppe:
-  // "idea", "create", "various", "video". Hvert fund lægger én til.
-  n += (o.match(/ea|ia|io|ua|eo|ii|uu/g) || []).length;
-
+  // Vokalpar, der udtales som to stavelser: media, video, various, manual, create, doing, science.
+  n += (o.match(/ia|io|eo(?!us)|iu|(?<![qg])ua(?!r)|crea(?=t)|rea(?=l[aiy])|[aeiouy]ing$|[aeo]y[aeou]|[^aeiouycgt]ie(?=n[ct])|uou|nuit|thea/g) || []).length;
   return Math.max(1, n);
+}
+
+export function stavelser(ord) {
+  // "real-world" og "AI's" deles, så hver del tælles for sig.
+  const dele = ord.toLowerCase().replace(/['’](s|t|re|ve|ll|d|m)\b/g, '').split(/[^a-z]+/).filter(Boolean);
+  return dele.reduce((s, d) => s + delord(d), 0);
 }
 
 export function flesch(tekst) {
