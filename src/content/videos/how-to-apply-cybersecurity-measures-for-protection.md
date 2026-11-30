@@ -37,7 +37,7 @@ Beyond tools, it requires:
 
 The objective is to build resilience, ensuring systems can withstand attacks and recover quickly from breaches.
 
-This protective approach works by creating layers of defense, making it harder for unauthorized entities to penetrate an organization's digital perimeter or access critical data. Many organizations are moving towards a [Zero Trust Security Shrinks Enterprise Network Attack SurfacesFJERN model, verifying every user and device regardless of their location, rather than trusting by default once inside a perimeter.
+This protective approach works by creating layers of defense, making it harder for unauthorized entities to penetrate an organization's digital perimeter or access critical data. Many organizations are moving towards a Zero Trust model, verifying every user and device regardless of their location, rather than trusting by default once inside a perimeter.
 
 The process of applying cybersecurity begins with a thorough risk assessment. Organizations must understand what assets they possess, what threats they face, and what vulnerabilities exist within their infrastructure. This often involves detailed analysis of network architecture, software configurations, and employee practices.
 
