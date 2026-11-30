@@ -121,14 +121,8 @@ jobs:
           DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
           DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
 
-      # 25/10 (Jacob: "en uafhængig stikprøve hver dag"): 2 tilfældige, allerede kontrollerede
-      # artikler; koden henter kildesiderne og tjekker tallene. Fund kontrolleres i trinnet herunder.
-      # continue-on-error: en stikprøve må aldrig stoppe omskrivningerne.
-      - name: Daglig stikprøve
-        continue-on-error: true
-        run: node stikproeve.mjs --antal=2
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Den daglige stikprøve (stikproeve.mjs) er slukket 30/11-2026 (Jacob: "alt for dyrt"): 389 påstande i 26 kørsler,
+      # 0 fejl, og hvert kald brugte Google-søgning. Kan stadig køres i hånden: node stikproeve.mjs --antal=2
 
       - name: Faktatjek gamle artikler (uden omskrivning)
         run: node faktatjek-gamle.mjs --antal=${{ github.event.inputs.tjek || '10' }}

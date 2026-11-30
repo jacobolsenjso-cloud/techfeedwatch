@@ -85,6 +85,12 @@ globalThis.fetch = async (url) => {
   const t = SIDER[url];
   return { ok: !!t, headers: { get: () => 'text/html' }, text: async () => t || '', arrayBuffer: async () => new ArrayBuffer(0) };
 };
+// Det, opslaget (søgning) svarer om ekspertens fund
+const OPSLAG = [
+  [/^(\d+)\. Researchers estimate that cracking RSA.*$/m, 'UNNAMED', 'A 2019 study by Craig Gidney and Martin Ekerå estimated that cracking RSA-2048 needs about 20 million noisy qubits.'],
+  [/^(\d+)\. MIT built a 16-qubit superconducting processor to study.*$/m, 'OVERCLAIM', 'MIT built a 16-qubit processor to study how entanglement is structured. (MIT)'],
+  [/^(\d+)\. Entanglement links qubits into one shared state\.$/m, 'OVERCLAIM', 'Entanglement links qubits into one shared  state.'],
+];
 const svarPaa = (p) => {
   if (/Below is the text of a web page/.test(p)) {
     const ss = [...p.matchAll(/^(\d+)\. (.*)$/gm)].map((m) => ({ n: Number(m[1]), s: m[2] }));
@@ -102,9 +108,9 @@ const svarPaa = (p) => {
     { sentence: 'MIT built a 16-qubit superconducting processor to study entanglement structure. (MIT)', type: 'OVERCLAIM', why: 'test', fix: 'MIT built a 16-qubit processor to study how entanglement is structured. (MIT)' },
     { sentence: 'Entanglement links qubits into one shared state.', type: 'OVERCLAIM', why: 'too strong', fix: 'Entanglement links qubits into one shared  state.' },
   ];
-  if (/An editor corrected these sentences/.test(p)) return [{ n: 1, verdict: 'OK' }];
-  if (/careful fact-checker/.test(p)) { const ud = []; const m = p.match(/^(\d+)\. The first working quantum computer.*$/m); if (m) ud.push({ n: Number(m[1]), type: 'WRONG_FACT', why: 'Babbage built no quantum computer', fix: 'REMOVE' }); const c = p.match(/^(\d+)\. A CNOT gate flips.*$/m); if (c) ud.push({ n: Number(c[1]), type: 'MISCONCEPTION', why: 'wrong', fix: 'REMOVE' }); return ud; }
-  if (/wants to DELETE/.test(p)) return [...p.matchAll(/^(\d+)\. (.*)$/gm)].map((m) => ({ n: Number(m[1]), verdict: /CNOT/.test(m[2]) ? 'OK' : 'WRONG' }));
+  if (/first reader in a fact-check/.test(p)) return [...p.matchAll(/^(\d+)\. (The first working quantum computer|A CNOT gate flips).*$/gm)].map((m) => ({ n: Number(m[1]), risk: 3, why: 'doubtful' }));
+  if (/final check of an editor/.test(p)) return [...p.matchAll(/^(\d+)\. (.*)$/gm)].map((m) => ({ n: Number(m[1]), verdict: /^DELETE/.test(m[2]) && !/CNOT/.test(m[2]) ? 'WRONG' : 'OK' }));
+  if (/careful fact-checker/.test(p)) { const ud = []; const m = p.match(/^(\d+)\. The first working quantum computer.*$/m); if (m) ud.push({ n: Number(m[1]), type: 'WRONG_FACT', why: 'Babbage built no quantum computer', fix: 'REMOVE' }); const c = p.match(/^(\d+)\. A CNOT gate flips.*$/m); if (c) ud.push({ n: Number(c[1]), type: 'MISCONCEPTION', why: 'wrong', fix: 'REMOVE' }); for (const [re, type, fix] of OPSLAG) { const x = p.match(re); if (x) ud.push({ n: Number(x[1]), type, why: 'looked up', fix }); } return ud; }
   if (/coheren|sammenh|paragraph/i.test(p)) return [];
   return [];
 };

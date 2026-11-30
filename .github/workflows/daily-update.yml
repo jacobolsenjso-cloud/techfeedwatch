@@ -65,7 +65,7 @@ jobs:
       - name: Selvtest af skrivereglerne
         # 13/11-2026: også noindex-reglen for gamle artikler (ingen Google-vist artikel må få noindex)
         # 19/11-2026: også kladde-køen (kryptering, Godkend/Omskriv/Afvis, låsen) - fejler den, skrives intet
-        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-kontrollant.mjs && node test-kladdetjek.mjs
+        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-kontrollant.mjs && node test-kladdetjek.mjs && node test-spar.mjs
 
       # Outputtet gemmes også i en fil til robottens logbog (14/10). pipefail: uden den ville tee
       # skjule, hvis robotten fejlede, og kørslen blive grøn.

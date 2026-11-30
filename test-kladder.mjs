@@ -94,7 +94,7 @@ process.exitCode = 0;
 
 // --- Kø-loft ---
 for (let i = 0; i < 5; i++) await K.gemKladde({ slug: `fyld-${i}`, markdown: md(`Fill Article Number ${i} Title`), type: 'ny' });
-tjek('kø-loftet: 6 kladder = fuld', K.antalVenter() === 6 && K.koeFuld());
+tjek('kø-loftet: 6 kladder = fuld (loftet er 2)', K.antalVenter() === 6 && K.koeFuld() && K.KLADDE_LOFT === 2);
 
 // --- Billederne holdes tilbage til Godkend (Jacob 19/11-2026) ---
 const billedData = Buffer.from('falsk-webp-billede-til-test').toString('base64');

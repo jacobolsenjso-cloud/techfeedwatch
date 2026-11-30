@@ -250,7 +250,7 @@ export async function slutkontrol(genAI, hentModel, model, f, k, log = console.l
 }
 
 async function kerne(genAI, hentModel, model, f, k, log) {
-  const rap = { kildeOgMaal: 0, belaegTjekket: 0, ikkeBelagt: 0, belaegUsikre: 0, skeptikerTjekket: 0, fanget: 0, rettet: 0, fjernet: 0 };
+  const rap = { kildeOgMaal: 0, belaegTjekket: 0, ikkeBelagt: 0, belaegUsikre: 0, skeptikerTjekket: 0, fanget: 0, rettet: 0, fjernet: 0, advarsler: [] };
   const helTekst = () => [brod(f.brodtekst), ...feltTekster(f).map((x) => x.tekst)].join('\n\n');
 
   // 1. Kildebinding og mål (kun når robotten har researchen)
@@ -263,7 +263,9 @@ async function kerne(genAI, hentModel, model, f, k, log) {
   };
 
   // 2. Belæg
-  const bs = belaegSaetninger(f, k.soeg?.navne || [], k.kanal);
+  // 30/11-2026 (Jacob: "alt for dyrt", spareplanens punkt 2): slukket. Målt natten til 30/11: 34 sætninger tjekket med
+  // søgning, 34 usikre - skeptikeren (lag 3) afgjorde dem alligevel. Tændes igen med BELAEG=til (kun til måling).
+  const bs = process.env.BELAEG === 'til' ? belaegSaetninger(f, k.soeg?.navne || [], k.kanal) : [];
   const bl = await belaeg(genAI, hentModel, model, bs);
   if (bl === null) throw new Error('Slutkontrol: belæg-tjekket kunne ikke køre (midlertidig fejl hos Gemini). Artiklen skrives ikke.');
   rap.belaegTjekket = bl.tjekket; rap.ikkeBelagt = bl.ikkeBelagt.length; rap.belaegUsikre = bl.usikre;
@@ -287,13 +289,15 @@ async function kerne(genAI, hentModel, model, f, k, log) {
   if (udenRet.length) log(`   ↻ rettet efter kilde: ${nye.filter(Boolean).length} af ${udenRet.length}${nye.filter(Boolean).map((t) => `\n     + ${t.slice(0, 160)}`).join('')}`);
 
   const ikkeFundet = anvend(f, [...fund.values()], log);
-  if (ikkeFundet) throw new Error(`Slutkontrol: ${ikkeFundet} fanget sætning(er) kunne ikke findes i artiklen. Artiklen skrives ikke. ("${String(anvend.sidsteIkkeFundne[0] || '').slice(0, 90)}")`);
+  // 30/11-2026 (punkt 4): før blev en færdig, betalt artikel smidt ud her. Nu ser Jacob sætningen som advarsel på /godkend.
+  const mangler = new Set(ikkeFundet ? (anvend.sidsteIkkeFundne || []).map(String) : []);
+  if (ikkeFundet) { for (const x of [...fund.values()].filter((y) => mangler.has(y.saetning))) rap.advarsler.push(`Faktatjekket fandt en fejl, men kunne ikke rette den selv: "${x.saetning.slice(0, 160)}" (${String(x.grund).slice(0, 120)})`); if (!rap.advarsler.length) rap.advarsler.push(`Faktatjekket fandt ${ikkeFundet} fejl, der ikke kunne rettes automatisk.`); for (const s of mangler) fund.delete(s); }
   // Rettelserne tjekkes én gang til - med alle tre lag. Holder en ikke, fjernes den.
   const rettede = [...fund.values()].filter((x) => x.rettet).map((x) => x.rettet);
   rap.fjernet = fund.size - rettede.length;
   if (rettede.length) {
     const igenSk = await skeptiker(genAI, hentModel, model, rettede.join('\n\n'), k.research, k.videoNoter);
-    const igenBl = await belaeg(genAI, hentModel, model, rettede.filter((s) => belaegSaetninger({ brodtekst: s }, k.soeg?.navne || [], k.kanal).length));
+    const igenBl = await belaeg(genAI, hentModel, model, process.env.BELAEG === 'til' ? rettede.filter((s) => belaegSaetninger({ brodtekst: s }, k.soeg?.navne || [], k.kanal).length) : []);
     const daarlige = new Set([...(igenSk?.fund || []).map((x) => x.saetning), ...(igenBl?.ikkeBelagt || []).map((x) => x.saetning)]);
     if (igenSk === null || igenBl === null) throw new Error('Slutkontrol: genkontrollen kunne ikke køre (midlertidig fejl hos Gemini). Artiklen skrives ikke.');
     // Genkontrollens sætninger kan være delt anderledes; fjern dem, der indeholder et fund.
@@ -313,7 +317,7 @@ async function kerne(genAI, hentModel, model, f, k, log) {
     rap.fjernet += tilbage.length;
     tilbage = detFund().filter((x) => !erGodkendt(x.saetning));
   }
-  if (tilbage.length) throw new Error(`Slutkontrol: ${tilbage.length} sætning(er) med tal uden dækning kunne ikke fjernes. Artiklen skrives ikke.`);
+  for (const x of tilbage) rap.advarsler.push(`Tal uden dækning i kilderne, som ikke kunne fjernes automatisk: "${x.saetning.slice(0, 160)}"`);
   if (!f.titel || !String(f.meta || 'x').trim()) throw new Error('Slutkontrol: titel eller meta blev tom. Artiklen skrives ikke.');
   return rap;
 }

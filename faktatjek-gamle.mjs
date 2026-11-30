@@ -90,6 +90,8 @@ for (const a of koe.slice(0, antal)) {
   let rap;
   try {
     rap = await slutkontrol(genAI, hentModel, GEMINI_MODEL, f, { soeg: null, kanal: '', videoTekst: noter, research: '(no separate research - verify with Google Search)', videoNoter: noter });
+    // Her markeres artiklen som kontrolleret: en fejl, der ikke kunne rettes, sender den til omskrivning (som før 30/11)
+    if (rap.advarsler?.length) throw new Error(rap.advarsler[0]);
   } catch (e) {
     console.log(`${a.slug}: ${e.message.split('\n')[0]}`);
     if (/midlertidig/.test(e.message)) continue;

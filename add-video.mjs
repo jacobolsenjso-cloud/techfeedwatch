@@ -36,6 +36,7 @@ import { lavOutline, strukturTekst, outlineBrugt, faqFraSoegninger } from './src
 import { hentForslag, PRAEFIKSER, godtForslag } from './src/lib/suggest.mjs';
 // 19/11-2026 (Jacob): intet går live uden hans Godkend - artiklen gemmes som krypteret kladde (src/lib/kladder.mjs)
 import { gemKladde } from './src/lib/kladder.mjs';
+import { vurderRest } from './src/lib/naestenfaerdig.mjs';
 // Videoen må højst levere så mange konkrete detaljer, at den forbliver et supplement (var 5).
 const MIN_VIDEO_DETALJER = 2;
 // Så mange ensidige sætninger må stå tilbage efter redaktørens rettelse (12/10, se stoppet nedenfor).
@@ -985,6 +986,7 @@ async function run() {
 
     // Shorts får hverken FAQ eller brødtekst
     const faqs = [];
+    const robotAdvarsler = []; // 30/11-2026: vises øverst på kladden på /godkend
     let content = "";
 
     if (!isShort) {
@@ -1239,7 +1241,9 @@ ${content}`);
         else console.log(`👓 Fagord: ${r2.rettet} af ${jargon.length} forklaret i anden runde`);
       }
       const stopFund = lf.filter((x) => x.problem !== 'JARGON');
-      if (stopFund.length >= LAESER_MAKS) throw new Error(`Læsertjek: ${stopFund.length} sætninger, en læser snubler over, efter rettelse (højst ${LAESER_MAKS - 1}). Artiklen skrives ikke.`);
+      // 30/11-2026: næsten færdig = kladde med advarsel, ikke kasseret (src/lib/naestenfaerdig.mjs)
+      const rest = (r, hvor) => { const v = vurderRest(r); if (v.stop) throw new Error(`${hvor}: ${v.stop}. Artiklen skrives ikke.`); for (const a of v.advarsler) { robotAdvarsler.push(a); console.log(`   ⚠️ ${hvor} (advarsel på kladden): ${a.slice(0, 200)}`); } };
+      rest({ laeser: stopFund }, 'Læsertjek');
 
       // Redaktørtjek (fase B, 12/10, src/lib/redaktoertjek.mjs): besvarer artiklen
       // søgningens delspørgsmål, og reklamerer den? Ét rettelsesforsøg; står fejlen
@@ -1269,14 +1273,12 @@ ${content}`);
         if (content !== foerRed && nyeFejl(status())) { content = foerRed; console.log('   redaktør-rettelse kasseret: den bragte nye fejl ind'); }
         rt = content === foerRed ? rt : ((await redaktoerTjek(genAI, content, soeg.delspoergsmaal, targetQuestion)) ?? rt);
       }
-      if (rt && rt.ubesvarede.length) throw new Error(`Redaktørtjek: ${rt.ubesvarede.length} delspørgsmål ubesvaret efter rettelse (${rt.ubesvarede.map((u) => `"${u.spoergsmaal}"`).join(', ')}). Artiklen skrives ikke.`);
-      if (rt && rt.reklame.length) throw new Error(`Redaktørtjek: ${rt.reklame.length} reklamesætning(er) efter rettelse (${rt.reklame.map((s) => `"${s.slice(0, 80)}"`).join(' · ')}). Artiklen skrives ikke.`);
+      if (rt) rest({ ubesvarede: rt.ubesvarede, reklame: rt.reklame, ensidige: rt.ensidige }, 'Redaktørtjek');
       // Ensidighed: målt 12/10 på de 5 prøveartikler svingede dommen fra kørsel til kørsel
       // (0/1, 3/4, 5/3, 0/0, 0/0). "Stop ved én" ville stoppe 2-3 af 5, delvis af tilfældighed.
       // Derfor: 1-2 rettes og udgives (står i loggen), 3+ efter rettelse = ingen artikel.
-      if (rt && rt.ensidige.length > MAKS_ENSIDIGE) throw new Error(`Redaktørtjek: ${rt.ensidige.length} ensidige sætninger efter rettelse (højst ${MAKS_ENSIDIGE}): ${rt.ensidige.map((s) => `"${s.slice(0, 80)}"`).join(' · ')}. Artiklen skrives ikke.`);
       if (rt && rt.ensidige.length) for (const s of rt.ensidige) console.log(`   ensidig sætning tilbage (tilladt, højst ${MAKS_ENSIDIGE}): ${s.slice(0, 120)}`);
-      if (rt) console.log(`🧑‍⚖️ Redaktørtjek: alle ${soeg.delspoergsmaal.length} delspørgsmål besvaret, ingen reklame, ${rt.ensidige.length} ensidig(e) sætning(er)`);
+      if (rt) console.log(`🧑‍⚖️ Redaktørtjek: ${soeg.delspoergsmaal.length - rt.ubesvarede.length} af ${soeg.delspoergsmaal.length} delspørgsmål besvaret, ${rt.reklame.length} reklame, ${rt.ensidige.length} ensidig(e) sætning(er)`);
 
       // ===== 25/10 (Jacob): læsbarhed og faktatjek før udgivelse — src/lib/faktatjek.mjs =====
       // Faktatjekket af 20 artikler fandt 15 talfejl: forkerte størrelsesordner, opfundne datoer
@@ -1308,7 +1310,7 @@ ${content}`);
       }
       // Linjen læses af målingerne. Ændr ikke formatet.
       console.log(`LAESBARHED: ${JSON.stringify({ foer: ktFoer, efter: kt.klassetrin, ordPrSaetning: kt.ordPrSaetning, forenklet })}`);
-      if (kt.ordPrSaetning > ORD_STOP) throw new Error(`Læsbarhed: ${kt.ordPrSaetning} ord pr. sætning efter forenkling (højst ${ORD_STOP}). Artiklen skrives ikke.`);
+      rest({ ordPrSaetning: kt.ordPrSaetning, ordStop: ORD_STOP }, 'Læsbarhed');
       // Klassetrinnet er kun nødbremse (emnets egne ord, fx "quantum", kan ikke skiftes ud); kravet er
       // korte sætninger (stopper ovenfor). Over bremsen efter to forenklinger: advarsel, ikke stop.
       if (kt.klassetrin > KLASSETRIN_STOP) console.log(`   ⚠️ Læsbarhed: klassetrin ${kt.klassetrin} efter forenkling (bremse ${KLASSETRIN_STOP}) - sætningerne er korte nok, artiklen skrives.`);
@@ -1453,6 +1455,7 @@ ${content}`);
       faqs.splice(0, faqs.length, ...felter.faqs);
       // Linjen læses af målingerne og den daglige stikprøve. Ændr ikke formatet.
       console.log(`SLUTKONTROL: ${JSON.stringify(rap)}`);
+      robotAdvarsler.push(...(rap.advarsler || []));
       // Hul 3 (29/11): læsbarheden på den FÆRDIGE tekst, også resumé, beskrivelse og FAQ. Står også på /godkend.
       const ln = laesNiveau({ brodtekst: content, resume: safeSummary, meta: safeMeta, faqs });
       console.log(`LAESBARHED-SLUT: ${JSON.stringify(ln)}`);
@@ -1530,7 +1533,7 @@ ${content}`);
     // 19/11-2026 (Jacob): ALDRIG direkte i src/content/videos. Ny artikel og omskrivning bliver en krypteret
     // kladde, som Jacob godkender på /godkend (kladder.mjs lægger den live). Fejler gemningen (fx mangler
     // KLADDE_NOEGLE), kastes fejlen videre: hellere ingen artikel end en artikel, Jacob ikke har set.
-    await gemKladde({ slug, markdown, type: erstatSlug ? 'omskrevet' : 'ny', billeder });
+    await gemKladde({ slug, markdown, type: erstatSlug ? 'omskrevet' : 'ny', billeder, advarsler: robotAdvarsler });
     console.log(`✅ Succes! Kladde gemt: ${slug} (varighed ${duration}, ${Object.keys(billeder).length} billeder holdt tilbage) - venter på Jacobs Godkend.`);
   } catch (error) {
     console.log("❌ Fejl:", error.message);

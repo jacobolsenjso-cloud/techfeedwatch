@@ -70,9 +70,10 @@ const STOP = new Set('what is are the a an of to in on for and or do does did ho
 const tal = (t) => [...new Set((String(t).match(/\$?\d[\d,]*(?:\.\d+)?%?/g) || []).map((x) => x.replace(/,/g, '').replace(/^\$/, '')))];
 const navne = (t) => [...new Set((udenLink(t).match(/\b[A-Z][A-Za-z'’]+(?:[ :]+(?:[A-Z][A-Za-z'’]+|\d+))+/g) || []).map((x) => x.replace(/[’]/g, "'").toLowerCase()))];
 
-// Advarsler til Jacob på /godkend. rettelser = kontrollantens rettelser ({ foer, efter }).
-export function kladdeAdvarsler(markdown, rettelser = []) {
-  const l = laesFelter(markdown), f = l.f, ud = [];
+// Advarsler til Jacob på /godkend. rettelser = kontrollantens rettelser ({ foer, efter }). ekstra = robottens egne
+// advarsler fra skrivningen (src/lib/naestenfaerdig.mjs, 30/11-2026) - de vises først.
+export function kladdeAdvarsler(markdown, rettelser = [], ekstra = []) {
+  const l = laesFelter(markdown), f = l.f, ud = [...(ekstra || [])];
   const [krop, kilder = ''] = f.brodtekst.split(KILDER);
   const foerste = krop.trim().split(/\n\s*\n/)[0] || '';
   const spm = ordAf(l.felt('targetQuestion')).filter((w) => !STOP.has(w));

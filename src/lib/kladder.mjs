@@ -19,7 +19,7 @@ const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til
 export const KLADDE_DIR = 'public/_kladder';
 export const AFVIST_DIR = 'kladder-afviste';
 export const LOG_FIL = 'src/data/kladde-log.json';
-export const KLADDE_LOFT = 6;       // venter 6, skriver robotten intet (hverken nye, omskrivninger eller faktatjek)
+export const KLADDE_LOFT = 2;       // venter 2, skriver robotten intet (nye, omskrivninger, faktatjek). 30/11-2026 (Jacob: "alt for dyrt"): før 6 - der blev betalt for nye kladder, mens 4 færdige ventede på ham
 export const FORAELDET_DAGE = 30;   // ældre kladder mærkes "forældet" på siden (kan stadig godkendes)
 export const BESLUTNINGER_URL = 'https://techfeedwatch.com/api/kladde-beslutninger';
 export const TYPER = ['ny', 'omskrevet', 'faktatjek'];
@@ -47,7 +47,7 @@ export const senestSkrevet = () => kladdeLog().map((x) => x.skrevet).filter(Bool
 // strukturerede data) - titel, meta-beskrivelse, resumé, FAQ, faktaboks og brødteksten som HTML.
 // HTML'en laves her (Astros egen markdown-motor), så godkend-siden ikke skal kunne læse markdown.
 let motor = null;
-export async function visning(markdown, rettelser = []) {
+export async function visning(markdown, rettelser = [], ekstra = []) {
   const { felt, krop, faqs, faktaboks } = laesFelter(markdown);
   if (!motor) { const { createMarkdownProcessor } = await import('@astrojs/markdown-remark'); motor = await createMarkdownProcessor(); }
   const html = (await motor.render(krop)).code;
@@ -56,7 +56,7 @@ export async function visning(markdown, rettelser = []) {
   return {
     title: felt('title'), meta: felt('metaDescription'), summary: felt('summary'), targetQuestion: felt('targetQuestion'),
     date: felt('date'), youtubeId: felt('youtubeId'), faqs, keyFacts: faktaboks, html,
-    advarsler: kladdeAdvarsler(markdown, rettelser), // 30/11-2026: gratis sluttjek, vises øverst på kladden
+    advarsler: kladdeAdvarsler(markdown, rettelser, ekstra), // 30/11-2026: gratis sluttjek, vises øverst på kladden
     laes: laesNiveau({ brodtekst: krop, resume: felt('summary'), meta: felt('metaDescription'), faqs }),
     ord: krop.replace(/[#>*_`|[\]()-]/g, ' ').split(/\s+/).filter(Boolean).length,
   };
@@ -119,7 +119,7 @@ export async function kontrollerKladde(slug, markdown) {
     return { markdown, kontrol: { kunneIkke: [`kontrollanten fejlede: ${String(e.message).split('\n')[0].slice(0, 160)}`], rettelser: [] } };
   }
 }
-export async function gemKladde({ slug, markdown, type, billeder = {} }) {
+export async function gemKladde({ slug, markdown, type, billeder = {}, advarsler = [] }) {
   if (!TYPER.includes(type)) throw new Error(`ukendt kladdetype ${type}`);
   noegle();
   const nu = new Date().toISOString();
@@ -130,9 +130,9 @@ export async function gemKladde({ slug, markdown, type, billeder = {} }) {
   markdown = retKladde(markdown).markdown; // også når kontrollanten er slukket eller fejlede
   const k = {
     id: findes?.id || crypto.randomBytes(8).toString('hex'), slug, type, version: (findes?.version || 0) + 1,
-    oprettet: findes?.oprettet || nu, skrevet: nu, markdown, visning: await visning(markdown, kontrol?.rettelser),
+    oprettet: findes?.oprettet || nu, skrevet: nu, markdown, visning: await visning(markdown, kontrol?.rettelser, advarsler),
     billeder: Object.keys(nyeBilleder).length ? nyeBilleder : (findes?.billeder || {}),
-    ...(kontrol ? { kontrol } : {}),
+    ...(kontrol ? { kontrol } : {}), ...(advarsler.length ? { robotAdvarsler: advarsler } : {}),
   };
   await skrivKladde(k, { id: k.id, type, skrevet: nu });
   // Linjen læses af omskriv-gamle.mjs og auto-youtube.mjs (var kladden gemt?). Ændr ikke formatet.
