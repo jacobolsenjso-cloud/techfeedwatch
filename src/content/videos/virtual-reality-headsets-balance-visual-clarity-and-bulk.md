@@ -44,11 +44,11 @@ Virtual reality headsets are head-mounted devices that replace physical surround
 
 VR headsets display 3D worlds by sending separate, slightly offset images to each eye. At the same time, they track spatial movement to adjust the visual view in real time.
 
-[Meta](https://www.meta.com/blog/what-is-virtual-reality-all-about/) explains that dividing the display between both eyes creates a stereoscopic three-dimensional effect [S1]. This setup creates depth from two offset images [S1]. Built-in speakers deliver spatial audio, which is sound that seems to come from specific physical directions [S1]. The headset also tracks position in physical space to continuously orient the user's viewpoint [S1].
+[Meta](https://www.meta.com/blog/what-is-virtual-reality-all-about/) explains that dividing the display between both eyes creates a stereoscopic three-dimensional effect. This setup creates depth from two offset images. Built-in speakers deliver spatial audio, which is sound that seems to come from specific physical directions. The headset also tracks position in physical space to continuously orient the user's viewpoint.
 
 Internal sensors turn head motion into digital movement. Accelerometers, which measure directional speed, work alongside gyroscopes that detect rotational angles. Modern headsets also use outward-facing optical cameras to track physical surroundings without external beacons.
 
-Software standards ensure these visual feeds communicate smoothly across different computer programs. The Khronos Group established the open, royalty-free OpenXR standard [S2]. This framework provides universal application programming interfaces, or rules that help software talk to hardware [S2]. It tracks headsets, handles input controllers, and renders graphical output across diverse hardware ecosystems [S2].
+Software standards ensure these visual feeds communicate smoothly across different computer programs. The Khronos Group established the open, royalty-free OpenXR standard. This framework provides universal application programming interfaces, or rules that help software talk to hardware. It tracks headsets, handles input controllers, and renders graphical output across diverse hardware ecosystems.
 
 These optical systems examine whether [virtual reality glasses trick human senses](/video/how-do-you-apply-virtual-reality-in-healthcare/) into accepting artificial environments as physical locations. Every headset system combines several core physical parts:
 
@@ -63,14 +63,14 @@ Headsets fall into standalone units, tethered PC models, and mobile enclosures p
 
 Standalone headsets contain their own mobile processors, batteries, and storage, so you use them without cables. Tethered headsets link to desktop computers or consoles to tap heavy graphics cards for high-resolution textures. Smartphone enclosures are simpler plastic frames that hold a mobile phone in front of lenses. The phone screen acts as the display, while its internal sensors handle rotational tracking.
 
-International Data Corporation (IDC) numbers for the second quarter of 2026 show heavy vendor concentration [S3].
+International Data Corporation (IDC) numbers for the second quarter of 2026 show heavy vendor concentration.
 
 | :--- | :--- |
 | Meta | 89.6% |
 | ByteDance | 6.8% |
 | Apple | 2.6% |
 
-The same IDC report found global shipments of dedicated VR headsets fell 37.6% year-over-year in Q2 2026 [S3]. Consumer demand shifted toward lightweight extended reality smart glasses instead [S3]. This shift reflects how buyers weigh the [difference between virtual reality and XR glasses](/video/vr-headsets-difference-between-virtual-reality-and-xr-glasses) for routine daily computing.
+The same IDC report found global shipments of dedicated VR headsets fell 37.6% year-over-year in Q2 2026. Consumer demand shifted toward lightweight extended reality smart glasses instead. This shift reflects how buyers weigh the [difference between virtual reality and XR glasses](/video/vr-headsets-difference-between-virtual-reality-and-xr-glasses) for routine daily computing.
 
 ## Where are virtual reality headsets actually being used?
 
@@ -99,15 +99,15 @@ Physical discomfort and cybersickness limit extended headset sessions. This occu
 
 Cybersickness occurs when visual cues tell the human brain the body is moving, while inner-ear balance organs sense stillness. This sensory conflict causes nausea, eye strain, disorientation, and headaches.
 
-According to [HTC Vive](https://blog.vive.com/us/vr-motion-sickness-explained-causes-fixes-and-how-vive-helps/), modern headsets utilize display refresh rates of up to 120 Hz [S4]. Refresh rate describes how many times per second the display updates its image.
+According to [HTC Vive](https://blog.vive.com/us/vr-motion-sickness-explained-causes-fixes-and-how-vive-helps/), modern headsets utilize display refresh rates of up to 120 Hz. Refresh rate describes how many times per second the display updates its image.
 
-HTC Vive notes devices use adjustable interpupillary distance mechanisms to minimize simulator sickness and maintain visual alignment [S4]. Interpupillary distance measures the physical gap between the centers of a user's pupils.
+HTC Vive notes devices use adjustable interpupillary distance mechanisms to minimize simulator sickness and maintain visual alignment. Interpupillary distance measures the physical gap between the centers of a user's pupils.
 
-Physical alignment errors produce direct bodily discomfort. According to research published by Varjo, improper adjustment of a headset's interpupillary distance causes approximately 40% of all cybersickness symptoms experienced by users [S5].
+Physical alignment errors produce direct bodily discomfort. According to research published by Varjo, improper adjustment of a headset's interpupillary distance causes approximately 40% of all cybersickness symptoms experienced by users.
 
 Interactive software design also alters physical tolerance. A clinical meta-analysis is a study combining data from multiple previous trials.
 
-According to a clinical meta-analysis published in Frontiers in Human Neuroscience, virtual reality headsets consistently induce measurable cybersickness across demographic groups [S6]. That research showed that interactive gaming content produced the highest mean Simulator Sickness Questionnaire score of 34.26 [S6].
+According to a clinical meta-analysis published in Frontiers in Human Neuroscience, virtual reality headsets consistently induce measurable cybersickness across demographic groups. That research showed that interactive gaming content produced the highest mean Simulator Sickness Questionnaire score of 34.26.
 
 Hardware ergonomics (physical design for human comfort) present further practical boundaries. Heavy front-mounted components strain facial muscles and neck vertebrae over long sessions.
 

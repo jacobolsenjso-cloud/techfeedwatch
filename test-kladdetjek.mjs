@@ -39,6 +39,13 @@ tjek('retKladde: klamme, link-kode og dobbelt fakta', !rk.markdown.includes('[ A
 const ren = md('An SEO firm is an agency you hire. It helps [your site](https://x.y).');
 tjek('en ren kladde ændres ikke, ingen advarsler', retKladde(ren).markdown === ren && kladdeAdvarsler(ren).length === 0, JSON.stringify(kladdeAdvarsler(ren)));
 
+// 5b. Interne kildekoder "[S1]" fra robottens kildeliste (fundet live 30/11 i to artikler)
+const sk = retKladde(md('An SEO firm has a deep effect [S1]. It uses OpenXR [S1, S2].\n\n| A | Google Help [S1, S4] |', { resume: 'Short [S2].', faqs: [['Q one?', 'It works [S3].']], fakta: [['Fact here [S1].', 'N', 'https://n.gov']] }));
+tjek('interne koder fjernes i tekst og tabel', sk.markdown.includes('a deep effect. It uses OpenXR.') && sk.markdown.includes('| A | Google Help |'), sk.markdown);
+tjek('interne koder fjernes i resume, FAQ og faktaboks', sk.markdown.includes('"Short."') && sk.markdown.includes('"It works."') && sk.markdown.includes('"Fact here."'), sk.markdown);
+const skRen = md('An SEO firm reads the [R5 fact sheet (PDF)](https://x.y/a) and [S1](https://x.y/s1). An array [S] and [1] stay.');
+tjek('rigtige links og andre klammer røres ikke af kodefjernelsen', retKladde(skRen).markdown === skRen, retKladde(skRen).markdown);
+
 // 6. Advarsler
 const har = (a, re) => a.some((x) => re.test(x));
 const a1 = kladdeAdvarsler(md('Businesses hire them to make websites easier to find, use, and browse on search engines.\n\nIndependent consultants charge between 100 and 250 bucks an hour.', { kilder: '- [Cẩm nang SEO: Kiến thức cơ bản | Trung tâm Google Tìm kiếm](https://g.com)\n- [Membuat Konten yang Bermanfaat](https://g.com/b)' }));

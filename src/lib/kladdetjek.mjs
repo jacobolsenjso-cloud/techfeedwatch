@@ -44,12 +44,19 @@ export function fjernLoeseKlammer(md) {
   return ny + resten;
 }
 
+// Interne kildekoder "[S1]" / "[S1, S4]" fra robottens kildeliste (fundet live i to artikler 30/11). Et link "[S1](url)" røres ikke.
+export const udenKoder = (t) => String(t || '').replace(/[ \t]*\[S\d+(?:\s*,\s*S\d+)*\](?!\()/g, '');
+
 const taet = (t) => ordAf(udenLink(t)).join(' ');
 // Sikre rettelser på den færdige kladde. Returnerer { markdown, rettet: [tekst] }.
 export function retKladde(markdown) {
   const l = laesFelter(markdown), f = l.f, rettet = [];
   const foer = f.brodtekst; f.brodtekst = fjernLoeseKlammer(f.brodtekst);
   if (f.brodtekst !== foer) rettet.push('løs klamme fjernet');
+  const uk = (o, k) => { const n = udenKoder(o[k]); if (n !== o[k]) { o[k] = n; rettet.push('intern kildekode [S#] fjernet'); } };
+  for (const k of ['brodtekst', 'titel', 'meta', 'resume']) if (f[k]) uk(f, k);
+  for (const q of f.faqs) uk(q, 'answer');
+  for (const k of f.faktaboks) uk(k, 'text');
   for (const k of ['titel', 'meta', 'resume']) { const n = udenLink(f[k]); if (n !== f[k]) { f[k] = n; rettet.push(`link-kode fjernet i ${k}`); } }
   for (const q of f.faqs) { const n = udenLink(q.answer); if (n !== q.answer) { q.answer = n; rettet.push('link-kode fjernet i FAQ'); } }
   for (const k of f.faktaboks) { const n = udenLink(k.text); if (n !== k.text) { k.text = n; rettet.push('link-kode fjernet i faktaboksen'); } }

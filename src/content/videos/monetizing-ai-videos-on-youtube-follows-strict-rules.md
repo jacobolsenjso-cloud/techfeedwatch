@@ -80,10 +80,10 @@ The table below outlines how YouTube classifies distinct forms of generated medi
 
 | Media Type | Label Required | Monetization Status | Source |
 | :--- | :--- | :--- | :--- |
-| Realistic AI Face or Voice Simulation | Yes | Eligible with Human Value | Google Help [S1, S2] |
-| Generic Mass-Produced Template Video | No | Ineligible Under Inauthentic Policy | Google Help [S1] |
-| AI B-roll or Historical Visual Renders | Yes (if realistic) | Eligible Under Partner Guidelines | Google Help [S1, S2] |
-| Unauthorized Likeness Cloning | Yes | Ineligible and Subject to Removal | Google Help [S1, S4] |
+| Realistic AI Face or Voice Simulation | Yes | Eligible with Human Value | Google Help |
+| Generic Mass-Produced Template Video | No | Ineligible Under Inauthentic Policy | Google Help |
+| AI B-roll or Historical Visual Renders | Yes (if realistic) | Eligible Under Partner Guidelines | Google Help |
+| Unauthorized Likeness Cloning | Yes | Ineligible and Subject to Removal | Google Help |
 
 Monetizing channels must also clear standard brand safety evaluations. All monetizing videos must comply with advertiser-friendly content guidelines from Google Help's YouTube Channel Monetization Policies. Videos undergoing ad suitability checks may be held for manual human review for up to 24 hours. Maintaining complete transparency helps systems verify content authenticity without unnecessary ad restrictions.
 
