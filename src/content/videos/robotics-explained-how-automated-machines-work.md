@@ -32,7 +32,7 @@ keyFacts:
   - text: "Global annual installations of industrial robots reached 542,000 units in 2024, surpassing 500,000 annual installations for the fourth consecutive year."
     source: "International Federation of Robotics (IFR) World Robotics 2025 report"
     url: "https://ifr.org/ifr-press-releases/news/global-robot-demand-in-factories-doubles-over-10-years"
-  - text: "[NASA](https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-robotics/) notes that robotic exploration systems include the rovers that explore the surface of Mars."
+  - text: "NASA notes that robotic exploration systems include the rovers that explore the surface of Mars."
     source: "NASA"
     url: "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-robotics/"
 godkendt: "2026-11-30"
@@ -64,10 +64,8 @@ Robotic systems show different traits across modern settings:
 
 Autonomy lets machines work in dangerous places without constant human steering. In NASA's account, robotic rovers on Mars use sensors, moving arms, and preset loops to travel across ground. NASA uses these autonomous systems to gather samples where humans cannot go.
 
-I remember watching an autonomous robot undergo real-world trials right out on an open street. Seeing how it navigated unpredictable surroundings firsthand drove home just how much testing is required before these machines can move reliably among everyday traffic.
-
 ## How does robotics differ from artificial intelligence?
-Robotics builds physical machines to handle the real world. Artificial intelligence creates code that mimics thinking. [
+Robotics builds physical machines to handle the real world. Artificial intelligence creates code that mimics thinking.
 
 A machine can be a robot without using artificial intelligence. A factory arm that tracks preset points runs on code without learning rules. Chat programs also run on remote servers without touching any physical machine.
 
@@ -99,7 +97,7 @@ Workplace tools change job needs rather than just cutting factory payrolls. The 
 
 Yet the foundation adds that automation lowers demand for lower-wage manual jobs. Workers must adjust to computerized tools instead of doing heavy lifting. Worker safety still improves when machines lift heavy loads and carry hot goods. Firms must also tackle [real safety risks](/video/can-humanoid-robots-be-dangerous-real-safety-risks) whenever moving equipment runs near people.
 
-Whenever heavy mechanical power operates side by side with people, proper precautions are everything. Industrial arms locked behind cages cannot shut down instantly, but close contact requires sensitive pressure feedback so a simple mechanical glitch is less likely to injure a bystander.
+Whenever heavy mechanical power operates side by side with people, proper precautions are everything. Close contact with people requires sensitive pressure feedback, so a simple mechanical glitch is less likely to injure a bystander.
 
 Encyclopaedia Britannica traces the word robot to Karel Čapek’s 1920 play R.U.R. It comes from the Czech word robota, which means forced labor. Science fiction writer Isaac Asimov later coined the term robotics in 1942.
 
