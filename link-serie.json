@@ -178,6 +178,86 @@
       },
       "bing": null,
       "note": "Femte aflaesning. Intet nyt udefra siden 2/11 - tredje aflaesning i traek med samme billede: 5 eksterne links fra de samme fire sites (github.com 2, about.me 1, alternativeto.net 1, pinterest.com 1), alle fem peger paa forsiden, og de fem linktekster er identiske (MERE aabnet, 1-5 ud af 5). Ingen artikelside har endnu et eksternt link - soejle A staar stille paa femte uge. Googles interne-link-stikproeve faldt 468 -> 432 (-36); det er en stikproeve, men det falder sammen med at sitemappet samme dag faldt 658 -> 271 adresser (se search-console-serie.json). Bing Webmaster Tools: Jacob ER logget ind denne gang, men Backlinks viser fortsat 'No data available', derfor bing: null."
+    },
+    {
+      "dato": "2026-11-23",
+      "gsc": {
+        "eksterneLinks": 5,
+        "linkendeSites": [
+          {
+            "site": "github.com",
+            "links": 2
+          },
+          {
+            "site": "about.me",
+            "links": 1
+          },
+          {
+            "site": "alternativeto.net",
+            "links": 1
+          },
+          {
+            "site": "pinterest.com",
+            "links": 1
+          }
+        ],
+        "linkedeSider": [
+          {
+            "side": "https://techfeedwatch.com/",
+            "links": 5
+          }
+        ],
+        "linktekster": [
+          "https techfeedwatch com",
+          "techfeedwatch",
+          "techfeedwatch com",
+          "techfeedwatch com aabner en ny fane",
+          "visit techfeedwatch"
+        ],
+        "interneLinks": 381
+      },
+      "bing": null,
+      "note": "Sjette aflaesning. INTET nyt udefra siden 2/11 - fjerde aflaesning i traek med praecis samme billede: 5 eksterne links fra de samme fire sites (github.com 2, about.me 1, alternativeto.net 1, pinterest.com 1), alle fem peger paa forsiden, og de fem linktekster er identiske (MERE aabnet, 1-5 ud af 5). Ingen artikelside har endnu et eksternt link - soejle A staar stille paa sjette uge. Googles interne-link-stikproeve faldt videre 432 -> 381 (-51), tredje fald i traek (468 -> 432 -> 381), mens sitemappet voksede 271 -> 276; det er en stikproeve, ikke det reelle antal. De interne links samler sig fortsat om ikke-artikler: /library/ 59, forsiden 56, /terms/ 56, /privacy-policy/ 55, /about/ 40, /start-here/ 39, /tag/business-money/ 39, /tag/ai-tech/ 33, og kun en enkelt artikel paa listen (/video/10-game-changing-fintech-trends.../ med 4). Bing Webmaster Tools: Jacob ER logget ind, men Backlinks viser fortsat 'No data available', derfor bing: null."
+    },
+    {
+      "dato": "2026-11-30",
+      "gsc": {
+        "eksterneLinks": 5,
+        "linkendeSites": [
+          {
+            "site": "github.com",
+            "links": 2
+          },
+          {
+            "site": "about.me",
+            "links": 1
+          },
+          {
+            "site": "alternativeto.net",
+            "links": 1
+          },
+          {
+            "site": "pinterest.com",
+            "links": 1
+          }
+        ],
+        "linkedeSider": [
+          {
+            "side": "https://techfeedwatch.com/",
+            "links": 5
+          }
+        ],
+        "linktekster": [
+          "https techfeedwatch com",
+          "techfeedwatch",
+          "techfeedwatch com",
+          "techfeedwatch com aabner en ny fane",
+          "visit techfeedwatch"
+        ],
+        "interneLinks": 381
+      },
+      "bing": null,
+      "note": "Syvende aflaesning. INTET nyt udefra siden 2/11 - femte aflaesning i traek med praecis samme billede: 5 eksterne links fra de samme fire sites (github.com 2, about.me 1, alternativeto.net 1, pinterest.com 1), alle fem peger paa forsiden, og de fem linktekster er identiske (MERE aabnet, 1-5 ud af 5). Ingen artikelside har endnu et eksternt link - soejle A staar stille paa syvende uge. Googles interne-link-stikproeve staar ogsaa stille: 381, samme tal som 23/11 (efter tre fald i traek 468 -> 432 -> 381), og de interne links fordeler sig bit for bit som sidst: /library/ 59, forsiden 56, /terms/ 56, /privacy-policy/ 55, /about/ 40, /start-here/ 39, /tag/business-money/ 39, /tag/ai-tech/ 33 og en enkelt artikel (/video/10-game-changing-fintech-trends.../ med 4). Det falder sammen med, at sitemappet heller ikke er vokset i denne uge. Linkteksten vises i Soegekonsollen som \"techfeedwatch com aabner en ny fane\" med dansk aa; den er skrevet uden danske tegn her, som i de to foregaaende punkter, saa serien kan sammenlignes. Bing Webmaster Tools: Jacob er IKKE logget ind (backlinks-adressen sender til signup-siden), derfor bing: null - jeg har ikke logget ind."
     }
   ]
 }

@@ -262,6 +262,54 @@
         "position": 19.7
       },
       "note": "Ellevte aflaesning, syv dage efter den tiende. Google har genberegnet: 'Seneste opdatering' staar paa 13.11.2026 mod 06.11.2026 sidst. Indekseret 46 -> 39 (-7), ikke indekseret 929 -> 938 (+9). STOERSTE aendring er sitemappet: 658 -> 271 adresser (-387), maalt to gange paa det levende site med cache-buster, samme tal. Aarsagen er maalt, ikke gaettet: sider er sat 'noindex, follow' og derfor taget ud af sitemappet - https://techfeedwatch.com/video/ai-the-s-p-500-why-tech-s-hottest-trend-is-redefining-diversification/ svarer 200, har <meta name=robots content='noindex, follow'> og staar IKKE i sitemappet, mens /video/10-game-changing-fintech-trends-set-to-redefine-your-money-in-2026/ fortsat staar der. Sitemappet rummer nu 99 /video/, 67 /tools/, 57 /glossary/, 18 /tag/, 10 /guides/, 6 /archive/ og 14 enkeltsider. Jeg har IKKE maalt hvem der satte noindex paa eller hvornaar. NY aarsag nr. 8 i listen: 'Webadressen blev ekskluderet af tagget noindex' = 1; Soegekonsollen har endnu kun set en enkelt, og tallet vil stige, efterhaanden som Google genbesoeger de noindex-satte sider. 'Serverfejl (5xx)' er fortsat ikke paa listen og er skrevet som 0 for at bevare formen. Det, der flyttede sig: 'Registreret - endnu ikke indekseret' 595 -> 600 (+5), 'Crawlet - endnu ikke indekseret' 56 -> 59 (+3) og den nye noindex-aarsag 0 -> 1; de fem andre staar bit for bit stille. Aarsagerne summer til 938. Validering: 'Mislykkedes' for omdirigering, Crawlet og Dublet-Google, 'Startet' for Registreret, 'Godkendt' for robots.txt, 'Ikke startet' for 404, Dublet-bruger og noindex. Effektiviteten faldt markant: klik 26 -> 12 (-14), eksponeringer 62 -> 51 (-11), klikrate 41,9 -> 23,5 %, position 9,2 -> 19,7 i det rullende 28-dages vindue (18/10-14/11), opdateret for 3,5 timer siden. Jeg har IKKE maalt hvorfor klikkene halveredes - det staar der kun, at det skete samtidig med at 387 adresser forsvandt ud af sitemappet."
+    },
+    {
+      "dato": "2026-11-23",
+      "adresser": 276,
+      "indekseret": 37,
+      "ikkeIndekseret": 565,
+      "aarsager": {
+        "Registreret - endnu ikke indekseret": 226,
+        "Side med omdirigering": 150,
+        "Ikke fundet (404)": 64,
+        "Crawlet - endnu ikke indekseret": 60,
+        "Dublet uden kanonisk side valgt af brugeren": 57,
+        "Dublet, Google valgte en anden kanonisk side": 4,
+        "Blokeret af robots.txt": 3,
+        "Webadressen blev ekskluderet af tagget noindex": 1,
+        "Serverfejl (5xx)": 0
+      },
+      "effektivitet": {
+        "klik": 6,
+        "eksponeringer": 43,
+        "klikrate": 14,
+        "position": 22.8
+      },
+      "note": "Tolvte aflaesning, syv dage efter den ellevte. Google har genberegnet: 'Seneste opdatering' staar paa 16.11.2026 mod 13.11.2026 sidst. STOERSTE bevaegelse i hele serien: ikke indekseret 938 -> 565 (-373), fordi 'Registreret - endnu ikke indekseret' faldt 600 -> 226 (-374). Alt andet staar naesten stille: 'Crawlet - endnu ikke indekseret' 59 -> 60 (+1), og 'Side med omdirigering' (150), 'Ikke fundet (404)' (64), 'Dublet uden kanonisk side valgt af brugeren' (57), 'Dublet, Google valgte en anden kanonisk side' (4), 'Blokeret af robots.txt' (3) og noindex (1) er bit for bit uaendrede. Indekseret 39 -> 37 (-2) - de 374 adresser er altsaa IKKE flyttet over i 'indekseret', de er forsvundet ud af opgoerelsen. Jeg har IKKE maalt hvorfor; det mest naerliggende er, at Google har droppet de noindex-satte /video/-adresser ud af koeen (sitemappet faldt 658 -> 271 den 16/11), men det er et gaet, ikke en maaling. Sitemappet voksede 271 -> 276 (+5), maalt paa det levende site med cache-buster (28.244 bytes, 276 <loc>). Soegekonsollen viser 8 aarsager; 'Serverfejl (5xx)' er fortsat ikke paa listen og er skrevet som 0 for at bevare formen. Aarsagerne summer til 565. Validering uaendret: 'Mislykkedes' for omdirigering, Crawlet og Dublet-Google, 'Startet' for Registreret, 'Godkendt' for robots.txt, 'Ikke startet' for 404, Dublet-bruger og noindex. Effektiviteten faldt videre: klik 12 -> 6 (-6), eksponeringer 51 -> 43 (-8), klikrate 23,5 -> 14 %, position 19,7 -> 22,8 i det rullende 28-dages vindue (25/10-21/11). Alle syv viste forespoergsler har 0 klik; 'ai meta' har 4 eksponeringer, 'meta ai' 2, de fem andre 1. Seks klik i serien er det laveste nogensinde (hoejest 28 den 26/10)."
+    },
+    {
+      "dato": "2026-11-30",
+      "adresser": 276,
+      "indekseret": 31,
+      "ikkeIndekseret": 576,
+      "aarsager": {
+        "Registreret - endnu ikke indekseret": 232,
+        "Side med omdirigering": 143,
+        "Crawlet - endnu ikke indekseret": 71,
+        "Ikke fundet (404)": 64,
+        "Dublet uden kanonisk side valgt af brugeren": 52,
+        "Webadressen blev ekskluderet af tagget noindex": 7,
+        "Dublet, Google valgte en anden kanonisk side": 4,
+        "Blokeret af robots.txt": 3,
+        "Serverfejl (5xx)": 0
+      },
+      "effektivitet": {
+        "klik": 4,
+        "eksponeringer": 33,
+        "klikrate": 12.1,
+        "position": 47.7
+      },
+      "note": "Trettende aflaesning, syv dage efter den tolvte. Google har genberegnet: \"Seneste opdatering\" staar paa 27.11.2026 mod 16.11.2026 sidst. Indekseret 37 -> 31 (-6), laveste i hele serien (hoejest 82 den 21/9). Ikke indekseret 565 -> 576 (+11). Sitemappet staar HELT stille: 276 adresser og 28.244 bytes, bit for bit det samme som 23/11 - maalt to gange paa det levende site med cache-buster, status 200, samme tal begge gange. Det betyder, at der ikke er kommet en eneste ny adresse paa sitet i syv dage; jeg har IKKE maalt hvorfor (robottens koersler er ikke undersoegt i denne aflaesning). Det, der flyttede sig i aarsagerne: \"Registreret - endnu ikke indekseret\" 226 -> 232 (+6), \"Crawlet - endnu ikke indekseret\" 60 -> 71 (+11), \"Webadressen blev ekskluderet af tagget noindex\" 1 -> 7 (+6), mens \"Side med omdirigering\" faldt 150 -> 143 (-7) og \"Dublet uden kanonisk side valgt af brugeren\" 57 -> 52 (-5). \"Ikke fundet (404)\" (64), \"Dublet, Google valgte en anden kanonisk side\" (4) og \"Blokeret af robots.txt\" (3) staar stille. Soegekonsollen viser 8 aarsager; \"Serverfejl (5xx)\" er fortsat ikke paa listen og er skrevet som 0 for at bevare formen. Aarsagerne summer til 576. Validering er flyttet: \"Godkendt\" for Registreret (var \"Startet\") og fortsat for robots.txt, \"Mislykkedes\" for omdirigering, Crawlet og Dublet-Google, \"Ikke startet\" for 404, Dublet-bruger og noindex. Effektiviteten faldt videre og er den laveste i serien: klik 6 -> 4 (-2), eksponeringer 43 -> 33 (-10), klikrate 14 -> 12,1 %, position 22,8 -> 47,7 i det rullende 28-dages vindue (1/11-28/11). Alle ti viste forespoergsler har 0 klik; \"pulse of fintech\" har 8 eksponeringer, \"ai meta\" 4, \"latest tech news feedcryptobuzz\" og \"meta ai\" 2, de seks andre 1. De fire klik staar altsaa ikke paa nogen af de viste forespoergsler. Jeg har IKKE maalt hvorfor positionen faldt fra 22,8 til 47,7 - det staar der kun, at den gjorde."
     }
   ]
 }
