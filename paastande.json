@@ -8,24 +8,6 @@
   "hvorfor": "\"the latest release\" peger på noget, der bliver afløst",
   "foersteGang": "2026-09-21"
  },
- "ai-s-inexorable-advance-is-the-saas-business-model-under-threat.md#5#The model also allows vendors to manage and update their sof": {
-  "regel": 5,
-  "navn": "rådnende henvisning",
-  "fil": "ai-s-inexorable-advance-is-the-saas-business-model-under-threat.md",
-  "titel": "How AI Agents Change SaaS Per-User Subscriptions",
-  "saetning": "The model also allows vendors to manage and update their software centrally, ensuring all users are on the latest version and reducing support complexities associated with disparate software installations.",
-  "hvorfor": "\"the latest version\" peger på noget, der bliver afløst",
-  "foersteGang": "2026-09-21"
- },
- "beyond-the-quantum-hype-real-world-implications-and-industry-roadmap.md#4#More recently, the same experiment was repeated, and the bes": {
-  "regel": 4,
-  "navn": "relativ tid",
-  "fil": "beyond-the-quantum-hype-real-world-implications-and-industry-roadmap.md",
-  "titel": "What Quantum Computing Means for Business",
-  "saetning": "More recently, the same experiment was repeated, and the best supercomputer today, Frontier, would require 1 billion years for the identical calculation.",
-  "hvorfor": "\"recently\" betyder noget andet nu end da det blev skrevet",
-  "foersteGang": "2026-09-21"
- },
  "cloud-security-s-rapid-evolution-why-architecture-first-consulting.md#4#The financial repercussions of inadequate security are subst": {
   "regel": 4,
   "navn": "relativ tid",
@@ -60,24 +42,6 @@
   "titel": "Why Did Meta AI Change to Launch Muse Spark?",
   "saetning": "The release of Muse Spark coincides with a dramatic increase in capital expenditures, which Meta expects to reach as much as $135 billion this year.",
   "hvorfor": "\"this year\" betyder noget andet nu end da det blev skrevet",
-  "foersteGang": "2026-09-21"
- },
- "nvidia-ai-chips-why-memory-technology-is-their-secret-weapon.md#5#HBM4, the latest iteration, represents a substantial leap fo": {
-  "regel": 5,
-  "navn": "rådnende henvisning",
-  "fil": "nvidia-ai-chips-why-memory-technology-is-their-secret-weapon.md",
-  "titel": "NVIDIA AI Chips: Why Memory Technology Is Their Secret Weapon",
-  "saetning": "HBM4, the latest iteration, represents a substantial leap forward from its predecessors like HBM3E.",
-  "hvorfor": "\"the latest iteration\" peger på noget, der bliver afløst",
-  "foersteGang": "2026-09-21"
- },
- "the-ai-paradox-open-source-national-security-and-the-geopolitical.md#4#Alibaba's Qwen 1.5 and the recently announced Qwen 3.8, a 2.": {
-  "regel": 4,
-  "navn": "relativ tid",
-  "fil": "the-ai-paradox-open-source-national-security-and-the-geopolitical.md",
-  "titel": "Open-Source AI and the Risk of Dual-Use Models",
-  "saetning": "Alibaba's Qwen 1.5 and the recently announced Qwen 3.8, a 2.4 trillion parameter open-weight model, claim to be second only to Fable 5, further supporting this view.",
-  "hvorfor": "\"recently\" betyder noget andet nu end da det blev skrevet",
   "foersteGang": "2026-09-21"
  },
  "the-rogue-code-why-ai-s-sandbox-escapes-demand-urgent-alignment.md#4### The Anatomy of an AI Sandbox Escape The tech world recent": {
