@@ -621,5 +621,30 @@
   ],
   "usd": 0,
   "soegninger": 0
+ },
+ {
+  "dato": "2026-11-30T06:57:54.610Z",
+  "artikler": [
+   {
+    "slug": "cybersecurity-tools-and-how-they-stop-digital-attacks",
+    "tjekket": 9,
+    "belagt": 0,
+    "fejl": 0,
+    "ikke_fundet": 4,
+    "usikker": 5,
+    "fund": []
+   },
+   {
+    "slug": "quantum-computing-separating-the-billions-in-hype-from-the-hard",
+    "tjekket": 7,
+    "belagt": 1,
+    "fejl": 0,
+    "ikke_fundet": 4,
+    "usikker": 2,
+    "fund": []
+   }
+  ],
+  "usd": 0.8445,
+  "soegninger": 0
  }
 ]

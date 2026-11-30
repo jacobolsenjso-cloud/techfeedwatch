@@ -12,12 +12,6 @@
  "how-does-a-data-leak-happen-and-how-to-prevent-it": "Fejl: Redaktørtjek: 1 delspørgsmål ubesvaret efter rettelse (\"Are data leaks caused more frequently by external attackers or by internal oversights?\"). Artiklen skrives ikke.",
  "how-coding-agents-work-and-why-developers-use-them": "Sprunget over: kilden handler ikke om \"what are coding agents\" (0m1zw-g1-v8)",
  "difference-between-qubit-and-classical-bit-explained": "Fejl: 3 videoafsnit efter rettelse (præcis 1, med kanalens navn i overskriften). Artiklen skrives ikke.",
- "why-the-best-virtual-reality-game-is-shifting-in-2026": {
-  "grund": "Fejl: Talesprog efter rettelse: \"I\" i 1 sætning(er) - se AFVIST-linjerne. Artiklen skrives ikke.",
-  "recipe": 3,
-  "dato": "2026-11-12",
-  "forsoeg": 1
- },
  "what-happens-when-you-ask-why-coding-is-important": "Fejl: 2 sætninger med tal uden navngiven kilde efter rettelse (højst 1): \"According to the Bureau of Labor Statistics Occupational Employment and Wage Sta\" · \"According to the Bureau of Labor Statisti",
  "reasons-why-you-should-pursue-software-engineering": "Fejl: Redaktørtjek: 3 ensidige sætninger efter rettelse (højst 2): \"While tech firms restructured compensation packages after pandemic-era hiring sp\" · \"Long-term employment prospects for software eng",
  "what-is-the-concept-of-quantum-supremacy": "Fejl: 5 videoafsnit efter rettelse (præcis 1, med kanalens navn i overskriften). Artiklen skrives ikke.",
@@ -75,15 +69,9 @@
   "forsoeg": 1
  },
  "claude-ai-for-business-launch-services-acquire-clients-faster": {
-  "grund": "Fejl: Redaktørtjek: 3 ensidige sætninger efter rettelse (højst 2): \"Claude AI is good for processing long documents, writing software code, and draf\" · \"The system helps professionals cut drafting tim",
+  "grund": "Fejl: Redaktørtjek: 1 delspørgsmål ubesvaret efter rettelse (\"What are Claude AI's key limitations compared to competing AI assistants?\"). Artiklen skrives ikke.",
   "recipe": 3,
-  "dato": "2026-11-11",
-  "forsoeg": 1
- },
- "financial-intelligence-in-minutes-power-bi-s-fast-track-to-kpi": {
-  "grund": "Fejl: Redaktørtjek: 1 reklamesætning(er) efter rettelse (\"During the presentation, Chandoo mentions a community contest offering $500 in g\"). Artiklen skrives ikke.",
-  "recipe": 3,
-  "dato": "2026-11-15",
-  "forsoeg": 1
+  "dato": "2026-11-30",
+  "forsoeg": 2
  }
 }
