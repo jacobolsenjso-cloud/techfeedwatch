@@ -13,6 +13,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { krypterJson, dekrypterJson } from './kryptering.mjs';
 import { laesFelter } from './artikelfelter.mjs';
+import { retKladde, kladdeAdvarsler } from './kladdetjek.mjs';
 
 const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til test-kladder.mjs
 export const KLADDE_DIR = 'public/_kladder';
@@ -46,7 +47,7 @@ export const senestSkrevet = () => kladdeLog().map((x) => x.skrevet).filter(Bool
 // strukturerede data) - titel, meta-beskrivelse, resumé, FAQ, faktaboks og brødteksten som HTML.
 // HTML'en laves her (Astros egen markdown-motor), så godkend-siden ikke skal kunne læse markdown.
 let motor = null;
-export async function visning(markdown) {
+export async function visning(markdown, rettelser = []) {
   const { felt, krop, faqs, faktaboks } = laesFelter(markdown);
   if (!motor) { const { createMarkdownProcessor } = await import('@astrojs/markdown-remark'); motor = await createMarkdownProcessor(); }
   const html = (await motor.render(krop)).code;
@@ -55,6 +56,7 @@ export async function visning(markdown) {
   return {
     title: felt('title'), meta: felt('metaDescription'), summary: felt('summary'), targetQuestion: felt('targetQuestion'),
     date: felt('date'), youtubeId: felt('youtubeId'), faqs, keyFacts: faktaboks, html,
+    advarsler: kladdeAdvarsler(markdown, rettelser), // 30/11-2026: gratis sluttjek, vises øverst på kladden
     laes: laesNiveau({ brodtekst: krop, resume: felt('summary'), meta: felt('metaDescription'), faqs }),
     ord: krop.replace(/[#>*_`|[\]()-]/g, ' ').split(/\s+/).filter(Boolean).length,
   };
@@ -125,9 +127,10 @@ export async function gemKladde({ slug, markdown, type, billeder = {} }) {
   const nyeBilleder = Object.fromEntries(Object.entries(billeder || {}).filter(([s]) => gyldigBilledSti(s)));
   let kontrol;
   ({ markdown, kontrol } = await kontrollerKladde(slug, markdown));
+  markdown = retKladde(markdown).markdown; // også når kontrollanten er slukket eller fejlede
   const k = {
     id: findes?.id || crypto.randomBytes(8).toString('hex'), slug, type, version: (findes?.version || 0) + 1,
-    oprettet: findes?.oprettet || nu, skrevet: nu, markdown, visning: await visning(markdown),
+    oprettet: findes?.oprettet || nu, skrevet: nu, markdown, visning: await visning(markdown, kontrol?.rettelser),
     billeder: Object.keys(nyeBilleder).length ? nyeBilleder : (findes?.billeder || {}),
     ...(kontrol ? { kontrol } : {}),
   };

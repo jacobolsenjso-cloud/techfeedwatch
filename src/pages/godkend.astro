@@ -187,6 +187,8 @@
       if (k.aendret?.length) n.append(lav('div', 'meta', `${k.aendret.length} afsnit ændret – markeret med gult nedenfor.`));
       kort.append(n);
     }
+    // 30/11-2026: gratis sluttjek (src/lib/kladdetjek.mjs). Ældre kladder har ingen advarsler gemt.
+    if (v.advarsler?.length) { const w = lav('div', 'note'); w.append(lav('div', 'fejlbesked', `Tjek dette, før du godkender (${v.advarsler.length}):`)); const ul = lav('ul'); for (const a of v.advarsler) ul.append(lav('li', '', a)); w.append(ul); kort.append(w); }
     if (k.fejl) kort.append(lav('p', 'fejlbesked', `Omskrivningen lykkedes ikke: ${k.fejl}. Prøv en anden note, eller godkend/afvis som den er.`));
     // 20/11-2026: kontrollantens rapport (src/lib/kontrollant.mjs) - hvad der er tjekket, og hver rettelse med før/efter
     if (k.kontrol) kort.append(kontrolBoks(k.kontrol));

@@ -15,6 +15,7 @@
 import { hentModel, GEMINI_MODEL, forbrug } from './model.mjs';
 import { anvend } from './slutkontrol.mjs';
 import { reparer } from './sammenhaeng.mjs';
+import { vendtMening, iSvaret, retKladde } from './kladdetjek.mjs';
 
 export const KONTROL_MODEL = process.env.KONTROL_MODEL || GEMINI_MODEL;
 const KILDE_TEGN = 60000; // højst så meget af en kildes tekst pr. kald (ca. 15.000 tokens)
@@ -452,6 +453,14 @@ export async function kontrollant(genAI, f, { kanal = '', log = console.log } = 
   if (dom === null && sletninger.length) rap.kunneIkke.push('bekræftelse af sletninger');
   (dom || []).forEach((ok, i) => { if (ok) { const x = sletninger[i]; rap.ikkeRettet.push({ lag: x.lag, type: x.type, saetning: x.saetning, grund: `${x.grund} - men en ny søgning siger, at sætningen er rigtig; ikke slettet` }); fund.splice(fund.indexOf(x), 1); } });
 
+  // Værn 8 (30/11, målt): svaret øverst slettes aldrig, og en rettelse, der vender meningen, sættes ikke ind - begge
+  // vises som "tjek selv". SEO-kladden mistede sit svar, og "can shut down" blev til "cannot shut down".
+  for (let i = fund.length - 1; i >= 0; i--) {
+    const x = fund[i];
+    const hvorfor = !x.rettet && iSvaret(f.brodtekst, x.saetning) ? 'sætningen er en del af svaret øverst og er derfor ikke slettet' : x.rettet && vendtMening(x.saetning, x.rettet) ? `rettelsen ville vende meningen og er ikke sat ind (forslag: ${x.rettet})` : '';
+    if (hvorfor) { rap.ikkeRettet.unshift({ lag: x.lag, type: x.type, saetning: x.saetning, grund: `${x.grund} - ${hvorfor}` }); fund.splice(i, 1); }
+  }
+
   // Værn 6 (20/11, målt): en "rettelse", der er identisk med sætningen, er ingen rettelse - den vises som "ikke rettet"
   // 20/11 (målt): sammenlignes MED links - en rettelse, der kun skifter et forkert link til det rigtige, er en rigtig rettelse
   const norm = (t) => String(t || '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -476,5 +485,6 @@ export async function kontrollerMarkdown(genAI, markdown, log = console.log) {
   const l = laesFelter(markdown);
   const kanal = l.felt('channelTitle');
   const kontrol = await kontrollant(genAI, l.f, { kanal, log });
-  return { markdown: medFelter(markdown, l).raw, kontrol };
+  // Gratis oprydning af den færdige kladde (src/lib/kladdetjek.mjs): løse klammer, link-kode i korte felter, dobbelte fakta
+  return { markdown: retKladde(medFelter(markdown, l).raw).markdown, kontrol };
 }

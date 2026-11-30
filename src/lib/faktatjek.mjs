@@ -186,6 +186,9 @@ export function anvendRettelser(md, fund) {
     // 5/11-2026: en fejl i en tabelrække fjerner hele rækken. Før blev rettelsen sat ind som en hel sætning
     // midt i rækken, og tabellen gik i stykker (målt i quantum-artiklen 5/11). src/lib/sammenhaeng.mjs fjerner
     // tabellen, hvis der er under 2 rækker tilbage.
+    // 30/11-2026: begynder sætningen med et link, rammer mønstret ordet EFTER "[" - klammen blev stående (målt i 2 af 4
+    // kladder). Er der flere "](" end "[" i det fundne, hører klammen lige foran med. Det samme gælder fed skrift.
+    if ((m[0].match(/\]\(/g) || []).length > (m[0].match(/\[/g) || []).length) { const p = ny.slice(0, m.index).match(/\[[*_"“]*$/); if (p) { m[0] = p[0] + m[0]; m.index -= p[0].length; } }
     const lStart = ny.lastIndexOf('\n', m.index) + 1;
     if (/^\s*\|/.test(ny.slice(lStart))) { const lSlut = ny.indexOf('\n', m.index); ny = ny.slice(0, lStart) + (lSlut < 0 ? '' : ny.slice(lSlut + 1)); continue; }
     ny = ny.slice(0, m.index) + String(f.rettet || '').replace(/^#+\s*/, '') + ny.slice(m.index + m[0].length);
