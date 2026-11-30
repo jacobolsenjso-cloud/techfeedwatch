@@ -5,7 +5,7 @@ name: YouTube Auto Update
 # - Søgespørgsmål fra autocomplete er artiklens opgave (targetQuestion).
 # - Titler varieret (8 former, publikations-casing, åbningsords-værn).
 # - Dagsloft (5/11-2026, techmediaarchs takt): 1-2 om dagen efter datoen, 0 tirsdag, fredag og søndag (UTC) — loft, ikke mål.
-#   13/11-2026 (Jacob, pris): kun mandag, onsdag og fredag (UTC); 0 de andre dage.
+#   30/11-2026 (Jacob: 3-4 om ugen i alt): 1 ny mandag og fredag (UTC); 0 de andre dage.
 # - Kvalitetsværn: sprogtjek, min. varighed/kildetekst, tom-artikel-stop,
 #   audit-content kører FØR commit og standser jobbet ved fejl.
 #
@@ -65,7 +65,7 @@ jobs:
       - name: Selvtest af skrivereglerne
         # 13/11-2026: også noindex-reglen for gamle artikler (ingen Google-vist artikel må få noindex)
         # 19/11-2026: også kladde-køen (kryptering, Godkend/Omskriv/Afvis, låsen) - fejler den, skrives intet
-        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-kontrollant.mjs && node test-kladdetjek.mjs && node test-spar.mjs
+        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-kontrollant.mjs && node test-kladdetjek.mjs && node test-spar.mjs && node test-godkend.mjs
 
       # Outputtet gemmes også i en fil til robottens logbog (14/10). pipefail: uden den ville tee
       # skjule, hvis robotten fejlede, og kørslen blive grøn.

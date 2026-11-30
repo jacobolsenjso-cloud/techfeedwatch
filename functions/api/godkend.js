@@ -10,6 +10,7 @@
 // GET  /api/godkend   -> { kladder: [ ...dekrypteret ], beslutninger: { <id>: { id, version, handling, note, tid } } }
 // POST /api/godkend   { id, version, handling: godkend|omskriv|afvis|fortryd, note } -> den gemte beslutning
 import { dekrypterJson, krypter, dekrypter } from '../../src/lib/kryptering.mjs';
+import { laasGrunde } from '../../src/lib/godkendlaas.mjs';
 
 const b64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0));
 let noegler = null; // gemmes mellem kald i samme isolat
@@ -89,7 +90,7 @@ export async function onRequest({ request, env }) {
   }
 
   // POST: kun den nyeste beslutning pr. kladde gemmes. "fortryd" sletter den - virker, indtil kladder.mjs har
-  // udført den (højst en time). Noten gemmes KRYPTERET: den offentlige læse-adresse viser den aldrig i klar tekst.
+  // udført den (godkend: efter 24 timer, ellers højst en time). Noten gemmes KRYPTERET: den offentlige læse-adresse viser den aldrig i klar tekst.
   if (request.method === 'POST') {
     let b;
     try { b = await request.json(); } catch { return svar({ fejl: 'ugyldig JSON' }, 400); }
@@ -98,6 +99,13 @@ export async function onRequest({ request, env }) {
     if (b.handling === 'fortryd') { await env.GODKEND.delete(`b:${id}`); return svar({ id, fortrudt: true }); }
     const note = String(b.note || '').trim().slice(0, 2000);
     if (b.handling === 'omskriv' && note.length < 5) return svar({ fejl: 'skriv, hvad der skal laves om' }, 400);
+    // Låsen (30/11-2026): en kladde med kendte fejl kan ikke godkendes - heller ikke fra en gammel fane
+    if (b.handling === 'godkend') {
+      const k = (await kladder(request, env)).find((x) => x.id === id);
+      if (!k || !k.visning || k.version !== version) return svar({ fejl: 'kladden er ændret - genindlæs siden' }, 409);
+      const grunde = laasGrunde(k.visning, b.svar);
+      if (grunde.length) return svar({ fejl: `der er ${grunde.length} ting, der skal afklares først`, grunde }, 409);
+    }
     const v = { id, version, handling: b.handling, note: note ? await krypter(note, env.KLADDE_NOEGLE) : '', tid: new Date().toISOString() };
     await env.GODKEND.put(`b:${id}`, JSON.stringify(v), { expirationTtl: LEVETID });
     return svar({ ...v, note });

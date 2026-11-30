@@ -26,7 +26,7 @@ on:
         # dage som de nye artikler (auto-youtube.mjs). Målt 11-13/11: ca. 83 % lykkes → ca. 2-3 omskrevet pr. dag.
         # 16/11-2026 (fejl 14-15/11): GitHub udfylder standardværdien, også når starteren kalder uden valg -
         # med "3" troede dagskontrollen, at kørslen var startet i hånden, og omskrev lørdag og søndag.
-        # Nu tomt: tomt = 3 forsøg, kun man/ons/fre. Skriv selv et tal for at køre en anden dag.
+        # Nu tomt: tomt = 2 forsøg, kun onsdag (30/11-2026, Jacob: 3-4 artikler om ugen i alt). Skriv selv et tal for at køre en anden dag.
         default: ""
       # 24/10: målret én bestemt artikel (fx dårlig video opdaget efter udgivelse).
       # kun = artiklens slug; nyvideo = YouTube-URL der skal erstatte den gamle video.
@@ -53,7 +53,7 @@ concurrency:
 
 jobs:
   # 13/11-2026 (Jacob, pris): starteren kalder hver dag kl. 06:37 UTC uden valg. Så kører omskrivningen kun
-  # mandag, onsdag og fredag (UTC). Startes den i hånden ("Run workflow" udfylder antal), kører den altid.
+  # onsdag (UTC, 30/11-2026; før man/ons/fre). Startes den i hånden ("Run workflow" udfylder antal), kører den altid.
   dag:
     runs-on: ubuntu-26.04
     outputs:
@@ -62,10 +62,10 @@ jobs:
       - id: dag
         run: |
           D=$(date -u +%u)   # 1 = mandag ... 7 = søndag
-          if [ -n "${{ github.event.inputs.antal }}" ] || [ "$D" = 1 ] || [ "$D" = 3 ] || [ "$D" = 5 ]; then
+          if [ -n "${{ github.event.inputs.antal }}" ] || [ "$D" = 3 ]; then
             echo "koer=ja" >> "$GITHUB_OUTPUT"; echo "Udgivelsesdag (eller startet i hånden) - omskriver."
           else
-            echo "koer=nej" >> "$GITHUB_OUTPUT"; echo "Fridag: omskrivning kun mandag, onsdag og fredag (UTC)."
+            echo "koer=nej" >> "$GITHUB_OUTPUT"; echo "Fridag: omskrivning kun onsdag (UTC)."
           fi
 
   omskriv:
@@ -107,7 +107,7 @@ jobs:
         run: npm install
 
       - name: Omskriv gamle artikler
-        run: node omskriv-gamle.mjs --antal=${{ github.event.inputs.antal || '3' }} "--kun=${{ github.event.inputs.kun || '' }}" "--nyvideo=${{ github.event.inputs.nyvideo || '' }}"
+        run: node omskriv-gamle.mjs --antal=${{ github.event.inputs.antal || '2' }} "--kun=${{ github.event.inputs.kun || '' }}" "--nyvideo=${{ github.event.inputs.nyvideo || '' }}"
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

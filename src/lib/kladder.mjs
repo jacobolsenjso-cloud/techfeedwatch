@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { krypterJson, dekrypterJson } from './kryptering.mjs';
 import { laesFelter } from './artikelfelter.mjs';
 import { retKladde, kladdeAdvarsler } from './kladdetjek.mjs';
+import { jegSaetninger } from './godkendlaas.mjs';
 
 const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til test-kladder.mjs
 export const KLADDE_DIR = 'public/_kladder';
@@ -47,6 +48,17 @@ export const senestSkrevet = () => kladdeLog().map((x) => x.skrevet).filter(Bool
 // strukturerede data) - titel, meta-beskrivelse, resumé, FAQ, faktaboks og brødteksten som HTML.
 // HTML'en laves her (Astros egen markdown-motor), så godkend-siden ikke skal kunne læse markdown.
 let motor = null;
+// Robottens advarsler, der IKKE var med i noten ("Ret fejlene") - dem, noten tog med, er der taget hånd om (30/11-2026)
+export const resterendeAdvarsler = (advarsler, note) => (advarsler || []).filter((a) => !String(note || '').includes(a.slice(0, 60)));
+
+// Dansk udgave til /godkend (src/lib/oversaet.mjs). Hentes her, ikke øverst: tomgangsalarmen bruger filen UDEN npm ci
+async function danskUdgave(markdown) {
+  const { geminiOversaet } = await import('./oversaet.mjs');
+  const d = await geminiOversaet(markdown);
+  if (!d) return null;
+  const { body, ...rest } = d;
+  return { ...rest, html: (await motor.render(body)).code };
+}
 export async function visning(markdown, rettelser = [], ekstra = []) {
   const { felt, krop, faqs, faktaboks } = laesFelter(markdown);
   if (!motor) { const { createMarkdownProcessor } = await import('@astrojs/markdown-remark'); motor = await createMarkdownProcessor(); }
@@ -54,6 +66,7 @@ export async function visning(markdown, rettelser = [], ekstra = []) {
   // Hentes her, ikke øverst: tomgangsalarmen bruger denne fil UDEN npm ci, og faktatjek.mjs kræver pakker (30/11-2026)
   const { laesNiveau } = await import('./faktatjek.mjs');
   return {
+    da: await danskUdgave(markdown), jeg: jegSaetninger(krop), // 30/11-2026: den nye godkend-side
     title: felt('title'), meta: felt('metaDescription'), summary: felt('summary'), targetQuestion: felt('targetQuestion'),
     date: felt('date'), youtubeId: felt('youtubeId'), faqs, keyFacts: faktaboks, html,
     advarsler: kladdeAdvarsler(markdown, rettelser, ekstra), // 30/11-2026: gratis sluttjek, vises øverst på kladden

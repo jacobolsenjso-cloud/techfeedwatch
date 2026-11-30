@@ -5,7 +5,7 @@ Kort over hvordan sitet og robotten hænger sammen. Læs det i starten af en ny 
 Opdateret 19/11-2026 (main c9477aa4). Målt: 409 artikler, 9 guides, 57 ordbogsord, 96 scripts i roden.
 
 ## Det vigtigste på én linje
-Robotten skriver **kladder** → Jacob trykker **Godkend / Omskriv / Afvis** på `/godkend` → kladder-kørslen lægger det live inden for en time. **Intet går live uden Jacobs Godkend** (beslutning 19/11-2026).
+Robotten skriver **kladder** → Jacob trykker **Godkend / Omskriv / Afvis** på `/godkend` → kladder-kørslen lægger det live 24 timer efter Godkend (kan fortrydes til da; låst ved kendte fejl, `src/lib/godkendlaas.mjs`). **Intet går live uden Jacobs Godkend** (beslutning 19/11-2026).
 
 ## Stakken
 - **Site:** Astro (statisk) bygget af Cloudflare Pages ved hvert push til `main` (commits, der kun rører robotdata, får `[CF-Pages-Skip]` af `.github/commit.sh`). Artikler: `src/content/videos/*.md`, guides `src/content/guides`, ordbog `src/content/glossary`, sider `src/content/pages`.
@@ -25,9 +25,9 @@ Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`)
 ## Kørslerne (`.github/workflows/`)
 | Fil | Hvornår (UTC) | Hvad |
 |---|---|---|
-| `daily-update.yml` | starter xx:17 hver time; skriver kun man/ons/fre, 1-2 nye | robotten: selvtest (`test-skriveregler`, `test-noindex-gamle`, `test-kladder`) → `auto-youtube.mjs` → log, linktekster, tjek, byg |
+| `daily-update.yml` | starter xx:17 hver time; skriver kun man og fre, 1 ny (30/11-2026) | robotten: selvtest (`test-skriveregler`, `test-noindex-gamle`, `test-kladder`) → `auto-youtube.mjs` → log, linktekster, tjek, byg |
 | `kladder.yml` | starter xx:37 hver time | udfører Jacobs beslutninger (`kladder.mjs`); 15 sek. når intet venter |
-| `omskriv-gamle.yml` | starter 06:37, kun man/ons/fre | op til 3 omskrivninger + faktatjek → kladder; kun når under 2 kladder venter (`KLADDE_LOFT`). Stikprøven er slukket 30/11-2026 |
+| `omskriv-gamle.yml` | starter 06:37, kun ons | op til 2 omskrivninger + faktatjek → kladder; kun når under 2 kladder venter (`KLADDE_LOFT`). Stikprøven er slukket 30/11-2026 |
 | `daglig-rapport.yml` | starter 07:37 | morgenrapport (`daglig-rapport.mjs`) |
 | `hent-kurser.yml` | starter den 1. kl. 03:37 | kryptokurser til DCA-værktøjet |
 | `indexnow.yml` | egen tidsplan 02:41, 08:41, 14:41, 20:41 | melder nye/ændrede adresser til Bing |

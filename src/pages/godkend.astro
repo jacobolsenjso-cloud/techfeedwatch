@@ -4,6 +4,8 @@
 // længde - titel, beskrivelse, resumé, FAQ, faktaboks og brødtekst - og trykker Godkend, Omskriv (med note) eller
 // Afvis. Kladderne og beslutningerne hentes fra /api/godkend (functions/api/godkend.js), som dekrypterer dem, og
 // kun med Jacobs Access-login. Selve siden indeholder intet om kladderne - den er tom uden login.
+// 30/11-2026 (Jacob: "det er for meget arbejde"): én artikel ad gangen, fejlene øverst på dansk, dansk oversættelse, låst
+// ved kendte fejl (src/lib/godkendlaas.mjs - serveren håndhæver den), robotten skriver selv noten, 24 timer til at fortryde.
 // noindex + ude af sitemappet + X-Robots-Tag (public/_headers). is:global: kortene laves af JavaScript.
 ---
 <!DOCTYPE html>
@@ -57,19 +59,28 @@
   button.fortryd { background:none; border:none; padding:0; min-height:0; color:var(--dim); text-decoration:underline; font-size:14px; font-weight:400; }
   .fejlbesked { color:var(--fejl); font-weight:600; }
   .tom { color:var(--dim); }
+  .status { border-radius:8px; padding:12px 14px; margin:12px 0; } .status b { display:block; font-size:18px; }
+  .status.laast { background:var(--fejlbg); border-left:6px solid var(--fejl); } .status.klar { background:var(--okbg); border-left:6px solid var(--ok); }
+  .fejlpunkt { border-top:1px solid var(--linje); padding:8px 0; } .fejlpunkt.ikke span { text-decoration:line-through; color:var(--dim); }
+  label { display:flex; gap:8px; align-items:center; min-height:44px; font-size:15px; cursor:pointer; } input[type=checkbox] { width:20px; height:20px; flex:none; }
+  h3.sp { font-size:17px; margin:20px 0 6px; } .valg { display:flex; gap:8px; flex-wrap:wrap; } button.valgt { border-color:var(--accent); outline:2px solid var(--accent); font-weight:700; }
+  .laesbar { border:1px solid var(--linje); border-radius:8px; padding:4px 14px; margin:8px 0; overflow-wrap:anywhere; } .laesbar h2 { font-size:19px; margin-top:18px; }
+  .bund { border-top:1px solid var(--linje); margin-top:18px; padding-top:14px; } button.hoved { border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+  @media (prefers-color-scheme: dark) { button.hoved, button.godkend, button.afvis.sikker { color:#10131a; } }
+  .faerdig { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; align-items:center; background:var(--kort); border:1px solid var(--linje); border-radius:8px; padding:10px 14px; margin:0 0 8px; }
+  button:focus-visible, textarea:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Godkend artikler</h1>
-  <p class="intro">Intet kommer på sitet, før du har trykket. Læs kladden, og vælg:</p>
-  <p class="intro"><b>Godkend</b> – den går live inden for en time.<br><b>Omskriv</b> – skriv hvad der skal ændres (også din egen erfaring). Robotten retter den, og den kommer tilbage her.<br><b>Afvis</b> – den gemmes væk og kommer ikke på sitet.</p>
-  <p class="intro">Noten bliver en del af artiklen, hvis den indeholder din erfaring – skriv ikke noget privat i den.</p>
+  <p class="intro">Intet kommer på sitet, før du har læst det. Robotten retter fejlene for dig.</p>
   <p id="taeller">Henter kladderne …</p>
   <div id="liste"></div>
   <noscript><p class="fejlbesked">Siden kræver JavaScript.</p></noscript>
 </main>
-<script is:inline>
+<script>
+  import { laasGrunde, retNote, gaarLive } from '../lib/godkendlaas.mjs';
   // Alt herunder kører i Jacobs browser. Kladder og beslutninger: GET /api/godkend. Beslutning: POST /api/godkend.
   const liste = document.getElementById('liste');
   const taeller = document.getElementById('taeller');
@@ -77,31 +88,40 @@
   const datoTekst = (iso) => { const d = new Date(iso); return `${d.getDate()}. ${MDR[d.getMonth()]}`; };
   const tidTekst = (iso) => { const d = new Date(iso); return `${datoTekst(iso)} kl. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const TYPE = { ny: 'Ny artikel', omskrevet: 'Omskrivning af en artikel, der er live', faktatjek: 'Faktatjek-rettelse af en artikel, der er live' };
-  const HANDLING = { godkend: 'Godkendt – går live inden for en time', afvis: 'Afvist – gemmes væk inden for en time', omskriv: 'Sendt til omskrivning – kommer tilbage her inden for en time' };
+  const HANDLING = { godkend: (b) => `Godkendt – går live ${tidTekst(gaarLive(b.tid))} (eller op til en time efter)`, afvis: () => 'Droppet – gemmes væk inden for en time', omskriv: () => 'Robotten retter den – kommer tilbage her inden for en time' };
   const FORAELDET_DAGE = 30;
   let kladder = []; let beslutninger = {};
   const fortrudt = new Set();
+  let nr = 0; // den åbne kladde, der vises
+  // Jacobs svar pr. kladde-version. Gemmes kun i browseren, til der trykkes (en genindlæsning må ikke koste svarene)
+  const svar = {};
+  const svarFor = (k) => { const n = `${k.id}-${k.version}`; if (!svar[n]) { try { svar[n] = JSON.parse(localStorage.getItem(`godkend-${n}`)) || {}; } catch { svar[n] = {}; } } return svar[n]; };
+  const gemSvar = (k) => { try { localStorage.setItem(`godkend-${k.id}-${k.version}`, JSON.stringify(svarFor(k))); } catch { /* privat vindue */ } };
   const lav = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst != null) e.textContent = tekst; return e; };
   // En beslutning gælder kun den version, Jacob så
   const beslutningFor = (k) => { const b = beslutninger[k.id]; return b && b.version === k.version && !fortrudt.has(k.id) ? b : null; };
 
   function opdaterTop() {
     const aabne = kladder.filter((k) => !beslutningFor(k)).length;
-    taeller.textContent = kladder.length ? `${kladder.length} kladder · ${aabne} venter på dig` : '';
+    taeller.textContent = !kladder.length ? '' : aabne ? `Artikel ${nr + 1} af ${aabne}` : 'Du er færdig. Intet venter på dig.';
   }
 
+  // Serveren sagde nej (låst eller ændret kladde): vis hvorfor, og lad Jacob fortsætte
+  function afviste(kort, j) { kort.querySelectorAll('button, textarea, input').forEach((b) => { b.disabled = false; }); kort.append(lav('p', 'fejlbesked', `Ikke godkendt: ${j.fejl}${j.grunde ? ' – ' + j.grunde.join(' · ') : ''}`)); }
+
   async function gem(k, handling, note, kort) {
-    kort.querySelectorAll('button, textarea').forEach((b) => { b.disabled = true; });
+    kort.querySelectorAll('button, textarea, input').forEach((b) => { b.disabled = true; });
     kort.querySelector('.fejlbesked')?.remove();
     try {
-      const r = await fetch('/api/godkend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: k.id, version: k.version, handling, note }) });
+      const r = await fetch('/api/godkend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: k.id, version: k.version, handling, note, svar: svarFor(k) }) });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 409) { afviste(kort, j); return; }
       if (!r.ok) throw new Error(j.fejl || `HTTP ${r.status}`);
       if (handling === 'fortryd') delete beslutninger[k.id]; else beslutninger[k.id] = j;
       fortrudt.delete(k.id);
       opdaterTop(); tegn();
     } catch (e) {
-      kort.querySelectorAll('button, textarea').forEach((b) => { b.disabled = false; });
+      kort.querySelectorAll('button, textarea, input').forEach((b) => { b.disabled = false; });
       // Udløbet login (efter en uge) giver "Failed to fetch", fordi Access sender videre til login-siden.
       kort.append(lav('p', 'fejlbesked', `Kunne ikke gemme (${e.message}). Genindlæs siden – måske skal du logge ind igen.`));
     }
@@ -154,84 +174,117 @@
       if (aendret.some((a) => a && t.startsWith(ren(a).slice(0, 40)))) el.classList.add('aendret');
     }
   }
-</script>
-<script is:inline>
+  // Artiklens tekst på dansk eller engelsk - alt, læseren ser (titel, beskrivelse, resumé, brødtekst, faktaboks, FAQ)
+  function tekstBoks(k, sprog) {
+    const v = k.visning; const d = sprog === 'da' ? v.da : null;
+    const x = d || { title: v.title, meta: v.meta, summary: v.summary, html: v.html, faqs: v.faqs, facts: (v.keyFacts || []).map((f) => f.text) };
+    const b = lav('div', 'laesbar artikel'); b.lang = d ? 'da' : 'en';
+    b.append(lav('h2', '', x.title), lav('p', 'meta', x.meta), lav('p', '', x.summary));
+    const art = lav('div'); art.innerHTML = x.html || ''; art.querySelectorAll('script, iframe').forEach((e) => e.remove());
+    if (!d) { markerAendret(art, k.aendret); markerKontrol(art, k.kontrol); }
+    b.append(art);
+    if (x.facts?.length) { b.append(lav('h2', '', d ? 'Faktaboks' : 'Key facts')); const ul = lav('ul'); x.facts.forEach((f, i) => ul.append(lav('li', '', f + (v.keyFacts?.[i]?.source ? ` (${v.keyFacts[i].source})` : '')))); b.append(ul); }
+    if (x.faqs?.length) { b.append(lav('h2', '', 'FAQ')); for (const q of x.faqs) { const p = lav('p'); p.append(lav('b', '', q.question), document.createElement('br'), q.answer); b.append(p); } }
+    return b;
+  }
+
   function kortFor(k) {
-    const b = beslutningFor(k);
-    const kort = lav('article', 'kort' + (b ? ' ' + b.handling : ''));
+    const kort = lav('article', 'kort');
     if (!k.visning) { kort.append(lav('p', 'fejlbesked', k.fejl || 'Kladden kunne ikke læses.')); return kort; }
-    const v = k.visning;
-    const top = lav('div');
-    top.append(lav('span', 'maerke', TYPE[k.type] || k.type));
-    if (k.version > 1) top.append(lav('span', 'maerke', `Version ${k.version}`));
+    const v = k.visning; const s = svarFor(k);
+    const tegnIgen = () => { gemSvar(k); tegn(); };
+    const top = lav('div'); top.append(lav('span', 'maerke', TYPE[k.type] || k.type));
     if ((Date.now() - Date.parse(k.oprettet)) / 864e5 > FORAELDET_DAGE) top.append(lav('span', 'maerke gammel', 'Forældet (over 30 dage)'));
-    kort.append(top, lav('h2', '', v.title));
-    // Billedet øverst i artiklen: det nye, der holdes tilbage med kladden - ellers det, artiklen allerede har
+    kort.append(top, lav('h2', '', v.da?.title || v.title));
+    if (k.type !== 'ny') { const a = lav('a', '', 'Se den udgave, der er live nu'); a.href = `/video/${k.slug}/`; a.target = '_blank'; a.rel = 'noopener'; kort.append(a); }
     const billedSrc = k.billede || (k.type !== 'ny' ? `/billeder/${k.slug}.webp` : null);
-    if (billedSrc) { const img = lav('img', 'billede'); img.src = billedSrc; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); kort.append(img); kort.append(lav('p', 'meta', k.billede ? 'Nyt billede – kommer først på sitet, når du godkender.' : 'Artiklens nuværende billede (uændret).')); }
-    else kort.append(lav('p', 'meta', 'Intet billede – artiklen får sitets emnekort.'));
-    const meta = lav('p', 'meta', `Skrevet ${tidTekst(k.skrevet)} · ${v.ord} ord`);
-    // 29/11-2026: hvor let den FÆRDIGE tekst er at læse (laesNiveau i src/lib/faktatjek.mjs). Ældre kladder har intet tal.
-    if (v.laes) kort.append(lav('p', 'meta', `Læsbarhed: teksten er ${v.laes.tekst}${v.laes.korte ? `, resumé og FAQ er ${v.laes.korte}` : ''}${v.laes.tekst !== 'let' && v.laes.tunge?.length ? ` · tunge ord: ${v.laes.tunge.slice(0, 5).join(', ')}` : ''}`));
-    if (k.type !== 'ny') { const a = lav('a', '', 'se den nuværende udgave'); a.href = `/video/${k.slug}/`; a.target = '_blank'; a.rel = 'noopener'; meta.append(' · ', a); }
-    kort.append(meta);
+    if (billedSrc) { const img = lav('img', 'billede'); img.src = billedSrc; img.alt = 'Artiklens billede'; img.loading = 'lazy'; img.onerror = () => img.remove(); kort.append(img); }
+    if (k.version > 1 && k.aendringer) kort.append(lav('p', 'note', `Robotten har rettet: ${k.aendringer}`));
+    if (k.fejl) kort.append(lav('p', 'fejlbesked', `Rettelsen lykkedes ikke: ${k.fejl}. Prøv igen, eller drop artiklen.`));
 
-    const dl = lav('dl', 'felter');
-    for (const [navn, tekst] of [['Søgning', v.targetQuestion], ['Beskrivelse', v.meta], ['Resumé', v.summary], ['Adresse', `/video/${k.slug}/`]]) if (tekst) dl.append(lav('dt', '', navn), lav('dd', '', tekst));
-    kort.append(dl);
-
-    if (k.version > 1 && (k.note || k.aendringer)) {
-      const n = lav('div', 'note');
-      if (k.note) n.append(lav('div', '', `Din note: "${k.note}"`));
-      if (k.aendringer) n.append(lav('div', '', `Robotten: ${k.aendringer}`));
-      if (k.aendret?.length) n.append(lav('div', 'meta', `${k.aendret.length} afsnit ændret – markeret med gult nedenfor.`));
-      kort.append(n);
+    // 1. Klar eller ikke klar
+    const adv = v.advarsler || []; const ikke = new Set(s.ikkeFejl || []); const aabneFejl = adv.filter((a) => !ikke.has(a));
+    const st = lav('div', 'status ' + (aabneFejl.length ? 'laast' : 'klar'));
+    st.append(lav('b', '', aabneFejl.length ? `Ikke klar: ${aabneFejl.length} ${aabneFejl.length === 1 ? 'fejl' : 'fejl'} fundet` : 'Klar: ingen kendte fejl'));
+    if (!aabneFejl.length) st.append(lav('span', '', 'Læs den alligevel. Kontrollen finder ikke alt.'));
+    for (const a of adv) {
+      const f = lav('div', 'fejlpunkt' + (ikke.has(a) ? ' ikke' : '')); f.append(lav('span', '', a));
+      const l = lav('label'); const cb = lav('input'); cb.type = 'checkbox'; cb.checked = ikke.has(a);
+      cb.onchange = () => { s.ikkeFejl = cb.checked ? [...ikke, a] : [...ikke].filter((x) => x !== a); tegnIgen(); };
+      l.append(cb, 'Det er ikke en fejl'); f.append(l); st.append(f);
     }
-    // 30/11-2026: gratis sluttjek (src/lib/kladdetjek.mjs). Ældre kladder har ingen advarsler gemt.
-    if (v.advarsler?.length) { const w = lav('div', 'note'); w.append(lav('div', 'fejlbesked', `Tjek dette, før du godkender (${v.advarsler.length}):`)); const ul = lav('ul'); for (const a of v.advarsler) ul.append(lav('li', '', a)); w.append(ul); kort.append(w); }
-    if (k.fejl) kort.append(lav('p', 'fejlbesked', `Omskrivningen lykkedes ikke: ${k.fejl}. Prøv en anden note, eller godkend/afvis som den er.`));
-    // 20/11-2026: kontrollantens rapport (src/lib/kontrollant.mjs) - hvad der er tjekket, og hver rettelse med før/efter
-    if (k.kontrol) kort.append(kontrolBoks(k.kontrol));
+    kort.append(st);
 
-    const d = lav('details'); if (k.version > 1) d.open = true;
-    d.append(lav('summary', '', `Læs hele artiklen (${v.ord} ord)`));
-    const art = lav('div', 'artikel'); art.innerHTML = v.html; markerAendret(art, k.aendret);
-    markerKontrol(art, k.kontrol);
-    d.append(art);
-    if (v.keyFacts?.length) { d.append(lav('h3', '', 'Faktaboks')); const ul = lav('ul'); for (const f of v.keyFacts) ul.append(lav('li', '', `${f.text} (${f.source})`)); d.append(ul); }
-    if (v.faqs?.length) { d.append(lav('h3', '', 'FAQ')); for (const q of v.faqs) { d.append(lav('p', '', '')); d.lastChild.append(lav('b', '', q.question), document.createElement('br'), q.answer); } }
-    kort.append(d);
+    // 2. Læs
+    kort.append(lav('h3', 'sp', 'Læs artiklen'));
+    const sprog = v.da ? (s.sprog || 'da') : 'en';
+    if (v.da) { const vl = lav('div', 'valg'); for (const [kode, navn] of [['da', 'Dansk'], ['en', 'Engelsk']]) { const kn = lav('button', sprog === kode ? 'valgt' : '', navn); kn.setAttribute('aria-pressed', String(sprog === kode)); kn.onclick = () => { s.sprog = kode; tegnIgen(); }; vl.append(kn); } kort.append(vl); }
+    else kort.append(lav('p', 'meta', 'Den danske udgave er ikke lavet til denne kladde. Højreklik og vælg "Oversæt til dansk" i Chrome.'));
+    kort.append(tekstBoks(k, sprog));
 
-    if (b) {
-      const s = lav('div', 'svar', HANDLING[b.handling]);
-      s.append(lav('small', '', `${tidTekst(b.tid)}${b.note ? ` · note: "${b.note}"` : ''}`));
-      const f = lav('button', 'fortryd', 'Fortryd'); f.onclick = () => gem(k, 'fortryd', '', kort);
-      s.append(f);
-      kort.append(s);
-      return kort;
+    // 3. Din del
+    const jeg = v.jeg || [];
+    if (jeg.length) {
+      kort.append(lav('h3', 'sp', 'Passer det, der står i dit navn?'));
+      for (const j of jeg) kort.append(lav('p', 'note', j));
+      const vl = lav('div', 'valg');
+      for (const [kode, navn] of [['ja', 'Ja, det passer'], ['nej', 'Nej, slet det']]) { const kn = lav('button', s.passer === kode ? 'valgt' : '', navn); kn.setAttribute('aria-pressed', String(s.passer === kode)); kn.onclick = () => { s.passer = kode; tegnIgen(); }; vl.append(kn); }
+      kort.append(vl);
     }
-    const knapper = lav('div', 'knapper');
-    const godkend = lav('button', 'godkend', '✓ Godkend'); godkend.onclick = () => gem(k, 'godkend', '', kort);
-    const omskriv = lav('button', 'omskriv', '✎ Omskriv');
-    const afvis = lav('button', 'afvis', '✗ Afvis');
-    let sikker = false;
-    afvis.onclick = () => { if (!sikker) { sikker = true; afvis.textContent = 'Tryk igen for at afvise'; afvis.classList.add('sikker'); return; } gem(k, 'afvis', '', kort); };
-    knapper.append(godkend, omskriv, afvis);
-    kort.append(knapper);
-    omskriv.onclick = () => {
-      if (kort.querySelector('textarea')) return;
-      const t = lav('textarea'); t.placeholder = 'Hvad skal laves om? Fx "tallet for 2025 er forkert, det er 12 %" eller "skriv at jeg selv har brugt det i to år"'; t.maxLength = 2000;
-      const send = lav('button', 'omskriv', 'Send til omskrivning');
-      send.onclick = () => { if (t.value.trim().length < 5) { t.focus(); return; } gem(k, 'omskriv', t.value.trim(), kort); };
-      kort.append(t, lav('div', 'knapper')); kort.lastChild.append(send); t.focus();
+    kort.append(lav('h3', 'sp', 'Har du selv prøvet det?'));
+    const vp = lav('div', 'valg');
+    for (const [kode, navn] of [['ja', 'Ja'], ['nej', 'Nej']]) { const kn = lav('button', s.proevet === kode ? 'valgt' : '', navn); kn.setAttribute('aria-pressed', String(s.proevet === kode)); kn.onclick = () => { s.proevet = kode; if (kode === 'nej') s.erfaring = ''; tegnIgen(); }; vp.append(kn); }
+    kort.append(vp);
+    if (s.proevet === 'ja') {
+      const l = lav('label', '', 'Skriv en eller to sætninger på dansk. Robotten sætter dem ind på engelsk.'); l.htmlFor = 'erfaring';
+      const t = lav('textarea'); t.id = 'erfaring'; t.maxLength = 500; t.value = s.erfaring || ''; t.placeholder = 'Jeg prøvede Beat Saber hos en ven og blev svimmel efter ti minutter';
+      t.oninput = () => { s.erfaring = t.value; gemSvar(k); knapTekst(); };
+      kort.append(l, t);
+    }
+
+    // 4. Valget
+    const bund = lav('div', 'bund knapper'); const besked = lav('p', 'fejlbesked'); besked.setAttribute('role', 'status');
+    const retK = lav('button'); const ok = lav('button', 'godkend', 'Læst og godkendt'); const drop = lav('button', 'afvis', 'Drop den');
+    const knapTekst = () => { const n = retNote(v, s); retK.hidden = !n; retK.textContent = (s.erfaring || '').trim() && !aabneFejl.length ? 'Sæt min erfaring ind' : 'Ret fejlene'; retK.className = n ? 'hoved' : ''; };
+    knapTekst();
+    retK.onclick = () => { const n = retNote(v, s); if (n) gem(k, 'omskriv', n, kort); };
+    ok.onclick = () => {
+      const grunde = laasGrunde(v, s);
+      if ((s.erfaring || '').trim()) grunde.push('Tryk "' + retK.textContent + '" først, ellers kommer din erfaring ikke med.');
+      if (grunde.length) { besked.textContent = `Låst: ${grunde.length === 1 ? grunde[0] : 'ret fejlene, eller sæt flueben ved "Det er ikke en fejl".'}`; return; }
+      gem(k, 'godkend', '', kort);
     };
+    let sikker = false;
+    drop.onclick = () => { if (!sikker) { sikker = true; drop.textContent = 'Tryk igen for at droppe'; drop.classList.add('sikker'); return; } gem(k, 'afvis', '', kort); };
+    bund.append(retK, ok, drop); kort.append(bund, besked);
+    kort.append(lav('p', 'meta', 'Godkendt går live efter 24 timer. Du kan fortryde indtil da. Droppede artikler gemmes, de slettes ikke.'));
+
+    // Resten er foldet væk
+    const d = lav('details'); d.append(lav('summary', '', 'Flere oplysninger, og skriv selv en note'));
+    const dl = lav('dl', 'felter');
+    for (const [navn, tekst] of [['Søgning', v.targetQuestion], ['Adresse', `/video/${k.slug}/`], ['Skrevet', `${tidTekst(k.skrevet)} · ${v.ord} ord`], ['Læsbarhed', v.laes ? v.laes.tekst : ''], ['Din note', k.note]]) if (tekst) dl.append(lav('dt', '', navn), lav('dd', '', tekst));
+    d.append(dl); if (k.kontrol) d.append(kontrolBoks(k.kontrol));
+    const nl = lav('label', '', 'Egen note til robotten'); nl.htmlFor = 'egennote'; const nt = lav('textarea'); nt.id = 'egennote'; nt.maxLength = 2000;
+    const send = lav('button', 'omskriv', 'Send min note'); send.onclick = () => { if (nt.value.trim().length < 5) { nt.focus(); return; } gem(k, 'omskriv', nt.value.trim(), kort); };
+    d.append(nl, nt, lav('div', 'knapper')); d.lastChild.append(send); kort.append(d);
     return kort;
   }
 
   function tegn() {
     liste.textContent = '';
-    if (!kladder.length) { liste.append(lav('p', 'tom', 'Ingen kladder venter. Robotten lægger nye her, når den har skrevet.')); return; }
-    for (const k of kladder) liste.append(kortFor(k));
+    const aabne = kladder.filter((k) => !beslutningFor(k)); const faerdige = kladder.filter((k) => beslutningFor(k));
+    if (nr >= aabne.length) nr = Math.max(0, aabne.length - 1);
+    opdaterTop();
+    if (!kladder.length) { liste.append(lav('p', 'tom', 'Ingen artikler venter. Robotten lægger nye her, når den har skrevet.')); return; }
+    if (aabne.length) {
+      liste.append(kortFor(aabne[nr]));
+      if (aabne.length > 1) { const n = lav('div', 'knapper'); const naeste = lav('button', '', 'Vis den næste artikel'); naeste.onclick = () => { nr = (nr + 1) % aabne.length; tegn(); scrollTo(0, 0); }; n.append(naeste); liste.append(n); }
+    }
+    if (faerdige.length) liste.append(lav('h3', 'sp', 'Det har du svaret på'));
+    for (const k of faerdige) {
+      const b = beslutningFor(k); const f = lav('div', 'faerdig'); const t = lav('div'); t.append(lav('b', '', k.visning?.da?.title || k.visning?.title || k.slug), document.createElement('br'), HANDLING[b.handling](b));
+      const knap = lav('button', '', 'Fortryd'); knap.onclick = () => gem(k, 'fortryd', '', f); f.append(t, knap); liste.append(f);
+    }
   }
 
   fetch('/api/godkend')

@@ -74,13 +74,11 @@ const MAX_NORMAL_PER_RUN = 1;
 // samme loft i alle døgnets kørsler), så det ikke er præcis det samme antal hver dag.
 // 13/11-2026 (Jacob: "kostprisen er for høj" - 3 dage om ugen, 1-2 artikler): udgivelse KUN mandag, onsdag og
 // fredag (UTC). Omskrivningerne kører de samme dage (omskriv-gamle.yml). Før: fri tirsdag, fredag og søndag.
-const FRIDAGE_UTC = [0, 2, 4, 6]; // søndag, tirsdag, torsdag, lørdag (getUTCDay)
+// 30/11-2026 (Jacob: 3-4 om ugen i alt): 1 ny mandag og 1 ny fredag; omskrivning af 2 gamle onsdag (omskriv-gamle.yml).
+const FRIDAGE_UTC = [0, 2, 3, 4, 6]; // alle andre dage end mandag og fredag (getUTCDay)
 function dagensLoft(nu = new Date()) {
   if (FRIDAGE_UTC.includes(nu.getUTCDay())) return 0;
-  const dato = nu.toISOString().split('T')[0];
-  let h = 0;
-  for (let i = 0; i < dato.length; i++) h = (Math.imul(31, h) + dato.charCodeAt(i)) | 0;
-  return [1, 2][Math.abs(h) % 2];
+  return 1;
 }
 const MAX_PER_DAY = dagensLoft();
 
@@ -739,7 +737,7 @@ async function findNewestVideos() {
   const publishedToday = countPublishedToday();
   if (publishedToday >= MAX_PER_DAY && !process.argv.includes('--ignorer-loft')) {
     console.log(MAX_PER_DAY === 0
-      ? '⏸️ Dagsloftet er nået: fridag (udgivelse kun mandag, onsdag og fredag, UTC), loft 0 i dag. Springer denne kørsel over.' // "Dagsloftet er nået" læses af robot-log.mjs (loftNaaet) - bevar ordene
+      ? '⏸️ Dagsloftet er nået: fridag (nye artikler kun mandag og fredag, UTC), loft 0 i dag. Springer denne kørsel over.' // "Dagsloftet er nået" læses af robot-log.mjs (loftNaaet) - bevar ordene
       : `⏸️ Dagsloftet er nået: ${publishedToday}/${MAX_PER_DAY} artikler udgivet i dag. Springer denne kørsel over.`);
     return;
   }
