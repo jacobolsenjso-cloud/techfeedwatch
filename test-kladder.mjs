@@ -130,5 +130,17 @@ const pub = await (await onRequestGet({ env })).text();
 tjek('offentlig adresse: id og handling, men noten er krypteret', pub.includes(k3.id) && pub.includes('omskriv') && !pub.includes('hemmelige'));
 
 fs.rmSync(ROD, { recursive: true, force: true });
+// 30/11-2026: kladder.mjs og tjek-tomgang.mjs skal kunne indlæses UDEN npm-pakker (tomgangsalarmen kører ikke npm ci)
+{
+  const os = await import('node:os'), fs2 = await import('node:fs'), p2 = await import('node:path'), cp = await import('node:child_process');
+  const bar = fs2.mkdtempSync(p2.join(os.tmpdir(), 'tfw-bar-'));
+  fs2.cpSync(p2.resolve(import.meta.dirname, 'src/lib'), p2.join(bar, 'src/lib'), { recursive: true });
+  fs2.writeFileSync(p2.join(bar, 'package.json'), '{"type":"module"}');
+  fs2.writeFileSync(p2.join(bar, 'p.mjs'), "const k = await import('./src/lib/kladder.mjs'); if (typeof k.senestSkrevet !== 'function') process.exit(2);");
+  const r = cp.spawnSync(process.execPath, ['p.mjs'], { cwd: bar, encoding: 'utf8', env: { ...process.env, NODE_PATH: '' } });
+  tjek('kladder.mjs kan indlæses uden npm-pakker', r.status === 0);
+  fs2.rmSync(bar, { recursive: true, force: true });
+}
+
 console.log(`\n${ok} OK, ${fejl} fejl`);
 process.exit(fejl ? 1 : 0);

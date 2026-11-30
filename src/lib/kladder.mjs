@@ -13,7 +13,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { krypterJson, dekrypterJson } from './kryptering.mjs';
 import { laesFelter } from './artikelfelter.mjs';
-import { laesNiveau } from './faktatjek.mjs';
 
 const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til test-kladder.mjs
 export const KLADDE_DIR = 'public/_kladder';
@@ -51,6 +50,8 @@ export async function visning(markdown) {
   const { felt, krop, faqs, faktaboks } = laesFelter(markdown);
   if (!motor) { const { createMarkdownProcessor } = await import('@astrojs/markdown-remark'); motor = await createMarkdownProcessor(); }
   const html = (await motor.render(krop)).code;
+  // Hentes her, ikke øverst: tomgangsalarmen bruger denne fil UDEN npm ci, og faktatjek.mjs kræver pakker (30/11-2026)
+  const { laesNiveau } = await import('./faktatjek.mjs');
   return {
     title: felt('title'), meta: felt('metaDescription'), summary: felt('summary'), targetQuestion: felt('targetQuestion'),
     date: felt('date'), youtubeId: felt('youtubeId'), faqs, keyFacts: faktaboks, html,
