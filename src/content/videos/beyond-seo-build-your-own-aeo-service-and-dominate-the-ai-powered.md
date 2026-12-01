@@ -176,7 +176,7 @@ Styawan warns that if business owners wait, the space will become far more crowd
 I completely agree with the skepticism around push-button software that promises top rankings, because that simply never holds true. AI is a fantastic helper for drafting and shaping content, but it cannot replace manual work and real human thought.
 ## Sources
 
-- [دليل Google حول تحسين المحتوى للاستفادة من ميزات الذكاء الاصطناعي التوليدي على "بحث Google" | مجموعة خدمات بحث Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) — google.com
+- [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) — google.com
 - [Generative engine optimization - Wikipedia](https://en.wikipedia.org/wiki/Generative_engine_optimization) — wikipedia.org
 - [AI Features and Your Website | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/ai-features) — google.com
 - [Spezifikationen für Robots-Meta-Tags | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) — google.com

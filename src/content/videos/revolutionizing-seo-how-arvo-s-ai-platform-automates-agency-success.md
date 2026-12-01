@@ -142,7 +142,7 @@ Software handles administrative chores, while personal human oversight keeps con
 
 ## Sources
 
-- [Hướng dẫn của Google Tìm kiếm về nội dung do trí tuệ nhân tạo (AI) tạo ra &nbsp;|&nbsp; Google Search Central Blog &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/blog/2023/02/google-search-and-ai-content) — google.com
+- [Google search and AI content](https://developers.google.com/search/blog/2023/02/google-search-and-ai-content) — google.com
 - [2026 06 09 gartner survey finds 49 of u s consumers say genai has made content quality worse](https://www.gartner.com/en/newsroom/press-releases/2026-06-09-gartner-survey-finds-49-of-u-s-consumers-say-genai-has-made-content-quality-worse) — gartner.com
 - [From campaigns to continuous growth ai capabilities shaping marketing](https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/from-campaigns-to-continuous-growth-ai-capabilities-shaping-marketing) — mckinsey.com
 - [The state of ai](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) — mckinsey.com

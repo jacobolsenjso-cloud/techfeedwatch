@@ -130,5 +130,5 @@ Curry also references hosted platforms like [Shopify](https://www.shopify.com/) 
 - [We Analyzed 4 Million Google Search Results. Here's What We Learned About Organic CTR](https://backlinko.com/google-ctr-stats) — backlinko.com
 - [Understanding Core Web Vitals and Google search results | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/core-web-vitals) — google.com
 - [Créer des contenus utiles, fiables et people-first | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — google.com
-- [طريقة كتابة الأوصاف التعريفية | مجموعة خدمات بحث Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/snippet) — google.com
+- [How to write meta descriptions](https://developers.google.com/search/docs/appearance/snippet) — google.com
 - [SEO Crash Course - Rank in Google and AI Search (1 HOUR!)](https://www.youtube.com/watch?v=K62aFUwViMM) — Caleb Curry on YouTube

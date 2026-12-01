@@ -125,7 +125,7 @@ Selecting a power supply with extra capacity makes upgrading the graphics card e
 ## Sources
 
 - [How to Build a Gaming PC: Gaming PC Parts and Setup Guide | Intel](https://www.intel.com/content/www/us/en/gaming/resources/how-to-build-a-gaming-pc.html) — intel.com
-- [Steamハードウェア＆ソフトウェア 調査](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam?l=japanese) — steampowered.com
+- [Steam Hardware & Software Survey](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam?l=japanese) — steampowered.com
 - [Steam Hardware & Software Survey](https://store.steampowered.com/hwsurvey/videocard/) — steampowered.com
 - [Gaming Motherboard Buying Guide – Intel](https://www.intel.com/content/www/us/en/gaming/resources/how-to-choose-a-motherboard.html) — intel.com
 - [The Witcher 3 reveals new system requirements and it's now Windows 11 or nothing | PC Gamer](https://www.pcgamer.com/games/the-witcher/the-witcher-3-reveals-new-system-requirements-and-its-now-windows-11-or-nothing/) — pcgamer.com

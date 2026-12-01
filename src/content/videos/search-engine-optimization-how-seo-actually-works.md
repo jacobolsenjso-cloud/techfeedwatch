@@ -118,7 +118,7 @@ That resource uses chunked sections, clear data, and examples to rank in traditi
 
 - [In-Depth Guide to How Google Search Works | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/how-search-works) — google.com
 - [Comprende los aspectos básicos de JavaScript SEO | Central de la Búsqueda de Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) — google.com
-- [Hướng dẫn về hệ thống xếp hạng của Google Tìm kiếm | Trung tâm Google Tìm kiếm &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/ranking-systems-guide) — google.com
+- [Ranking systems guide](https://developers.google.com/search/docs/appearance/ranking-systems-guide) — google.com
 - [Beyond PageRank: Graduating to actionable metrics &nbsp;|&nbsp; Google Search Central Blog &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/blog/2011/06/beyond-pagerank-graduating-to) — google.com
 - [SEO Starter Guide: The Basics | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) — google.com
 - [Hsw sqrg (PDF)](https://services.google.com/fh/files/misc/hsw-sqrg.pdf) — google.com

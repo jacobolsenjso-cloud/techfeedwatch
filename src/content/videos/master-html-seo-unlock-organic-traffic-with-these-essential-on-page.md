@@ -134,6 +134,6 @@ When I build my sites using AI assistance, I ask the tools for simple, well-orga
 - [เวอร์ชันที่แปลแล้วของหน้าเว็บ | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/specialty/international/localized-versions) — google.com
 - [Google Search Essentials (formerly Webmaster Guidelines) | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/essentials) — google.com
 - [Califica vínculos de salida para SEO | Central de la Búsqueda de Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links) — google.com
-- [Рекомендации по разбивке контента на страницы | Центр Google Поиска &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) — google.com
+- [Pagination and incremental page loading](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) — google.com
 - [Robots Meta Tags Specifications | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) — google.com
 - [HTML SEO Basics: Beginner's Guide to Optimize Your Website](https://www.youtube.com/watch?v=R4EYtFoiSrg) — CodeLucky on YouTube
