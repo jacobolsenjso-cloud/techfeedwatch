@@ -1,6 +1,7 @@
 // Selvtest af den nye godkend-side (30/11-2026, Jacobs "Ja, kod det"). Intet net, ingen Gemini.
 import fs from 'node:fs';
-import { laasGrunde, jegSaetninger, retNote, gaarLive, VENT_TIMER } from './src/lib/godkendlaas.mjs';
+import * as laas from './src/lib/godkendlaas.mjs';
+const { laasGrunde, jegSaetninger, retNote, gaarLive, VENT_TIMER } = laas;
 import { aktuelle } from './kladder.mjs';
 import { oversaet } from './src/lib/oversaet.mjs';
 import { resterendeAdvarsler } from './src/lib/kladder.mjs';
@@ -41,6 +42,19 @@ tjek('godkendt for 25 timer siden: nu', aktuelle(b('godkend', '2026-12-01T11:00:
 tjek('omskriv og afvis venter ikke', aktuelle(b('omskriv', '2026-12-02T11:59:00Z'), k, nu).length === 1 && aktuelle(b('afvis', '2026-12-02T11:59:00Z'), k, nu).length === 1);
 tjek('ugyldig tid på en godkendelse udføres ikke', aktuelle(b('godkend', 'x'), k, nu).length === 0);
 tjek('gaarLive = tid + 24 timer', gaarLive('2026-12-01T13:00:00Z') === '2026-12-02T13:00:00.000Z');
+
+// 4b. En rettelse, der mislykkedes, skal tilbage til Jacob (1/12-2026: siden sagde "Robotten retter den", men robotten ventede på ham)
+const gb = laas.gaeldendeBeslutning || (() => undefined);
+const kf = { id: 'd'.repeat(16), version: 2, fejl: 'x', fejltid: '2026-12-01T10:40:00.000Z' };
+const bf = (handling, tid, version = 2) => ({ id: kf.id, version, handling, tid });
+const foerFejl = '2026-12-01T09:56:29.711Z', efterFejl = '2026-12-01T19:00:00.000Z';
+tjek('mislykket rettelse: artiklen vises igen', gb(kf, bf('omskriv', foerFejl)) === null);
+tjek('nyt tryk efter fejlen: robotten er i gang', gb(kf, bf('omskriv', efterFejl))?.tid === efterFejl);
+tjek('rettelse uden fejl: robotten er i gang', gb({ ...kf, fejltid: undefined }, bf('omskriv', foerFejl))?.handling === 'omskriv');
+tjek('godkend og drop påvirkes ikke af en gammel fejl', gb(kf, bf('godkend', foerFejl))?.handling === 'godkend' && gb(kf, bf('afvis', foerFejl))?.handling === 'afvis');
+tjek('beslutning om en anden version eller ingen beslutning gælder ikke', gb(kf, bf('godkend', efterFejl, 1)) === null && gb(kf, undefined) === null);
+for (const t of [foerFejl, kf.fejltid, efterFejl]) tjek(`siden og robotten er enige (${t})`, !!gb(kf, bf('omskriv', t)) === (aktuelle([bf('omskriv', t)], [kf]).length === 1));
+tjek('siden bruger reglen', /gaeldendeBeslutning\(k, beslutninger\[k\.id\]\)/.test(fs.readFileSync('src/pages/godkend.astro', 'utf8')));
 
 // 5. Dansk oversættelse
 const md = '---\ntitle: "T"\nsummary: "S"\nmetaDescription: "M"\nfaqs:\n  - question: "Q?"\n    answer: "A."\nkeyFacts:\n  - text: "F"\n    source: "X"\n    url: "https://x.com"\n---\n\nBody text.\n\n## Sources\n\n- [X](https://x.com)\n';

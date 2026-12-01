@@ -80,7 +80,7 @@
   <noscript><p class="fejlbesked">Siden kræver JavaScript.</p></noscript>
 </main>
 <script>
-  import { laasGrunde, retNote, gaarLive } from '../lib/godkendlaas.mjs';
+  import { laasGrunde, retNote, gaarLive, gaeldendeBeslutning } from '../lib/godkendlaas.mjs';
   // Alt herunder kører i Jacobs browser. Kladder og beslutninger: GET /api/godkend. Beslutning: POST /api/godkend.
   const liste = document.getElementById('liste');
   const taeller = document.getElementById('taeller');
@@ -98,8 +98,8 @@
   const svarFor = (k) => { const n = `${k.id}-${k.version}`; if (!svar[n]) { try { svar[n] = JSON.parse(localStorage.getItem(`godkend-${n}`)) || {}; } catch { svar[n] = {}; } } return svar[n]; };
   const gemSvar = (k) => { try { localStorage.setItem(`godkend-${k.id}-${k.version}`, JSON.stringify(svarFor(k))); } catch { /* privat vindue */ } };
   const lav = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst != null) e.textContent = tekst; return e; };
-  // En beslutning gælder kun den version, Jacob så
-  const beslutningFor = (k) => { const b = beslutninger[k.id]; return b && b.version === k.version && !fortrudt.has(k.id) ? b : null; };
+  // En beslutning gælder kun den version, Jacob så - og en rettelse, der mislykkedes, kommer tilbage (godkendlaas.mjs)
+  const beslutningFor = (k) => (fortrudt.has(k.id) ? null : gaeldendeBeslutning(k, beslutninger[k.id]));
 
   function opdaterTop() {
     const aabne = kladder.filter((k) => !beslutningFor(k)).length;

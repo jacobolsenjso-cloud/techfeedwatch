@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { laesKladder, skrivKladde, fjernKladde, afvisKladde, visning, noegle, gyldigBilledSti, BESLUTNINGER_URL, kontrollerKladde, resterendeAdvarsler } from './src/lib/kladder.mjs';
 import { dekrypter } from './src/lib/kryptering.mjs';
-import { gaarLive } from './src/lib/godkendlaas.mjs';
+import { gaarLive, gaeldendeBeslutning } from './src/lib/godkendlaas.mjs';
 import { retKladde } from './src/lib/kladdetjek.mjs';
 import { laesFelter, yaml } from './src/lib/artikelfelter.mjs';
 
@@ -35,8 +35,7 @@ export function aktuelle(beslutninger, kladder, nu = Date.now()) {
   const ud = [];
   for (const k of kladder) {
     const b = beslutninger.filter((x) => x && x.id === k.id).sort((a, c) => String(c.tid).localeCompare(String(a.tid)))[0];
-    if (!b || Number(b.version) !== k.version || !['godkend', 'afvis', 'omskriv'].includes(b.handling)) continue;
-    if (b.handling === 'omskriv' && k.fejltid && String(b.tid) <= k.fejltid) continue;
+    if (!gaeldendeBeslutning(k, b) || !['godkend', 'afvis', 'omskriv'].includes(b.handling)) continue;
     if (b.handling === 'godkend' && !(Date.parse(b.tid) && Date.parse(gaarLive(b.tid)) <= nu)) continue;
     ud.push({ ...b, kladde: k });
   }

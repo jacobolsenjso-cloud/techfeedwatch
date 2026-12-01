@@ -6,6 +6,15 @@
 export const VENT_TIMER = 24; // en godkendelse går live så mange timer efter trykket - til da kan den fortrydes
 export const gaarLive = (tid) => new Date(Date.parse(tid) + VENT_TIMER * 3600e3).toISOString();
 
+// Gælder Jacobs beslutning for den kladde, der ligger nu? Kun for den version, han så - og en rettelse, robotten har
+// prøvet uden held (fejltid), er ikke længere en beslutning: artiklen skal tilbage til ham, til han trykker på ny.
+// Siden og kladder.mjs bruger den samme regel (1/12-2026: siden sagde "Robotten retter den", mens robotten ventede på ham).
+export function gaeldendeBeslutning(k, b) {
+  if (!b || Number(b.version) !== k.version) return null;
+  if (b.handling === 'omskriv' && k.fejltid && String(b.tid) <= k.fejltid) return null;
+  return b;
+}
+
 const liste = (x) => (Array.isArray(x) ? x.filter((y) => typeof y === 'string') : []);
 // v = kladdens visning ({ advarsler, jeg }), s = Jacobs svar ({ ikkeFejl: [tekst], passer: 'ja'|'nej', erfaring })
 export function laasGrunde(v, s) {
