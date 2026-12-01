@@ -13,8 +13,8 @@ summary: "Traditional automation follows rigid, predefined paths to deliver cons
 metaDescription: "Understand the real difference between an AI agent and traditional automation, comparing mechanics, enterprise costs, reliability, and hybrid systems."
 targetQuestion: "what is an ai agent vs automation"
 duration: "25:58"
-viewCount: 4685421
-viewsUpdated: "2026-11-28"
+viewCount: 4703491
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-10-13"

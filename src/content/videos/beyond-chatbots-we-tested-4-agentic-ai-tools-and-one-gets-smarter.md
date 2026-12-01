@@ -13,8 +13,8 @@ summary: "Agentic AI tools execute multi-step workflows autonomously by setting 
 metaDescription: "Learn what agentic AI tools are, how autonomous systems plan tasks, and why enterprise deployments face serious cost and security risks."
 targetQuestion: "what are agentic ai tools"
 duration: "8:49"
-viewCount: 40021
-viewsUpdated: "2026-11-28"
+viewCount: 40280
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 recipe: 3

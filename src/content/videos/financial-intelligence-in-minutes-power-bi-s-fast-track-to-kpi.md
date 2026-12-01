@@ -13,8 +13,8 @@ summary: "A Power BI financial dashboard gathers company revenue, expenses, and 
 metaDescription: "Learn how a Power BI financial dashboard tracks cash flow, margins, and balance sheets to help finance teams monitor business performance."
 targetQuestion: "power bi financial dashboard"
 duration: "22:13"
-viewCount: 254065
-viewsUpdated: "2026-11-30"
+viewCount: 254377
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 recipe: 3

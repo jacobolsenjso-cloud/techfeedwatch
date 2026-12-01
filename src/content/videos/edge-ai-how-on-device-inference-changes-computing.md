@@ -13,8 +13,8 @@ summary: "Edge AI computing shifts artificial intelligence processing from centr
 metaDescription: "Understand what edge AI computing is, why it's gaining traction, and its impact on devices like phones and cars for on-device intelligence."
 targetQuestion: "what is edge ai computing"
 duration: "11:47"
-viewCount: 11087
-viewsUpdated: "2026-11-28"
+viewCount: 11094
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

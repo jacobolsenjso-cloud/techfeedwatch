@@ -12,8 +12,8 @@ summary: "Applying cybersecurity involves a strategic blend of technology, proce
 metaDescription: "Learn how to apply cybersecurity effectively, from understanding threats and implementing solutions to managing costs and common mistakes."
 targetQuestion: "how to apply cybersecurity"
 duration: "9:29"
-viewCount: 13338
-viewsUpdated: "2026-11-28"
+viewCount: 13463
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 faqs:

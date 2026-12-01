@@ -13,8 +13,8 @@ summary: "Augmented reality glasses fall into distinct categories based on optic
 metaDescription: "Learn about the different types of AR glasses, optical waveguide displays, birdbath optics, and how spatial tracking separates smart glasses from monitors."
 targetQuestion: "different types of ar glasses"
 duration: "20:29"
-viewCount: 6966655
-viewsUpdated: "2026-11-28"
+viewCount: 6977930
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -12,8 +12,8 @@ summary: "Smartphones can explode, but severe battery failures remain rare event
 metaDescription: "Can smartphones explode? Defective or damaged lithium-ion batteries can catch fire. Discover the warning signs, scientific causes, and prevention tips."
 targetQuestion: "can smartphones explode"
 duration: "4:06"
-viewCount: 14
-viewsUpdated: "2026-11-04"
+viewCount: 15
+viewsUpdated: "2026-12-01"
 thumbMax: true
 isShort: false
 recipe: 3
