@@ -35,7 +35,7 @@ export function jegSaetninger(md) {
 // Noten, robotten får, når Jacob trykker "Ret" - han skriver den ikke selv.
 export function retNote(v, s) {
   const ikke = new Set(liste(s?.ikkeFejl));
-  const fejl = liste(v?.advarsler).filter((a) => !ikke.has(a));
+  const fejl = liste(v?.advarsler).filter((a) => !ikke.has(a) && !/^Kildetitel på et andet sprog/.test(a)); // dem retter koden selv (retKildetitler)
   const jeg = s?.passer === 'nej' ? liste(v?.jeg) : [];
   const erfaring = String(s?.erfaring || '').trim();
   if (!fejl.length && !jeg.length && !erfaring) return '';

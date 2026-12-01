@@ -58,5 +58,15 @@ const mars = md('Robotics is a branch of engineering.\n\nIn NASA’s account, ro
 tjek('samme påstand andetsteds vises', har(kladdeAdvarsler(mars, [{ type: 'PARTLY', foer: 'Robotic exploration systems such as the rovers deployed on Mars rely on sensors, actuated arms, and pre-programmed autonomous execution loops to traverse terrain and collect scientific samples where human presence is impossible.', efter: 'NASA notes that robotic exploration systems include the rovers that explore the surface of Mars.' }]), /står måske også her/), JSON.stringify(kladdeAdvarsler(mars, [])));
 tjek('ens FAQ vises', har(kladdeAdvarsler(md('A financial dashboard is a view.', { q: 'power bi financial dashboard', faqs: [['What is a financial dashboard?', 'x y z'], ['What are financial dashboards?', 'x y w']] })), /næsten ens FAQ/));
 tjek('vendt mening vises', har(kladdeAdvarsler(ren, [{ foer: 'Arms behind cages can shut down instantly.', efter: 'Arms behind cages cannot shut down instantly.' }]), /vendte måske/));
+// 7. Kildetitler på fremmede sprog (SEO-kladden 30/11): rettes af koden, for robotten må ikke ændre kildelisten
+const kt = md('An SEO firm is an agency.', { kilder: '- [Cẩm nang SEO: Kiến thức cơ bản | Trung tâm Google Tìm kiếm &nbsp;|&nbsp; Documentation](https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=vi) — google.com\n- [Membuat Konten yang Bermanfaat, Tepercaya, dan Mengutamakan Pengguna](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — google.com\n- [Café culture, a Beyoncé résumé](https://a.com/x-y) — a.com\n- [Wikipedia 日本](https://ja.wikipedia.org/wiki/123) — wikipedia.org' });
+const kr = retKladde(kt);
+tjek('fremmed kildetitel bliver engelsk efter adressen', kr.markdown.includes('[SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=vi) — google.com') && kr.markdown.includes('[Creating helpful content](https://developers.google.com/'), kr.markdown.slice(-600));
+tjek('kan adressen ikke læses, bruges domænet', kr.markdown.includes('[ja.wikipedia.org](https://ja.wikipedia.org/wiki/123)'));
+tjek('engelsk titel med accenter røres ikke', kr.markdown.includes('[Café culture, a Beyoncé résumé](https://a.com/x-y)'));
+tjek('bagefter er der ingen advarsel om kildetitler', !har(kladdeAdvarsler(kr.markdown), /Kildetitel/));
+// 8. FAQ: "best" er et andet spørgsmål
+tjek('"What are VR games?" og "What are the best VR games?" er ikke ens', !har(kladdeAdvarsler(md('VR games are games.', { q: 'vr games', faqs: [['What are the best virtual reality games?', 'x y z'], ['What are virtual reality games?', 'x y w']] })), /næsten ens FAQ/));
+tjek('"How" og "why" er forskellige spørgsmål', !har(kladdeAdvarsler(md('VR games are games.', { q: 'vr games', faqs: [['How do VR games work?', 'x y z'], ['Why do VR games work?', 'x y w']] })), /næsten ens FAQ/));
 console.log(fejl ? `${fejl} FEJL (${ok} ok)` : `alt OK (${ok} test)`);
 process.exit(fejl ? 1 : 0);

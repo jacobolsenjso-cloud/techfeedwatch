@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { laesKladder, skrivKladde, fjernKladde, afvisKladde, visning, noegle, gyldigBilledSti, BESLUTNINGER_URL, kontrollerKladde, resterendeAdvarsler } from './src/lib/kladder.mjs';
 import { dekrypter } from './src/lib/kryptering.mjs';
 import { gaarLive } from './src/lib/godkendlaas.mjs';
+import { retKladde } from './src/lib/kladdetjek.mjs';
 import { laesFelter, yaml } from './src/lib/artikelfelter.mjs';
 
 const summary = (t) => { console.log(t); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, t + '\n'); };
@@ -197,6 +198,7 @@ export async function udfoer(opgaver, { kald = null, rod = process.cwd() } = {})
         const ra = resterendeAdvarsler(k.robotAdvarsler, note);
         // 20/11-2026: også omskrivningen efter Jacobs note går gennem kontrollanten (src/lib/kladder.mjs kontrollerKladde)
         const kt = await kontrollerKladde(k.slug, r.markdown);
+        kt.markdown = retKladde(kt.markdown).markdown; // også når kontrollanten er slukket eller fejlede
         await skrivKladde({ ...rest, version: k.version + 1, markdown: kt.markdown, visning: await visning(kt.markdown, kt.kontrol?.rettelser, ra), ...(ra.length ? { robotAdvarsler: ra } : {}), note, aendringer: r.aendringer, aendret: r.aendret, rettet: nu, ...(kt.kontrol ? { kontrol: kt.kontrol } : {}) });
         summary(`**Omskrevet efter Jacobs note:** ${k.visning?.title || k.slug} (version ${k.version + 1}) — ${r.aendringer}`);
       }

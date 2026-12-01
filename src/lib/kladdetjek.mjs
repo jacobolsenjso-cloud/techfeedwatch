@@ -47,12 +47,30 @@ export function fjernLoeseKlammer(md) {
 // Interne kildekoder "[S1]" / "[S1, S4]" fra robottens kildeliste (fundet live i to artikler 30/11). Et link "[S1](url)" røres ikke.
 export const udenKoder = (t) => String(t || '').replace(/[ \t]*\[S\d+(?:\s*,\s*S\d+)*\](?!\()/g, '');
 
+// En kildetitel på et fremmed sprog (Google viste sin side på vietnamesisk og indonesisk, SEO-kladden 30/11).
+// Robotten må ikke ændre kildelisten, så koden skriver titlen ud fra adressen: ".../seo-starter-guide" -> "SEO starter guide".
+const erFremmed = (x) => /[ạảãàáâậầấẩẫăắằẳẵặẹẻẽêềếểễệịỉĩọỏõôốồổỗộơớờởỡợụủũưứừửữựỳýỵỷỹđ]{1}.*[ạảãậầấẩẫắằẳẵặẹẻẽềếểễệịỉĩọỏõốồổỗộơớờởỡợụủũưứừửữựỵỷỹđ]|\b(yang|untuk|dan|pengguna|Panduan)\b|[぀-ヿ一-鿿Ѐ-ӿ؀-ۿ]/i.test(x);
+const STORE = new Set(['seo', 'ai', 'vr', 'ar', 'api', 'faq', 'usa', 'us', 'uk', 'eu', 'nasa', 'ibm', 'pdf']);
+const titelAf = (url) => {
+  try {
+    const u = new URL(url); const ord = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').replace(/\.[a-z]{2,5}$/i, '').split(/[-_]+/).filter((w) => /^[a-z]+$/i.test(w));
+    if (ord.length < 2) return u.hostname.replace(/^www\./, '');
+    const t = ord.map((w) => (STORE.has(w.toLowerCase()) ? w.toUpperCase() : w.toLowerCase())).join(' ');
+    return t[0].toUpperCase() + t.slice(1);
+  } catch { return ''; }
+};
+export function retKildetitler(md) {
+  const i = String(md).search(KILDER); if (i < 0) return md;
+  return md.slice(0, i) + md.slice(i).replace(/^([-*]\s+)\[([^\]\n]*)\]\((https?:\/\/[^)\s]+)\)/gm, (h, a, t, url) => { const ny = erFremmed(t) ? titelAf(url) : ''; return ny ? `${a}[${ny}](${url})` : h; });
+}
+
 const taet = (t) => ordAf(udenLink(t)).join(' ');
 // Sikre rettelser på den færdige kladde. Returnerer { markdown, rettet: [tekst] }.
 export function retKladde(markdown) {
   const l = laesFelter(markdown), f = l.f, rettet = [];
   const foer = f.brodtekst; f.brodtekst = fjernLoeseKlammer(f.brodtekst);
   if (f.brodtekst !== foer) rettet.push('løs klamme fjernet');
+  const kt = retKildetitler(f.brodtekst); if (kt !== f.brodtekst) { f.brodtekst = kt; rettet.push('fremmed kildetitel rettet'); }
   const uk = (o, k) => { const n = udenKoder(o[k]); if (n !== o[k]) { o[k] = n; rettet.push('intern kildekode [S#] fjernet'); } };
   for (const k of ['brodtekst', 'titel', 'meta', 'resume']) if (f[k]) uk(f, k);
   for (const q of f.faqs) uk(q, 'answer');
@@ -105,9 +123,10 @@ export function kladdeAdvarsler(markdown, rettelser = [], ekstra = []) {
     const s = krop.split(/(?<=[.!?])\s+|\n/).find((x) => { const B = new Set(ordAf(udenLink(x)).filter((w) => w.length > 4)); const e = new Set(ordAf(udenLink(r.efter || '')).filter((w) => w.length > 4)); return [...A].filter((w) => B.has(w)).length >= 5 && [...A].filter((w) => B.has(w) && !e.has(w)).length >= 3; });
     if (s) ud.push(`En påstand, der blev rettet eller slettet, står måske også her: "${udenLink(s).trim().slice(0, 110)}"`);
   }
-  const fq = f.faqs.map((q) => new Set(ordAf(q.question).filter((w) => !STOP.has(w)).map(roden)));
+  // 30/11: "best", "how" og "why" gør det til et andet spørgsmål (VR-kladden gav falsk alarm)
+  const fq = f.faqs.map((q) => new Set(ordAf(q.question).filter((w) => !STOP.has(w) || /^(best|how|why|which|when|can)$/.test(w)).map(roden)));
   for (let i = 0; i < fq.length; i++) for (let j = i + 1; j < fq.length; j++) if (fq[i].size && fq[i].size === fq[j].size && [...fq[i]].every((w) => fq[j].has(w))) ud.push(`To næsten ens FAQ-spørgsmål: "${f.faqs[i].question}" og "${f.faqs[j].question}"`);
-  for (const x of kilder.split('\n')) if (/[ạảãàáâậầấẩẫăắằẳẵặẹẻẽêềếểễệịỉĩọỏõôốồổỗộơớờởỡợụủũưứừửữựỳýỵỷỹđ]{1}.*[ạảãậầấẩẫắằẳẵặẹẻẽềếểễệịỉĩọỏõốồổỗộơớờởỡợụủũưứừửữựỵỷỹđ]|\b(yang|untuk|dan|pengguna|Panduan)\b|[぀-ヿ一-鿿Ѐ-ӿ؀-ۿ]/i.test(x)) ud.push(`Kildetitel på et andet sprog: "${udenLink(x).replace(/^[-*\s]+/, '').slice(0, 80)}"`);
+  for (const x of kilder.split('\n')) if (erFremmed(x)) ud.push(`Kildetitel på et andet sprog: "${udenLink(x).replace(/^[-*\s]+/, '').slice(0, 80)}"`);
   const slang = krop.match(/\b(bucks|gonna|wanna|kinda|\d+k per month)\b/gi); if (slang) ud.push(`Talesprog: ${[...new Set(slang)].join(', ')}`);
   return [...new Set(ud)];
 }

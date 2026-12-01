@@ -30,6 +30,7 @@ tjek('egen erfaring kommer med', retNote({ advarsler: [], jeg: [] }, { erfaring:
 tjek('intet at rette: tom note', retNote({ advarsler: [], jeg: ['I saw.'] }, { passer: 'ja' }) === '');
 tjek('noten holder loftet på 2000 tegn', retNote({ advarsler: Array(30).fill(0).map((_, i) => `Fejl ${i} ${'x'.repeat(150)}`) }, {}).length <= 2000);
 
+tjek('kildetitler sendes ikke til robotten (koden retter dem)', !/Kildetitel/.test(retNote({ advarsler: ['Kildetitel på et andet sprog: "x"', 'Talesprog: 20k'] }, {})) && /Talesprog/.test(retNote({ advarsler: ['Kildetitel på et andet sprog: "x"', 'Talesprog: 20k'] }, {})));
 // 4. 24 timer
 const k = [{ id: 'a'.repeat(16), version: 1 }];
 const b = (handling, t) => [{ id: 'a'.repeat(16), version: 1, handling, tid: t }];
