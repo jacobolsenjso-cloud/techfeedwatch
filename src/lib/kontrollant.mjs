@@ -16,6 +16,7 @@ import { hentModel, GEMINI_MODEL, forbrug } from './model.mjs';
 import { anvend } from './slutkontrol.mjs';
 import { reparer } from './sammenhaeng.mjs';
 import { vendtMening, iSvaret, retKladde } from './kladdetjek.mjs';
+import { gentagerResume, indledningsAfsnit, erstatAfsnit, lighed, GRAENSE } from './gentagelse.mjs';
 
 export const KONTROL_MODEL = process.env.KONTROL_MODEL || GEMINI_MODEL;
 const KILDE_TEGN = 60000; // højst så meget af en kildes tekst pr. kald (ca. 15.000 tokens)
@@ -418,11 +419,47 @@ async function opslag(genAI, f, kanal, mistanker, log) {
 // f = { titel, meta, resume, faqs, brodtekst, faktaboks } (som laesFelter giver det) - ÆNDRES på stedet.
 // Fejler et lag hos Gemini, kører resten, og rapporten siger det (kunneIkke) - kladden gemmes alligevel, så
 // Jacob kan se det på /godkend, i stedet for at en betalt artikel smides ud.
+// ---------- Gentaget resumé (2/12-2026, Jacob: "få det nu rigtigt sat op") ----------
+// Koden måler (src/lib/gentagelse.mjs), om brødtekstens første afsnit gentager resuméet i den blå boks.
+// Gør det, omskrives KUN det afsnit. Koden måler igen: gentager det stadig, eller kom der nye links med,
+// bruges rettelsen ikke. Fjernes afsnittet, skal indledningen have et andet afsnit tilbage.
+export async function retGentagelse(genAI, f, rap, log = console.log) {
+  const g = gentagerResume(f.resume, f.brodtekst);
+  if (!g.gentager) return;
+  const intro = indledningsAfsnit(f.brodtekst);
+  const naeste = intro[1] || '';
+  const grund = `Første afsnit gentog resuméet (lighed ${g.lighed.toFixed(2)})`;
+  log(`   kontrollant: ${grund}`);
+  const svar = await kald(genAI, `The page shows the SUMMARY in a box at the very top. The article body's FIRST PARAGRAPH repeats the summary almost word for word, so readers read the same thing twice.
+SUMMARY (stays as it is): ${f.resume}
+FIRST PARAGRAPH (rewrite this one): ${g.afsnit}
+NEXT PARAGRAPH (context only, do not change): ${naeste}
+Rewrite only the first paragraph so it does not repeat the summary's sentences or wording. It must still read as the natural opening of the article and lead into the next paragraph. Keep every fact and markdown link in it that the summary does not already give. Add no new facts, names or figures. Same plain style, about the same length or shorter.
+If everything in it is already in the summary${naeste ? ' and the next paragraph reads fine as the opening' : ''}, return "REMOVE".
+Return JSON only, an array with one object: [{"paragraph": "..."}]`);
+  const ny = String(svar?.[0]?.paragraph || '').trim();
+  let efter = null;
+  if (/^REMOVE$/i.test(ny)) { if (naeste) efter = ''; }
+  else if (ny) {
+    const vaernet = vaernRettelse(g.afsnit, ny);
+    if (vaernet && lighed(f.resume, vaernet) < GRAENSE) efter = vaernet;
+  }
+  if (efter === null) {
+    rap.ikkeRettet.push({ lag: 'regel', type: 'GENTAGELSE', saetning: udenMd(g.afsnit), grund });
+    if (!svar) rap.kunneIkke.push('omskrivning af gentaget resumé');
+    return;
+  }
+  f.brodtekst = erstatAfsnit(f.brodtekst, g.afsnit, efter);
+  rap.rettelser.push({ lag: 'regel', type: 'GENTAGELSE', foer: udenMd(g.afsnit), efter: udenMd(efter), grund });
+}
+
 export async function kontrollant(genAI, f, { kanal = '', log = console.log } = {}) {
   const usdFoer = forbrug.usd;
   const foer = { brodtekst: f.brodtekst, faqs: (f.faqs || []).map((q) => ({ ...q })) };
   const rap = { model: KONTROL_MODEL, kildeTjekket: 0, kildeOk: 0, kildeIkkeLaest: 0, ekspertFund: 0, regler: null, rettelser: [], ikkeRettet: [], kunneIkke: [], usd: 0 };
 
+  // 2/12-2026: først, så A, B og D læser den rettede indledning
+  await retGentagelse(genAI, f, rap, log);
   const regler = lagC(f);
   rap.regler = { navnloese: regler.navnloese.length, jegAfsnit: regler.jegAfsnit, meta: regler.meta };
   // A, B og D læser alle den urørte artikel - de køres samtidig (20/11: ellers ca. 15 min pr. artikel)

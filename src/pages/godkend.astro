@@ -40,6 +40,8 @@
   summary { cursor:pointer; font-weight:700; color:var(--accent); padding:6px 0; }
   .artikel { font-size:16px; } .artikel img { max-width:100%; height:auto; } .artikel table { border-collapse:collapse; display:block; overflow-x:auto; }
   .artikel td, .artikel th { border:1px solid var(--linje); padding:4px 8px; }
+  .resume-boks { background:var(--bg); border-left:4px solid #2563eb; border-radius:4px; padding:15px 20px; margin:0 0 15px; font-size:1.05rem; line-height:1.6; font-weight:500; }
+  .resume-etiket { font-size:13px; color:var(--dim); margin:12px 0 6px; }
   .artikel .aendret { background:var(--gul); outline:3px solid var(--gul); border-left:4px solid var(--gulkant); padding-left:6px; }
   /* Kontrollanten (20/11-2026): rapporten og de rettede sætninger (blå - gul er Jacobs note) */
   .kontrol { background:var(--bg); border-left:4px solid var(--accent); border-radius:8px; padding:10px 12px; margin:0 0 12px; font-size:15px; }
@@ -129,7 +131,7 @@
 
   // Markér de afsnit, robotten ændrede efter Jacobs note (gult)
   // Kontrollanten (20/11-2026): en linje med hvad der er tjekket, og rettelserne foldet ud nedenunder
-  const TYPE_DK = { IKKE_SLAAET_OP: 'tvivlsom, ikke slået op', WRONG_SOURCE: 'forkert kilde', NOT_IN_SOURCE: 'står ikke i kilden', PARTLY: 'kun delvis i kilden', MISCONCEPTION: 'faktuel fejl', CONTRADICTION: 'selvmodsigelse', OVERCLAIM: 'overdrevet', UNNAMED: 'kilden ikke navngivet', UNSUPPORTED: 'uden belæg', META: 'meta-beskrivelse', WRONG_FACT: 'forkert fakta', WRONG_ATTRIBUTION: 'kilden siger det ikke' };
+  const TYPE_DK = { IKKE_SLAAET_OP: 'tvivlsom, ikke slået op', WRONG_SOURCE: 'forkert kilde', NOT_IN_SOURCE: 'står ikke i kilden', PARTLY: 'kun delvis i kilden', MISCONCEPTION: 'faktuel fejl', CONTRADICTION: 'selvmodsigelse', OVERCLAIM: 'overdrevet', UNNAMED: 'kilden ikke navngivet', UNSUPPORTED: 'uden belæg', META: 'meta-beskrivelse', WRONG_FACT: 'forkert fakta', WRONG_ATTRIBUTION: 'kilden siger det ikke', GENTAGELSE: 'gentog resuméet' };
   function kontrolBoks(kt) {
     const b = lav('div', 'kontrol');
     const r = kt.rettelser || [];
@@ -179,7 +181,14 @@
     const v = k.visning; const d = sprog === 'da' ? v.da : null;
     const x = d || { title: v.title, meta: v.meta, summary: v.summary, html: v.html, faqs: v.faqs, facts: (v.keyFacts || []).map((f) => f.text) };
     const b = lav('div', 'laesbar artikel'); b.lang = d ? 'da' : 'en';
-    b.append(lav('h2', '', x.title), lav('p', 'meta', x.meta), lav('p', '', x.summary));
+    // 2/12-2026 (Jacob): resuméet vises som den blå boks, det er på artikelsiden - ikke som et afsnit, der ligner,
+    // at artiklen siger det samme to gange
+    b.append(lav('h2', '', x.title), lav('p', 'meta', x.meta));
+    if (x.summary) {
+      const et = (t) => { const p = lav('p', 'resume-etiket', t); p.lang = 'da'; return p; }; // sidens egen tekst er altid dansk
+      b.append(et('Resumé – blå boks øverst på siden'), lav('div', 'resume-boks', x.summary));
+      b.append(et('Her kommer billede, indholdsfortegnelse og video. Så artiklen:'));
+    }
     const art = lav('div'); art.innerHTML = x.html || ''; art.querySelectorAll('script, iframe').forEach((e) => e.remove());
     if (!d) { markerAendret(art, k.aendret); markerKontrol(art, k.kontrol); }
     b.append(art);
