@@ -105,6 +105,25 @@ export function tjekRettelse(gammel, ny) {
   return '';
 }
 
+// Jacobs egen erfaring har en FAST plads (Jacob 2/12-2026): robotten vælger ikke selv stedet.
+// Den står som ét afsnit "**My experience:** ..." lige efter artiklens indledning (før første ##-overskrift).
+// Starter artiklen med en overskrift, står den efter første afsnit under den. Der er altid højst én boks:
+// en ny erfaring erstatter den gamle, og en kopi, modellen har sat et andet sted, fjernes.
+export const ERFARING = '**My experience:**';
+export function saetErfaring(body, tekst) {
+  const t = String(tekst || '').replace(/\s+/g, ' ').trim();
+  if (!t) return body;
+  const kerne = ren(t).toLowerCase();
+  const blokke = String(body).replace(/\r/g, '').split(/\n\s*\n/).filter((b) => b.trim())
+    .filter((b) => !b.trim().startsWith(ERFARING) && !(kerne.length > 20 && ren(b).toLowerCase().includes(kerne)));
+  const erOverskrift = (b) => /^#{1,6}\s/.test(b.trim());
+  let plads = blokke.findIndex((b, i) => i > 0 && erOverskrift(b) && blokke.slice(0, i).some((x) => !erOverskrift(x)));
+  if (plads > 0 && erOverskrift(blokke[0])) plads = 2; // første afsnit under den første overskrift
+  if (plads <= 0) { const s = blokke.findIndex((b) => /^##\s+Sources\b/.test(b.trim())); plads = s > 0 ? s : blokke.length; }
+  blokke.splice(plads, 0, `${ERFARING} ${t}`);
+  return blokke.join('\n\n').trimEnd() + '\n';
+}
+
 const PROMPT = (felter, krop, note) => `You are the editor of techfeedwatch.com. The site owner, Jacob S. Olsen, has read the draft article
 below and asks for changes. Make EXACTLY the changes his note asks for, and nothing else.
 
@@ -112,8 +131,11 @@ Rules:
 - Keep everything the note does not ask you to change, word for word where possible.
 - Keep the Markdown structure (## headings, lists, tables, images). Keep every existing link exactly; add NO new links.
 - Never change the "## Sources" section at the end - copy it unchanged.
-- If the note contains Jacob's own experience or opinion, write it into the article in the first person as Jacob
-  ("I", "in my experience"), using only what the note says. Never invent experiences, numbers or facts he did not give.
+- If the note contains Jacob's own experience or opinion, do NOT put it in "body". Put it ONLY in "experience":
+  one or two short, plain English sentences in the first person as Jacob, starting with "In my experience,",
+  using only what the note says. Never invent experiences, numbers or facts he did not give. The code places it
+  in a fixed spot. If the note asks to replace or delete an earlier sentence of his, do that in "body" too.
+  No experience in the note: "experience" is "".
 - If the note says a fact is wrong and gives the right one, correct it everywhere it appears (also title, description,
   summary and FAQ). If it says a fact is wrong without giving the right one, remove or soften the claim; never guess.
 - Plain English a beginner understands, same journalistic tone as the draft. Keep about the same length.
@@ -128,13 +150,14 @@ Current FAQ (JSON): ${JSON.stringify(felter.faqs)}
 Draft article (Markdown):
 ${krop}
 
-Return JSON only: {"title": "...", "metaDescription": "120-160 characters", "summary": "...", "faqs": [{"question": "...", "answer": "..."}], "body": "the full revised article Markdown", "changes": "one short line in Danish: what you changed"}`;
+Return JSON only: {"title": "...", "metaDescription": "120-160 characters", "summary": "...", "faqs": [{"question": "...", "answer": "..."}], "body": "the full revised article Markdown", "experience": "", "changes": "one short line in Danish: what you changed"}`;
 
 export async function omskriv(k, note, kald) {
   const { fm, krop } = delOp(k.markdown);
   const lf = laesFelter(k.markdown);
   const felter = { title: lf.felt('title'), meta: lf.felt('metaDescription'), summary: lf.felt('summary'), faqs: lf.faqs };
   const ny = await kald(PROMPT(felter, krop, String(note).slice(0, 2000)));
+  if (ny && typeof ny.body === 'string') ny.body = saetErfaring(ny.body, ny.experience);
   const fejl = tjekRettelse({ krop, faqs: lf.faqs }, ny);
   if (fejl) throw new Error(`omskrivningen bestod ikke kontrollen: ${fejl}`);
   let f = saetFelt(fm, 'title', yaml(String(ny.title).trim()));

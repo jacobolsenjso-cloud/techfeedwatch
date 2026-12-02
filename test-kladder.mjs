@@ -14,7 +14,7 @@ fs.mkdirSync(path.join(ROD, 'src/data'), { recursive: true });
 
 const { krypter, dekrypter } = await import('./src/lib/kryptering.mjs');
 const K = await import('./src/lib/kladder.mjs');
-const { aktuelle, udfoer, tilLive, tjekRettelse } = await import('./kladder.mjs');
+const { aktuelle, udfoer, tilLive, tjekRettelse, saetErfaring } = await import('./kladder.mjs');
 
 let ok = 0, fejl = 0;
 const tjek = (navn, betingelse) => { if (betingelse) { ok++; console.log(`OK    ${navn}`); } else { fejl++; console.log(`FEJL  ${navn}`); } };
@@ -63,6 +63,21 @@ const ondtSvar = async () => ({ ...(await godSvar()), body: (await godSvar()).bo
 await udfoer(aktuelle([{ id: k1.id, version: 3, handling: 'omskriv', note: '', tid: '2026-11-19T13:00:00Z' }], await K.laesKladder()), { kald: ondtSvar, rod: ROD });
 k = (await K.laesKladder())[0];
 tjek('omskrivning med nyt link afvises og fejlen gemmes i kladden', k.version === 3 && /nye links/.test(k.fejl || ''));
+// --- Jacobs erfaring har en fast plads (2/12-2026): robotten vælger ikke selv stedet ---
+const intro = `Intro one.\n\nIntro two.\n\n## First part\n\nText A.\n\n- list item\n\n## Second part\n\nText B.\n\n## Sources\n\n- [Example](https://example.com/kilde)\n`;
+const e1 = saetErfaring(intro, 'In my experience, tests save time.');
+tjek('erfaringen står lige efter indledningen, før første overskrift', e1.indexOf('**My experience:** In my experience, tests save time.') > e1.indexOf('Intro two.') && e1.indexOf('**My experience:**') < e1.indexOf('## First part'));
+tjek('der står kun én erfaringsboks, og en ny erstatter den gamle', (() => { const e2 = saetErfaring(e1, 'In my experience, tests are fun.'); return (e2.match(/\*\*My experience:\*\*/g) || []).length === 1 && e2.includes('tests are fun') && !e2.includes('save time'); })());
+tjek('en kopi af erfaringen, som modellen satte et andet sted, fjernes', (() => { const d = intro.replace('Text B.', 'Text B.\n\nIn my experience, tests save time.'); const e = saetErfaring(d, 'In my experience, tests save time.'); return (e.match(/tests save time/g) || []).length === 1 && e.indexOf('tests save time') < e.indexOf('## First part'); })());
+tjek('starter artiklen med en overskrift, kommer erfaringen efter første afsnit i den', (() => { const e = saetErfaring(`## Only\n\nFirst.\n\nSecond.\n\n## Sources\n\n- x\n`, 'In my experience, yes.'); return e.indexOf('**My experience:**') > e.indexOf('First.') && e.indexOf('**My experience:**') < e.indexOf('Second.'); })());
+tjek('ingen erfaring = artiklen er uændret', saetErfaring(intro, '') === intro);
+const erfSvar = async () => ({ ...(await godSvar()), experience: 'In my experience, tests catch mistakes early.' });
+const erfNote = await krypter('Sæt min egen erfaring ind, hvor den passer bedst (kun det, jeg skriver her): "Test fanger fejl tidligt"', process.env.KLADDE_NOEGLE);
+const kE = await K.gemKladde({ slug: 'experience-test', markdown: md('What Is an Experience Test for You'), type: 'ny' });
+await udfoer(aktuelle([{ id: kE.id, version: 1, handling: 'omskriv', note: erfNote, tid: '2026-11-19T14:00:00Z' }], await K.laesKladder()), { kald: erfSvar, rod: ROD });
+const kE2 = (await K.laesKladder()).find((x) => x.id === kE.id);
+tjek('Omskriv med erfaring sætter den fast ind efter indledningen', kE2.version === 2 && /## What is a test\n\nI have used tests myself for two years\.\n\n\*\*My experience:\*\* In my experience, tests catch mistakes early\.\n\nword0/.test(kE2.markdown.replace(/\r/g, '')));
+K.fjernKladde(kE.id); // testkladden må ikke ændre køen for testene herunder
 tjek('kildelisten må ikke ændres', /Sources/.test(tjekRettelse({ krop: md('x').split('---\n')[2], faqs: [{}] }, { ...(await godSvar()), body: (await godSvar()).body.replace('[Example]', '[Andet]') })));
 
 // --- Godkend ny ---
