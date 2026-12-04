@@ -13,8 +13,8 @@ summary: "The US middle class is demonstrably shrinking, facing a convergence of
 metaDescription: "Discover why the US middle class is shrinking, with insights into stagnating incomes, rising costs, and declining savings."
 targetQuestion: "why is the us middle class shrinking"
 duration: "1:16:11"
-viewCount: 271223
-viewsUpdated: "2026-12-01"
+viewCount: 271238
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-15"

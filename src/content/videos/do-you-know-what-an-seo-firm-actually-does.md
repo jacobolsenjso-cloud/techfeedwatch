@@ -13,8 +13,8 @@ summary: "An SEO firm is an outside agency that helps your website earn higher p
 metaDescription: "Learn what an SEO firm does, which services agencies provide, what projects cost, and how to protect your site against search penalties."
 targetQuestion: "what is an seo firm"
 duration: "9:04"
-viewCount: 32
-viewsUpdated: "2026-11-30"
+viewCount: 33
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 recipe: 3

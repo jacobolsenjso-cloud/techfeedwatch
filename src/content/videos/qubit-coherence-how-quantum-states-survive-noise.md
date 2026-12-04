@@ -13,8 +13,8 @@ summary: "Qubit coherence is the physical duration a quantum bit retains its qua
 metaDescription: "What is qubit coherence? Learn how T1 and T2 times define quantum state lifespans, why hardware loses data, and how new chip materials fight decoherence."
 targetQuestion: "what is qubit coherence"
 duration: "6:39"
-viewCount: 2
-viewsUpdated: "2026-11-09"
+viewCount: 3
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 recipe: 3

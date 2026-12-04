@@ -13,8 +13,8 @@ summary: "Open source AI agents represent a pivotal shift in artificial intellig
 metaDescription: "Understand what open source AI agents are, how they work, their benefits for developers, and where to find practical project examples."
 targetQuestion: "what are open source ai agents"
 duration: "15:54"
-viewCount: 153209
-viewsUpdated: "2026-12-01"
+viewCount: 153269
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

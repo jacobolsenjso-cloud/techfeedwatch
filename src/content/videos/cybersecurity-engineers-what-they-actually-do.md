@@ -12,8 +12,8 @@ summary: "A cybersecurity engineer designs, builds, and maintains security contr
 metaDescription: "What does a cybersecurity engineer do? Learn daily job duties, core technical skills, analyst differences, and national salary expectations."
 targetQuestion: "what does a cybersecurity engineer do"
 duration: "15:09"
-viewCount: 7236
-viewsUpdated: "2026-12-01"
+viewCount: 7370
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 recipe: 3

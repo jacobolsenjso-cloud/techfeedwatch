@@ -12,8 +12,8 @@ summary: "A cybersecurity analyst defends computer networks, hardware, and digit
 metaDescription: "Learn what a cybersecurity analyst does, the skills required, hiring realities, and median pay based on federal data and industry studies."
 targetQuestion: "what is a cybersecurity analyst"
 duration: "10:23"
-viewCount: 1590
-viewsUpdated: "2026-12-01"
+viewCount: 1618
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 recipe: 3

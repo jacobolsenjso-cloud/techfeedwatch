@@ -13,8 +13,8 @@ summary: "No-code AI tools significantly lower the barrier to entry for non-tech
 metaDescription: "Discover how no-code AI tools empower non-technical users to build complex business solutions, replacing thousands in dev costs and streamlining workflows."
 targetQuestion: "how accessible are no code ai tools for non technical users"
 duration: "1:14:16"
-viewCount: 95
-viewsUpdated: "2026-10-07"
+viewCount: 96
+viewsUpdated: "2026-12-04"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"
