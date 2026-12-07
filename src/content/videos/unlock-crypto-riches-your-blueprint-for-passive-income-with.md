@@ -13,8 +13,8 @@ summary: "Earning passive income with crypto is achievable by participating in b
 metaDescription: "Discover how to earn passive income with crypto by running blockchain nodes."
 targetQuestion: "how to earn passive income with crypto"
 duration: "52:55"
-viewCount: 148812
-viewsUpdated: "2026-12-04"
+viewCount: 148935
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

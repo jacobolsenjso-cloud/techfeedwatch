@@ -13,8 +13,8 @@ summary: "AI is emerging as a significant support tool for individuals with Atte
 metaDescription: "Discover how AI helps ADHD brains manage executive function challenges."
 targetQuestion: "how does ai help adhd"
 duration: "1:15:46"
-viewCount: 43347
-viewsUpdated: "2026-12-04"
+viewCount: 43521
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-15"

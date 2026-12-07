@@ -12,8 +12,8 @@ summary: "A cybersecurity job involves protecting computer systems, private netw
 metaDescription: "What is a cybersecurity job? Discover daily responsibilities, median salaries, hiring demand, and how to start a career in digital defense."
 targetQuestion: "what is a cybersecurity job"
 duration: "11:51"
-viewCount: 176388
-viewsUpdated: "2026-12-04"
+viewCount: 177625
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 recipe: 3

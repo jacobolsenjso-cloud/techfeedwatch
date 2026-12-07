@@ -13,8 +13,8 @@ summary: "Running Large Language Models (LLMs) locally demands significant memor
 metaDescription: "Discover how much memory a local LLM needs to run effectively on your hardware. Understand the factors driving large AI model memory requirements."
 targetQuestion: "how much memory does a local llm need"
 duration: "20:12"
-viewCount: 593494
-viewsUpdated: "2026-12-04"
+viewCount: 595532
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

@@ -16,8 +16,8 @@ summary: "The long-anticipated convergence of AI and Extended Reality (XR) is po
 metaDescription: "The long-anticipated convergence of AI and Extended Reality (XR) is poised to redefine computing beyond conventional screens."
 targetQuestion: "how does ai smart glasses work"
 duration: "16:07"
-viewCount: 543226
-viewsUpdated: "2026-12-04"
+viewCount: 543291
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 revised: true

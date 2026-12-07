@@ -13,8 +13,8 @@ summary: "Content automation connects software tools to handle repetitive media 
 metaDescription: "Learn how to automate content creation using AI tools, connect production workflows, and balance speed against search quality and audience trust."
 targetQuestion: "how to automate content creation"
 duration: "11:36"
-viewCount: 50500
-viewsUpdated: "2026-12-04"
+viewCount: 53070
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 recipe: 3

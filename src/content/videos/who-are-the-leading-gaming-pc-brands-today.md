@@ -12,8 +12,8 @@ summary: "Gaming PC brands range from multinational electronics makers to boutiq
 metaDescription: "Discover what gaming PC brands are, how major OEMs compare to boutique custom builders, and how to pick the right prebuilt desktop."
 targetQuestion: "what are gaming pc brands"
 duration: "6:29"
-viewCount: 640
-viewsUpdated: "2026-12-04"
+viewCount: 651
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 recipe: 3

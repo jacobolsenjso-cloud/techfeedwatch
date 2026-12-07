@@ -12,8 +12,8 @@ summary: "Quantum computing processes information using quantum physics to evalu
 metaDescription: "Find out what quantum computing does, how qubits process complex calculations, and why these systems work alongside classical computers today."
 targetQuestion: "what does quantum computing do"
 duration: "1:42:10"
-viewCount: 12829
-viewsUpdated: "2026-12-04"
+viewCount: 12987
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 recipe: 3

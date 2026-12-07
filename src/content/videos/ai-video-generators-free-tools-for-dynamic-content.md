@@ -12,8 +12,8 @@ summary: "AI video generators leverage artificial intelligence to create videos 
 metaDescription: "Discover what AI video generators are and how to create dynamic content."
 targetQuestion: "what are ai video generators"
 duration: "11:32"
-viewCount: 164036
-viewsUpdated: "2026-12-04"
+viewCount: 164423
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 faqs:

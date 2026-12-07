@@ -12,8 +12,8 @@ summary: "Optimus humanoid robots are general-purpose bipedal machines developed
 metaDescription: "Optimus humanoid robots are Tesla's bipedal machines built for physical labor. Here is how they work, what they cost, and when they launch."
 targetQuestion: "what are optimus humanoid robots"
 duration: "8:46"
-viewCount: 9816
-viewsUpdated: "2026-12-04"
+viewCount: 9888
+viewsUpdated: "2026-12-07"
 thumbMax: true
 isShort: false
 recipe: 3
