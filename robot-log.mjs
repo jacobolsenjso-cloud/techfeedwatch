@@ -31,6 +31,10 @@ try {
     paaIs: alle(/Info: "([^"]+)" lagt på is/),
     fuldtVurderet: linjer.filter((l) => /Vurderer kandidat:/.test(l)).length,
     forhaandSprunget: linjer.filter((l) => /forhåndstjek \d+\/10/.test(l)).length,
+    // 9/12-2026: siden 19/11 bliver en ny artikel en kladde ("Kladde gemt"), aldrig "Fil oprettet" - og en fuld kø
+    // (auto-youtube.mjs "Køen er fuld") er en pause, ikke en tom kørsel. Begge læses af daglig-rapport.mjs.
+    kladder: alle(/Succes! Kladde gemt: (\S+)/),
+    koeFuld: linjer.some((l) => /Køen er fuld/.test(l)),
     loftNaaet: linjer.some((l) => /Dagsloftet er nået/.test(l)),
     klippet: linjer.filter((l) => /Gemini-svar KLIPPET/.test(l)).length,
     // 24/10: svar, der ramte loftet, men blev reddet af model.mjs' nye forsøg med dobbelt loft.

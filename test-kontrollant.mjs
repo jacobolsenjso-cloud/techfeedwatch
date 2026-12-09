@@ -138,5 +138,15 @@ const ud = alleUdsagn({ resume: 'One two three four five.', faqs: [{ answer: 'Al
 tjek('D: overskrift, tabelrække, FAQ, faktaboks og brødtekst med - kilder og skillelinje ikke', ud.length === 9 && ud.some((x) => x.felt === 'tabel' && /row one/.test(x.tekst)) && !ud.some((x) => /---|x\.com/.test(x.tekst)), JSON.stringify(ud.map((x) => x.felt + ':' + x.tekst)));
 tjek('uden belæg: videoens sætning bliver, vises som ikke rettet', r.markdown.includes('Some Channel explains') && k.ikkeRettet.some((x) => x.type === 'UNSUPPORTED') && !k.rettelser.some((x) => x.type === 'UNSUPPORTED'));
 tjek('rettelse = samme sætning: ikke i rettelser, men i ikke rettet', !k.rettelser.some((x) => /one shared state/.test(x.foer)) && k.ikkeRettet.some((x) => /one shared state/.test(x.saetning)), JSON.stringify(k.ikkeRettet));
+// 9/12-2026: kontrol-modellerne skal have dagens dato - uden den meldte Gemini to rigtige Gartner-undersøgelser fra 2026 som fremtid/forkerte
+{
+  const { idagLinje } = await import('./src/lib/idag.mjs');
+  const { skeptikerPrompt } = await import('./src/lib/faktatjek.mjs');
+  const fs = await import('node:fs');
+  tjek('dato: linjen siger dagens dato', idagLinje(new Date('2026-12-09T10:00:00Z')).startsWith('Today is 2026-12-09.'));
+  const kilde = fs.readFileSync('src/lib/kontrollant.mjs', 'utf8');
+  tjek('dato: alle 5 kontrol-prompts i kontrollanten har datoen', kilde.split('${idagLinje()}').length - 1 === 5);
+  tjek('dato: slutkontrollens skeptiker har datoen', skeptikerPrompt(['A 2026 survey found 22%.'], '', '').includes('Today is ' + new Date().toISOString().slice(0, 10)));
+}
 console.log(`test-kontrollant: ${ok} ok, ${fejl} fejl`);
 if (fejl) process.exit(1);

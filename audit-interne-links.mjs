@@ -108,10 +108,16 @@ for (const f of fs.readdirSync('src/content/videos').filter((x) => x.endsWith('.
 }
 const ensret = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const alleTitler = new Set([...titler.values()].map(ensret));
+// 9/12-2026: samme regel som ret-linktekster.mjs (strammet 5/11). Her stod stadig den gamle 50 %-regel, så
+// auditten advarede om "Nvidia's GPU dominance in AI acceleration" - netop den naturlige linktekst, 5/11-rettelsen
+// skulle lade være - mens ret-linktekster sagde "ingen forældede". De to må aldrig være uenige.
+const SMAAORD = new Set(['a', 'an', 'the', 'of', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'with', 'by', 'vs', 'from', 'is', 'are']);
 const erTitelFormet = (t) => {
   const ord = t.trim().split(/\s+/);
   if (t.trim().length < 20 || ord.length < 6) return false;
-  return ord.filter((o) => /^[A-Z0-9]/.test(o)).length / ord.length >= 0.5;
+  if (!/^[A-Z0-9]/.test(ord[0])) return false;
+  const baerende = ord.filter((o) => !SMAAORD.has(o.toLowerCase()));
+  return baerende.filter((o) => /^[A-Z0-9]/.test(o)).length / baerende.length >= 0.7;
 };
 // Alt før den afsluttende '---' er frontmatter og tjekkes ikke.
 const kunBrødtekst = (t) => {
