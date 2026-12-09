@@ -118,7 +118,8 @@ const kildeVaerter = [...new Set([...kildeAfsnit.matchAll(/^- \[[^\]]*\]\((https
   .filter((h) => !/(^|\.)(youtube\.com|youtu\.be)$/.test(h)))];
 const verifResume = [
   godkendt ? `Approved ${datoKort(godkendt)}` : '',
-  antalWebKilder > 0 ? `${antalWebKilder} web sources and a video` : 'Based on a video',
+  // 9/12-2026 (trin 1): artikler med webkilder nævner kun webkilderne - videoen er et tilvalg, ikke en kilde.
+  antalWebKilder > 0 ? `${antalWebKilder} web sources` : 'Based on a video',
 ].filter(Boolean).join(' · ');
 // Sitets eget billede (public/kort, lav-kortbilleder.mjs) under resuméet — kun hvis det findes.
 // 13/10: har artiklen et AI-billede (public/billeder, src/lib/aibillede.mjs), bruges den store
@@ -133,17 +134,44 @@ const billedAlt = aiBillede ? `AI-generated illustration: ${title}` : '';
 // det "ser dumt ud": billede, ét afsnit og video klumpede sig sammen i toppen.)
 // Har artiklen under to overskrifter: efter første afsnit. Starter den ikke med tekst: hele
 // artiklen efter videoen.
+//
+// 9/12-2026 (Jacob, arbejdsplanens trin 1): videoen står nu MIDT I ARTIKLEN. Første deling (efter første
+// sektion) er stadig faktaboksens plads; videoen står før den "##"-overskrift, der ligger nærmest midten af
+// artiklens tekst (kildelisten tæller ikke med), dog tidligst før tredje overskrift. Så har læseren fået svaret,
+// før videoen kommer, og Google ser en tekstside med en video som tilvalg. Har artiklen under tre overskrifter,
+// står videoen som før.
 const fuldHtml = String(await video.compiledContent());
 const h2Pos = [...fuldHtml.matchAll(/<h2[\s>]/g)].map((m) => m.index ?? 0);
 const deling = h2Pos.length >= 2 ? h2Pos[1] : (/^\s*<p[\s>]/.test(fuldHtml) ? fuldHtml.indexOf('</p>') + 4 : 0);
+const kildeStartFuld = fuldHtml.indexOf('<h2 id="sources"');
+const tekstSlut = kildeStartFuld >= 0 ? kildeStartFuld : fuldHtml.length;
+const indholdH2 = h2Pos.filter((p) => p < tekstSlut);
+// Nummeret (0-baseret) på den overskrift, videoen står lige før. -1 = ingen overskrift (som før: efter første afsnit).
+const videoH2Nr = (() => {
+  if (indholdH2.length < 3) return indholdH2.length >= 2 ? 1 : -1;
+  const midt = tekstSlut / 2;
+  let bedst = 2;
+  for (let i = 3; i < indholdH2.length; i++) if (Math.abs(indholdH2[i] - midt) < Math.abs(indholdH2[bedst] - midt)) bedst = i;
+  return bedst;
+})();
+const videoDeling = videoH2Nr >= 0 ? indholdH2[videoH2Nr] : deling;
 const artikelStart = deling > 4 ? fuldHtml.slice(0, deling) : '';
-const artikelRestenMedKilder = deling > 4 ? fuldHtml.slice(deling) : fuldHtml;
+// Teksten mellem faktaboksen og videoen (tom, når videoen står på faktaboksens plads)
+const artikelMidt = videoDeling > deling ? fuldHtml.slice(Math.max(deling, 0), videoDeling) : '';
+const videoEfter = Math.max(deling, videoDeling);
+const artikelRestenMedKilder = videoEfter > 4 ? fuldHtml.slice(videoEfter) : fuldHtml;
 // Kildelisten står SIDST på siden (13/10, Jacob): artikel -> People also ask -> FAQ -> Sources
 // -> del-knap. Den klippes ud af artikelteksten og sættes ind efter FAQ. Ankeret #sources
 // (indholdsfortegnelsen) følger med. Gamle artikler har ingen kildeliste.
 const kildePos = artikelRestenMedKilder.indexOf('<h2 id="sources"');
 const artikelResten = kildePos >= 0 ? artikelRestenMedKilder.slice(0, kildePos) : artikelRestenMedKilder;
-const kildeHtml = kildePos >= 0 ? artikelRestenMedKilder.slice(kildePos) : '';
+// 9/12-2026 (trin 1): har listen webkilder, tages YouTube-linjen ud ved visningen - videoen er et tilvalg,
+// ikke en kilde. Den krediteres i "Verification record" og står i artiklen. Artikelfilerne er urørte.
+const kildeHtmlRaa = kildePos >= 0 ? artikelRestenMedKilder.slice(kildePos) : '';
+const kildeLi = kildeHtmlRaa.match(/<li>[\s\S]*?<\/li>/g) || [];
+const kildeHtml = kildeLi.some((li) => !/href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//.test(li))
+  ? kildeHtmlRaa.replace(/\s*<li>(?:(?!<\/li>)[\s\S])*?href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\/[\s\S]*?<\/li>/g, '')
+  : kildeHtmlRaa;
 
 // Videoens egen udgivelsesdato (ikke artiklens). Bruges i VideoObject-schema.
 const sourcePublishedAt: string | null = video.frontmatter.publishedAt || null;
@@ -160,7 +188,8 @@ const toc = headings.filter((h: any) => h.depth === 2 || h.depth === 3);
 // sin rigtige plads — efter første sektion, hvor afspilleren står (se "deling" ovenfor) — med et
 // afspil-ikon i stedet for nummer. Står videoen før al tekst, kommer punktet først.
 const VIDEO_TOC = { depth: 2, slug: 'watch-the-video', text: 'Watch: the video', video: true };
-const videoTocPlads = h2Pos.length >= 2 ? (() => { const i = toc.findIndex((h: any, n: number) => n > 0 && h.depth === 2); return i < 0 ? toc.length : i; })() : 0;
+// 9/12-2026: punktet følger videoen midt i artiklen - det står før overskrift nr. videoH2Nr (se ovenfor).
+const videoTocPlads = videoH2Nr >= 1 ? (() => { let c = -1; const i = toc.findIndex((h: any) => h.depth === 2 && ++c === videoH2Nr); return i < 0 ? toc.length : i; })() : 0;
 const tocMedVideo = isShort ? toc : [...toc.slice(0, videoTocPlads), VIDEO_TOC, ...toc.slice(videoTocPlads)];
 
 // Linjen under videoen (12/10, Jacob valgte B med A som reserve). Før stod der "Spend X min
@@ -352,19 +381,15 @@ const articleSchema = {
     "@type": "WebPage",
     "@id": `${currentUrl}/`,
     ...(godkendt ? { "lastReviewed": dag(godkendt), "reviewedBy": forfatterRef() } : {})
-  },
-  // Artiklen er en analyse af en video fra en tredjepart — det siger vi eksplicit.
-  //
-  // Som REN URL, ikke som en VideoObject. Da den var typet, talte Google den som
-  // en video nummer to på siden — og fordi den kun havde url og creator, manglede
-  // den name, description, thumbnailUrl og uploadDate og blev meldt ugyldig.
-  // Kilden er stadig krediteret: den rigtige VideoObject ovenfor har kanalen som
-  // creator og publisher, og den har alle felterne.
-  "isBasedOn": `https://www.youtube.com/watch?v=${youtubeId}`
+  }
+  // 9/12-2026 (Jacob, arbejdsplanens trin 1): "isBasedOn": <YouTube-videoen> er fjernet. Den sagde til Google,
+  // at artiklen bygger på videoen. Artiklen bygger på søgespørgsmålet og webkilderne; videoen er et tilvalg.
 };
 
-// Shorts: kun VideoObject. Artikler: både VideoObject og Article (array = flere schema-noder)
-const pageSchema = isShort ? videoSchema : [videoSchema, articleSchema];
+// Shorts: kun VideoObject (videoen ER siden). Artikler: kun Article (9/12-2026, trin 1). VideoObject på en
+// artikel påstod, at siden er en videoside - med artiklens titel som videoens navn. Google indekserer kun
+// videoer på sider, hvor videoen er hovedindholdet, så den gav intet og sendte det forkerte signal.
+const pageSchema = isShort ? videoSchema : articleSchema;
 
 // Kort meta-beskrivelse så Google ikke klipper den af (~155 tegn). Nye artikler kan angive metaDescription;
 // ellers trunkeres summary pænt ved ordgrænse.
@@ -431,6 +456,12 @@ const metaDesc = rawMeta.length > 157
     .tag-badge:hover { background-color: #cbd5e1; color: #0f172a; transform: translateY(-1px); }
     .iframe-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.10); background-color: #000; }
     .iframe-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    /* 9/12-2026: miniature + afspilknap, indtil læseren trykker (afspilleren hentes først da) */
+    .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: #000; cursor: pointer; display: block; }
+    .yt-facade img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-facade-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: .9; transition: opacity .15s; line-height: 0; }
+    .yt-facade:hover .yt-facade-play, .yt-facade:focus-visible .yt-facade-play { opacity: 1; }
+    .yt-facade:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
     /* 12/10: sitets eget billede under resuméet og overskriften over videoen */
     .artikel-billede { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; margin: 0 0 28px; background: #0b1020; }
     .video-overskrift { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin: 0 0 12px; }
@@ -1273,7 +1304,7 @@ const metaDesc = rawMeta.length > 157
           <details class="verif">
             <summary class="verif-linje">
               <svg class="verif-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>{godkendt && <path d="m9 12 2 2 4-4"/>}</svg>
-              <span class="verif-tekst"><span class="verif-label">Verification record</span><span class="verif-resume"><span class="verif-skille"> · </span>{verifResume}{sourceChannel ? ` by ${sourceChannel}` : ''}</span></span>
+              <span class="verif-tekst"><span class="verif-label">Verification record</span><span class="verif-resume"><span class="verif-skille"> · </span>{verifResume}{antalWebKilder === 0 && sourceChannel ? ` by ${sourceChannel}` : ''}</span></span>
               <svg class="verif-pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="verif-indhold">
@@ -1284,16 +1315,36 @@ const metaDesc = rawMeta.length > 157
                 {faktatjekket && <><dt>Fact-checked</dt><dd><time datetime={dag(faktatjekket)}>{datoKort(faktatjekket)}</time>, claims checked again against current sources</dd></>}
                 {godkendt && <><dt>Approved</dt><dd><time datetime={dag(godkendt)}>{datoKort(godkendt)}</time>, read in full and approved by Jacob S. Olsen before publishing</dd></>}
                 <dt>Sources</dt>
-                <dd>
-                  {antalWebKilder > 0 && <>{antalWebKilder} web pages{kildeVaerter.length > 0 && <> ({kildeVaerter.slice(0, 3).join(', ')}{kildeVaerter.length > 3 ? ' …' : ''})</>} and </>}
-                  {antalWebKilder > 0 ? 'a video by' : 'A video by'}{' '}
-                  {sourceChannel && sourceChannelUrl ? (
-                    <a href={sourceChannelUrl} target="_blank" rel="noopener nofollow">{sourceChannel}</a>
-                  ) : (
-                    <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener nofollow">the original creator</a>
-                  )}
-                  {antalWebKilder > 0 && <> · <a href="#sources">See all</a></>}
-                </dd>
+                {/* 9/12-2026 (trin 1): med webkilder står kun de under "Sources"; videoen krediteres for sig
+                    under "Video" (rettighederne er skaberens). Gamle artikler uden webkilder er uændrede. */}
+                {antalWebKilder > 0 ? (
+                  <dd>
+                    {antalWebKilder} web pages{kildeVaerter.length > 0 && <> ({kildeVaerter.slice(0, 3).join(', ')}{kildeVaerter.length > 3 ? ' …' : ''})</>}
+                    {' · '}<a href="#sources">See all</a>
+                  </dd>
+                ) : (
+                  <dd>
+                    A video by{' '}
+                    {sourceChannel && sourceChannelUrl ? (
+                      <a href={sourceChannelUrl} target="_blank" rel="noopener nofollow">{sourceChannel}</a>
+                    ) : (
+                      <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener nofollow">the original creator</a>
+                    )}
+                  </dd>
+                )}
+                {antalWebKilder > 0 && (
+                  <>
+                    <dt>Video</dt>
+                    <dd>
+                      Related video by{' '}
+                      {sourceChannel && sourceChannelUrl ? (
+                        <a href={sourceChannelUrl} target="_blank" rel="noopener nofollow">{sourceChannel}</a>
+                      ) : (
+                        <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener nofollow">the original creator</a>
+                      )}
+                    </dd>
+                  </>
+                )}
                 <dt>Written</dt><dd>{antalWebKilder > 0 ? 'With AI from the named sources' : "With AI from the video's transcript"}</dd>
               </dl>
               <p class="verif-note">TechFeedWatch is not affiliated with the creator, and all rights to the video remain theirs.</p>
@@ -1352,19 +1403,27 @@ const metaDesc = rawMeta.length > 157
               </details>
             </aside>
           )}
+          {/* 9/12-2026 (trin 1): teksten op til midten af artiklen, så videoen står midt i artiklen */}
+          {artikelMidt && <div class="video-content artikel-start" set:html={artikelMidt}></div>}
           {/* "Watch: the video" (12/10) — "The video behind this article" sagde, at artiklen
               var lavet ud fra videoen; den bygger nu på søgningen, videoen er et supplement. */}
           <h2 class="video-overskrift" id="watch-the-video">Watch: the video</h2>
         </div>
 
+        {/* 9/12-2026 (trin 1): afspilleren hentes først ved tryk. Før hentede hver artikel YouTubes afspiller
+            (ca. 850 KB) med det samme. Nu står der kun miniaturen og en afspilknap; et tryk sætter den rigtige
+            afspiller ind med autoplay, og resten (biograf-tilstand, hjørnevindue) starter som før. */}
         <div class="iframe-wrapper" id="stickyVideo">
-          <iframe
-            id="ytIframe"
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}?enablejsapi=1`}
-            title={`${title} - Video Player`}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowfullscreen>
-          </iframe>
+          <button
+            type="button"
+            id="ytFacade"
+            class="yt-facade"
+            data-src={`https://www.youtube-nocookie.com/embed/${youtubeId}?enablejsapi=1&autoplay=1&playsinline=1`}
+            data-title={`${title} - Video Player`}
+            aria-label={`Play the video${kanalNavn ? ` by ${kanalNavn}` : ''}`}>
+            <img src={`https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" />
+            <span class="yt-facade-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.3.2 34 .2 34 .2S12.7.2 7.4 1.7c-2.9.8-5.1 3.1-5.9 6C0 13 0 24 0 24s0 11 1.5 16.3c.8 2.9 3 5.2 5.9 6 5.3 1.5 26.6 1.5 26.6 1.5s21.3 0 26.6-1.5c2.9-.8 5.1-3.1 5.9-6C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
+          </button>
           <button type="button" id="cinemaCloseBtn" class="cinema-close-btn" aria-label="Close pinned video" title="Close">✕</button>
         </div>
 
@@ -2307,19 +2366,41 @@ const metaDesc = rawMeta.length > 157
           });
         };
 
-        if (window.YT && window.YT.Player) {
-          createPlayer();
-        } else {
-          const existingCallback = window.onYouTubeIframeAPIReady;
-          window.onYouTubeIframeAPIReady = () => {
-            if (existingCallback) existingCallback();
+        // 9/12-2026 (trin 1): YouTubes afspiller og API hentes først, når læseren trykker på miniaturen
+        // (#ytFacade). Trykket sætter iframen ind med autoplay=1; når den spiller, starter biograf-tilstanden
+        // via onPlayerStateChange præcis som før.
+        const startPlayer = () => {
+          if (window.YT && window.YT.Player) {
             createPlayer();
-          };
-          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-            const apiScript = document.createElement('script');
-            apiScript.src = 'https://www.youtube.com/iframe_api';
-            document.head.appendChild(apiScript);
+          } else {
+            const existingCallback = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+              if (existingCallback) existingCallback();
+              createPlayer();
+            };
+            if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+              const apiScript = document.createElement('script');
+              apiScript.src = 'https://www.youtube.com/iframe_api';
+              document.head.appendChild(apiScript);
+            }
           }
+        };
+
+        const ytFacade = document.getElementById('ytFacade');
+        if (ytFacade) {
+          ytFacade.addEventListener('click', () => {
+            const iframe = document.createElement('iframe');
+            iframe.id = 'ytIframe';
+            iframe.src = ytFacade.dataset.src;
+            iframe.title = ytFacade.dataset.title || 'Video Player';
+            iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+            iframe.allowFullscreen = true;
+            ytFacade.replaceWith(iframe);
+            iframe.focus();
+            startPlayer();
+          }, { once: true });
+        } else if (document.getElementById('ytIframe')) {
+          startPlayer();
         }
 
         if (cinemaCloseBtn) {
