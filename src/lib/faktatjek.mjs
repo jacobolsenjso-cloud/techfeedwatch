@@ -13,6 +13,7 @@
 import { saetninger, harKildenavn } from './kildetjek.mjs';
 import { domaeneLed } from './soegning.mjs';
 import { stavelser, tungeOrd, HVERDAGSORD, eksempler } from './readability.mjs';
+import { idagLinje } from './idag.mjs';
 
 // ---------- Tal: cifre og skrevne tal, normaliseret til samme form ----------
 const ORDTAL = {
@@ -106,6 +107,7 @@ export function tjekSaetninger(md) {
 
 export function skeptikerPrompt(ss, researchTekst, videoNoter) {
   return `You are the fact-checker at a newspaper. Check every numbered sentence from an article before it is published. Use the RESEARCH and VIDEO NOTES below, and Google Search when they do not settle it.
+${idagLinje()}
 
 For each sentence decide:
 - OK: the numbers, dates, durations, units, names and the attribution ("According to X", "a study by Y", "published in Z") are correct.

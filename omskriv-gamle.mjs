@@ -171,8 +171,9 @@ for (let i = 0; i < valgte.length && !stop; i += PARALLELT) {
   const runde = await Promise.all(valgte.slice(i, i + PARALLELT).map(koersel1));
   for (const { a, foer, ud } of runde) {
     console.log(`\n=== ${a.slug} (${a.dato}) ===`);
-    // Vis de vigtige linjer i GitHubs log (hele robotloggen er for stor til at blive vist)
-    for (const l of ud.split('\n')) if (/^(KILDETJEK|LAESBARHED|STEMME|SLUTKONTROL|FLYD|FORBRUG|NY VIDEO|AFVIST)|Læsbarhed:|Succes!|Sprunget over|Fejl:|AI-billede|Hjernen er med|før rettelse - /.test(l.trim().replace(/^🧠 /, ''))) console.log('  ' + l.trim());
+    // Vis de vigtige linjer i GitHubs log (hele robotloggen er for stor til at blive vist).
+    // 9/12-2026: også kontrollantens linjer og fund ("- [TYPE] ...") og KLADDE - før stod de kun på /godkend.
+    for (const l of ud.split('\n')) if (/^(KILDETJEK|LAESBARHED|STEMME|SLUTKONTROL|FLYD|FORBRUG|NY VIDEO|AFVIST|KLADDE:|kontrollant |- \[[A-Z_]+\] )|Læsbarhed:|Succes!|Sprunget over|Fejl:|AI-billede|Hjernen er med|før rettelse - /.test(l.trim().replace(/^🧠 /, ''))) console.log('  ' + l.trim());
     // Én FORBRUG-linje pr. add-video-kørsel (flere ved nye videoer) - alle tælles med.
     for (const m of ud.matchAll(/^FORBRUG: (\{.*\})/gm)) { try { const j = JSON.parse(m[1]); kørsel.usd += j.usd || 0; kørsel.soegninger += j.soegninger || 0; } catch { /* linjen var ikke hel */ } }
     // 19/11-2026: succes = kladden er gemt (add-video's KLADDE-linje). Den levende artikel skal være URØRT -

@@ -17,6 +17,7 @@ import { anvend } from './slutkontrol.mjs';
 import { reparer } from './sammenhaeng.mjs';
 import { vendtMening, iSvaret, retKladde } from './kladdetjek.mjs';
 import { gentagerResume, indledningsAfsnit, erstatAfsnit, lighed, GRAENSE } from './gentagelse.mjs';
+import { idagLinje } from './idag.mjs';
 
 export const KONTROL_MODEL = process.env.KONTROL_MODEL || GEMINI_MODEL;
 const KILDE_TEGN = 60000; // højst så meget af en kildes tekst pr. kald (ca. 15.000 tokens)
@@ -156,6 +157,7 @@ export function kildeSaetninger(f, kanal = '') {
 }
 
 const domPrompt = (url, ss) => `Below is the text of a web page or document (${url}). An article attributes the numbered sentences to it.
+${idagLinje()}
 For each sentence decide, using ONLY this source:
 - SUPPORTED: the source states the facts, figures, names and dates in the sentence. Different wording, a simpler explanation or a detail that follows directly from the source (for example a month that is the source's own publication date) is still SUPPORTED.
 - PARTLY: a SPECIFIC fact, figure, date, name or claim in the sentence is not in the source or differs from it (say exactly which in "missing"). Add "major": true if that part changes what a reader would believe (a wrong figure, date, name, finding or who said it); "major": false if it is a minor detail, framing or a reasonable simplification.
@@ -280,6 +282,7 @@ export function lagC(f) {
 const artikelTekst = (f) => `TITLE: ${f.titel}\nMETA: ${f.meta}\nSUMMARY: ${f.resume}\n\nFAQ:\n${(f.faqs || []).map((q) => `Q: ${q.question}\nA: ${q.answer}`).join('\n')}\n\nKEY FACTS:\n${(f.faktaboks || []).map((k) => `- ${k.text} (${k.source})`).join('\n')}\n\nBODY:\n${brod(f.brodtekst)}`;
 function ekspertPrompt(f, skal) {
   return `You are a senior subject-matter expert and editor. Review this article before it is published. Read ALL of it - title, meta, summary, FAQ, key facts and body - as one piece.
+${idagLinje()}
 Report ONLY real problems of these types:
 - MISCONCEPTION: a statement that is false, or a popular misconception stated as fact (an explanation experts in the field reject), even if the article attributes it to a source.
 - CONTRADICTION: two places in the article that contradict each other. Report the wrong one.
@@ -302,6 +305,7 @@ ${artikelTekst(f)}`;
 async function slutTjek(genAI, f, rettede, sletninger) {
   if (!rettede.length && !sletninger.length) return { rettelser: [], sletOk: [] };
   const p = `You do the final check of an editor's changes to an article titled "${f.titel}". Check each numbered item with Google Search, in the context of the article.
+${idagLinje()}
 - CORRECTED items are new sentences: "OK" if accurate and fairly attributed; otherwise "WRONG" with "fix" (a correct version) or "REMOVE".
 - DELETE items are original sentences the editor wants to delete because they seem wrong: "WRONG" if the sentence really is false or misleading; "OK" if it is accurate (a correct statement, a correct simplification, or a correct step in an explanation).
 Return ONLY a JSON array with one item per number: [{"n":1,"verdict":"OK"}]
@@ -346,6 +350,7 @@ export function alleUdsagn(f) {
   return ud;
 }
 const laesPrompt = (f, kanal, ss) => `You are the first reader in a fact-check of an article for a tech website. You have no web access. Below is the full article for context, then numbered statements copied from it.
+${idagLinje()}
 Read EVERY statement. Report the ones that should be looked up before publishing, because you believe they may be one of:
 - a wrong figure, date, price, spec, name or event;
 - an explanation experts reject, or a popular myth stated as fact;
@@ -364,6 +369,7 @@ ${artikelTekst(f)}
 STATEMENTS:
 ${ss.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
 const udsagnPrompt = (f, kanal, ss) => `You are a careful fact-checker for a tech website. Below is the full article for context, then numbered statements copied from it.
+${idagLinje()}
 Check EVERY numbered statement, one by one, with Google Search. A statement is OK if a reader would not be misled by it. Otherwise report it as one of:
 - WRONG_FACT: a figure, date, price, spec, name or event that is wrong.
 - MISCONCEPTION: an explanation experts reject, or a popular myth stated as fact.

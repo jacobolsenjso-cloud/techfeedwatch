@@ -39,6 +39,12 @@ const laesJson = (f, std) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'
 const robot = (fs.existsSync('src/data/robot-log.jsonl') ? fs.readFileSync('src/data/robot-log.jsonl', 'utf8').split('\n') : [])
   .filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 const robot24 = robot.filter((p) => new Date(p.tid) >= siden);
+// 9/12-2026: siden kladderne (19/11) går INTET live af sig selv - robotten skriver "Kladde gemt", ikke "Fil oprettet".
+// Rapporten talte kun udgivne artikler og sagde "0 nye artikler" hver dag, også når en kladde var skrevet, og den
+// så ikke, at robotten holdt pause, fordi køen var fuld. Kladde-loggen og listen kan læses uden nøgle.
+const KLADDE_LOFT = 2; // samme som src/lib/kladder.mjs (importeres ikke: den henter kryptering og markdown-motor)
+const kladder24 = laesJson('src/data/kladde-log.json', []).filter((x) => x && new Date(x.skrevet) >= siden);
+const venter = laesJson('public/_kladder/liste.json', []).filter((x) => x && /^[a-f0-9]{16}$/.test(x.id)).length;
 const omskriv = laesJson('src/data/omskriv-log.json', []);
 const omskriv24 = omskriv.filter((p) => new Date(p.dato) >= siden);
 // 26/10 (Jacob): hele dagens pris samlet - faktatjek og stikprøve gemmer deres målte pris fra 26/10.
@@ -90,7 +96,8 @@ const umaalt = [...fakta24, ...stik24].some((p) => p.usd === undefined);
 const dagUsd = robotUsd + omskrivUsd + faktaUsd + stikUsd;
 // 26/10: Google-søgninger (14 USD pr. 1.000, når månedens 5.000 gratis er brugt) - gemt fra 26/10
 const dagSoeg = [...robot24, ...omskriv24, ...fakta24, ...stik24].reduce((s, p) => s + (p.soegninger || 0), 0);
-const tomme = robot24.filter((p) => !(p.udgivet || []).length && !p.loftNaaet).length;
+const tomme = robot24.filter((p) => !(p.udgivet || []).length && !(p.kladder || []).length && !p.loftNaaet && !p.koeFuld).length;
+const pause = robot24.filter((p) => p.koeFuld).length; // kørsler, der holdt pause, fordi køen var fuld
 const klippet = robot24.reduce((s, p) => s + (p.klippet || 0), 0);
 const loftReddet = robot24.reduce((s, p) => s + (p.loftReddet || 0), 0); // 24/10: reddet af nyt forsøg
 const fejlLinjer = robot24.flatMap((p) => p.fejl || []);
@@ -103,12 +110,14 @@ for (const p of robot24) for (const k of Object.keys(kv)) kv[k] += p.kanalVaern?
 const advarsler = [];
 if (!robot.length) advarsler.push('Robottens logbog er ny (startet 14/10) — robot-tallene kommer med fra næste kørsel.');
 else if (!robot24.length) advarsler.push('Robotten har ikke kørt (eller ikke skrevet i sin logbog) de sidste 24 timer.');
-if (robot24.length && !udgivet.length) advarsler.push('0 nye artikler de sidste 24 timer.');
+if (venter >= KLADDE_LOFT) advarsler.push(`${venter} kladder venter på din Godkend på https://techfeedwatch.com/godkend - robotten skriver intet nyt, før du har trykket Godkend, Omskriv eller Afvis.`);
+else if (robot24.length && !udgivet.length && !kladder24.length) advarsler.push('0 nye artikler og 0 nye kladder de sidste 24 timer.');
 for (const [navn, n] of Object.entries(pr)) for (const f of n.fejl) advarsler.push(`Fejlet kørsel: ${navn} — ${f}`);
 if (klippet) advarsler.push(`${klippet} Gemini-svar blev KLIPPET ved loftet — søg "KLIPPET" i robottens log.`);
 for (const f of fejlLinjer.slice(0, 3)) advarsler.push(`Fejl i robotten: ${f}`);
 if (kv.fejlet) advarsler.push(`Kanal-værnet kunne ikke slå kanaler op ${kv.fejlet} gang(e) — de videoer blev lukket igennem uden tjek. Søg "Kanal-værn" i robottens log.`);
-if (status?.lastArticle?.at && nu - new Date(status.lastArticle.at) > 36 * 3600e3) advarsler.push(`Seneste artikel er fra ${tidDK(status.lastArticle.at)} (over 36 timer siden).`);
+// Venter der kladder, er det Godkend, der mangler - ikke robotten (advarslen ovenfor siger det)
+if (!venter && status?.lastArticle?.at && nu - new Date(status.lastArticle.at) > 36 * 3600e3) advarsler.push(`Seneste artikel er fra ${tidDK(status.lastArticle.at)} (over 36 timer siden).`);
 
 const rob = pr['YouTube Auto Update'] || { i_alt: 0, planlagt: 0 };
 const tekst = [
@@ -117,8 +126,9 @@ const tekst = [
   advarsler.length ? `**⚠️ Værd at se på:**\n${advarsler.map((a) => `- ${a}`).join('\n')}` : '**✅ Ingen advarsler.**',
   '',
   `**Nye artikler: ${udgivet.length}**${udgivet.length ? '\n' + udgivet.map((s) => `- https://techfeedwatch.com/video/${s}/`).join('\n') : ''}`,
+  `**Kladder:** ${kladder24.length} skrevet de sidste 24 timer${kladder24.length ? ` (${['ny', 'omskrevet', 'faktatjek'].map((t) => [t, kladder24.filter((x) => x.type === t).length]).filter(([, n]) => n).map(([t, n]) => `${n} ${t}`).join(', ')})` : ''} · ${venter} venter på din Godkend (loftet er ${KLADDE_LOFT}).`,
   '',
-  `**Robotten:** startet ${rob.i_alt} af 24 gange (Cloudflare-starteren, hver time). ${robot24.length} kørsler i logbogen, ${tomme} uden artikel. Videoer vurderet fuldt: ${vurderet}; sorteret fra af forhåndstjekket: ${sprunget}. Kanal-værn: ${kv.tjekket} kanaler tjekket, ${kv.afvist} videoer afvist${kv.fejlet ? `, ${kv.fejlet} opslag fejlet` : ''}.${loftReddet ? ` Gemini-svar reddet med dobbelt loft: ${loftReddet}.` : ''} Pris: ${kr(robotUsd)}${udgivet.length ? `, ${kr(robotUsd / udgivet.length)} pr. artikel` : ''}.`,
+  `**Robotten:** startet ${rob.i_alt} af 24 gange (Cloudflare-starteren, hver time). ${robot24.length} kørsler i logbogen, ${tomme} uden artikel${pause ? `, ${pause} holdt pause (køen var fuld)` : ''}. Videoer vurderet fuldt: ${vurderet}; sorteret fra af forhåndstjekket: ${sprunget}. Kanal-værn: ${kv.tjekket} kanaler tjekket, ${kv.afvist} videoer afvist${kv.fejlet ? `, ${kv.fejlet} opslag fejlet` : ''}.${loftReddet ? ` Gemini-svar reddet med dobbelt loft: ${loftReddet}.` : ''} Pris: ${kr(robotUsd)}${udgivet.length ? `, ${kr(robotUsd / udgivet.length)} pr. artikel` : ''}.`,
   `**Omskrivning af gamle artikler:** ${omskrevet.length} omskrevet, ${omskrivStop.length} stoppet. Pris: ${kr(omskrivUsd)}.`,
   `**Faktatjek og stikprøve:** ${faktaArtikler} artikler faktatjekket, ${stikArtikler} i stikprøven. Pris: ${kr(faktaUsd + stikUsd)}${umaalt ? ' (en del af kørslerne er fra før prisen blev målt)' : ''}.`,
   `**Hele døgnets pris: ${kr(dagUsd)}** — robotten ${kr(robotUsd)} · omskrivning ${kr(omskrivUsd)} · faktatjek ${kr(faktaUsd)} · stikprøve ${kr(stikUsd)}. Google-søgninger: ${dagSoeg} (med i prisen). (Enkeltstående prøver uden for robotterne er ikke med.)`,
