@@ -36,6 +36,7 @@ import { lavOutline, strukturTekst, outlineBrugt, faqFraSoegninger } from './src
 import { hentForslag, PRAEFIKSER, godtForslag } from './src/lib/suggest.mjs';
 // 19/11-2026 (Jacob): intet går live uden hans Godkend - artiklen gemmes som krypteret kladde (src/lib/kladder.mjs)
 import { gemKladde } from './src/lib/kladder.mjs';
+import { emneskift } from './src/lib/emnevaern.mjs';
 import { vurderRest } from './src/lib/naestenfaerdig.mjs';
 // Videoen må højst levere så mange konkrete detaljer, at den forbliver et supplement (var 5).
 const MIN_VIDEO_DETALJER = 2;
@@ -307,6 +308,7 @@ const faktaarkFil = (id) => `./_faktaark-${id}.json`;
 const erstatIndex = process.argv.indexOf('--erstat');
 const erstatSlug = erstatIndex > -1 ? (process.argv[erstatIndex + 1] || '').trim() : '';
 let erstatGammel = null; // frontmatter fra den gamle fil
+let emneStop = false; // emneværnet (trin 2a) stoppede omskrivningen før start
 if (erstatSlug) {
   const sti = `./src/content/videos/${erstatSlug}.md`;
   if (!fs.existsSync(sti)) { console.log(`❌ Fejl: --erstat: ${sti} findes ikke.`); process.exit(1); }
@@ -316,12 +318,24 @@ if (erstatSlug) {
     date: raw.match(/^date:\s*"(.*?)"/m)?.[1] || '',
     targetQuestion: raw.match(/^targetQuestion:\s*"(.*?)"/m)?.[1] || '',
     tag: raw.match(/^tags:\r?\n\s*-\s*"(.*?)"/m)?.[1] || '',
+    title: raw.match(/^title:\s*"(.*?)"/m)?.[1] || '', // til emneværnet (trin 2a)
   };
   // Uden URL, spørgsmål og mærke på kommandolinjen tages de fra den gamle fil.
   if (!url || url.startsWith('--')) url = `https://www.youtube.com/watch?v=${erstatGammel.youtubeId}`;
   if (!targetQuestion) targetQuestion = erstatGammel.targetQuestion;
   if (!forcedTagRaw) forcedTagRaw = erstatGammel.tag;
   console.log(`Erstatter ${erstatSlug} (dato ${erstatGammel.date}, mærke "${forcedTagRaw}"${targetQuestion ? `, spørgsmål "${targetQuestion}"` : ''})`);
+  // Emneværn, del 1 (trin 2a, 9/12): spørgsmålet styrer emnet, så det tjekkes FØR der bruges
+  // penge. Deler det intet emneord med den gamle titel og slug, er det et nyt emne - og et nyt
+  // emne under en gammel URL er det, Google så i 41 af 105 artikler (src/lib/emnevaern.mjs).
+  if (targetQuestion) {
+    const ev = emneskift(targetQuestion, { titel: erstatGammel.title, slug: erstatSlug });
+    console.log(`EMNE: ${JSON.stringify({ trin: 'spoergsmaal', faelles: ev.faelles })}`);
+    if (ev.skift) {
+      console.log(`Sprunget over: emneskift - spørgsmålet "${targetQuestion}" deler intet emneord med den gamle URL (${erstatSlug}). Et nyt emne kræver en ny artikel med ny URL.`);
+      emneStop = true; // run() startes ikke (nederst i filen); intet modelkald, ingen pris
+    }
+  }
 }
 const forcedTag = ALLOWED_TAGS.includes(forcedTagRaw) ? forcedTagRaw : null;
 if (forcedTagRaw && !forcedTag) {
@@ -1395,10 +1409,10 @@ ${content}`);
       content = ekst.content;
 
       // Kildeliste (fase B, 12/10): "## Sources" nederst, bygget af koden ud fra de
-      // websider, artiklen faktisk nævner, plus videoen. Modellen skriver den aldrig selv.
+      // websider, artiklen faktisk nævner (trin 2a, 9/12: ikke videoen). Modellen skriver den aldrig selv.
       const brugteSider = brugteKilder(content, soeg);
       const slut = { va: videoAndel(content, channelTitle, fakta, soeg.fakta.map((f) => f.tekst).join('\n')), udenKilde: talUdenKilde(content, soeg.navne, channelTitle) };
-      content = `${content.trim()}\n\n${kildelisteMd(brugteSider, { videoId, videoTitel, kanal: kildeNavn(channelTitle) })}`;
+      content = `${content.trim()}\n\n${kildelisteMd(brugteSider)}`;
       // Faktaboks (trin 4, 16/10): 3-4 nøglefakta fra søgningen, gemt i frontmatter som keyFacts.
       noegle = noegleFakta(soeg, brugteSider);
       console.log(`FAKTABOKS: ${noegle.length} fakta`);
@@ -1459,6 +1473,17 @@ ${content}`);
       // Hul 3 (29/11): læsbarheden på den FÆRDIGE tekst, også resumé, beskrivelse og FAQ. Står også på /godkend.
       const ln = laesNiveau({ brodtekst: content, resume: safeSummary, meta: safeMeta, faqs });
       console.log(`LAESBARHED-SLUT: ${JSON.stringify(ln)}`);
+    }
+
+    // Emneværn, del 2 (trin 2a, 9/12): den FÆRDIGE titel holdes op mod den gamle titel og slug.
+    // URL'en bliver den samme, så et nyt emne må ikke ende som kladde (src/lib/emnevaern.mjs).
+    if (erstatGammel) {
+      const ev = emneskift(safeTitle, { titel: erstatGammel.title, slug: erstatSlug });
+      console.log(`EMNE: ${JSON.stringify({ trin: 'titel', faelles: ev.faelles })}`);
+      if (ev.skift) {
+        console.log(`Sprunget over: emneskift - den nye titel "${safeTitle}" deler intet emneord med den gamle URL (${erstatSlug}). Et nyt emne kræver en ny artikel med ny URL.`);
+        return;
+      }
     }
 
     // Ved omskrivning beholdes den oprindelige udgivelsesdato; rewrittenAt viser hvornår.
@@ -1540,4 +1565,4 @@ ${content}`);
   }
 }
 
-run();
+if (!emneStop) run();

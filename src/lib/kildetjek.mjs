@@ -156,10 +156,11 @@ export function titelAfAdresse(url) {
   } catch { return ''; }
 }
 
-export function kildelisteMd(kilder, { videoId, videoTitel, kanal } = {}) {
+// Trin 2a (9/12-2026, Jacobs arbejdsplan): kun websider står som kilder. Videoen er ikke
+// artiklens kilde; den krediteres på sin egen "Video:"-linje på siden ([slug].astro).
+export function kildelisteMd(kilder) {
   const ren = (s) => String(s || '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
   const linjer = kilder.map((k) => `- [${ren(k.titel) || ren(titelAfAdresse(k.url)) || k.domaene}](${k.url}) — ${k.domaene}`);
-  if (videoId) linjer.push(`- [${ren(videoTitel) || 'Video'}](https://www.youtube.com/watch?v=${videoId}) — ${ren(kanal) || 'YouTube'} on YouTube`);
   return `## Sources\n\n${linjer.join('\n')}`;
 }
 
