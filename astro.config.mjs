@@ -190,10 +190,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // Video-sitemappet laves i src/pages/video-sitemap.xml.ts, fordi denne
-      // integration ikke kan bære video-udvidelser. Her hænges det ind i
-      // indekset, så Google finder det gennem den ene adresse vi indsender.
-      customSitemaps: ['https://techfeedwatch.com/video-sitemap.xml'],
+      // 9/12-2026 (Jacob, arbejdsplanens trin 1): video-sitemappet er taget ud af indekset. Det meldte
+      // artiklerne ind som videosider; de er tekstsider. Se src/pages/video-sitemap.xml.ts.
       filter: (page) => {
         const pathname = new URL(page).pathname;
         // Sider der bevidst er noindex hører ikke hjemme i sitemappet — Google
