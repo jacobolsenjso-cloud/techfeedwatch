@@ -15,7 +15,7 @@ The straight answer is usually in there somewhere — often inside a video from 
 
 Almost nobody wants to sit through a whole video to get one answer. What most people want is the answer to the question they searched for, in plain language, and then to decide whether to go deeper.
 
-So that is what this site does. Every article starts from a question people search for on Google. The answer is researched with Google Search and built on named sources, and a video from someone who knows the subject adds a section of its own. The creator is credited, and the video is there if you want the full version.
+So that is what this site does. Every article starts from a question people search for on Google. The answer is researched with Google Search and built on named sources, and when a video from someone who knows the subject fits the question, it adds a section of its own. The creator is credited, and the video is there if you want the full version.
 
 Use it like a reference book: look the thing up, get the straight answer, and go deeper if you want. I go a long way for facts and named sources, but mistakes can happen here as anywhere — when it matters, double-check against other reputable sources. This site is meant to be a strong supplement, not an oracle.
 
@@ -55,7 +55,7 @@ Learn it for your own sake. It will pay you back.
 
 I would rather tell you than have you work it out.
 
-A system I built picks a question people search for on Google, within the subjects I have chosen. It researches that question with Google Search, keeps only facts backed by the pages Google cites, and finds a video on the subject from a creator or outlet who covers it. A language model writes the article to answer the question, with the sources listed at the end and the video as one section. Older articles were written from the video's transcript alone; they are being rewritten with this method, two or three on each publishing day. Since November 2026, nothing is published until I have read and approved it, and that includes every rewrite.
+A system I built picks a question people search for on Google, within the subjects I have chosen. It researches that question with Google Search, keeps only facts backed by the pages Google cites, and looks for a video on the subject from a creator or outlet who covers it. A language model writes the article to answer the question, with the sources listed at the end and the video, when one fits, as one section. Older articles were written from the video's transcript alone; they are being rewritten with this method, two or three on each publishing day. Since November 2026, nothing is published until I have read and approved it, and that includes every rewrite.
 
 What is mine is the machinery and the rules it follows: which subjects get covered and in what balance, which sources count, what gets rejected, and how sources are credited. When something goes wrong I fix the system rather than patch the one article.
 

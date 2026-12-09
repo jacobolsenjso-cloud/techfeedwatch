@@ -60,8 +60,8 @@ t('videonavn uden for afsnittet tæller', videoAndel(md2, kanal, fakta, '').vide
 // Kildeliste: kun sider, artiklen nævner
 const soeg = { kilder: [{ nr: 1, domaene: 'verizon.com', url: 'https://www.verizon.com/dbir', titel: '2024 DBIR' }, { nr: 2, domaene: 'ibm.com', url: 'https://www.ibm.com/x', titel: 'Cost of a data breach [2024]' }], fakta: [{ nr: 1, tekst: 'According to Verizon, 68% ...', kilder: [1] }, { nr: 2, tekst: "According to IBM's report, USD 4.88 million", kilder: [2] }] };
 t('brugte kilder', brugteKilder(md, soeg).map((k) => k.nr), [1]);
-t('kildeliste', kildelisteMd(brugteKilder(md, soeg), { videoId: 'abc', videoTitel: 'Breach letters', kanal }),
-  '## Sources\n\n- [2024 DBIR](https://www.verizon.com/dbir) — verizon.com\n- [Breach letters](https://www.youtube.com/watch?v=abc) — Human Error on YouTube');
+t('kildeliste', kildelisteMd(brugteKilder(md, soeg)),
+  '## Sources\n\n- [2024 DBIR](https://www.verizon.com/dbir) — verizon.com');
 
 // Titel af adressen, når siden ingen titel gav
 t('PDF-titel af adressen', titelAfAdresse('https://www.verizon.com/business/resources/infographics/2024-dbir-infographic.pdf'), '2024 dbir infographic (PDF)');
