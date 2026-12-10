@@ -12,8 +12,8 @@ summary: "Artificial intelligence systems generate convincing language, but they
 metaDescription: "Learn what AI limitations mean for reliability, bias, and power use. Discover benchmark failure rates and how to deploy machine learning safely."
 targetQuestion: "what are ai limitations"
 duration: "5:14"
-viewCount: 1977
-viewsUpdated: "2026-12-07"
+viewCount: 1980
+viewsUpdated: "2026-12-10"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -12,8 +12,8 @@ summary: "Humanoid robots are physical mechanical machines, while artificial int
 metaDescription: "Are humanoid robots AI? Discover how robotics hardware differs from AI software, how embodied models work, and why physical bodies need digital brains."
 targetQuestion: "are humanoid robots ai"
 duration: "8:50"
-viewCount: 37734
-viewsUpdated: "2026-12-07"
+viewCount: 38838
+viewsUpdated: "2026-12-10"
 thumbMax: true
 isShort: false
 recipe: 3

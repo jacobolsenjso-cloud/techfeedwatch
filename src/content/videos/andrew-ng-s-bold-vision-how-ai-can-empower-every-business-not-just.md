@@ -13,8 +13,8 @@ summary: "AI automation for small businesses applies intelligent software to man
 metaDescription: "Learn what AI automation for small businesses involves, how everyday firms apply practical software tools, and why real operational hurdles still remain."
 targetQuestion: "what is ai automation for small businesses"
 duration: "11:17"
-viewCount: 1334483
-viewsUpdated: "2026-12-07"
+viewCount: 1335427
+viewsUpdated: "2026-12-10"
 thumbMax: true
 isShort: false
 recipe: 3
