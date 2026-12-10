@@ -1,0 +1,199 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { SPROG, TEMAER, GRAENSER } from '../../lib/kode-billede.mjs';
+
+// Jacobs ja 10/12-2026. Farvelægger og temaer i src/lib/kode-billede.mjs (test-kode-billede.mjs).
+// Billedet tegnes på et <canvas> i browseren; koden sendes ingen steder.
+const title = "Code to Image — Turn Code Into a Beautiful PNG";
+const description = "Paste code and get a clean, shareable image with syntax colours, a window frame and a gradient background. Download as PNG or copy it. Free, nothing is uploaded.";
+const eksempel = `// Debounce: run fn only after calls stop for ms
+export function debounce(fn, ms = 200) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .ci-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .ci-controls label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .ci-check { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 14px; font-size: 0.9rem; }
+    .ci-check label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+    .ci-preview { overflow: auto; border: 1px dashed var(--border-color); border-radius: 10px; padding: 10px; background: repeating-conic-gradient(rgba(127,127,127,0.12) 0% 25%, transparent 0% 50%) 50% / 20px 20px; }
+    .ci-preview canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    @media (max-width: 640px) { .ci-controls { grid-template-columns: 1fr 1fr; } }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>🖼️ Code to Image</h1>
+      <ToolUpdated slug="code-to-image" />
+      <p>Paste a snippet and get a clean image of it - syntax colours, a window frame and a gradient background - ready for a slide, a tweet, a README or a video thumbnail. The image is drawn in your browser, so your code is never uploaded.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="ciCode">Code</label>
+      <textarea id="ciCode" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+    </div>
+
+    <div class="ci-controls">
+      <div>
+        <label for="ciLang">Language</label>
+        <select id="ciLang" class="st-select st-input">
+          <option value="auto">Detect automatically</option>
+          {Object.entries(SPROG).map(([k, v]) => <option value={k}>{v.navn}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="ciTheme">Theme</label>
+        <select id="ciTheme" class="st-select st-input">
+          {Object.entries(TEMAER).map(([k, v]) => <option value={k}>{v.navn}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="ciPad">Padding</label>
+        <select id="ciPad" class="st-select st-input">
+          <option value="16">Small</option><option value="48" selected>Medium</option><option value="80">Large</option>
+        </select>
+      </div>
+      <div>
+        <label for="ciSize">Font size</label>
+        <select id="ciSize" class="st-select st-input">
+          <option value="13">13 px</option><option value="15" selected>15 px</option><option value="18">18 px</option><option value="22">22 px</option>
+        </select>
+      </div>
+    </div>
+    <div class="ci-check">
+      <label><input type="checkbox" id="ciNums" /> Line numbers</label>
+      <label><input type="checkbox" id="ciBg" checked /> Background</label>
+      <label><input type="checkbox" id="ciFrame" checked /> Window frame</label>
+      <label>Title <input type="text" id="ciTitle" class="st-input" value="debounce.js" style="width: 150px; padding: 4px 8px;" /></label>
+    </div>
+
+    <div class="st-actions">
+      <button type="button" id="ciDownload" class="st-btn st-btn-primary">Download PNG</button>
+      <button type="button" id="ciCopy" class="st-btn">Copy image</button>
+      <span id="ciMsg" class="st-muted" aria-live="polite"></span>
+    </div>
+
+    <div class="ci-preview"><canvas id="ciCanvas" role="img" aria-label="Preview of the code image"></canvas></div>
+
+    <div class="st-info-section">
+      <h2>Good to know</h2>
+      <ul>
+        <li><strong>Sharp on any screen:</strong> the PNG is drawn at twice the size you see, so it stays crisp on phones and in slides.</li>
+        <li><strong>Colours:</strong> the highlighter knows comments, strings, numbers and keywords for {Object.keys(SPROG).length - 1} languages. It is deliberately simple - it does not parse your code, so unusual syntax may get plain colours.</li>
+        <li><strong>Limits:</strong> up to {GRAENSER.linjer} lines and {GRAENSER.tegnPrLinje} characters per line. Longer lines are cut with "…". Tabs become two spaces.</li>
+        <li><strong>Copy image</strong> works in Chrome, Edge and Safari. If your browser blocks it, use Download.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    import { farvelaeg, gaetSprog, TEMAER, GRAENSER } from '../../lib/kode-billede.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const canvas = $('ciCanvas') as HTMLCanvasElement;
+    const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+    const SKALA = 2;
+
+    const tegn = () => {
+      const kode = ($('ciCode').value as string).replace(/\s+$/, '');
+      const valgt = $('ciLang').value;
+      const sprog = valgt === 'auto' ? gaetSprog(kode) : valgt;
+      const tema = (TEMAER as any)[$('ciTheme').value];
+      const pad = Number($('ciPad').value);
+      const str = Number($('ciSize').value);
+      const nums = $('ciNums').checked;
+      const medBg = $('ciBg').checked;
+      const ramme = $('ciFrame').checked;
+      const titel = $('ciTitle').value as string;
+
+      let linjer = farvelaeg(kode || ' ', sprog);
+      const forLang = linjer.length > GRAENSER.linjer;
+      if (forLang) linjer = linjer.slice(0, GRAENSER.linjer);
+      // Klip for lange linjer
+      linjer = linjer.map((l: any[]) => {
+        let n = 0; const ud: any[] = [];
+        for (const s of l) {
+          if (n >= GRAENSER.tegnPrLinje) break;
+          const plads = GRAENSER.tegnPrLinje - n;
+          ud.push(s.t.length > plads ? { ...s, t: s.t.slice(0, plads - 1) + '…' } : s);
+          n += s.t.length;
+        }
+        return ud;
+      });
+
+      const ctx = canvas.getContext('2d')!;
+      ctx.font = `${str}px ${FONT}`;
+      const cw = ctx.measureText('M').width;
+      const lh = Math.round(str * 1.6);
+      const maxTegn = Math.max(20, ...linjer.map((l: any[]) => l.reduce((a, s) => a + s.t.length, 0)));
+      const nrBredde = nums ? (String(linjer.length).length + 2) * cw : 0;
+      const inder = Math.round(str * 1.4);
+      const top = ramme ? Math.round(str * 2.6) : inder;
+      const vb = Math.max(ramme ? 320 : 0, Math.ceil(inder * 2 + nrBredde + maxTegn * cw));
+      const vh = Math.ceil(top + linjer.length * lh + inder);
+      const ydre = medBg ? pad : 0;
+      const W = vb + ydre * 2;
+      const H = vh + ydre * 2;
+
+      canvas.width = W * SKALA; canvas.height = H * SKALA;
+      canvas.style.width = `${W}px`;
+      ctx.setTransform(SKALA, 0, 0, SKALA, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (medBg) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, tema.bg[0]); g.addColorStop(1, tema.bg[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      // Vinduet
+      ctx.save();
+      if (medBg) { ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; }
+      ctx.fillStyle = tema.vindue;
+      ctx.beginPath();
+      const r = medBg ? 10 : 0;
+      if ((ctx as any).roundRect) (ctx as any).roundRect(ydre, ydre, vb, vh, r); else ctx.rect(ydre, ydre, vb, vh);
+      ctx.fill();
+      ctx.restore();
+      if (ramme) {
+        const cy = ydre + top / 2;
+        ['#ff5f57', '#febc2e', '#28c840'].forEach((farve, i) => { ctx.fillStyle = farve; ctx.beginPath(); ctx.arc(ydre + inder + i * 20, cy, 6, 0, Math.PI * 2); ctx.fill(); });
+        if (titel) { ctx.font = `${Math.round(str * 0.85)}px ${FONT}`; ctx.fillStyle = tema.com; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(titel, ydre + vb / 2, cy); }
+      }
+      // Koden
+      ctx.font = `${str}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      linjer.forEach((l: any[], i: number) => {
+        const y = ydre + top + i * lh + Math.round(lh * 0.72);
+        let x = ydre + inder;
+        if (nums) { ctx.fillStyle = tema.nr; const s = String(i + 1); ctx.fillText(s, x + (String(linjer.length).length - s.length) * cw, y); x += nrBredde; }
+        for (const s of l) { ctx.fillStyle = s.k ? tema[s.k] : tema.tekst; ctx.fillText(s.t, x, y); x += s.t.length * cw; }
+      });
+      $('ciMsg').textContent = forLang ? `Only the first ${GRAENSER.linjer} lines are shown.` : (valgt === 'auto' ? `Detected: ${sprog}` : '');
+    };
+
+    const filnavn = () => (($('ciTitle').value as string).trim().replace(/[^\w.-]+/g, '-').replace(/\.[a-z]+$/i, '') || 'code') + '.png';
+    $('ciDownload').addEventListener('click', () => {
+      canvas.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filnavn(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'image/png');
+    });
+    $('ciCopy').addEventListener('click', async () => {
+      try {
+        const blob: Blob = await new Promise((ok, nej) => canvas.toBlob((b) => (b ? ok(b) : nej(new Error('no image'))), 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        $('ciMsg').textContent = 'Copied to the clipboard.';
+      } catch { $('ciMsg').textContent = 'Your browser blocked copying. Use Download PNG instead.'; }
+    });
+
+    let vent: ReturnType<typeof setTimeout> | undefined;
+    const planlaeg = () => { clearTimeout(vent); vent = setTimeout(tegn, 80); };
+    ['ciCode', 'ciTitle'].forEach((id) => $(id).addEventListener('input', planlaeg));
+    ['ciLang', 'ciTheme', 'ciPad', 'ciSize', 'ciNums', 'ciBg', 'ciFrame'].forEach((id) => $(id).addEventListener('change', tegn));
+    tegn();
+    if (document.fonts?.ready) document.fonts.ready.then(tegn);
+  </script>
+</MainLayout>

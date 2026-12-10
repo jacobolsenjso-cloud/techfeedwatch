@@ -1,0 +1,163 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { GRAENSER } from '../../lib/regex-tester.mjs';
+
+// Jacobs ja 10/12-2026. Logikken bor i src/lib/regex-tester.mjs (test-regex-tester.mjs) og kører i en
+// Web Worker (src/lib/regex-worker.mjs), så et mønster der hænger kan stoppes. Intet sendes nogen steder.
+const title = "Regex Tester — Test JavaScript Regular Expressions Online";
+const description = "Test a regular expression against your text: live highlighting, capture groups, named groups, flags and replace. Uses your browser's own JavaScript engine. Free, nothing is uploaded.";
+const eksempelTekst = `Order 2026-12-10 shipped to anna@example.com
+Order 2026-11-28 shipped to bo.jensen@mail.dk
+Invalid date 2026-13-45 and no email here`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .rx-row { display: flex; gap: 8px; align-items: center; }
+    .rx-slash { font-family: 'Courier New', Consolas, monospace; font-size: 1.2rem; color: #6b7280; }
+    .rx-row .st-input { flex: 1; min-width: 0; font-family: 'Courier New', Consolas, monospace; }
+    .rx-flags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.88rem; }
+    .rx-flags label { display: inline-flex; gap: 5px; align-items: center; font-weight: 500; cursor: pointer; }
+    .rx-flags code { font-weight: 700; }
+    .rx-view { font-family: 'Courier New', Consolas, monospace; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.7; }
+    .rx-m1 { background: rgba(13, 148, 136, 0.28); border-radius: 3px; }
+    .rx-m2 { background: rgba(217, 119, 6, 0.28); border-radius: 3px; }
+    .rx-table td { font-family: 'Courier New', Consolas, monospace; font-size: 0.85rem; word-break: break-all; }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>🔎 Regex Tester</h1>
+      <ToolUpdated slug="regex-tester" />
+      <p>Type a regular expression and see every match highlighted in your text as you write, with capture groups, named groups and a replace preview. It uses your browser's own JavaScript regex engine, so what you see is exactly what <span class="st-code">String.match</span> and <span class="st-code">replace</span> will do in your code. Nothing is uploaded.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="rxPattern">Regular expression</label>
+      <div class="rx-row">
+        <span class="rx-slash" aria-hidden="true">/</span>
+        <input id="rxPattern" class="st-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})" />
+        <span class="rx-slash" aria-hidden="true">/</span>
+      </div>
+      <div class="rx-flags" role="group" aria-label="Flags">
+        <label><input type="checkbox" value="g" checked /> <code>g</code> all matches</label>
+        <label><input type="checkbox" value="i" /> <code>i</code> ignore case</label>
+        <label><input type="checkbox" value="m" /> <code>m</code> ^ and $ per line</label>
+        <label><input type="checkbox" value="s" /> <code>s</code> . matches newline</label>
+        <label><input type="checkbox" value="u" /> <code>u</code> unicode</label>
+        <label><input type="checkbox" value="y" /> <code>y</code> sticky</label>
+      </div>
+    </div>
+
+    <div class="st-field">
+      <label for="rxText">Test text</label>
+      <textarea id="rxText" class="st-area" spellcheck="false" rows="7">{eksempelTekst}</textarea>
+    </div>
+
+    <div id="rxStatus" class="st-msg" aria-live="polite" hidden></div>
+    <div id="rxStats" class="st-stats"></div>
+
+    <div class="st-field">
+      <span class="st-label">Matches in your text</span>
+      <div id="rxView" class="st-output rx-view"></div>
+    </div>
+
+    <div class="st-table-wrap">
+      <table class="st-table rx-table">
+        <thead><tr><th>#</th><th>Position</th><th>Match</th><th>Groups</th></tr></thead>
+        <tbody id="rxList"></tbody>
+      </table>
+    </div>
+
+    <div class="st-field">
+      <label for="rxReplace">Replace with (optional)</label>
+      <input id="rxReplace" class="st-input" type="text" spellcheck="false" autocomplete="off" placeholder="$<day>/$<month>/$<year>" />
+      <p class="st-hint">Use <span class="st-code">$1</span>, <span class="st-code">$&lt;name&gt;</span> or <span class="st-code">$&amp;</span> (the whole match), as in JavaScript's <span class="st-code">replace</span>.</p>
+      <div id="rxReplaced" class="st-output rx-view" hidden></div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Same engine as your code:</strong> the tester builds a real <span class="st-code">RegExp</span> in your browser. Syntax that other languages allow but JavaScript does not (for example possessive quantifiers like <span class="st-code">a++</span>) shows up as an error here too.</li>
+        <li><strong>Without the g flag</strong> JavaScript stops at the first match, so the tester does the same. Tick <span class="st-code">g</span> to see them all.</li>
+        <li><strong>Matches with no length</strong> such as <span class="st-code">^</span> or <span class="st-code">\b</span> are counted but cannot be highlighted.</li>
+        <li><strong>Limits:</strong> the first {GRAENSER.tekstTegn.toLocaleString('en-US')} characters of text and {GRAENSER.maksMatch.toLocaleString('en-US')} matches are shown. A pattern that runs longer than {GRAENSER.tidMs / 1000} second is stopped - that is usually catastrophic backtracking, for example nested quantifiers like <span class="st-code">(a+)+</span>.</li>
+      </ul>
+      <h2>Privacy</h2>
+      <p>Your pattern and text never leave the page. The matching runs in a background worker inside your own browser, so a slow pattern cannot freeze the tab.</p>
+    </div>
+  </div>
+
+  <script>
+    import { stykker, GRAENSER } from '../../lib/regex-tester.mjs';
+
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const monster = $('rxPattern') as HTMLInputElement;
+    const tekst = $('rxText') as HTMLTextAreaElement;
+    const erstatning = $('rxReplace') as HTMLInputElement;
+    const flagBokse = [...document.querySelectorAll<HTMLInputElement>('.rx-flags input')];
+    const status = $('rxStatus');
+
+    const nyWorker = () => new Worker(new URL('../../lib/regex-worker.mjs', import.meta.url), { type: 'module' });
+    let worker = nyWorker();
+    let naesteId = 0;
+    let vagt: ReturnType<typeof setTimeout> | undefined;
+    let optaget = false;
+
+    const visStatus = (klasse: string, html: string) => { status.className = `st-msg ${klasse}`; status.innerHTML = html; status.hidden = false; };
+
+    const vis = (r: any, t: string) => {
+      if (r.fejl) {
+        visStatus('st-err', `⛔ ${esc(r.fejl)}`);
+        $('rxStats').innerHTML = ''; $('rxView').textContent = t; $('rxList').innerHTML = ''; ($('rxReplaced')).hidden = true;
+        return;
+      }
+      status.hidden = true;
+      const grupper = r.match[0] ? r.match[0].grupper.length : 0;
+      $('rxStats').innerHTML = [
+        ['Matches', r.afkortet ? `${r.antal}+` : String(r.antal)],
+        ['Groups', String(grupper)],
+        ['Mode', r.global ? 'All (g)' : 'First only'],
+      ].map(([k, v]) => `<div class="st-stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+      $('rxView').innerHTML = stykker(t.slice(0, GRAENSER.tekstTegn), r.match)
+        .map((s: any) => (s.nr ? `<mark class="rx-m${s.nr % 2 ? 1 : 2}" title="Match ${s.nr}">${esc(s.tekst)}</mark>` : esc(s.tekst))).join('') || '<span class="st-muted">Type some text to test.</span>';
+      $('rxList').innerHTML = r.match.slice(0, 200).map((m: any, i: number) => {
+        const g = m.navngivne
+          ? Object.entries(m.navngivne).map(([k, v]) => `${esc(k)}: ${v === undefined ? '<i>none</i>' : esc(String(v))}`).join('<br>')
+          : m.grupper.map((v: string | null, j: number) => `$${j + 1}: ${v === null ? '<i>none</i>' : esc(v)}`).join('<br>');
+        return `<tr><td>${i + 1}</td><td>${m.index}-${m.slut}</td><td>${m.tekst === '' ? '<i>empty</i>' : esc(m.tekst)}</td><td>${g || '-'}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" class="st-muted">No matches.</td></tr>';
+      const ud = $('rxReplaced');
+      if (r.erstattet === null) ud.hidden = true; else { ud.hidden = false; ud.textContent = r.erstattet; }
+    };
+
+    const run = () => {
+      const flag = flagBokse.filter((b) => b.checked).map((b) => b.value).join('');
+      const id = ++naesteId;
+      const t = tekst.value;
+      if (optaget) { worker.terminate(); worker = nyWorker(); }
+      clearTimeout(vagt);
+      optaget = true;
+      worker.onmessage = (e) => {
+        if (e.data.id !== id) return;
+        optaget = false; clearTimeout(vagt);
+        vis(e.data, t);
+      };
+      vagt = setTimeout(() => {
+        worker.terminate(); worker = nyWorker(); optaget = false;
+        visStatus('st-warn', `⚠️ Stopped after ${GRAENSER.tidMs / 1000} second. The pattern is probably backtracking catastrophically - look for nested quantifiers such as <span class="st-code">(a+)+</span> or <span class="st-code">(.*)*</span>.`);
+      }, GRAENSER.tidMs);
+      worker.postMessage({ id, monster: monster.value, flag, tekst: t, erstatning: erstatning.value === '' ? null : erstatning.value });
+    };
+
+    let ventetid: ReturnType<typeof setTimeout> | undefined;
+    const planlaeg = () => { clearTimeout(ventetid); ventetid = setTimeout(run, 120); };
+    [monster, tekst, erstatning].forEach((el) => el.addEventListener('input', planlaeg));
+    flagBokse.forEach((b) => b.addEventListener('change', run));
+    run();
+  </script>
+</MainLayout>

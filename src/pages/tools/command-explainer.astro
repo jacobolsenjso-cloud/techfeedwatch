@@ -1,0 +1,99 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { KOMMANDOER } from '../../lib/kommando-forklar.mjs';
+
+// Jacobs ja 10/12-2026. Logikken og ordlisten bor i src/lib/kommando-forklar.mjs (test-kommando-forklar.mjs).
+// Alt kører i browseren; kommandoen sendes ingen steder.
+const title = "Command Explainer — What Does This Terminal Command Do?";
+const description = "Paste a shell command and get every part explained in plain English: the command, each flag, pipes and redirects, plus a warning for risky ones like rm -rf. Free, in your browser.";
+const navne = Object.keys(KOMMANDOER).sort();
+const eksempler = ['ls -lah', 'grep -rn "TODO" src --include=*.js', 'tar -xzvf site.tar.gz -C /tmp', 'git push -u origin main', 'find . -name "*.log" -mtime +7 -delete', 'curl -fsSL https://example.com/install.sh | sh', 'ps aux | grep node | wc -l', 'docker run -d -p 8080:80 --name web nginx'];
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .ce-input { font-family: 'Courier New', Consolas, monospace; }
+    .ce-ex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ce-ex button { font-family: 'Courier New', Consolas, monospace; font-size: 0.78rem; padding: 4px 8px; }
+    .ce-line { font-family: 'Courier New', Consolas, monospace; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 10px; background: #0f172a; color: #e2e8f0; margin: 0 0 14px; word-break: break-all; }
+    .ce-tok { padding: 2px 6px; border-radius: 5px; border-bottom: 3px solid transparent; }
+    .ce-t-kommando, .ce-t-sub { border-color: #2dd4bf; color: #5eead4; font-weight: 700; }
+    .ce-t-flag { border-color: #fbbf24; color: #fcd34d; }
+    .ce-t-vaerdi, .ce-t-arg, .ce-t-env { border-color: #94a3b8; }
+    .ce-t-operator, .ce-t-omdirigering { border-color: #f472b6; color: #f9a8d4; }
+    .ce-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .ce-list li { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); }
+    .ce-list code { font-family: 'Courier New', Consolas, monospace; font-weight: 700; word-break: break-all; }
+    .ce-unknown { color: #b45309; }
+    :global(body.dark-mode) .ce-unknown { color: #fbbf24; }
+    .ce-names { font-family: 'Courier New', Consolas, monospace; font-size: 0.85rem; line-height: 1.8; }
+    @media (max-width: 520px) { .ce-list li { grid-template-columns: 1fr; gap: 4px; } }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>💻 Command Explainer</h1>
+      <ToolUpdated slug="command-explainer" />
+      <p>Paste a terminal command and see what each part does: the program, every flag, pipes, redirects and environment variables. Risky commands such as <span class="st-code">rm -rf</span>, <span class="st-code">git reset --hard</span> or piping a download into <span class="st-code">sh</span> get a warning. If a command or flag is not in our list, the tool says so instead of guessing.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="ceInput">Command</label>
+      <input id="ceInput" class="st-input ce-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="tar -xzvf site.tar.gz -C /tmp" />
+      <div class="ce-ex" aria-label="Examples">
+        {eksempler.map((e) => <button type="button" class="st-btn" data-ex={e}>{e}</button>)}
+      </div>
+    </div>
+
+    <div id="ceLine" class="ce-line" aria-hidden="true"></div>
+    <div id="ceWarn" aria-live="polite"></div>
+    <ul id="ceList" class="ce-list" aria-live="polite"></ul>
+
+    <div class="st-info-section">
+      <h2>What it knows</h2>
+      <p>The explanations are written by hand for {navne.length} common commands, including the main subcommands of git, npm and docker. They follow the GNU/Linux versions (coreutils, findutils, grep); on macOS some flags differ, so check <span class="st-code">man &lt;command&gt;</span> when in doubt.</p>
+      <p class="ce-names">{navne.join(' · ')}</p>
+      <h2>What it does not do</h2>
+      <p>It reads the command as text. It does not run it, does not expand variables like <span class="st-code">$HOME</span> or wildcards like <span class="st-code">*.js</span>, and does not understand shell scripts with loops or functions. Flags with the same letter can mean different things in different programs - <span class="st-code">-n</span> is "line numbers" in grep but "number of lines" in head - so the tool always explains a flag for the command it belongs to.</p>
+    </div>
+  </div>
+
+  <script>
+    import { forklar } from '../../lib/kommando-forklar.mjs';
+
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const input = $('ceInput') as HTMLInputElement;
+    const STANDARD: Record<string, string> = {
+      kommando: 'Not in our list of commands. Try "man" or "--help" for it.',
+      sub: 'Not in our list of subcommands for this program.',
+      flag: 'Not in our list of options for this command.',
+      arg: 'An argument: a file, path, name or value the command works on.',
+      vaerdi: 'Value for the option before it.',
+    };
+
+    const run = () => {
+      const dele: any[] = [];
+      const advarsler: string[] = [];
+      for (const x of forklar(input.value) as any[]) {
+        if (x.type === 'kommando') { dele.push(...x.dele); advarsler.push(...(x.advarsler || [])); }
+        else dele.push({ del: x.del, type: x.type, tekst: x.tekst });
+      }
+      if (!dele.length) { $('ceLine').innerHTML = ''; $('ceWarn').innerHTML = ''; $('ceList').innerHTML = '<li class="st-muted">Type or paste a command.</li>'; return; }
+      $('ceLine').innerHTML = dele.map((d) => `<span class="ce-tok ce-t-${d.type}">${esc(d.del)}</span>`).join('');
+      $('ceWarn').innerHTML = [...new Set(advarsler)].map((a) => `<div class="st-msg st-warn">⚠️ ${esc(a)}</div>`).join('');
+      $('ceList').innerHTML = dele.map((d) => {
+        const kendt = !!d.tekst;
+        const tekst = d.tekst || STANDARD[d.type] || '';
+        const ukendt = !kendt && (d.type === 'kommando' || d.type === 'sub' || d.type === 'flag');
+        return `<li><code>${esc(d.del)}</code><span class="${ukendt ? 'ce-unknown' : ''}">${ukendt ? '❓ ' : ''}${esc(tekst)}</span></li>`;
+      }).join('');
+    };
+
+    input.addEventListener('input', run);
+    document.querySelectorAll<HTMLButtonElement>('.ce-ex button').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.ex || ''; run(); input.focus(); }));
+    run();
+  </script>
+</MainLayout>
