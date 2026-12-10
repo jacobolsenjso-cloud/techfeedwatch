@@ -119,7 +119,8 @@ const kildeVaerter = [...new Set([...kildeAfsnit.matchAll(/^- \[[^\]]*\]\((https
 const verifResume = [
   godkendt ? `Approved ${datoKort(godkendt)}` : '',
   // 9/12-2026 (trin 1): artikler med webkilder nævner kun webkilderne - videoen er et tilvalg, ikke en kilde.
-  antalWebKilder > 0 ? `${antalWebKilder} web sources` : 'Based on a video',
+  // 10/12-2026: uden webkilder står der intet her - videoen må aldrig kaldes kilden.
+  antalWebKilder > 0 ? `${antalWebKilder} web sources` : '',
 ].filter(Boolean).join(' · ');
 // Sitets eget billede (public/kort, lav-kortbilleder.mjs) under resuméet — kun hvis det findes.
 // 13/10: har artiklen et AI-billede (public/billeder, src/lib/aibillede.mjs), bruges den store
@@ -1304,7 +1305,7 @@ const metaDesc = rawMeta.length > 157
           <details class="verif">
             <summary class="verif-linje">
               <svg class="verif-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>{godkendt && <path d="m9 12 2 2 4-4"/>}</svg>
-              <span class="verif-tekst"><span class="verif-label">Verification record</span><span class="verif-resume"><span class="verif-skille"> · </span>{verifResume}{antalWebKilder === 0 && sourceChannel ? ` by ${sourceChannel}` : ''}</span></span>
+              <span class="verif-tekst"><span class="verif-label">Verification record</span>{verifResume && <span class="verif-resume"><span class="verif-skille"> · </span>{verifResume}</span>}</span>
               <svg class="verif-pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="verif-indhold">
