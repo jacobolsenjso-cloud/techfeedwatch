@@ -396,6 +396,47 @@ export const TOOLS: Tool[] = [
     category: 'developer',
     updated: '2026-12-10',
   },
+  // 10/12-2026 (Jacobs ja): fire værktøjer fra gennemgangen af 50 værktøjssider. Kører i browseren.
+  {
+    slug: 'regex-tester',
+    icon: '🔎',
+    title: 'Regex Tester',
+    short: 'Regex Tester',
+    description:
+      'Test a JavaScript regular expression live: highlighted matches, capture and named groups, flags and a replace preview.',
+    category: 'developer',
+    updated: '2026-12-10',
+  },
+  {
+    slug: 'command-explainer',
+    icon: '💻',
+    title: 'Command Explainer',
+    short: 'Command Explainer',
+    description:
+      'Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.',
+    category: 'developer',
+    updated: '2026-12-10',
+  },
+  {
+    slug: 'code-to-image',
+    icon: '🖼️',
+    title: 'Code to Image',
+    short: 'Code to Image',
+    description:
+      'Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.',
+    category: 'developer',
+    updated: '2026-12-10',
+  },
+  {
+    slug: 'password-leak-checker',
+    icon: '🔐',
+    title: 'Password Leak Checker',
+    short: 'Password Leak Check',
+    description:
+      'Check if a password appears in known data breaches. Only the first 5 characters of its hash leave your browser.',
+    category: 'developer',
+    updated: '2026-12-10',
+  },
   {
     slug: 'keyword-density',
     icon: '📊',
