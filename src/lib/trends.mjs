@@ -39,7 +39,8 @@ export const TERMS = [
   { name: 'IBM', group: 'companies', match: ['IBM'] },
   { name: 'AWS', group: 'companies', match: ['AWS', 'Amazon Web Services'] },
   { name: 'GitHub', group: 'companies', match: ['GitHub'] },
-  { name: 'YouTube', group: 'companies', match: ['YouTube'] },
+  // YouTube taget ud 10/12-2026: artiklernes videosektion nævner YouTube, så tallet steg fra 4 % til 50 %
+  // uden at emnet blev større - det målte opskriften, ikke emnet. Og siden må ikke gøre YouTube til kilden.
   { name: 'DeepMind', group: 'companies', match: ['DeepMind'] },
   { name: 'Tesla', group: 'companies', match: ['Tesla'] },
   { name: 'Stripe', group: 'companies', match: ['Stripe'] },
@@ -130,4 +131,64 @@ export function tally(articles) {
     .filter((r) => r.count > 0)
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   return { total, results };
+}
+
+// ---------------------------------------------------------------------------
+// Bevægelse (10/12-2026, Jacobs ja til Trends-planen).
+// Før målte siden ændringen i ANTAL artikler. Arkivet faldt fra 472 til 242 artikler
+// (oprydning nov/dec), så alle navne stod som faldende, også dem hvis andel var uændret
+// (Google: 31 % både i november og december). Nu måles ANDEL af artiklerne i hver måling.
+
+// Navnene én artikel nævner (samme regel som tally).
+export function termsIn(article) {
+  const text = cleanText(article);
+  return PATTERNS.filter((p) => p.re.test(text)).map((p) => p.name);
+}
+
+// Grænser: et emne skal flytte sig mindst MIN_PP procentpoint og have mindst MIN_ARTIKLER
+// artikler i den måling, der bærer bevægelsen. Ellers er det støj fra små tal.
+export const MIN_PP = 2;
+export const MIN_ARTIKLER = 5;
+
+const andel = (count, total) => (total ? Math.round((count / total) * 1000) / 10 : 0);
+
+/**
+ * Serie og status pr. navn ud fra de gemte månedsmålinger (src/data/trend-history.json).
+ * Status sammenligner den første og den seneste måling:
+ *  new     = ikke nævnt i første måling, nu i mindst MIN_ARTIKLER artikler
+ *  rising  = andelen er steget mindst MIN_PP point, og der er mindst MIN_ARTIKLER artikler nu
+ *  falling = andelen er faldet mindst MIN_PP point, og der var mindst MIN_ARTIKLER artikler før
+ *  steady  = alt andet
+ * Med under to målinger: ingen status (null).
+ * @returns {Map<string, {serie:Array<{maaned:string, andel:number, count:number}>, status:string|null, pp:number|null, fra:string|null}>}
+ */
+export function movement(history) {
+  const keys = Object.keys(history?.snapshots || {}).sort();
+  const ud = new Map();
+  for (const t of TERMS) {
+    const serie = keys.map((k) => {
+      const s = history.snapshots[k];
+      const count = s.counts?.[t.name] || 0;
+      return { maaned: k, andel: andel(count, s.total), count };
+    });
+    let status = null, pp = null;
+    if (serie.length >= 2) {
+      const a = serie[0], b = serie[serie.length - 1];
+      pp = Math.round((b.andel - a.andel) * 10) / 10;
+      if (a.count === 0 && b.count >= MIN_ARTIKLER) status = 'new';
+      else if (pp >= MIN_PP && b.count >= MIN_ARTIKLER) status = 'rising';
+      else if (pp <= -MIN_PP && a.count >= MIN_ARTIKLER) status = 'falling';
+      else status = 'steady';
+    }
+    ud.set(t.name, { serie, status, pp, fra: keys[0] || null });
+  }
+  return ud;
+}
+
+// Lille kurve (SVG-punkter) af andelen. Skala 0..højeste andel for navnet, så kurvens
+// form er ærlig om bunden (0 %). Returnerer null under to punkter.
+export function sparkPoints(serie, w = 72, h = 20) {
+  if (!serie || serie.length < 2) return null;
+  const max = Math.max(...serie.map((p) => p.andel), 1);
+  return serie.map((p, i) => `${Math.round((i / (serie.length - 1)) * w * 10) / 10},${Math.round((h - (p.andel / max) * (h - 2) - 1) * 10) / 10}`).join(' ');
 }
