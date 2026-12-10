@@ -387,6 +387,16 @@ export const TOOLS: Tool[] = [
     category: 'developer',
   },
   {
+    slug: 'claude-md-checker',
+    icon: '🧠',
+    title: 'CLAUDE.md & SKILL.md Checker',
+    short: 'CLAUDE.md Checker',
+    description:
+      'Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic\'s Claude Code docs - length, imports, frontmatter, secrets.',
+    category: 'developer',
+    updated: '2026-12-10',
+  },
+  {
     slug: 'keyword-density',
     icon: '📊',
     title: 'Keyword Density Analyzer',

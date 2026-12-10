@@ -1,0 +1,106 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { KILDER, TJEKKET, GRAENSER } from '../../lib/claude-md-tjek.mjs';
+
+// Jacobs ja 10/12-2026. Reglerne bor i src/lib/claude-md-tjek.mjs (test-claude-md-tjek.mjs) og er læst
+// ordret i Anthropics docs samme dag. Alt kører i browseren; teksten sendes ingen steder.
+const title = "CLAUDE.md & SKILL.md Checker — Claude Code Limits";
+const description = "Paste a CLAUDE.md, SKILL.md or MEMORY.md and check it against the limits in Anthropic's Claude Code docs: length, @imports, frontmatter, secrets. Free, in your browser.";
+const tjekketTekst = new Date(`${TJEKKET}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const eksempel = `# Project rules
+
+@README.md
+@docs/conventions.md
+
+## Commands
+- Build: npm run build
+- Test: npm test
+
+## Style
+- Use 2-space indentation
+- Never commit .env files
+`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .cm-src { font-size: 0.78rem; margin-top: 4px; }
+    .cm-src a { color: inherit; }
+    .cm-list { display: grid; gap: 8px; margin: 12px 0 0; }
+    .cm-list .st-msg { margin: 0; }
+    .cm-msg-info { border-left: 4px solid #2563eb; background: rgba(37, 99, 235, 0.07); }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>🧠 CLAUDE.md &amp; SKILL.md Checker</h1>
+      <ToolUpdated slug="claude-md-checker" />
+      <p>Paste the instruction file you give Claude Code - a CLAUDE.md, a skill's SKILL.md or the auto-memory MEMORY.md - and see what Claude Code actually does with it: what loads, what gets cut off or ignored, and what breaks the limits in Anthropic's own documentation. Everything runs in your browser; nothing is sent anywhere.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="cmType">File type</label>
+      <select id="cmType" class="st-select st-input">
+        <option value="auto">Detect automatically</option>
+        <option value="claude">CLAUDE.md (or CLAUDE.local.md)</option>
+        <option value="skill">SKILL.md</option>
+        <option value="memory">MEMORY.md (auto memory)</option>
+      </select>
+      <p class="st-hint">Automatic: a file that starts with <span class="st-code">---</span> is read as a SKILL.md, anything else as a CLAUDE.md. Choose MEMORY.md yourself.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="cmText">File content</label>
+      <textarea id="cmText" class="st-area" spellcheck="false" rows="14">{eksempel}</textarea>
+    </div>
+
+    <div id="cmStats" class="st-stats"></div>
+    <div id="cmResult" class="cm-list" aria-live="polite"></div>
+
+    <div class="st-info-section">
+      <h2>The limits, and where they come from</h2>
+      <p>Every rule in this checker comes from Anthropic's Claude Code documentation, read on {tjekketTekst}: <a href={KILDER.memory.url} target="_blank" rel="noopener">{KILDER.memory.navn}</a> and <a href={KILDER.skills.url} target="_blank" rel="noopener">{KILDER.skills.navn}</a>. Each finding names its source. Where the docs give no rule - for example a maximum length for a skill's name - this checker does not invent one.</p>
+      <ul>
+        <li><strong>CLAUDE.md:</strong> aim for under {GRAENSER.claudeLinjer} lines. Longer files use more context and Claude follows them less reliably. A file over 4 MiB is skipped entirely.</li>
+        <li><strong>@imports</strong> pull the whole file into context next to the CLAUDE.md that imports it, so they organise instructions but do not save context. Paths are relative to the importing file, imports can nest {GRAENSER.importDybde} hops deep, and an <span class="st-code">@path</span> inside a code span or code block is not imported.</li>
+        <li><strong>SKILL.md:</strong> the frontmatter is only read when the opening <span class="st-code">---</span> is the very first line. Fields Claude Code does not know are ignored silently, and <span class="st-code">description</span> plus <span class="st-code">when_to_use</span> are cut at {GRAENSER.beskrivelseTegn.toLocaleString('en-US')} characters in the skill listing. Keep the file under {GRAENSER.skillLinjer} lines.</li>
+        <li><strong>MEMORY.md:</strong> only the first {GRAENSER.memoryLinjer} lines or 25 KB, whichever comes first, load when a session starts.</li>
+      </ul>
+      <h2>What this checker cannot see</h2>
+      <p>It reads only the text you paste. It cannot open the files your imports point to, so it cannot count their lines or follow them four hops deep, and it does not know which other CLAUDE.md files sit above yours - Claude Code loads all of them, broadest first. It also cannot judge whether two instructions contradict each other in meaning; it only flags exact repeats. The secret check looks for common key formats and is a safety net, not a scanner.</p>
+    </div>
+  </div>
+
+  <script>
+    import { tjek, KILDER, TJEKKET } from '../../lib/claude-md-tjek.mjs';
+
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const tekst = $('cmText') as HTMLTextAreaElement;
+    const type = $('cmType') as HTMLSelectElement;
+    const NAVN: Record<string, string> = { claude: 'CLAUDE.md', skill: 'SKILL.md', memory: 'MEMORY.md' };
+    const KLASSE: Record<string, string> = { error: 'st-err', warn: 'st-warn', ok: 'st-ok', info: 'cm-msg-info' };
+    const IKON: Record<string, string> = { error: '⛔', warn: '⚠️', ok: '✅', info: 'ℹ️' };
+    const ORDEN: Record<string, number> = { error: 0, warn: 1, info: 2, ok: 3 };
+
+    const run = () => {
+      if (!tekst.value.trim()) { $('cmStats').innerHTML = ''; $('cmResult').innerHTML = '<p class="st-muted">Paste a file to check it.</p>'; return; }
+      const r: any = tjek(tekst.value, type.value);
+      const n = (lv: string) => r.resultater.filter((x: any) => x.niveau === lv).length;
+      $('cmStats').innerHTML = [
+        ['Read as', NAVN[r.type]], ['Lines', r.linjer.toLocaleString('en-US')], ['Size', `${(r.bytes / 1024).toFixed(1)} KB`],
+        ['Problems', String(n('error'))], ['Warnings', String(n('warn'))],
+      ].map(([k, v]) => `<div class="st-stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+      const liste = [...r.resultater].sort((a: any, b: any) => ORDEN[a.niveau] - ORDEN[b.niveau]);
+      $('cmResult').innerHTML = liste.map((x: any) => {
+        const k = x.kilde ? (KILDER as any)[x.kilde] : null;
+        return `<div class="st-msg ${KLASSE[x.niveau]}">${IKON[x.niveau]} ${esc(x.tekst)}${k ? `<div class="cm-src st-muted">Source: <a href="${k.url}" target="_blank" rel="noopener">${esc(k.navn)}</a>, checked ${TJEKKET}</div>` : ''}</div>`;
+      }).join('') || '<div class="st-msg st-ok">✅ Nothing to flag.</div>';
+    };
+    tekst.addEventListener('input', run);
+    type.addEventListener('change', run);
+    run();
+  </script>
+</MainLayout>
