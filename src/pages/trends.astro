@@ -1,16 +1,20 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { tally, GROUPS } from '../lib/trends.mjs';
+import { tally, GROUPS, movement, sparkPoints, termsIn, MIN_PP, MIN_ARTIKLER } from '../lib/trends.mjs';
+import { venterPaaOmskrivning } from '../lib/noindex-gamle.mjs';
 import history from '../data/trend-history.json';
 
 const title = "What Tech Actually Gets Talked About — Trends From This Archive";
 const description = "We counted how often each company, AI model and protocol is named across every article on this site. Open method, open limits, updated on every build.";
 
-// Månedlige punkter fra snapshot-trends.mjs. Bevægelse måles mod det NÆSTSIDSTE
-// punkt, ikke mod dagens tal: dagens tal er allerede det man kigger på.
+// Månedlige punkter fra snapshot-trends.mjs. Bevægelse (10/12-2026) måles i ANDEL af artiklerne
+// fra første til seneste måling - ikke i antal: arkivet blev ryddet op (472 -> 242 artikler),
+// og så faldt alle rå tal, også for navne hvis andel var uændret (src/lib/trends.mjs, movement).
 const snapshotKeys = Object.keys(history.snapshots || {}).sort();
-const previousKey = snapshotKeys.length >= 2 ? snapshotKeys[snapshotKeys.length - 2] : null;
-const previous: Record<string, number> = previousKey ? history.snapshots[previousKey].counts : {};
+const bevaegelse = movement(history);
+const firstKey = snapshotKeys[0] || null;
+const lastKey = snapshotKeys[snapshotKeys.length - 1] || null;
+const STATUS_TEKST: Record<string, string> = { rising: 'Rising', falling: 'Falling', steady: 'Steady', new: 'New' };
 const monthLabel = (key: string) =>
   new Date(`${key}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -26,8 +30,22 @@ const articles = modules
   }));
 
 const { total, results } = tally(articles);
-const channels = new Set(modules.map((m) => m.frontmatter.channelTitle).filter(Boolean)).size;
 const topCount = results.length ? results[0].count : 1;
+
+// "Articles naming X": kun åbne artikler (ikke dem med noindex, src/lib/noindex-gamle.mjs),
+// nyeste først, højst VIS_ARTIKLER pr. navn. Interne links til de sider, Google må indeksere.
+const VIS_ARTIKLER = 6;
+const aabne: Record<string, { slug: string; title: string; date: string }[]> = {};
+for (const m of modules) {
+  const fm = m.frontmatter;
+  const slug = String(m.file || '').split(/[\\/]/).pop()?.replace(/\.md$/, '') || '';
+  if (!slug || fm.isShort || venterPaaOmskrivning(fm, slug)) continue;
+  const body = typeof m.rawContent === 'function' ? m.rawContent() : '';
+  for (const navn of termsIn({ title: fm.title, summary: fm.summary, faqs: fm.faqs, body })) {
+    (aabne[navn] ||= []).push({ slug, title: fm.title, date: String(fm.date || '') });
+  }
+}
+for (const liste of Object.values(aabne)) liste.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
 // Grupperet, så hver liste kan læses for sig
 const byGroup = GROUPS.map((g) => ({
@@ -72,8 +90,29 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
     .tr-group .tr-group-sub { font-size: 0.85rem; color: #6b7280; margin: 0 0 14px 0; }
     body.dark-mode .tr-group .tr-group-sub { color: #9ca3af; }
 
-    .tr-row { display: grid; grid-template-columns: 150px 1fr 96px; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border-color); }
-    .tr-row:last-child { border-bottom: none; }
+    .tr-item { border-bottom: 1px solid var(--border-color); }
+    .tr-item:last-child { border-bottom: none; }
+    .tr-row { display: grid; grid-template-columns: 220px 1fr 72px auto; align-items: center; gap: 12px; padding: 7px 0; }
+    .tr-status { display: inline-block; margin-left: 8px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 2px 6px; border-radius: 5px; vertical-align: 1px; }
+    .tr-status.rising { background: rgba(5, 150, 105, 0.14); color: #047857; }
+    .tr-status.falling { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+    .tr-status.new { background: rgba(37, 99, 235, 0.13); color: #1d4ed8; }
+    .tr-status.steady { background: rgba(107, 114, 128, 0.13); color: #4b5563; }
+    body.dark-mode .tr-status.rising { color: #34d399; }
+    body.dark-mode .tr-status.falling { color: #f87171; }
+    body.dark-mode .tr-status.new { color: #93c5fd; }
+    body.dark-mode .tr-status.steady { color: #9ca3af; }
+    .tr-spark { display: block; width: 72px; height: 20px; }
+    .tr-spark polyline { stroke: #6b7280; }
+    .tr-spark.rising polyline { stroke: #059669; }
+    .tr-spark.falling polyline { stroke: #dc2626; }
+    .tr-spark.new polyline { stroke: #2563eb; }
+    .tr-articles { margin: 0 0 8px 0; font-size: 0.88rem; }
+    .tr-articles summary { cursor: pointer; color: var(--teal-text, #2563eb); padding: 2px 0 6px 0; width: fit-content; }
+    .tr-articles ul { margin: 0 0 4px 0; padding-left: 20px; }
+    .tr-articles li { margin-bottom: 4px; line-height: 1.45; overflow-wrap: anywhere; }
+    .tr-articles a { color: inherit; }
+    .tr-articles .tr-more { margin: 0; font-size: 0.8rem; color: #6b7280; }
     .tr-name { font-weight: 600; font-size: 0.95rem; }
     .tr-bar { background: rgba(37, 99, 235, 0.13); border-radius: 5px; height: 12px; overflow: hidden; }
     .tr-bar span { display: block; height: 100%; background: #2563eb; border-radius: 5px; }
@@ -100,10 +139,11 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
       .tr-wrapper { padding: 20px 15px; }
       .tr-header h1 { font-size: 1.55rem; }
       /* Navn over baren på mobil, så lange navne ikke klemmes sammen */
-      .tr-row { /* auto (7/10): tal + ændring ("+11") var bredere end 84px og blev klippet af skærmkanten */ grid-template-columns: 1fr auto; grid-template-areas: "name num" "bar bar"; gap: 5px 10px; padding: 9px 0; }
+      .tr-row { /* auto (7/10): tal + ændring ("+11") var bredere end 84px og blev klippet af skærmkanten */ grid-template-columns: 1fr auto; grid-template-areas: "name num" "bar spark"; gap: 5px 10px; padding: 9px 0; }
       .tr-name { grid-area: name; }
       .tr-num { grid-area: num; }
       .tr-bar { grid-area: bar; }
+      .tr-spark { grid-area: spark; }
       .tr-grid { grid-template-columns: 1fr 1fr; }
     }
   </style>
@@ -112,10 +152,10 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
     <div class="tr-header">
       <h1>What tech actually gets talked about</h1>
       <p>
-        Every article on this site draws on a YouTube video by someone else. That means we can
-        count something nobody else can: across {total} articles drawn from {channels} different
-        channels, which companies, models and protocols keep coming up. Here is the count, the
-        method behind it, and what it cannot tell you.
+        Every article on this site answers a question people search for, researched with Google
+        Search and built on named web sources. Across {total} articles, which companies, models
+        and protocols keep coming up — and which are gaining or losing ground? Here is the count,
+        how it moves month by month, the method behind it, and what it cannot tell you.
       </p>
     </div>
 
@@ -130,18 +170,22 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
       </ul>
       <p class="tr-caveat">
         <strong>What this does not tell you.</strong> These are names appearing in our articles,
-        not in the videos they draw on, and not across the industry. Which
-        videos get covered here is decided by our own topic rotation, which deliberately favours
-        some subjects over others. So read this as a map of what this site has covered — not as a
+        not across the industry. Which questions get covered here is decided by our own topic
+        rotation, which deliberately favours some subjects over others. So read this as a map of what this site has covered — not as a
         measure of what the tech world is discussing.
       </p>
       <p class="tr-caveat">
-        {previousKey ? (
+        {snapshotKeys.length >= 2 && firstKey && lastKey ? (
           <>
-            <strong>Movement.</strong> The green and red figures show the change since
-            {' '}{monthLabel(previousKey)}. One reading is stored per month, and a stored reading is
-            never rewritten — so the comparison is against what was actually true then, not a
-            recalculation.
+            <strong>Movement.</strong> One reading is stored per month, and a stored reading is
+            never rewritten. Movement is measured as the <em>share</em> of articles that name
+            something, from {monthLabel(firstKey)} to {monthLabel(lastKey)} — not the raw number.
+            In late 2026 the archive was cut roughly in half as older articles were removed, so
+            every raw number fell; the share shows what actually changed. The small line is the
+            share in each monthly reading. <strong>Rising</strong> or <strong>Falling</strong>
+            means a change of at least {MIN_PP} percentage points with at least {MIN_ARTIKLER}
+            articles behind it; <strong>New</strong> means it was not named in the first reading.
+            Everything else is <strong>Steady</strong>.
           </>
         ) : (
           <>
@@ -160,20 +204,45 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
       <div class="tr-group">
         <h2>{g.label}</h2>
         <p class="tr-group-sub">Number of articles that name it, out of {total}</p>
-        {g.rows.map((r) => (
-          <div class="tr-row">
-            <span class="tr-name">{r.name}</span>
-            <span class="tr-bar"><span style={`width:${Math.max(2, Math.round((r.count / topCount) * 100))}%`}></span></span>
-            <span class="tr-num">
-              {r.count} · {r.share}%
-              {previousKey && previous[r.name] !== undefined && r.count !== previous[r.name] && (
-                <span class={`tr-delta ${r.count > previous[r.name] ? 'up' : 'down'}`}>
-                  {r.count > previous[r.name] ? '+' : ''}{r.count - previous[r.name]}
+        {g.rows.map((r) => {
+          const b = bevaegelse.get(r.name);
+          const pts = sparkPoints(b?.serie);
+          const liste = aabne[r.name] || [];
+          return (
+            <div class="tr-item">
+              <div class="tr-row">
+                <span class="tr-name">
+                  {r.name}
+                  {b?.status && <span class={`tr-status ${b.status}`}>{STATUS_TEKST[b.status]}</span>}
                 </span>
+                <span class="tr-bar"><span style={`width:${Math.max(2, Math.round((r.count / topCount) * 100))}%`}></span></span>
+                {pts ? (
+                  <svg class={`tr-spark ${b?.status || ''}`} viewBox="0 0 72 20" width="72" height="20" role="img"
+                    aria-label={`Share of articles by month: ${b!.serie.map((p) => `${monthLabel(p.maaned)} ${p.andel}%`).join(', ')}`}>
+                    <polyline points={pts} fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                ) : <span class="tr-spark"></span>}
+                <span class="tr-num">
+                  {r.count} · {r.share}%
+                  {b?.pp !== null && b?.pp !== undefined && b.pp !== 0 && (
+                    <span class={`tr-delta ${b.pp > 0 ? 'up' : 'down'}`} title={`Change in share since ${firstKey ? monthLabel(firstKey) : ''}, in percentage points`}>
+                      {b.pp > 0 ? '+' : ''}{b.pp} pt
+                    </span>
+                  )}
+                </span>
+              </div>
+              {liste.length > 0 && (
+                <details class="tr-articles">
+                  <summary>Read articles about {r.name}</summary>
+                  <ul>
+                    {liste.slice(0, VIS_ARTIKLER).map((a) => <li><a href={`/video/${a.slug}/`}>{a.title}</a></li>)}
+                  </ul>
+                  {liste.length > VIS_ARTIKLER && <p class="tr-more">Showing the {VIS_ARTIKLER} newest.</p>}
+                </details>
               )}
-            </span>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
     ))}
 
