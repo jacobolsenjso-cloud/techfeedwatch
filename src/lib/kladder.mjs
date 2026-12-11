@@ -134,6 +134,18 @@ export async function kontrollerKladde(slug, markdown) {
 }
 export async function gemKladde({ slug, markdown, type, billeder = {}, advarsler = [] }) {
   if (!TYPER.includes(type)) throw new Error(`ukendt kladdetype ${type}`);
+  // Prøven Gemini mod Claude (11/12-2026): med PROEVE_UD gemmes kladden kun som en lokal fil til
+  // blindlæsning. Den kommer aldrig på /godkend og kan ikke udgives. Kontrollanten kører som ellers.
+  if (process.env.PROEVE_UD) {
+    let kontrol;
+    ({ markdown, kontrol } = await kontrollerKladde(slug, markdown));
+    markdown = retKladde(markdown).markdown;
+    fs.mkdirSync(process.env.PROEVE_UD, { recursive: true });
+    fs.writeFileSync(path.join(process.env.PROEVE_UD, `${slug}.md`), markdown);
+    fs.writeFileSync(path.join(process.env.PROEVE_UD, `${slug}.kontrol.json`), JSON.stringify({ kontrol, advarsler }, null, 1) + '\n');
+    console.log(`KLADDE: ${JSON.stringify({ id: 'proeve', slug, type, version: 0 })}`);
+    return { slug, markdown, kontrol };
+  }
   noegle();
   const nu = new Date().toISOString();
   const findes = (await laesKladder()).find((k) => k.slug === slug);

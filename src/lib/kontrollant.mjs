@@ -12,7 +12,7 @@
 //      selvmodsigelser, overdrivelser, uintroducerede navne og "researchers say" uden navn. Rettelser læses igen.
 //   C. Faste regler i koden: navnløse autoriteter, meta-længde, antal jeg-afsnit (kun til rapporten).
 // Rapporten gemmes i kladden og vises på /godkend, så Jacob kan se, hvad der er tjekket og rettet.
-import { hentModel, GEMINI_MODEL, forbrug } from './model.mjs';
+import { hentModel, GEMINI_MODEL, forbrug, ruting } from './model.mjs';
 import { anvend } from './slutkontrol.mjs';
 import { reparer } from './sammenhaeng.mjs';
 import { vendtMening, iSvaret, retKladde } from './kladdetjek.mjs';
@@ -569,6 +569,7 @@ export async function kontrollant(genAI, f, { kanal = '', log = console.log } = 
 // Indgangen fra gemKladde: hele artiklens markdown ind, rettet markdown + rapport ud.
 export async function kontrollerMarkdown(genAI, markdown, log = console.log) {
   const { laesFelter, medFelter } = await import('./artikelfelter.mjs');
+  ruting.kunGemini = true; // prøven Gemini mod Claude: kontrollen er den samme for begge (model.mjs)
   const l = laesFelter(markdown);
   const kanal = l.felt('channelTitle');
   const kontrol = await kontrollant(genAI, l.f, { kanal, log });

@@ -1,0 +1,70 @@
+name: Modelprøve Gemini mod Claude (udgives ikke)
+
+# Jacobs ja 11/12-2026 ("forbered prøven"). Kun manuel knap. Udgiver INTET og committer INTET:
+# kladderne gemmes kun som filer (PROEVE_UD) og lægges i kørslens artefakt "modelproeve".
+# Samme emner skrives af Gemini og af Claude med samme faktaark, samme søgning og samme
+# kontrollant (begge Gemini). Prisloft for hele prøven: feltet loft_kr (standard 75 kr.).
+# Kræver hemmeligheden ANTHROPIC_API_KEY (Jacob lægger den ind selv).
+
+on:
+  workflow_dispatch:
+    inputs:
+      emner:
+        description: "Artikler (slugs, komma imellem). Tomt = 3 faste emner fra målestokken."
+        required: false
+        default: ""
+      loft_kr:
+        description: "Prisloft for HELE prøven i kr."
+        required: false
+        default: "75"
+      model:
+        description: "Claude-model"
+        required: false
+        default: "claude-sonnet-5-5"
+
+permissions:
+  contents: read
+
+jobs:
+  proeve:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Hent hjernen (jacob-hjerne, privat, kun læsning)
+        uses: actions/checkout@v5
+        with:
+          repository: jacobolsenjso-cloud/jacob-hjerne
+          ssh-key: ${{ secrets.HJERNE_NOEGLE }}
+          path: _hjerne
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Installer dependencies
+        run: npm install
+
+      - name: Selvtest
+        run: node test-modelproeve.mjs && node test-skriveregler.mjs
+
+      - name: Kør prøven
+        run: node modelproeve.mjs --ja --emner="$EMNER" --loft-kr="$LOFT_KR" --model="$MODEL"
+        env:
+          EMNER: ${{ inputs.emner }}
+          LOFT_KR: ${{ inputs.loft_kr }}
+          MODEL: ${{ inputs.model }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Gem læsepakken
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelproeve
+          path: modelproeve-ud/
+          retention-days: 14
+          if-no-files-found: warn
