@@ -1,0 +1,113 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { GRAENSER } from '../../lib/xml-formater.mjs';
+
+// Jacobs ja 11/12-2026. Logikken i src/lib/xml-formater.mjs (test-xml-formater.mjs).
+// Kører i browseren; XML'en sendes ingen steder.
+const title = "XML Formatter & Validator — Pretty Print or Minify XML";
+const description = "Format, minify and validate XML in your browser. Errors show the exact line and column. Mixed content and xml:space are kept as written. Free, nothing is uploaded.";
+const eksempel = `<?xml version="1.0" encoding="UTF-8"?><feed><title>TechFeed Watch</title><entry id="1"><name>Regex Tester</name><url>/tools/regex-tester/</url></entry><entry id="2"><name>Code to Image</name><url>/tools/code-to-image/</url></entry></feed>`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .fx-opts { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; font-size: 0.9rem; }
+    .fx-opts label { display: inline-flex; gap: 6px; align-items: center; }
+    .fx-opts select { width: auto; }
+    .fx-out { white-space: pre; overflow-wrap: normal; overflow-x: auto; min-height: 260px; }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>🧩 XML Formatter & Validator</h1>
+      <ToolUpdated slug="xml-formatter" />
+      <p>Paste XML to pretty print it, minify it or just check that it is well-formed. If something is wrong you get the line and column, and a plain-English reason. Everything runs in your browser, so your XML is never uploaded.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="fxIn">XML</label>
+      <textarea id="fxIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+    </div>
+
+    <div class="fx-opts">
+      <label>Indent
+        <select id="fxIndent" class="st-select st-input">
+          <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="fxKeepComments" /> Keep comments when minifying</label>
+    </div>
+
+    <div class="st-actions">
+      <button type="button" id="fxFormat" class="st-btn st-btn-primary">Format</button>
+      <button type="button" id="fxMinify" class="st-btn">Minify</button>
+      <button type="button" id="fxCopy" class="st-btn">Copy result</button>
+      <button type="button" id="fxClear" class="st-btn">Clear</button>
+    </div>
+
+    <div id="fxMsg" aria-live="polite"></div>
+    <div id="fxStats" class="st-stats" hidden>
+      <div class="st-stat"><b id="fxElements">0</b><span>Elements</span></div>
+      <div class="st-stat"><b id="fxLines">0</b><span>Lines out</span></div>
+      <div class="st-stat"><b id="fxSize">0</b><span>Size in → out</span></div>
+    </div>
+    <label for="fxOut" class="st-label">Result</label>
+    <textarea id="fxOut" class="st-output fx-out" readonly spellcheck="false" wrap="off"></textarea>
+
+    <div class="st-info-section">
+      <h2>What the validator checks</h2>
+      <ul>
+        <li><strong>Well-formed XML:</strong> every tag is closed in the right order, there is one root element, attribute values are quoted and not repeated, and a bare <code>&amp;</code> or <code>&lt;</code> is written as an entity.</li>
+        <li><strong>Not a schema check:</strong> it does not test your XML against a DTD or XSD, so it cannot tell you that a required element is missing.</li>
+      </ul>
+      <h2>What formatting changes - and what it leaves alone</h2>
+      <ul>
+        <li>Each element gets its own line and the indent you choose. Text in an element with no child tags stays on the same line, trimmed.</li>
+        <li><strong>Mixed content</strong> (text and tags side by side, like <code>&lt;p&gt;Hi &lt;b&gt;you&lt;/b&gt;&lt;/p&gt;</code>) and anything marked <code>xml:space="preserve"</code> is copied exactly, because new spaces there would change the text itself.</li>
+        <li><strong>Minify</strong> removes only whitespace between tags and, unless you tick the box, comments. Text with content keeps every character.</li>
+        <li>Up to {GRAENSER.tegn.toLocaleString('en-US')} characters. Formatting CSS instead? Use the <a href="/tools/css-formatter/">CSS Formatter</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    import { formaterXml, minificerXml, taelElementer } from '../../lib/xml-formater.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+    const kb = (s: string) => { const b = new Blob([s]).size; return b < 1024 ? `${b} B` : `${(b / 1024).toFixed(1)} KB`; };
+
+    function kør(minify: boolean) {
+      const src = $('fxIn').value;
+      const ind = { '2': '  ', '4': '    ', tab: '\t' }[$('fxIndent').value as string] as string;
+      const r: any = minify ? minificerXml(src, { fjernKommentarer: !$('fxKeepComments').checked }) : formaterXml(src, ind);
+      if (r.fejl) {
+        const linje = src.split('\n')[r.fejl.linje - 1] ?? '';
+        $('fxMsg').innerHTML = `<div class="st-msg st-err"><strong>Line ${r.fejl.linje}, column ${r.fejl.kol}:</strong> ${esc(r.fejl.besked)}${linje.trim() ? `<br><span class="st-code">${esc(linje.trim().slice(0, 160))}</span>` : ''}</div>`;
+        $('fxStats').hidden = true;
+        $('fxOut').value = '';
+        return;
+      }
+      $('fxMsg').innerHTML = `<div class="st-msg st-ok">✓ Well-formed XML.</div>`;
+      $('fxOut').value = r.resultat;
+      $('fxElements').textContent = taelElementer(src).toLocaleString('en-US');
+      $('fxLines').textContent = r.resultat.trimEnd().split('\n').length.toLocaleString('en-US');
+      $('fxSize').textContent = `${kb(src)} → ${kb(r.resultat)}`;
+      $('fxStats').hidden = false;
+    }
+
+    $('fxFormat').addEventListener('click', () => kør(false));
+    $('fxMinify').addEventListener('click', () => kør(true));
+    $('fxClear').addEventListener('click', () => { $('fxIn').value = ''; $('fxOut').value = ''; $('fxMsg').innerHTML = ''; $('fxStats').hidden = true; $('fxIn').focus(); });
+    $('fxCopy').addEventListener('click', async () => {
+      const knap = $('fxCopy');
+      if (!$('fxOut').value) return;
+      try { await navigator.clipboard.writeText($('fxOut').value); knap.textContent = 'Copied!'; }
+      catch { $('fxOut').select(); knap.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { knap.textContent = 'Copy result'; }, 2000);
+    });
+    kør(false);
+  </script>
+</MainLayout>

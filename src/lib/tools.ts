@@ -437,6 +437,27 @@ export const TOOLS: Tool[] = [
     category: 'developer',
     updated: '2026-12-10',
   },
+  // 11/12-2026 (Jacobs ja): XML- og CSS-formatter. Kører i browseren.
+  {
+    slug: 'xml-formatter',
+    icon: '🧩',
+    title: 'XML Formatter & Validator',
+    short: 'XML Formatter',
+    description:
+      'Pretty print, minify and validate XML, with the exact line and column of any error.',
+    category: 'developer',
+    updated: '2026-12-11',
+  },
+  {
+    slug: 'css-formatter',
+    icon: '🎨',
+    title: 'CSS Formatter & Minifier',
+    short: 'CSS Formatter',
+    description:
+      'Beautify or minify CSS, including @media and nesting, and find a missing brace by line.',
+    category: 'developer',
+    updated: '2026-12-11',
+  },
   {
     slug: 'keyword-density',
     icon: '📊',
