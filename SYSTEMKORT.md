@@ -36,6 +36,7 @@ Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`)
 | `paastande.yml` | egen tidsplan mandag 06:23 | vagt over påstande på sitet |
 | `dataforseo-maaling.yml` | i hånden / ved ændring af `.github/dataforseo-maal.txt` | måling af søgetal (koster lidt) |
 | `proeveartikel.yml` | kun i hånden | prøveartikel på en gren (kommer ikke på main) |
+| `modelproeve.yml` | kun i hånden | blind prøve Gemini mod Claude (`modelproeve.mjs`, `SKRIV_MODEL`, `PROEVE_UD`): udgiver og committer intet, læsepakke i artefaktet, prisloft for hele prøven |
 | `rejudge-relevance.yml`, `rewrite-archive.yml` | slået fra | gamle engangskørsler (YouTube blokerer GitHub) |
 
 ## Cloudflare

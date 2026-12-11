@@ -13,6 +13,7 @@
 // model to date", mens 3.8 var udkommet. Robotten selv var altså også
 // bagud — samme mønster, et sted ingen kiggede.
 import { Agent, setGlobalDispatcher } from 'undici';
+import { somTekst, claudeGenerate, claudePris } from './claude-skriv.mjs';
 // 27/10 (Jacob: "når Gemini ikke svarer"): Nodes fetch giver op efter 5 minutter uden svar
 // ("fetch failed", målt 25/10 og igen 27/10 på kvantecomputer-artiklens skeptiker-kald). Lange
 // faktatjek med Google-søgning kan tage længere - og så blev en færdig, betalt artikel smidt ud.
@@ -21,6 +22,33 @@ import { Agent, setGlobalDispatcher } from 'undici';
 setGlobalDispatcher(new Agent({ headersTimeout: 10 * 60e3, bodyTimeout: 10 * 60e3 }));
 
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+
+// Prøven Gemini mod Claude (Jacobs ja 11/12-2026). Tom = robotten kører kun Gemini, som altid.
+// Sat (fx claude-sonnet-5-5): rene tekstkald går til Claude, se hentModel og src/lib/claude-skriv.mjs.
+export const SKRIV_MODEL = process.env.SKRIV_MODEL || '';
+// Kontrollanten sætter kunGemini, så den samme kontrollant tjekker begge modellers tekst.
+export const ruting = { kunGemini: false };
+async function claudeKald(opts, tekst) {
+  let r = await claudeGenerate(SKRIV_MODEL, opts, tekst);
+  if (r.response.candidates[0].finishReason === 'MAX_TOKENS') {
+    taelClaude(r.claudeUsage);
+    console.log('   ↻ Claude-svar ramte loftet — prøver igen med dobbelt loft.');
+    const loft = (opts?.generationConfig?.maxOutputTokens || 16000) * 2;
+    r = await claudeGenerate(SKRIV_MODEL, { ...opts, generationConfig: { ...opts?.generationConfig, maxOutputTokens: loft } }, tekst);
+  }
+  taelClaude(r.claudeUsage);
+  return r;
+}
+function taelClaude(u) {
+  const usd = claudePris(SKRIV_MODEL, u);
+  forbrug.kald++;
+  forbrug.claudeKald = (forbrug.claudeKald || 0) + 1;
+  forbrug.ind += u.input_tokens || 0;
+  forbrug.ud += u.output_tokens || 0;
+  forbrug.claudeUsd = (forbrug.claudeUsd || 0) + usd;
+  forbrug.usd += usd;
+  forbrug.usdSet += usd;
+}
 
 // Prøv igen: gratis-niveauet står bagerst i køen, og Google svarer af og til
 // 503 "high demand" eller 429 (for mange kald). Målt 16/9: faktaark-kaldet
@@ -80,6 +108,10 @@ export function hentModel(genAI, opts) {
   const m = genAI.getGenerativeModel({ model: GEMINI_MODEL, ...opts });
   return {
     generateContent: async (input) => {
+      // Prøven Gemini mod Claude (11/12-2026): kun med SKRIV_MODEL, kun rene tekstkald uden søgning,
+      // og aldrig i kontrollanten. Ellers ingen ændring.
+      const tekst = SKRIV_MODEL && navn === GEMINI_MODEL && !medSoeg && !ruting.kunGemini ? somTekst(input) : null;
+      if (tekst != null) return claudeKald(opts, tekst);
       const r = await medGentag(() => m.generateContent(input));
       taelForbrug(navn, r, medSoeg);
       // Klippet svar (14/10): to gange (1/10 og 14/10) gav et for lavt maxOutputTokens et tomt
