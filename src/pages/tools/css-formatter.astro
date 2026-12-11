@@ -1,0 +1,114 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { GRAENSER } from '../../lib/css-formater.mjs';
+
+// Jacobs ja 11/12-2026. Logikken i src/lib/css-formater.mjs (test-css-formater.mjs).
+// Kører i browseren; CSS'en sendes ingen steder.
+const title = "CSS Formatter & Minifier — Beautify or Compress CSS";
+const description = "Beautify or minify CSS in your browser. Handles @media, nesting, comments and url() safely, and points to the line of a missing brace. Free, nothing is uploaded.";
+const eksempel = `/* Card */ .card,.card--wide{padding:16px;border:1px solid #ddd;border-radius:10px}.card:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}@media (max-width:640px){.card{padding:10px;width:calc(100% - 20px)}}`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style>
+    .fc-opts { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; font-size: 0.9rem; }
+    .fc-opts label { display: inline-flex; gap: 6px; align-items: center; }
+    .fc-opts select { width: auto; }
+    .fc-out { white-space: pre; overflow-wrap: normal; overflow-x: auto; min-height: 260px; }
+  </style>
+  <div class="st-wrapper">
+    <div class="st-header">
+      <h1>🎨 CSS Formatter & Minifier</h1>
+      <ToolUpdated slug="css-formatter" />
+      <p>Paste CSS to make it readable again, or minify it to save bytes. A missing or extra brace is pointed out by line and column. Everything runs in your browser, so your CSS is never uploaded.</p>
+    </div>
+
+    <div class="st-field">
+      <label for="fcIn">CSS</label>
+      <textarea id="fcIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+    </div>
+
+    <div class="fc-opts">
+      <label>Indent
+        <select id="fcIndent" class="st-select st-input">
+          <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="st-actions">
+      <button type="button" id="fcFormat" class="st-btn st-btn-primary">Format</button>
+      <button type="button" id="fcMinify" class="st-btn">Minify</button>
+      <button type="button" id="fcCopy" class="st-btn">Copy result</button>
+      <button type="button" id="fcClear" class="st-btn">Clear</button>
+    </div>
+
+    <div id="fcMsg" aria-live="polite"></div>
+    <div id="fcStats" class="st-stats" hidden>
+      <div class="st-stat"><b id="fcRules">0</b><span>Rules</span></div>
+      <div class="st-stat"><b id="fcDecls">0</b><span>Declarations</span></div>
+      <div class="st-stat"><b id="fcSize">0</b><span>Size in → out</span></div>
+    </div>
+    <label for="fcOut" class="st-label">Result</label>
+    <textarea id="fcOut" class="st-output fc-out" readonly spellcheck="false" wrap="off"></textarea>
+
+    <div class="st-info-section">
+      <h2>What formatting does</h2>
+      <ul>
+        <li>One declaration per line, a space after the colon, a semicolon after the last declaration, and a blank line between top-level rules. Selector lists are split one per line.</li>
+        <li><code>@media</code>, <code>@supports</code> and native CSS nesting are indented by level. Comments stay where they were.</li>
+        <li>Values are never rewritten: colours, units and shorthands come out exactly as they went in. Strings and <code>url(...)</code> are left untouched, even if they contain <code>;</code> or <code>&#123;</code>.</li>
+      </ul>
+      <h2>What minifying does</h2>
+      <ul>
+        <li>Removes comments (except <code>/*! ... */</code>, which is the usual way to keep a licence), line breaks, extra spaces and the last semicolon in each rule.</li>
+        <li>It keeps spaces that matter: the space in <code>a :hover</code> (a descendant) and the spaces around <code>+</code> in <code>calc()</code>.</li>
+        <li>It does not merge rules or shorten colours. That saves a little more, but can change which rule wins.</li>
+        <li>Up to {GRAENSER.tegn.toLocaleString('en-US')} characters. Formatting XML instead? Use the <a href="/tools/xml-formatter/">XML Formatter</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    import { formaterCss, minificerCss, taelCss } from '../../lib/css-formater.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+    const kb = (s: string) => { const b = new Blob([s]).size; return b < 1024 ? `${b} B` : `${(b / 1024).toFixed(1)} KB`; };
+
+    function kør(minify: boolean) {
+      const src = $('fcIn').value;
+      const ind = { '2': '  ', '4': '    ', tab: '\t' }[$('fcIndent').value as string] as string;
+      const r: any = minify ? minificerCss(src) : formaterCss(src, ind);
+      if (r.fejl) {
+        const linje = src.split('\n')[r.fejl.linje - 1] ?? '';
+        $('fcMsg').innerHTML = `<div class="st-msg st-err"><strong>Line ${r.fejl.linje}, column ${r.fejl.kol}:</strong> ${esc(r.fejl.besked)}${linje.trim() ? `<br><span class="st-code">${esc(linje.trim().slice(0, 160))}</span>` : ''}</div>`;
+        $('fcStats').hidden = true;
+        $('fcOut').value = '';
+        return;
+      }
+      const n = taelCss(src);
+      $('fcMsg').innerHTML = '';
+      $('fcOut').value = r.resultat;
+      $('fcRules').textContent = n.regler.toLocaleString('en-US');
+      $('fcDecls').textContent = n.erklaeringer.toLocaleString('en-US');
+      $('fcSize').textContent = `${kb(src)} → ${kb(r.resultat)}`;
+      $('fcStats').hidden = false;
+    }
+
+    $('fcFormat').addEventListener('click', () => kør(false));
+    $('fcMinify').addEventListener('click', () => kør(true));
+    $('fcClear').addEventListener('click', () => { $('fcIn').value = ''; $('fcOut').value = ''; $('fcMsg').innerHTML = ''; $('fcStats').hidden = true; $('fcIn').focus(); });
+    $('fcCopy').addEventListener('click', async () => {
+      const knap = $('fcCopy');
+      if (!$('fcOut').value) return;
+      try { await navigator.clipboard.writeText($('fcOut').value); knap.textContent = 'Copied!'; }
+      catch { $('fcOut').select(); knap.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { knap.textContent = 'Copy result'; }, 2000);
+    });
+    kør(false);
+  </script>
+</MainLayout>
