@@ -106,6 +106,9 @@ function besoeg(v, fund, sti, navne, dybde = 0) {
   for (const [k, x] of Object.entries(v)) if (k !== '@graph' && x && typeof x === 'object') besoeg(x, fund, `${sti}.${k}`, navne, dybde + 1);
 }
 
+// @context kan være en tekst, en liste eller et objekt. Selve domænet skal være schema.org (13/12-2026).
+const erSchemaOrg = (c) => (typeof c === 'string' ? /^(?:https?:)?(?:\/\/)?(?:www\.)?schema\.org(?:[/#?]|$)/i.test(c.trim()) : !!c && typeof c === 'object' && Object.values(c).some(erSchemaOrg));
+
 export function valider(blok) {
   const fund = [];
   let data;
@@ -114,7 +117,7 @@ export function valider(blok) {
   const top = Array.isArray(data) ? data : [data];
   for (const n of top) {
     const ctx = n && (n['@context'] || '');
-    if (!String(JSON.stringify(ctx)).includes('schema.org')) fund.push({ niveau: 'fejl', sti: 'root', tekst: 'Missing "@context": "https://schema.org" at the top level.' });
+    if (!erSchemaOrg(ctx)) fund.push({ niveau: 'fejl', sti: 'root', tekst: 'Missing "@context": "https://schema.org" at the top level.' });
   }
   const navne = [];
   besoeg(data, fund, '', navne);
