@@ -6,6 +6,7 @@ import '@fontsource-variable/inter';
 // swap-blinket — teksten males straks i systemfont og skifter hurtigere.
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import RelatedTools from '../components/RelatedTools.astro';
+import ShelvesMenu from '../components/ShelvesMenu.astro';
 import { findTool } from '../lib/tools';
 import { ikonIndhold } from '../lib/logo.mjs';
 import { organisation, person, udgiverRef } from '../lib/entitet.mjs';
@@ -597,7 +598,8 @@ const siteSchema = [
       .header-hidden { transform: none !important; margin-top: -60px !important; } 
       body.focus-mode .top-navbar { transform: translateY(0) !important; border-bottom: none; }
       .nav-left { display: flex; align-items: center; gap: 15px; }
-      .nav-right { display: flex; align-items: center; gap: 8px; }
+      .nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .nav-item.nav-tema { display: none; }
       /* 44x44 frem for 40: ikonknapperne i topbaren er de mindste mål på hele
          sitet, og de rammes med tommelfingeren øverst på skærmen. */
       .icon-btn { background: none; border: none; font-size: 1.2rem; color: var(--text-color); cursor: pointer; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s; }
@@ -761,7 +763,10 @@ const siteSchema = [
         .logo { font-size: 1rem; gap: 5px; }
         .logo-icon { font-size: 1.15rem; }
         .logo-mark { height: 32px; width: 32px; }
-        .nav-right { gap: 0; }
+        .nav-right { gap: 0; margin-left: 0; }
+        /* Shelves-knappen har taget lys/mørk-knappens plads i topbjælken; den ligger nu nederst i ☰-menuen. */
+        .nav-right #themeToggle { display: none; }
+        .nav-item.nav-tema { display: flex; width: 100%; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
         /* Skruede før ikonknapperne ned til 36px på mobil — altså mindst dér hvor
          de rammes med en finger og ikke med en musemarkør. Skriftstørrelsen
          bliver, så knapperne ikke fylder mere visuelt; kun trykfeltet vokser. */
@@ -810,6 +815,7 @@ const siteSchema = [
           <span class="logo-text"><b>TechFeed</b>Watch</span>
         </a>
       </div>
+      <ShelvesMenu />
       <div class="nav-right">
         <div class="notif-wrap">
           <button id="notifBtn" class="icon-btn" aria-label="New articles" aria-expanded="false" aria-controls="notifPanel">🔔<span class="notif-badge" id="notifBadge" hidden></span></button>
@@ -924,6 +930,11 @@ const siteSchema = [
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 5.5-5.5 3.5 3.5L21 5"/><path d="M15 5h6v6"/></svg>
           Trends
         </a>
+        {/* Kun telefon: samme handling som #themeToggle i topbjælken */}
+        <button type="button" id="temaMenu" class="nav-item nav-tema">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg>
+          <span>Dark mode</span>
+        </button>
       </aside>
 
       <main class="content-area">
@@ -1165,8 +1176,10 @@ const siteSchema = [
     <script is:inline>
       document.addEventListener('DOMContentLoaded', () => {
         const themeBtn = document.getElementById('themeToggle');
+        const temaMenu = document.getElementById('temaMenu');
+        if (temaMenu && themeBtn) temaMenu.addEventListener('click', () => themeBtn.click());
         const body = document.body;
-        const updateIcon = () => { if(themeBtn) themeBtn.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙'; };
+        const updateIcon = () => { if(themeBtn) themeBtn.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙'; if (temaMenu) temaMenu.querySelector('span').textContent = body.classList.contains('dark-mode') ? 'Light mode' : 'Dark mode'; };
         // Klassen er allerede sat af scriptet lige efter <body>. Her sættes kun
         // ikonet, så knappen viser den rigtige tilstand.
         updateIcon();
@@ -1202,7 +1215,8 @@ const siteSchema = [
         if (searchBtn && topSearchInput) {
           searchBtn.addEventListener('click', () => setTimeout(() => topSearchInput.focus(), 30));
         }
-        if (topSearchInput && searchSuggest) {
+        // Samme forslag i topbjælken og i forsidens store søgefelt (13/12-2026).
+        const tilslutSoegning = (topSearchInput, searchSuggest) => {
           let sData = null, sLoading = false, activeIdx = -1;
           // Værktøjer, glossar, guides og emner (search-pages.json). Uden dem fandt
           // søgningen fx aldrig "Hreflang Generator" (Jacob, 24/9-2026).
@@ -1261,11 +1275,15 @@ const siteSchema = [
             const items = Array.from(searchSuggest.querySelectorAll('.search-suggest-item, .search-suggest-footer'));
             if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, items.length - 1); items.forEach((el, i) => el.classList.toggle('is-active', i === activeIdx)); items[activeIdx].scrollIntoView({ block: 'nearest' }); }
             else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); items.forEach((el, i) => el.classList.toggle('is-active', i === activeIdx)); items[activeIdx].scrollIntoView({ block: 'nearest' }); }
-            else if (e.key === 'Enter') { if (activeIdx >= 0 && items[activeIdx]) { window.location.href = items[activeIdx].getAttribute('href'); } else { goSearch(); } }
+            else if (e.key === 'Enter') { e.preventDefault(); if (activeIdx >= 0 && items[activeIdx]) { window.location.href = items[activeIdx].getAttribute('href'); } else { goSearch(); } }
             else if (e.key === 'Escape') { hideSuggest(); }
           });
           document.addEventListener('click', (e) => { if (!searchSuggest.contains(e.target) && e.target !== topSearchInput) hideSuggest(); });
-        }
+        };
+        if (topSearchInput && searchSuggest) tilslutSoegning(topSearchInput, searchSuggest);
+        const heroSearchInput = document.getElementById('heroSearchInput');
+        const heroSearchSuggest = document.getElementById('heroSearchSuggest');
+        if (heroSearchInput && heroSearchSuggest) tilslutSoegning(heroSearchInput, heroSearchSuggest);
 
         // Notifikations-klokke (ny 17/10-2026, A-D): rigtigt "ulæst", følg emner, grupperet liste, første besøg.
         // Alt gemmes i læserens egen browser (localStorage) - ingen login, intet sendes til os.

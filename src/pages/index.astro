@@ -5,6 +5,7 @@ import { TAG_COLORS, tagSlug } from '../lib/tags';
 import channelData from '../data/channel-averages.json';
 import MainLayout from '../layouts/MainLayout.astro';
 import SourceLine from '../components/SourceLine.astro';
+import Bogreol from '../components/Bogreol.astro';
 import { TOOLS, featuredTools } from '../lib/tools';
 import { asQuestion } from '../lib/question.mjs';
 
@@ -47,12 +48,8 @@ const formatDate = (d: string) => {
 const pageOneVideos = regularVideos.slice(0, PAGE_SIZE);
 const totalPages = Math.max(1, Math.ceil(regularVideos.length / PAGE_SIZE));
 
-// Redaktionel topsektion: dagens hovedhistorie + to sekundære. Tekst vægtes over
-// thumbnail, så forsiden læses som en publikation frem for en videoliste.
-const leadMain = pageOneVideos[0] || null;
-// Fire sekundære, så højre kolonne er nogenlunde lige så høj som hovedhistorien
-// og ikke efterlader et stort tomt felt ved siden af.
-const leadSide = pageOneVideos.slice(1, 5);
+// Rækken lige under bogreolen: de fire nyeste artikler.
+const nyeste = pageOneVideos.slice(0, 4);
 
 // Kort hjælper til kortenes udpluk — summary er ofte 400+ tegn.
 // Afsluttende tegnsætning fjernes før ellipsen, ellers ender man med "sector...."
@@ -90,7 +87,7 @@ const kortSrcset = (v: any) => `/kort-240/${slugOf(v)}.webp 240w, /kort/${slugOf
 // omskrevet, har kun det gamle abstrakte emnekort - de holdes ude af de billedtunge sektioner
 // (trending, stort kort, karruseller), men står stadig i gitteret, så side 1 er komplet.
 const harAi = (v: any) => fs.existsSync(`public/billeder/${slugOf(v)}.webp`);
-const brugt = new Set<string>([leadMain, ...leadSide].filter(Boolean).map(slugOf));
+const brugt = new Set<string>(nyeste.map(slugOf));
 
 // Popularitet som på /popular: kildevideoens visninger delt med kanalens gennemsnit.
 // En lille kanal med en stærk video kan derfor slå en stor kanal. Under 5.000
@@ -152,93 +149,6 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
 <MainLayout title="AI, Tech, Fintech & Crypto News, Explained" description="Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. Updated daily.">
 
   <style is:global>
-    /* --- CSS specifik for forsiden --- */
-
-    /* Tag Bar */
-    /* Yderste beholder er den klistrende. Knappen SKAL ligge her og ikke inde i
-       den beskårne række — første forsøg lagde den inde i rækken, hvor den selv
-       havnede på tredje linje og blev skjult af netop den beskæring den skulle
-       ophæve. */
-    .tag-bar-outer {
-      position: sticky;
-      top: -1px;
-      background: var(--bg-color);
-      z-index: 25;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 25px;
-    }
-    .tag-bar-container {
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      min-height: 55px;
-      box-sizing: border-box;
-      /* Sammenklappet viser den to rækker. Med 12 emner løb den vandrette
-         udgave ud over kanten, og et tag man skal skulle efter, findes ikke.
-         --tag-rows sættes af JS til den reelle højde af to rækker, så det
-         virker uanset skriftstørrelse og bredde. */
-      max-height: var(--tag-rows, 96px);
-      overflow: hidden;
-      transition: max-height 0.25s ease;
-    }
-    .tag-bar-container.expanded { max-height: 600px; }
-
-    /* Når bjælken sidder fast i toppen (scrollet forbi sin plads), klapper den
-       til ÉN vandret række, der kan rulles sidelæns. To rækker åd ~150 px af
-       skærmen hele vejen ned. Klassen sættes af JS via en usynlig vagtpost. */
-    .tag-bar-outer { transition: box-shadow 0.2s ease; }
-    /* Den ydre beholder beholder sin fulde højde (sat af JS som min-height), så
-       indholdet under den ikke hopper, når rækken bliver lavere. Den bliver
-       gennemsigtig og lader klik gå igennem; kun den lille række har baggrund. */
-    .tag-bar-outer.is-stuck { background: transparent; border-bottom-color: transparent; pointer-events: none; }
-    .tag-bar-outer.is-stuck .tag-bar-container {
-      pointer-events: auto; background: var(--bg-color); border-bottom: 1px solid var(--border-color);
-      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
-      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none !important;
-      min-height: 0; padding: 8px 20px; gap: 8px; scrollbar-width: none; scroll-behavior: smooth;
-    }
-    body.dark-mode .tag-bar-outer.is-stuck .tag-bar-container { box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
-    .tag-bar-outer.is-stuck .tag-bar-container::-webkit-scrollbar { display: none; }
-    .tag-bar-outer.is-stuck .filter-tag { flex: none; min-height: 36px; padding: 4px 13px; font-size: 0.8rem; }
-    .tag-bar-outer.is-stuck .tag-more { display: none; }
-    .tag-bar-sentinel { height: 1px; margin-top: -1px; }
-
-    /* Knappen står på sin EGEN linje under rækken. Første forsøg placerede den
-       absolut i højre hjørne og reserverede plads med padding — den plads holdt
-       ikke på alle bredder, og knappen lagde sig oven på det sidste emne. En
-       egen linje koster 30 px og kan ikke overlappe noget. */
-    .tag-more {
-      display: block; margin: 0 auto 10px auto;
-      background: var(--bg-color); border: 1px dashed var(--border-color); color: #6b7280;
-      padding: 6px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; line-height: 1.5; white-space: nowrap;
-    }
-    .tag-more:hover { border-color: var(--teal-text); color: var(--teal-text); }
-    .tag-more[hidden] { display: none; }
-    body.dark-mode .tag-more { color: #9ca3af; }
-
-    /* Pille-design der matcher videosiden (border-radius: 20px) */
-    .filter-tag {
-      background: var(--hover-bg); color: var(--text-color); border: 1px solid transparent;
-      padding: 7px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
-      cursor: pointer; transition: background 0.2s; line-height: 1.5; display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box;
-    }
-    .filter-tag:hover { background: #e5e7eb; }
-    .filter-tag.active { background: #111; color: #fff; }
-    body.dark-mode .filter-tag:hover { background: #334155; }
-    body.dark-mode .filter-tag.active { background: #f1f5f9; color: #111; }
-
-    /* Emne-farvesystem: diskret accent-prik pr. tag, fyldt farve når chippen er aktiv */
-    .filter-tag-accent { border-color: var(--tag-accent); }
-    .filter-tag-accent::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--tag-accent); margin-right: 7px; vertical-align: middle; }
-    .filter-tag-accent.active { background: var(--tag-accent); color: #fff; border-color: var(--tag-accent); }
-    /* Hover i emnets egen farve i stedet for gråt: man ser, hvad man er ved at vælge. */
-    .filter-tag { transition: background 0.2s, transform 0.15s, box-shadow 0.2s; }
-    .filter-tag-accent:not(.active):hover { background: color-mix(in srgb, var(--tag-accent) 14%, var(--hover-bg)); transform: translateY(-1px); box-shadow: 0 3px 10px color-mix(in srgb, var(--tag-accent) 28%, transparent); }
-    body.dark-mode .filter-tag-accent:not(.active):hover { background: color-mix(in srgb, var(--tag-accent) 26%, var(--hover-bg)); }
-    @media (prefers-reduced-motion: reduce) { .filter-tag-accent:not(.active):hover { transform: none; } }
 
     /* Spørgsmålsliste: to kolonner, hver linje en genvej. Prikken bærer emnets farve. */
     .home-questions { margin: 6px 0 36px; }
@@ -322,34 +232,6 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
     .card-source { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
     .card-source svg { width: 14px; height: 14px; color: #ff0000; flex-shrink: 0; }
 
-    /* --- Redaktionel topsektion --- */
-    .lead-section { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; margin-bottom: 42px; align-items: start; }
-    .lead-secondary { display: flex; flex-direction: column; gap: 20px; }
-
-    .lead-card { text-decoration: none; color: inherit; display: block; }
-    .lead-card-thumb { aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; position: relative; background: #000; margin-bottom: 14px; }
-    .lead-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
-    .lead-card:hover .lead-card-thumb img { transform: scale(1.04); }
-    .lead-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 9px; color: var(--tag-accent, #2563eb); }
-    .lead-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .lead-mini-eyebrow { font-size: 0.66rem; margin-bottom: 4px; gap: 6px; }
-    .lead-mini-eyebrow::before { width: 6px; height: 6px; }
-    .lead-title { margin: 0 0 9px 0; font-size: 1.75rem; line-height: 1.22; font-weight: 800; letter-spacing: -0.02em; }
-    .lead-card:hover .lead-title { color: var(--teal-text); }
-    .lead-excerpt { margin: 0 0 11px 0; font-size: 1rem; line-height: 1.6; color: #4b5563; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    body.dark-mode .lead-excerpt { color: #a1a1aa; }
-    .lead-meta { font-size: 0.83rem; color: #6b7280; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    body.dark-mode .lead-meta { color: #9ca3af; }
-
-    /* De to mindre historier ved siden af: vandret layout, tekst vægtet højere end billede */
-    .lead-mini { display: grid; grid-template-columns: 132px 1fr; gap: 14px; text-decoration: none; color: inherit; align-items: start; }
-    .lead-mini-thumb { aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: #000; }
-    .lead-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lead-mini-title { margin: 0 0 5px 0; font-size: 1rem; line-height: 1.35; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .lead-mini:hover .lead-mini-title { color: var(--teal-text); }
-    .lead-mini-meta { font-size: 0.78rem; color: #6b7280; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    body.dark-mode .lead-mini-meta { color: #9ca3af; }
-
     /* Sektionsoverskrifter, så siden læses som en avis frem for et endeløst grid */
     .section-heading {
       display: flex; align-items: baseline; gap: 12px;
@@ -394,16 +276,6 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
       .home-tools-grid { grid-template-columns: 1fr 1fr; }
     }
 
-    @media (max-width: 900px) {
-      .lead-section { grid-template-columns: 1fr; gap: 30px; }
-      .lead-title { font-size: 1.45rem; }
-    }
-    @media (max-width: 520px) {
-      .lead-mini { grid-template-columns: 110px 1fr; gap: 12px; }
-      .lead-title { font-size: 1.3rem; }
-      .lead-excerpt { -webkit-line-clamp: 2; font-size: 0.95rem; }
-    }
-
     .no-results { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #6b7280; font-size: 1rem; }
     body.dark-mode .no-results { color: #9ca3af; }
 
@@ -427,71 +299,15 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
       .shorts-shelf { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .watch-card-thumb { border-radius: 8px; }
 
-      /* Edge-to-edge tags på mobil, ligesom på videosiden. Centreret: med
-         venstrestilling klumpede rækkerne sig mod venstre kant og efterlod
-         skæv luft til højre (målt 26/8 på mobil-skærmbillede) — centreret
-         matcher de også "Show fewer"-knappen, der altid har stået i midten. */
-      .tag-bar-container {
-        /* Før: margin -15px og bredde 100% + 30px, beregnet til en forælder med 15px luft.
-           Forælderen (.tag-bar-outer) har 0 luft, så bjælken stak 15px ud på hver side
-           (målt 7/10: 420px bred på en 390px skærm). Indholdet står samme sted som før. */
-        margin-left: 0;
-        margin-right: 0;
-        width: 100%;
-        padding: 10px 15px;
-        justify-content: center;
-      }
-
-      /* Sticky-baren dækkede footerens tre første links ved bundscroll på
-         mobil (målt 26/8): når siden ikke kan scrolle længere, ligger alt i
-         barens højde permanent skjult bag den. På en telefon æder den
-         sammenklappede bar desuden ~en tredjedel af skærmen. Statisk på
-         mobil: baren scroller med, og hele footeren kan nås. Desktop
-         beholder sticky — dér er der plads nok. */
-      .tag-bar-outer { position: static; }
-
       .pagination { gap: 6px; }
       .pagination-btn, .pagination-num { min-width: 44px; height: 44px; padding: 0 8px; font-size: 0.85rem; }
     }
-
-    /* ===================== Udkast 18/10: ny forside ===================== */
-    /* Sitets egne farver fra logoet: blå #2563eb og violet #6d28d9. Emnefarver bruges
-       kun som prik/streg - aldrig som tekst eller bag hvid tekst (farvereglen). */
-    .home-intro { max-width: 1600px; margin: 18px auto 2px auto; padding: 0 20px; box-sizing: border-box; width: 100%; }
-    .home-intro-title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
 
     /* Større, fede sektionsoverskrifter med en blå-violet streg foran */
     .section-heading { border-bottom: 0; padding-bottom: 0; flex-wrap: wrap; row-gap: 4px; margin-bottom: 18px; }
     .section-heading h2 { position: relative; padding-left: 15px; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
     .section-heading h2::before { content: ''; position: absolute; left: 0; top: 0.12em; bottom: 0.12em; width: 5px; border-radius: 3px; background: linear-gradient(#2563eb, #6d28d9); }
     .carousel-head h2::before { background: var(--tag-accent, #2563eb); }
-
-    /* --- 1) Det farvede felt --- */
-    .home-band { --band-a: #2563eb; --band-b: #6d28d9; display: grid; grid-template-columns: 1.45fr 1fr; gap: 28px; padding: 26px; margin: 0 0 40px; border-radius: 20px; background: linear-gradient(135deg, var(--band-a), var(--band-b)); background-color: var(--band-a); /* 19/10: den lyseste ende som almindelig baggrundsfarve, så kontrastmålingen (audit-a11y) måler mod det værste sted - den kan ikke læse forløb */ color: #fff; box-shadow: 0 18px 40px -20px rgba(76, 29, 149, 0.6); }
-    body.dark-mode .home-band { --band-a: #1d4ed8; --band-b: #5b21b6; box-shadow: none; }
-    .home-band .band-lead { color: #fff; }
-    .home-band .lead-card-thumb { margin-bottom: 14px; }
-    /* Bundluften (7 % af bredden) holder titlen over vandmærket "TechFeedWatch.com" nederst til højre i billedet */
-    .band-lead-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 22px max(22px, 7%); background: linear-gradient(to top, rgba(2, 6, 23, 0.3) 0%, rgba(2, 6, 23, 0.88) 22%, rgba(2, 6, 23, 0.6) 62%, rgba(2, 6, 23, 0) 100%); } /* svagere nederst, så vandmærket ikke dæmpes */
-    .home-band .band-lead-title { color: #fff; margin: 9px 0 0; font-size: 1.9rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .home-band .band-lead:hover .band-lead-title { color: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-    /* 19/10: helt hvid. Halvgennemsigtig hvid (0,86-0,92) gav kun ca. 4,0-4,3:1 mod den blå ende (#2563eb) - kravet er 4,5:1 */
-    .home-band .band-excerpt, body.dark-mode .home-band .band-excerpt { color: #fff; }
-    .home-band .band-meta, body.dark-mode .home-band .band-meta, .home-band .band-item-meta { color: #fff; }
-    .home-band .card-source svg { color: #fff; }
-    .band-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.95); color: #111827; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; line-height: 1.3; }
-    .band-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--tag-accent, #2563eb); flex: none; }
-    .band-pill-sm { font-size: 0.6rem; padding: 3px 8px; }
-    .band-side-heading { margin: 0 0 6px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; display: flex; align-items: center; gap: 12px; }
-    .band-side-heading::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.3); }
-    .band-list { list-style: none; margin: 0; padding: 0; }
-    .band-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.2); }
-    .band-item { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 12px 0; color: #fff; text-decoration: none; align-items: start; }
-    .band-item-thumb { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; }
-    .band-item-title { margin: 6px 0 4px; font-size: 1rem; line-height: 1.35; font-weight: 700; color: #fff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .band-item:hover .band-item-title { text-decoration: underline; text-underline-offset: 3px; }
-    .band-item-meta { font-size: 0.76rem; margin: 0; }
-    .home-band a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 12px; }
 
     /* --- 2) Faneboksen --- */
     .home-tabs { margin: 0 0 46px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--card-bg); overflow: hidden; }
@@ -566,39 +382,12 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
     .stats-links { display: flex; flex-wrap: wrap; gap: 10px; }
 
     @media (max-width: 900px) {
-      .home-band { grid-template-columns: 1fr; gap: 18px; }
       .feature-card { grid-template-columns: 1fr; gap: 12px; }
       .feature-body { padding: 0 6px 6px; }
     }
     @media (max-width: 768px) {
-      .home-intro { margin: 12px auto 0; padding: 0 15px; }
-      /* Skrifthøjden følger skærmbredden, så h1 holder sig på én linje fra 320 px og op */
-      .home-intro-title { font-size: clamp(0.9rem, 4.3vw, 1.05rem); }
       .section-heading h2 { font-size: 1.32rem; }
       .section-heading .section-note { flex-basis: 100%; }
-
-      /* Emneknapperne: ÉN række man swiper i (før to rækker + "+N more" = ca. 160 px).
-         Toningen i højre kant viser, at der er flere; den fjernes ved enden (JS). */
-      .tag-bar-outer { margin-bottom: 14px; }
-      .tag-bar-container {
-        flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none !important;
-        justify-content: flex-start; padding: 8px 15px; gap: 8px; scrollbar-width: none;
-        -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
-        mask-image: linear-gradient(to right, #000 82%, transparent);
-      }
-      .tag-bar-container.ved-enden { -webkit-mask-image: none; mask-image: none; }
-      .tag-bar-container::-webkit-scrollbar { display: none; }
-      .tag-bar-container .filter-tag { flex: none; min-height: 40px; padding: 6px 14px; }
-      .tag-more { display: none !important; }
-
-      /* Feltet går helt ud til kanterne på telefonen, som hos store nyhedssites */
-      .home-band { margin: 0 -15px 32px; border-radius: 0; padding: 14px 15px 16px; }
-      .home-band .band-lead-title { font-size: 1.32rem; }
-      .band-lead-text { padding: 50px 14px max(18px, 7%); }
-      .home-band .lead-card-thumb { border-radius: 12px; margin-bottom: 10px; }
-      .home-band .band-excerpt { -webkit-line-clamp: 2; font-size: 0.95rem; margin-bottom: 8px; }
-      .band-item { grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; }
-      .band-item-title { font-size: 0.95rem; }
 
       .home-tabs { margin-bottom: 36px; }
       .tab-btn { flex: none; padding: 12px 14px; font-size: 0.88rem; }
@@ -625,73 +414,32 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
       .stats-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
       .stats-list strong { font-size: 2rem; }
     }
+
+    /* Rækken "New articles" under bogreolen */
+    .home-nyeste { margin-bottom: 40px; }
+    .nyeste-liste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .nyeste-liste .watch-card-thumb { margin-bottom: 9px; }
+    @media (max-width: 900px) { .nyeste-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
-
-  {/* Udkast 18/10: den store tekstboks (ca. 360 px på mobil) er blevet til én linje.
-      h1 = sidens emne med de samme ord som <title> ("AI, Tech, Fintech & Crypto News, Explained"),
-      så Google og skærmlæsere får ét klart emne. Kort nok til én linje på en telefon.
-      Kildeangivelsen og Guides/Tools/Glossary står nu i talstriben længere nede. */}
-  <section class="home-intro">
-    <h1 class="home-intro-title">AI, Tech, Fintech &amp; Crypto, Explained</h1>
-  </section>
-
-  <div class="tag-bar-outer">
-    <div class="tag-bar-container" id="tagBar">
-      <button class="filter-tag active" data-tag="All">All</button>
-      {topTags.map((tag: any) => (
-        TAG_COLORS[tag] ? (
-          <button class="filter-tag filter-tag-accent" data-tag={tag} style={`--tag-accent: ${TAG_COLORS[tag]}`}>{tag}</button>
-        ) : (
-          <button class="filter-tag" data-tag={tag}>{tag}</button>
-        )
-      ))}
-    </div>
-    <button class="tag-more" id="tagMore" type="button" hidden aria-expanded="false">More topics</button>
-  </div>
 
   <div class="frontpage-wrapper" id="videoContainer">
 
-    <div id="defaultView">
-      {/* 1) Farvet felt i sitets egne farver (blå -> violet fra logoet) bag de øverste
-          historier. Hovedhistoriens titel ligger OVEN PÅ billedet med en mørk toning,
-          så den første skærm på mobil viser en nyhed, ikke en tekstboks. */}
-      {leadMain && (
-        <section class="home-band" aria-label="Top stories">
-          <a href={`/video/${slugOf(leadMain)}`} class="lead-card band-lead">
-            <div class="lead-card-thumb watch-card-thumb">
-              <img
-                src={(() => { const s = slugOf(leadMain); return fs.existsSync(`public/billeder/${s}.webp`) ? `/billeder/${s}.webp` : `/kort/${s}.webp`; })()}
-                srcset={(() => { const s = slugOf(leadMain); return fs.existsSync(`public/billeder/${s}.webp`) ? `/billeder-720/${s}.webp 720w, /billeder/${s}.webp 960w` : undefined; })()}
-                sizes="(max-width: 768px) calc(100vw - 40px), 700px"
-                alt="" width="960" height="540" loading="eager" fetchpriority="high"
-              />
-              <div class="band-lead-text">
-                {firstTag(leadMain) && <span class="band-pill" style={`--tag-accent: ${TAG_COLORS[firstTag(leadMain) as string] || '#2563eb'}`}>{firstTag(leadMain)}</span>}
-                <h2 class="lead-title band-lead-title">{leadMain.frontmatter.title}</h2>
-              </div>
-            </div>
-            <p class="lead-excerpt band-excerpt">{excerpt(leadMain.frontmatter.summary, 230)}</p>
-            <SourceLine channel={leadMain.frontmatter.channelTitle} date={leadMain.frontmatter.date} minutesRead={leadMain.frontmatter.minutesRead} className="lead-meta band-meta" />
-          </a>
+    {/* Bogreolen (13/12-2026) afløste emneknapperne og det farvede felt: alle 18 emner, søgning og sitets løfte. */}
+    <Bogreol videos={alleArtikler} antalArtikler={alleArtikler.length} antalTools={toolCount} />
 
-          <div class="band-side">
-            <h2 class="band-side-heading">Top stories</h2>
-            <ol class="band-list">
-              {leadSide.map((video: any) => (
-                <li>
-                  <a href={`/video/${slugOf(video)}`} class="band-item">
-                    <div class="band-item-thumb watch-card-thumb">
-                      <img src={kortBillede(video)} srcset={kortSrcset(video)} sizes="120px" alt="" loading="lazy" />
-                    </div>
-                    <div>
-                      {firstTag(video) && <span class="band-pill band-pill-sm" style={`--tag-accent: ${TAG_COLORS[firstTag(video) as string] || '#2563eb'}`}>{firstTag(video)}</span>}
-                      <h3 class="band-item-title">{video.frontmatter.title}</h3>
-                      <SourceLine channel={video.frontmatter.channelTitle} date={video.frontmatter.date} className="band-item-meta" />
-                    </div>
-                  </a>
-                </li>
-              ))}
-            </ol>
+    <div id="defaultView">
+      {/* 1) De fire nyeste artikler */}
+      {nyeste.length > 0 && (
+        <section class="home-nyeste" aria-labelledby="h-nyeste">
+          <div class="section-heading"><h2 id="h-nyeste">New articles</h2></div>
+          <div class="nyeste-liste">
+            {nyeste.map((v: any) => (
+              <a href={`/video/${slugOf(v)}`} class="watch-card">
+                <div class="watch-card-thumb"><img src={kortBillede(v)} srcset={kortSrcset(v)} sizes="(max-width: 768px) 46vw, 290px" width="480" height="270" alt="" loading="lazy" /></div>
+                <h3 class="tma-grid-title">{v.frontmatter.title}</h3>
+                <SourceLine channel={v.frontmatter.channelTitle} date={v.frontmatter.date} className="tma-grid-meta" />
+              </a>
+            ))}
           </div>
         </section>
       )}
@@ -907,254 +655,19 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
       )}
     </div>
 
-    <div id="filteredResults" class="video-grid" style="display:none;"></div>
 
   </div>
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
-      // --- Emnerækken: to rækker, resten bag en knap ---
-      // Med 12 emner løb den gamle vandrette række ud over skærmkanten, og et
-      // tag man skal skulle efter, bliver ikke fundet. Højden på to rækker
-      // måles i stedet for at gættes, så det holder uanset skriftstørrelse,
-      // bredde og hvor lange emnenavnene bliver.
-      const tagBar = document.getElementById('tagBar');
-      const tagMore = document.getElementById('tagMore');
-
-      function setupTagRows() {
-        if (!tagBar || !tagMore) return;
-        tagBar.classList.remove('expanded');
-        tagBar.style.setProperty('--tag-rows', 'none');
-
-        // Måles i næste frame: de to skrivninger ovenfor ugyldiggjorde layoutet,
-        // og offsetTop-læsningerne tvang det omregnet midt i scriptet (69 ms
-        // reflow, PageSpeed 27/8). I rAF-callbacket er layoutet friskt gratis.
-        requestAnimationFrame(() => {
-        const chips = Array.from(tagBar.querySelectorAll('.filter-tag'));
-        if (!chips.length) return;
-        const firstTop = chips[0].offsetTop;
-        const rowTops = [...new Set(chips.map((c) => c.offsetTop))].sort((a, b) => a - b);
-
-        // Passer alt på to rækker eller færre, er der intet at folde ud
-        if (rowTops.length <= 2) {
-          tagMore.hidden = true;
-          tagBar.style.removeProperty('--tag-rows');
-          tagBar.style.maxHeight = 'none';
-          return;
-        }
-
-        const secondRowTop = rowTops[1];
-        const rowHeight = chips[0].offsetHeight;
-        const padding = parseFloat(getComputedStyle(tagBar).paddingTop) || 12;
-        const hidden = chips.filter((c) => c.offsetTop > secondRowTop);
-
-        tagBar.style.maxHeight = '';
-        // Klippes lige FØR 3. række begynder. Før blev der lagt fuld bundluft (12 px) til, men
-        // 3. række starter allerede efter mellemrummet (10 px), så dens øverste kant stak 2 px
-        // frem som en stribe på desktop (målt 18/10, også på det levende site).
-        const rowGap = parseFloat(getComputedStyle(tagBar).rowGap) || 10;
-        tagBar.style.setProperty('--tag-rows', `${secondRowTop - firstTop + rowHeight + padding + Math.min(padding, rowGap - 1)}px`);
-        tagMore.hidden = false;
-        tagMore.textContent = `+${hidden.length} more`;
-        tagMore.setAttribute('aria-expanded', 'false');
-
-        // Er det aktive emne gemt, foldes rækken ud af sig selv — ellers ser
-        // det ud som om filteret er slået fra.
-        if (hidden.some((c) => c.classList.contains('active'))) toggleTagRows(true);
-        });
-      }
-
-      function toggleTagRows(open) {
-        const expand = open !== undefined ? open : !tagBar.classList.contains('expanded');
-        tagBar.classList.toggle('expanded', expand);
-        tagMore.setAttribute('aria-expanded', String(expand));
-        if (expand) {
-          tagMore.textContent = 'Show fewer';
-        } else {
-          setupTagRows();
-        }
-      }
-
-      if (tagMore) tagMore.addEventListener('click', () => toggleTagRows());
-      setupTagRows();
-
-      // Vagtpost lige over bjælken: er den ude af syne, sidder bjælken fast,
-      // og så klapper vi til én række og ruller det aktive emne ind i billedet.
-      // Kun hvor bjælken faktisk er sticky (på mobil er den statisk).
-      const tagOuter = document.querySelector('.tag-bar-outer');
-      if (tagOuter && tagBar && 'IntersectionObserver' in window) {
-        const sentinel = document.createElement('div');
-        sentinel.className = 'tag-bar-sentinel';
-        tagOuter.parentNode.insertBefore(sentinel, tagOuter);
-        new IntersectionObserver(([e]) => {
-          const sticky = getComputedStyle(tagOuter).position === 'sticky';
-          const stuck = sticky && !e.isIntersecting;
-          // Højden måles i udfoldet tilstand og fastholdes, så siden ikke hopper.
-          if (stuck && !tagOuter.classList.contains('is-stuck')) tagOuter.style.minHeight = tagOuter.offsetHeight + 'px';
-          if (!stuck) tagOuter.style.minHeight = '';
-          tagOuter.classList.toggle('is-stuck', stuck);
-          if (stuck) {
-            const act = tagBar.querySelector('.filter-tag.active');
-            if (act) tagBar.scrollTo({ left: act.offsetLeft - tagBar.clientWidth / 2 + act.offsetWidth / 2 });
-          } else {
-            tagBar.scrollTo({ left: 0 });
-          }
-        }, { threshold: 0 }).observe(sentinel);
-      }
-      let resizeTimer;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(setupTagRows, 180);
-      });
-
-      // Live Search & Tag Filtering (Koblet sammen med MainLayout's søgefelt)
-      // Filtrerer på tværs af ALLE videoer (ikke kun den aktuelle side) via det delte lite-katalog (window.tfwVideos)
-      const searchInput = document.getElementById('topSearchInput');
-      const filterTags = document.querySelectorAll('.filter-tag');
-      const defaultView = document.getElementById('defaultView');
-      const filteredResults = document.getElementById('filteredResults');
-
-      let allVideosData = [];
-      let videosReady = false;
-
-      const hentKatalog = () => window.tfwVideos()
-      .then(data => { allVideosData = data; videosReady = true; filterVideos(); })
-      .catch(() => { allVideosData = []; videosReady = true; });
-    window.tfwEfterLoad(hentKatalog); // først efter sidens indlæsning - se MainLayout
-
-      function formatDateJS(d) {
-        const parsed = new Date(d);
-        return isNaN(parsed.getTime()) ? d : parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-      }
-
-      function markLoaded(img) {
+      // Loading-skeleton: marker thumbnails som loadet, så shimmer stopper når billedet er hentet
+      document.querySelectorAll('.watch-card-thumb img, .short-card-thumb img').forEach((img) => {
         const thumb = img.closest('.watch-card-thumb, .short-card-thumb');
         if (!thumb) return;
         const done = () => thumb.classList.add('is-loaded');
         if (img.complete && img.naturalWidth > 0) done();
         else { img.addEventListener('load', done); img.addEventListener('error', done); }
-      }
-
-      function buildCard(video) {
-        // Sitets eget kortbillede (12/10), ikke videoens miniature
-        const thumbUrl = `/kort/${video.slug}.webp`;
-
-        const card = document.createElement('a');
-        card.href = `/video/${video.slug}/`;
-        card.className = 'watch-card';
-
-        const thumb = document.createElement('div');
-        thumb.className = 'watch-card-thumb';
-
-        const img = document.createElement('img');
-        img.src = thumbUrl;
-        img.alt = video.title;
-        img.loading = 'lazy';
-        thumb.appendChild(img);
-        markLoaded(img);
-
-
-
-        const info = document.createElement('div');
-        const titleEl = document.createElement('h3');
-        titleEl.className = 'tma-grid-title';
-        titleEl.textContent = video.title;
-        info.appendChild(titleEl);
-
-        // Udpluk, så filtrerede kort ser ud som de statisk renderede
-        if (video.summary) {
-          const excerptEl = document.createElement('p');
-          excerptEl.className = 'card-excerpt';
-          const s = video.summary.trim();
-          excerptEl.textContent = s.length > 145
-            ? s.slice(0, 145).replace(/\s+\S*$/, '').trim() + '…'
-            : s;
-          info.appendChild(excerptEl);
-        }
-
-        // Kilde + dato. Kanalen krediteres når vi kender den.
-        const metaEl = document.createElement('p');
-        metaEl.className = 'tma-grid-meta';
-        if (video.channelTitle) {
-          const src = document.createElement('span');
-          src.className = 'card-source';
-          src.textContent = video.channelTitle;
-          metaEl.appendChild(src);
-          metaEl.appendChild(document.createTextNode(' · '));
-        }
-        metaEl.appendChild(document.createTextNode(formatDateJS(video.date)));
-        info.appendChild(metaEl);
-
-        card.appendChild(thumb);
-        card.appendChild(info);
-        return card;
-      }
-
-      function renderFilteredResults(query, activeTag) {
-        filteredResults.innerHTML = '';
-        const matches = allVideosData.filter(video => {
-          const matchesSearch = video.title.toLowerCase().includes(query);
-          const matchesTag = activeTag === 'All' || (video.tags || []).includes(activeTag);
-          return matchesSearch && matchesTag;
-        });
-
-        if (matches.length === 0) {
-          const emptyMsg = document.createElement('p');
-          emptyMsg.className = 'no-results';
-          emptyMsg.textContent = 'No videos found.';
-          filteredResults.appendChild(emptyMsg);
-          return;
-        }
-
-        matches.forEach(video => filteredResults.appendChild(buildCard(video)));
-      }
-
-      function filterVideos() {
-        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        const activeTagBtn = document.querySelector('.filter-tag.active');
-        const activeTag = activeTagBtn ? activeTagBtn.getAttribute('data-tag') : 'All';
-        const isFiltering = activeTag !== 'All' || query !== '';
-
-        if (!isFiltering) {
-          if (defaultView) defaultView.style.display = '';
-          if (filteredResults) filteredResults.style.display = 'none';
-          return;
-        }
-
-        if (defaultView) defaultView.style.display = 'none';
-        if (filteredResults) {
-          filteredResults.style.display = '';
-          if (videosReady) {
-            renderFilteredResults(query, activeTag);
-          } else {
-            // Klikket før kataloget er hentet: hent det nu (samme delte hentning), så tegnes resultatet bagefter
-            filteredResults.innerHTML = '';
-            hentKatalog();
-          }
-        }
-      }
-
-      // Tekstsøgning håndteres nu globalt via dropdown i toppen (MainLayout). Tag-filtrering bevares.
-      filterTags.forEach(tagBtn => {
-        tagBtn.addEventListener('click', (e) => {
-          filterTags.forEach(btn => btn.classList.remove('active'));
-          e.target.classList.add('active');
-          filterVideos();
-          // Udkast 18/10: i den swipebare række på mobil rulles den valgte knap ind i midten
-          if (tagBar && getComputedStyle(tagBar).flexWrap === 'nowrap') {
-            tagBar.scrollTo({ left: e.target.offsetLeft - tagBar.offsetLeft - tagBar.clientWidth / 2 + e.target.offsetWidth / 2, behavior: 'smooth' });
-          }
-        });
       });
-
-      // Loading-skeleton: marker thumbnails som loadet, så shimmer stopper når billedet er hentet
-      document.querySelectorAll('.watch-card-thumb img, .short-card-thumb img').forEach(markLoaded);
-
-      // (Den gamle fade-maske hørte til den vandrette tag-række og er fjernet
-      // sammen med den. Den deklarerede tagBar en gang mere, og fordi begge lå
-      // i samme script, kastede siden "Identifier 'tagBar' has already been
-      // declared" — så HELE scriptet stoppede, inklusive tag-filtreringen.
-      // En dobbelt const er ikke en advarsel; den slår resten af filen ihjel.)
     });
   </script>
 
@@ -1186,111 +699,8 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
           });
         });
       });
-
-      // Emnerækken på mobil er én række man swiper i. Toningen i højre kant viser,
-      // at der er flere knapper; den fjernes, når man er swipet helt til enden.
-      const bar = document.getElementById('tagBar');
-      if (bar) {
-        const tjekEnde = () => bar.classList.toggle('ved-enden', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4);
-        bar.addEventListener('scroll', tjekEnde, { passive: true });
-        window.addEventListener('resize', tjekEnde);
-        tjekEnde();
-      }
     });
   </script>
 
-  <!-- Mobil emne-genvej: da sticky-baren blev statisk på mobil (26/8, den
-       skjulte footeren), mistede mobilbrugere hurtig adgang til filtrene midt
-       på siden. Knappen viser sig først når emne-baren er scrollet ud af syne,
-       og panelets chips DELEGERER klikket til de rigtige chips i baren — al
-       filter-logik (active-tilstand, videos.json, visninger) genbruges urørt.
-       Kun mobil: desktop har stadig sticky-baren og behøver ingen genvej. -->
-  <button type="button" id="topicFab" class="topic-fab" hidden aria-label="Filter by topic" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
-    Topics
-  </button>
-  <div id="topicSheet" class="topic-sheet" hidden role="dialog" aria-label="Choose topic">
-    <div class="topic-sheet-inner" id="topicSheetInner"></div>
-  </div>
 
-  <style>
-    .topic-fab, .topic-sheet { display: none; }
-    @media (max-width: 768px) {
-      /* Højre side, over pil-op-knappen (bottom 20px, 44px høj). Venstre hjørne
-         er Googles: der ligger privatliv-skjoldet efter samtykke, og de to lå
-         oven i hinanden. */
-      .topic-fab {
-        position: fixed; bottom: 76px; right: 20px; z-index: 60;
-        display: flex; align-items: center; gap: 7px;
-        height: 44px; padding: 0 16px; border-radius: 22px;
-        background: var(--card-bg); color: var(--text-color);
-        border: 1px solid var(--border-color);
-        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
-        font-size: 0.9rem; font-weight: 600; cursor: pointer;
-      }
-      .topic-fab[hidden] { display: none; }
-      .topic-sheet {
-        position: fixed; left: 12px; right: 12px; bottom: 132px; z-index: 59;
-        display: block; background: var(--card-bg);
-        border: 1px solid var(--border-color); border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-        padding: 14px; max-height: 55vh; overflow-y: auto;
-      }
-      .topic-sheet[hidden] { display: none; }
-      .topic-sheet-inner { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-      .topic-sheet-chip {
-        padding: 9px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
-        background: var(--hover-bg); color: var(--text-color);
-        border: 1px solid var(--tag-accent, var(--border-color)); cursor: pointer;
-      }
-      .topic-sheet-chip.active { background: var(--tag-accent, #111); color: #fff; border-color: var(--tag-accent, #111); }
-      body.dark-mode .topic-sheet-chip.active { color: #fff; }
-    }
-  </style>
-
-  <script is:inline>
-    document.addEventListener('DOMContentLoaded', () => {
-      const fab = document.getElementById('topicFab');
-      const sheet = document.getElementById('topicSheet');
-      const inner = document.getElementById('topicSheetInner');
-      const bar = document.querySelector('.tag-bar-outer');
-      if (!fab || !sheet || !inner || !bar) return;
-
-      // Knappen viser sig når baren er ude af syne — ellers er den bare støj.
-      const io = new IntersectionObserver(([e]) => {
-        fab.hidden = e.isIntersecting;
-        if (e.isIntersecting) { sheet.hidden = true; fab.setAttribute('aria-expanded', 'false'); }
-      });
-      io.observe(bar);
-
-      const byg = () => {
-        inner.innerHTML = '';
-        document.querySelectorAll('.tag-bar-container .filter-tag').forEach((orig) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'topic-sheet-chip' + (orig.classList.contains('active') ? ' active' : '');
-          b.textContent = orig.textContent.trim();
-          const accent = orig.style.getPropertyValue('--tag-accent');
-          if (accent) b.style.setProperty('--tag-accent', accent);
-          b.addEventListener('click', () => {
-            orig.click(); // delegér: den rigtige chip ejer al logik
-            sheet.hidden = true;
-            fab.setAttribute('aria-expanded', 'false');
-            bar.scrollIntoView({ behavior: 'smooth' }); // vis chips + resultater
-          });
-          inner.appendChild(b);
-        });
-      };
-
-      fab.addEventListener('click', () => {
-        if (sheet.hidden) { byg(); sheet.hidden = false; fab.setAttribute('aria-expanded', 'true'); }
-        else { sheet.hidden = true; fab.setAttribute('aria-expanded', 'false'); }
-      });
-      document.addEventListener('click', (e) => {
-        if (!sheet.hidden && !sheet.contains(e.target) && !fab.contains(e.target)) {
-          sheet.hidden = true; fab.setAttribute('aria-expanded', 'false');
-        }
-      });
-    });
-  </script>
 </MainLayout>

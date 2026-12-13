@@ -38,27 +38,25 @@ const newPage = async (w = 1280, h = 900) => {
   await p.close();
 }
 
-// --- Tag-filtrering på forsiden
+// --- Bogreolen på forsiden og Shelves-menuen (afløste emneknapperne 13/12-2026)
 {
   const p = await newPage();
   await p.goto(B, { waitUntil: 'networkidle2', timeout: 45000 });
-  await new Promise((r) => setTimeout(r, 3000));
-  const res = await p.evaluate(async () => {
-    const chip = [...document.querySelectorAll('.filter-tag')].find((b) => b.dataset.tag === 'Crypto');
-    if (!chip) return { found: false };
-    chip.click();
-    await new Promise((r) => setTimeout(r, 1500));
-    const fr = document.getElementById('filteredResults');
-    return {
-      found: true,
-      visible: fr && getComputedStyle(fr).display !== 'none',
-      cards: fr ? fr.querySelectorAll('.watch-card').length : 0,
-      defaultHidden: getComputedStyle(document.getElementById('defaultView')).display === 'none',
-      hasSource: fr ? !!fr.querySelector('.card-source') : false,
-    };
+  const bog = await p.evaluate(async () => {
+    const b = [...document.querySelectorAll('.bog')].find((x) => x.textContent.includes('Crypto'));
+    if (!b) return {};
+    b.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    await new Promise((r) => setTimeout(r, 400));
+    const o = document.querySelector('.opslag:not([hidden])');
+    return { emne: o.querySelector('h2').textContent, links: o.querySelectorAll('a').length, href: b.getAttribute('href') };
   });
-  check('Tag-filter viser resultater', res.found && res.visible && res.cards > 0, `${res.cards} kort, standardvisning skjult: ${res.defaultHidden}`);
-  check('Filtrerede kort har kilde', res.hasSource);
+  check('Bogreol: en bog viser sit opslag', bog.emne === 'Crypto' && bog.links > 1 && /^\/tag\/crypto\/?$/.test(bog.href), JSON.stringify(bog));
+  const menu = await p.evaluate(() => {
+    document.getElementById('shelvesBtn').click();
+    const m = document.getElementById('shelvesMenu');
+    return { aaben: getComputedStyle(m).display !== 'none', emner: m.querySelectorAll('.hylde-emner a').length };
+  });
+  check('Shelves-menuen åbner med alle emner', menu.aaben && menu.emner === 18, JSON.stringify(menu));
   await p.close();
 }
 
