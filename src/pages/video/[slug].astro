@@ -100,6 +100,10 @@ const kildeAfsnit = (typeof video.rawContent === 'function' ? video.rawContent()
 const jegAfsnit = harJegAfsnit(typeof video.rawContent === 'function' ? video.rawContent() : '');
 const antalWebKilder = (kildeAfsnit.match(/^- \[[^\]]*\]\(https?:\/\/(?!(?:www\.)?youtube\.com)/gm) || []).length;
 
+// 13/12-2026 (Jacob): videoen er væk fra YouTube, og artiklen står på sine webkilder. Afspilleren, punktet i
+// indholdsfortegnelsen og krediteringen skjules; videoens afsnit er allerede taget ud (src/lib/video-vaek.mjs).
+const videoVaek = !isShort && !!video.frontmatter.videoVaek && antalWebKilder > 0;
+
 // 19/11-2026 (Jacob valgte A): "Verification record" — en foldbar linje under byline, i stedet for den gamle
 // kildelinje. Samme regel som på techmediaarch (28/10): KUN linjer, der er sande for netop denne artikel.
 // Mangler en dato i artiklen, står linjen der ikke (fx "Approved" før Jacob har godkendt den).
@@ -191,7 +195,7 @@ const toc = headings.filter((h: any) => h.depth === 2 || h.depth === 3);
 const VIDEO_TOC = { depth: 2, slug: 'watch-the-video', text: 'Watch: the video', video: true };
 // 9/12-2026: punktet følger videoen midt i artiklen - det står før overskrift nr. videoH2Nr (se ovenfor).
 const videoTocPlads = videoH2Nr >= 1 ? (() => { let c = -1; const i = toc.findIndex((h: any) => h.depth === 2 && ++c === videoH2Nr); return i < 0 ? toc.length : i; })() : 0;
-const tocMedVideo = isShort ? toc : [...toc.slice(0, videoTocPlads), VIDEO_TOC, ...toc.slice(videoTocPlads)];
+const tocMedVideo = isShort || videoVaek ? toc : [...toc.slice(0, videoTocPlads), VIDEO_TOC, ...toc.slice(videoTocPlads)];
 
 // Linjen under videoen (12/10, Jacob valgte B med A som reserve). Før stod der "Spend X min
 // here to decide whether the other Y are worth it" — det beskrev artiklen som en smagsprøve
@@ -1333,7 +1337,7 @@ const metaDesc = rawMeta.length > 157
                     )}
                   </dd>
                 )}
-                {antalWebKilder > 0 && (
+                {antalWebKilder > 0 && !videoVaek && (
                   <>
                     <dt>Video</dt>
                     <dd>
@@ -1408,12 +1412,13 @@ const metaDesc = rawMeta.length > 157
           {artikelMidt && <div class="video-content artikel-start" set:html={artikelMidt}></div>}
           {/* "Watch: the video" (12/10) — "The video behind this article" sagde, at artiklen
               var lavet ud fra videoen; den bygger nu på søgningen, videoen er et supplement. */}
-          <h2 class="video-overskrift" id="watch-the-video">Watch: the video</h2>
+          {!videoVaek && <h2 class="video-overskrift" id="watch-the-video">Watch: the video</h2>}
         </div>
 
         {/* 9/12-2026 (trin 1): afspilleren hentes først ved tryk. Før hentede hver artikel YouTubes afspiller
             (ca. 850 KB) med det samme. Nu står der kun miniaturen og en afspilknap; et tryk sætter den rigtige
             afspiller ind med autoplay, og resten (biograf-tilstand, hjørnevindue) starter som før. */}
+        {!videoVaek && (<>
         <div class="iframe-wrapper" id="stickyVideo">
           <button
             type="button"
@@ -1445,6 +1450,8 @@ const metaDesc = rawMeta.length > 157
           <div id="cinemaList" class="cinema-list"></div>
         </div>
 
+        </>)}
+
         <div class="cinema-reading-block">
         {videoMinutter > 0 && (
           <p class="time-compare">
@@ -1455,7 +1462,7 @@ const metaDesc = rawMeta.length > 157
                 at artiklen er en kort udgave af videoen. Læsetiden står øverst ved byline. */}
           </p>
         )}
-        {viewGrowth && (
+        {viewGrowth && !videoVaek && (
           <p class="view-growth">
             <strong>Still gaining.</strong> This video has gone from {viewGrowth.from} to
             {' '}{viewGrowth.to} views — up {viewGrowth.percent}% since we started tracking it
@@ -1727,7 +1734,7 @@ const metaDesc = rawMeta.length > 157
               {/* 13/10 (Jacob): teksten skal passe til den opskrift, artiklen faktisk blev skrevet med.
                   Nye artikler (har kildeliste) bygger på Google-søgning; gamle på videoens transskript. */}
               {antalWebKilder > 0 ? (
-                <p class="author-box-bio">How this article was made: it starts from a question people search for on Google. A language model researches that question with Google Search and keeps only facts backed by the pages Google cites — every number names its source, and the {antalWebKilder} sources are listed above. When a video from an independent creator fits the question, it adds one section and is credited on this page; the video is never the source of the facts. Automatic checks reject drafts with unsourced numbers, one-sided claims or promotion.{aiBillede && ' The image at the top is AI-generated and labelled as such.'}</p>
+                <p class="author-box-bio">How this article was made: it starts from a question people search for on Google. A language model researches that question with Google Search and keeps only facts backed by the pages Google cites — every number names its source, and the {antalWebKilder} sources are listed above.{!videoVaek && ' When a video from an independent creator fits the question, it adds one section and is credited on this page; the video is never the source of the facts.'} Automatic checks reject drafts with unsourced numbers, one-sided claims or promotion.{aiBillede && ' The image at the top is AI-generated and labelled as such.'}</p>
               ) : (
                 <p class="author-box-bio">How this article was made: every article starts from two things — a question people search for on Google, and a video from an independent creator on that subject. A language model writes the article to answer the question, using the video's transcript as its research material. The creator is credited on this page.{aiBillede && ' The image at the top is AI-generated and labelled as such.'}</p>
               )}

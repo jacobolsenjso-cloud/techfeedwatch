@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { emneSlug, INDEX_GRAENSE } from './src/lib/emner.mjs';
 import { venterPaaOmskrivningFil } from './src/lib/noindex-gamle.mjs';
+import { skjulVideo } from './src/lib/video-vaek.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const videosDir = path.join(__dirname, 'src/content/videos');
@@ -150,6 +151,12 @@ function rehypeGlossaryLinks() {
   };
 }
 
+// Remark-plugin (13/12-2026): er artiklens video væk fra YouTube, tages videoens afsnit og oplysninger ud.
+// Skal køre FØR læsetiden, så den passer til den tekst, læseren ser.
+function remarkVideoVaek() {
+  return (tree, file) => skjulVideo(tree, file.data.astro?.frontmatter);
+}
+
 // Remark-plugin: beregner læsetid (ord / 200 wpm) og lægger den i frontmatter som minutesRead
 function remarkReadingTime() {
   return (tree, file) => {
@@ -184,7 +191,7 @@ export default defineConfig({
   markdown: {
     // Astro 6.4+: rehype/remark-plugins sættes via unified()-processoren
     processor: unified({
-      remarkPlugins: [remarkReadingTime],
+      remarkPlugins: [remarkVideoVaek, remarkReadingTime],
       rehypePlugins: [rehypeGlossaryLinks],
     }),
   },
