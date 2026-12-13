@@ -5,7 +5,7 @@ description: "Why this site exists, who runs it, and exactly how the articles ar
 
 # About TechFeedWatch
 
-TechFeedWatch gives straight answers to the questions people search for about AI, tech, fintech and crypto, in plain language. Every article credits the creator whose video it draws on and links to it. The site started in June 2026 and is run by Jacob S. Olsen, Founder & Editor, from Denmark.
+TechFeedWatch gives straight answers to the questions people search for about AI, tech, fintech and crypto, in plain language. New articles are built on named web sources, with a related video as an extra and credit to its creator. Older ones were written from a video, and are being rewritten. The site started in June 2026 and is run by Jacob S. Olsen, Founder & Editor, from Denmark.
 
 Writing about AI and what it can do is a long story. I could fill a hundred articles with it and still not be finished. But let me try to explain what this site is about, and why I think it matters — because I would like you to come away understanding it a little better than when you arrived.
 
@@ -65,7 +65,7 @@ If you think the automation makes the writing less trustworthy, that is a fair t
 
 **Free tools.** {{TOOLS}} of them, and none is derived from anyone's video: they are built with AI, and planned, checked and maintained by me. They all run inside your browser: nothing you paste is uploaded, and nothing is stored.
 
-**Two pages built from the site's own data.** [Trends](/trends) counts which companies, models and protocols come up most across every article. [Best of each topic](/popular) ranks source videos by how far they beat their own channel's average, so a small channel with a strong video can outrank a large one. Both state their method and their limits on the page, because a number without those is just a claim.
+**Two pages built from the site's own data.** [Trends](/trends) counts which companies, models and protocols come up most across every article. [Best of each topic](/popular) picks up to five articles to start with in each topic, ordered by how well each article's related video did against its own channel's average. Both state their method and their limits on the page, because a number without those is just a claim.
 
 **A glossary** of the terms that keep appearing, written for someone who wants the answer in thirty seconds and the reason underneath it.
 

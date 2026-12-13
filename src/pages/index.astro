@@ -460,7 +460,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
                   <span class="tab-num" aria-hidden="true">{i + 1}</span>
                   <span class="tab-row-text">
                     <span class="tab-row-title">{x.v.frontmatter.title}</span>
-                    <span class="tab-row-meta">Source video: {x.ratio.toFixed(1)}× its channel's average</span>
+                    <span class="tab-row-meta">Related video: {x.ratio.toFixed(1)}× its channel's average</span>
                   </span>
                 </a>
               </li>
@@ -524,7 +524,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
           <div class="section-heading">
             {/* "Trending", ikke "Top 5": kun artikler med nyt billede er med, så det er ikke en komplet top 5 */}
             <h2 id="h-top5">{top5Dage === 30 ? 'Trending this month' : 'Trending in the last 90 days'}</h2>
-            <span class="section-note">Ranked by how far each source video beat its own channel's average views.</span>
+            <span class="section-note">Ranked by how far each article's related video beat its own channel's average views.</span>
           </div>
           <ol class="top5-list">
             {top5.map((x: any, i: number) => (

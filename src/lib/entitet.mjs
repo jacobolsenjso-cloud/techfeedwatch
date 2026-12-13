@@ -25,7 +25,7 @@ export const PERSON_BIO = 'Jacob builds and runs three websites himself, includi
 export const PROFILER = [];
 // Står ordret som første afsnit på about-siden (src/content/pages/about.md).
 // src/pages/[slug].astro stopper bygget, hvis de to ikke står ens — så schema og side ikke glider fra hinanden.
-export const BESKRIVELSE = 'TechFeedWatch gives straight answers to the questions people search for about AI, tech, fintech and crypto, in plain language. Every article credits the creator whose video it draws on and links to it.';
+export const BESKRIVELSE = 'TechFeedWatch gives straight answers to the questions people search for about AI, tech, fintech and crypto, in plain language. New articles are built on named web sources, with a related video as an extra and credit to its creator.';
 
 // NewsMediaOrganization (20/9-2026): de fire politik-felter findes kun på denne type, og de peger på sider,
 // der findes og er sande.

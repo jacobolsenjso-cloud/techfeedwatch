@@ -23,7 +23,7 @@ Use it like a reference book: look the thing up, get the straight answer, and go
 
 **[Latest](/latest)** — the newest articles. New ones on Mondays, Wednesdays and Fridays, one or two at a time.
 
-**[Best of each topic](/popular)** — the source videos that most outperformed their own channel's average, five per subject. This is the page to browse if you want the good stuff rather than the recent stuff, and it is built so a small channel with a strong video can beat a large one.
+**[Best of each topic](/popular)** — up to five articles to start with in each subject, ordered by how well each article's related video did against its own channel's average. Browse it if you want a place to start rather than the newest articles.
 
 **Topics** — {{TOPICS}} of them, from AI agents to quantum computing; the [site map](/sitemap) lists them all. Each topic page has a Follow button.
 
