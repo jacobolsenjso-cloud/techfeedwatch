@@ -1,0 +1,88 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { resolvedGroups, ALTERNATIVES_COUNT } from '../../lib/alternatives';
+import { TOOLS } from '../../lib/tools';
+
+// "Skjult værktøjskasse" (Jacobs ja 13/12-2026). Data i src/lib/alternatives.ts.
+const groups = resolvedGroups();
+const title = `${ALTERNATIVES_COUNT} Free Alternatives to Popular Online Tools`;
+const description = `Free browser tools that do the same job as Smallpdf, TinyPNG, regex101, Carbon, Hemingway and ${ALTERNATIVES_COUNT - 5} more. No sign-up, and most run without uploading anything.`;
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: title,
+  description,
+  numberOfItems: ALTERNATIVES_COUNT,
+  itemListElement: groups.flatMap((g) => g.items).map((a, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: a.tool.title,
+    url: `https://techfeedwatch.com/tools/${a.tool.slug}`,
+  })),
+};
+---
+
+<MainLayout title={title} description={description} schema={listSchema}>
+  <style is:global>
+    .alt-wrapper { max-width: 1000px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
+    .alt-header { margin-bottom: 24px; }
+    .alt-header h1 { margin: 0 0 10px 0; font-size: 2rem; line-height: 1.2; }
+    .alt-header p { color: #6b7280; font-size: 1.05rem; margin: 0 0 10px 0; max-width: 68ch; line-height: 1.6; }
+    body.dark-mode .alt-header p { color: #9ca3af; }
+    .alt-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+    .alt-jump a { display: inline-flex; align-items: center; text-decoration: none; color: inherit; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 999px; padding: 9px 16px; font-size: 0.92rem; font-weight: 600; min-height: 44px; box-sizing: border-box; }
+    .alt-jump a:hover { border-color: var(--teal-text); background: var(--hover-bg); }
+    .alt-section { margin-bottom: 48px; scroll-margin-top: 80px; }
+    .alt-section h2 { font-size: 1.4rem; margin: 0 0 14px 0; }
+    .alt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .alt-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 20px; }
+    .alt-icon { font-size: 1.7rem; grid-row: span 3; line-height: 1.2; }
+    .alt-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .alt-name a { color: inherit; text-decoration: none; }
+    .alt-name a:hover { color: var(--teal-text); text-decoration: underline; }
+    .alt-instead { margin: 0; font-size: 0.95rem; color: #6b7280; }
+    body.dark-mode .alt-instead { color: #9ca3af; }
+    .alt-instead strong { color: var(--teal-text); font-weight: 600; }
+    .alt-edge { margin: 0; font-size: 0.98rem; line-height: 1.5; }
+    .alt-note { color: #6b7280; font-size: 0.9rem; max-width: 68ch; line-height: 1.6; }
+    body.dark-mode .alt-note { color: #9ca3af; }
+    .alt-all { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--teal-text); }
+    @media (max-width: 768px) {
+      .alt-wrapper { padding: 20px 15px; }
+      .alt-header h1 { font-size: 1.6rem; }
+      .alt-item { padding: 14px 16px; }
+    }
+  </style>
+
+  <div class="alt-wrapper">
+    <div class="alt-header">
+      <h1>🧰 {title}</h1>
+      <p>Most people know the big names: Smallpdf for PDFs, TinyPNG for images, regex101 for regular expressions. Each tool below does the same job for free, with no sign-up. Most of them run entirely in your browser, so your files never leave your device.</p>
+      <p>Every entry names the well-known site it replaces and the one thing it does differently.</p>
+    </div>
+
+    <nav class="alt-jump" aria-label="Sections">
+      {groups.map((g) => <a href={`#${g.id}`}>{g.heading}</a>)}
+    </nav>
+
+    {groups.map((g) => (
+      <section class="alt-section" id={g.id}>
+        <h2>{g.heading}</h2>
+        <ul class="alt-list">
+          {g.items.map((a) => (
+            <li class="alt-item">
+              <span class="alt-icon" aria-hidden="true">{a.tool.icon}</span>
+              <h3 class="alt-name"><a href={`/tools/${a.tool.slug}`}>{a.tool.title}</a></h3>
+              <p class="alt-instead">Free alternative to <strong>{a.instead.join(' and ')}</strong></p>
+              <p class="alt-edge">{a.edge}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <p class="alt-note">The names above belong to their owners and are mentioned only to describe what each tool does. techfeedwatch has no connection to them.</p>
+    <a class="alt-all" href="/tools">See all {TOOLS.length} free tools →</a>
+  </div>
+</MainLayout>
