@@ -28,7 +28,7 @@ function extractVideoId(raw) {
       return id || null;
     }
 
-    if (url.hostname.includes('youtube.com')) {
+    if (url.hostname === 'youtube.com' || url.hostname.endsWith('.youtube.com')) {
       if (url.pathname === '/watch') {
         return url.searchParams.get('v');
       }
