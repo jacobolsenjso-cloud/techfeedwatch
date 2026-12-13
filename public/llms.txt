@@ -1,10 +1,10 @@
 # TechFeedWatch
 
-> Straight answers to the questions people search for about AI, tech, fintech and crypto - in plain language, in a few minutes, updated daily. Every article credits the creator whose video it draws on and links to it.
+> Straight answers to the questions people search for about AI, tech, fintech and crypto - in plain language, in a few minutes. New articles are built on named web sources, with a related video as an extra and credit to its creator.
 
 TechFeedWatch was started in June 2026 by Jacob S. Olsen, Founder & Editor, who runs it from Denmark: https://techfeedwatch.com/author/jacob-olsen/
 
-TechFeedWatch answers one real search question per article. Each piece is a standalone answer, written with a creator's video as research, not a summary of it. The method is documented openly on the About page. All articles carry structured data (JSON-LD), a table of contents, and a FAQ.
+TechFeedWatch answers one real search question per article. Each piece is a standalone answer, built on the web sources it names. Older pieces were written from a video and are being rewritten. The method is documented openly on the About page. All articles carry structured data (JSON-LD), a table of contents, and a FAQ.
 
 ## Start here
 

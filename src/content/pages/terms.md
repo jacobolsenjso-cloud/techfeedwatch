@@ -19,7 +19,7 @@ Every article starts from a question people search for. The question is research
 
 ## Sources and credit
 
-Each article names the creator whose video it draws on and links to that video on YouTube, and articles written with the current method list the web pages they draw on under "Sources". The videos belong to their creators; TechFeedWatch does not host or claim them. If you are a creator and want an article about your video changed or removed, write to info@techfeedwatch.com and I will do it.
+Articles written with the current method list the web pages they draw on under "Sources", with a related video as a supplement. Older articles were written from a video. When an article uses a video, it names the creator and links to the video on YouTube. The videos belong to their creators; TechFeedWatch does not host or claim them. If you are a creator and want an article about your video changed or removed, write to info@techfeedwatch.com and I will do it.
 
 ## Your use of the site
 
