@@ -19,7 +19,7 @@ I read everything sent to that address. If you are the creator of a video covere
 
 **Misrepresenting a video.** When an article describes someone's video, getting their argument wrong is a serious failure. If a creator says an article misrepresents their video, I take that at face value rather than arguing about it. The article is corrected or removed, at their preference.
 
-**Removal requests from creators.** If you made a video and you do not want an article about it on this site, email me and it comes down. No explanation needed. Articles are also removed automatically when the source video is deleted or made private.
+**Removal requests from creators.** If you made a video and you do not want an article about it on this site, email me and it comes down. No explanation needed. If a video is deleted or made private, the player and the section about it are removed automatically. Older articles that have only the video as their source are taken down.
 
 **Typos and broken links.** Fixed without a note.
 

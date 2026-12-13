@@ -1,4 +1,8 @@
-// Fjerner artikler, hvis YouTube-video er væk (slettet, privat eller kanal lukket).
+// Tager sig af artikler, hvis YouTube-video er væk (slettet, privat eller kanal lukket).
+//
+// 13/12-2026 (Jacobs ja): videoen er et tilvalg. Artikler med egne webkilder slettes ALDRIG her - de får mærket
+// videoVaek, og sitet skjuler alt om videoen. Kommer videoen tilbage, fjernes mærket igen. Kun artikler, der
+// alene har videoen som kilde, og Shorts slettes (med 301). Reglerne: src/lib/video-vaek.mjs.
 //
 // Rettet 20/9-2026: scriptet slettede før KUN filen. Målt samme dag: 38 gamle
 // adresser sendte Google videre til en 404, fordi to artikler var fjernet her
@@ -11,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { alleArtikler, laesArtikel, bedsteErstatning, fjernIndgaaendeLinks, opdaterRedirects } from './src/lib/fjern-artikel.mjs';
+import { fordelDoede, saetMaerke, fjernMaerke, naevnerVideoUdenfor } from './src/lib/video-vaek.mjs';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const VIDEOS_DIR = './src/content/videos';
@@ -31,7 +36,7 @@ function loadVideoFiles() {
     const full = path.join(VIDEOS_DIR, file);
     const content = fs.readFileSync(full, 'utf-8');
     const match = content.match(/youtubeId:\s*"(.*?)"/);
-    if (match) entries.push({ id: match[1], file, full });
+    if (match) entries.push({ id: match[1], file, full, raw: content });
     else console.log(`⚠️ Ingen youtubeId i ${file} - springes over.`);
   }
   return entries;
@@ -62,6 +67,7 @@ async function run() {
   console.log(`Scanner ${total} videoer mod YouTube API${APPLY ? '' : '  (TØR-TEST - sletter intet)'}...`);
 
   const dead = [];
+  const svar = []; // artikler, YouTube faktisk har svaret på
   let checked = 0;
   let failedBatches = 0;
 
@@ -72,7 +78,9 @@ async function run() {
       checked += batch.length;
       // En video regnes som "død" hvis API'en ikke længere returnerer den (slettet, privat eller kanal lukket).
       for (const e of batch) {
-        if (!existing.has(e.id)) dead.push(e);
+        e.doed = !existing.has(e.id);
+        svar.push(e);
+        if (e.doed) dead.push(e);
       }
     } catch (err) {
       failedBatches++;
@@ -84,25 +92,39 @@ async function run() {
   console.log(`\nTjekket ${checked}/${total} videoer. Fandt ${dead.length} døde.`);
   if (failedBatches > 0) console.log(`⚠️ ${failedBatches} batch(es) fejlede og blev sprunget over (intet slettet for dem).`);
 
-  if (dead.length === 0) {
-    console.log('✅ Ingen døde videoer. Intet at gøre.');
-    return;
+  const { maerk, slet, tilbage } = fordelDoede(svar);
+  if (dead.length) {
+    console.log('\nDøde videoer:');
+    dead.forEach((e) => console.log(`   ${e.id}  ${e.file}`));
   }
-
-  console.log('\nDøde videoer:');
-  dead.forEach((e) => console.log(`   ${e.id}  ${e.file}`));
 
   // Sikkerhedsgrænse: hvis en usædvanlig stor andel ser "død" ud, er der nok noget galt med API/nøglen - stop.
   const ratio = checked > 0 ? dead.length / checked : 0;
   if (checked >= 10 && ratio > MAX_DELETE_RATIO) {
-    console.log(`\n🛑 STOP: ${(ratio * 100).toFixed(0)}% ville blive slettet (over grænsen på ${MAX_DELETE_RATIO * 100}%). Sletter INTET - tjek om API/nøglen fejler.`);
+    console.log(`\n🛑 STOP: ${(ratio * 100).toFixed(0)}% af videoerne ser døde ud (over grænsen på ${MAX_DELETE_RATIO * 100}%). Ændrer INTET - tjek om API/nøglen fejler.`);
     process.exit(1);
   }
 
+  for (const e of tilbage) {
+    if (APPLY) fs.writeFileSync(e.full, fjernMaerke(e.raw));
+    console.log(`▶️ Videoen er tilbage, mærket ${APPLY ? 'er fjernet' : 'ville blive fjernet'}: ${e.file}`);
+  }
+  const iDag = new Date().toISOString().slice(0, 10);
+  for (const e of maerk) {
+    if (APPLY) fs.writeFileSync(e.full, saetMaerke(e.raw, iDag));
+    console.log(`📄 Har egne webkilder, artiklen bliver. Videoen ${APPLY ? 'er skjult' : 'ville blive skjult'}: ${e.file}`);
+    // ::warning viser linjen øverst på kørslens side på GitHub
+    if (naevnerVideoUdenfor(e.raw)) console.log(`::warning::Læs igennem: ${e.file} nævner stadig videoen eller kanalen i teksten.`);
+  }
+  if (slet.length === 0) {
+    console.log('✅ Ingen artikler skal slettes.');
+    return;
+  }
+
   // Erstatninger findes FØR sletningen, så "de overlevende" er korrekt opgjort.
-  const doedeSlugs = new Set(dead.map((e) => e.file.replace(/\.md$/, '')));
+  const doedeSlugs = new Set(slet.map((e) => e.file.replace(/\.md$/, '')));
   const overlever = alleArtikler().filter((a) => !doedeSlugs.has(a.slug));
-  const fjernede = dead.map((e) => {
+  const fjernede = slet.map((e) => {
     const slug = e.file.replace(/\.md$/, '');
     const a = laesArtikel(slug);
     const til = bedsteErstatning(a, overlever);
@@ -128,7 +150,7 @@ async function run() {
   console.log(`\n${nyeRegler} nye 301-regler skrevet, ${flyttede} eksisterende regler flyttet med, ${linksFjernet} indgående link(s) fjernet.`);
 
   let deleted = 0;
-  for (const e of dead) {
+  for (const e of slet) {
     try {
       fs.unlinkSync(e.full);
       // Fjern også delekortet hvis det findes
@@ -140,7 +162,7 @@ async function run() {
     }
   }
   execSync('node sort-redirects.mjs', { stdio: 'inherit' });
-  console.log(`\n✅ Færdig. ${deleted} døde video-filer fjernet, alle med 301 til en levende side.`);
+  console.log(`\n✅ Færdig. ${deleted} artikler uden egne webkilder fjernet, alle med 301 til en levende side.`);
 }
 
 run();
