@@ -33,5 +33,14 @@ t('læsbar', laesbar('---\ntitle: "Hej"\nx: 1\n---\nKrop'), { titel: 'Hej', krop
 const side = blindSide([{ slug: 's', spoergsmaal: 'Q <b>', tekster: [{ titel: 'A', krop: '<script>' }, { titel: 'B', krop: 'b' }] }]);
 t('blind side escaper', [side.includes('&lt;script&gt;'), side.includes('<script>'), /gemini|claude/i.test(side)], [true, false, false]);
 
+// Kilderegel (trin 1, 13/12): præcis de navne, talUdenKilde godtager
+const { kildenavnRegel, talUdenKilde } = await import('./src/lib/kildetjek.mjs');
+const regel = kildenavnRegel(['Digital Foundry', 'ign', 'ign'], 'Strufzy');
+t('regel nævner kildenavne', ['"Digital Foundry"', '"ign"', '"Strufzy"'].map((n) => regel.includes(n)), [true, true, true]);
+t('regel uden dubletter', regel.split('"ign"').length - 1, 1);
+t('regel tom uden navne', kildenavnRegel([], ''), '');
+t('Sony uden for listen tæller ikke', talUdenKilde('## Specs\nSony lists 16 GB of GDDR6 memory.\n', ['Digital Foundry'], 'Strufzy').length, 1);
+t('navn fra listen tæller', talUdenKilde('## Specs\nDigital Foundry measured 16 GB of GDDR6 memory.\n', ['Digital Foundry'], 'Strufzy').length, 0);
+
 console.log(fejl ? `\n${fejl} FEJL` : '\nAlle tests OK');
 process.exit(fejl ? 1 : 0);
