@@ -88,6 +88,16 @@ export function harKildenavn(s, navne) {
   return navne.some((n) => (/^[a-z0-9-]+$/.test(n) ? new RegExp(`\\b${esc(n)}\\b`, 'i').test(s) : s.includes(n)));
 }
 
+// Kilderegel med den præcise navneliste (13/12-2026, Jacobs ja til trin 1). Modelprøven 11/12: Claude
+// skrev "Sony lists 16 GB ..." - Sony var ikke blandt søgningens kilder, så tallet talte som "uden kilde",
+// og rettelsen gentog fejlen, fordi prompten ikke sagde, HVILKE navne der tæller. Listen er de samme navne,
+// som talUdenKilde godtager. Bruges kun med SKRIV_MODEL (add-video.mjs); Gemini-robotten er uændret.
+export function kildenavnRegel(navne, channelTitle) {
+  const liste = [...new Set([...(navne || []), kildeNavn(channelTitle)].filter((n) => n && n.length >= 2))];
+  if (!liste.length) return '';
+  return `SOURCE NAMES THAT COUNT: a sentence with a figure must name one of these exact names (or the sentence right before it in the same paragraph must): ${liste.map((n) => `"${n}"`).join(', ')}. No other name counts - not a manufacturer, brand, product or company that is not on this list (for example "Sony lists ..." does not count unless "Sony" is on the list). Use only figures from the RESEARCH FACTS or the VIDEO FACT SHEET, never a figure from your own knowledge. If a figure has no source on this list, leave the figure out.`;
+}
+
 // Et tal, der er en påstand: beløb, procent, mængde med enhed, store tal (10,626 / 30458).
 // Rene årstal tæller ikke (en dato er ikke en statistik) — taelTal i konkret.mjs tæller
 // dem med og overser store tal uden enhed, derfor en egen regel her.
