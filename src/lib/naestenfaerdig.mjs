@@ -10,7 +10,7 @@ const liste = (a) => a.map((s) => `"${String(s).slice(0, 110)}"`).join(' · ');
 export function vurderRest({ laeser = [], ubesvarede = [], reklame = [], ensidige = [], ordPrSaetning = 0, ordStop = Infinity } = {}) {
   const advarsler = [], stop = [];
   const maal = (navn, n, tekst) => { const [a, s] = REST[navn]; if (n >= s) stop.push(tekst); else if (n >= a) advarsler.push(tekst); };
-  maal('laeser', laeser.length, `${laeser.length} sætninger, en læser snubler over: ${liste(laeser.map((x) => x?.saetning ?? x))}`);
+  maal('laeser', laeser.length, `${laeser.length} sætninger, en læser snubler over: ${liste(laeser.map((x) => x?.sentence ?? x))}`);
   maal('ubesvarede', ubesvarede.length, `${ubesvarede.length} spørgsmål, artiklen ikke svarer på: ${liste(ubesvarede.map((x) => x?.spoergsmaal ?? x))}`);
   maal('reklame', reklame.length, `${reklame.length} sætning(er), der lyder som reklame: ${liste(reklame)}`);
   maal('ensidige', ensidige.length, `${ensidige.length} ensidige sætninger: ${liste(ensidige)}`);

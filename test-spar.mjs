@@ -1,5 +1,6 @@
 // Selvtest af spareplanen (30/11-2026, Jacobs "Ja, lav 1-4"). Intet net, ingen Gemini.
 import { vurderRest } from './src/lib/naestenfaerdig.mjs';
+import { laeserTjek } from './src/lib/laesertjek.mjs';
 import { slutkontrol } from './src/lib/slutkontrol.mjs';
 import { kontrollant } from './src/lib/kontrollant.mjs';
 import { kladdeAdvarsler } from './src/lib/kladdetjek.mjs';
@@ -74,8 +75,14 @@ globalThis.setTimeout = rigtig;
 tjek('opslag fejler: urørt tekst, vist i rapporten, højst 2 forsøg', a5.brodtekst === foer5 && r5.kunneIkke.some((x) => /opslag/.test(x)) && b5.t.soeg <= 2, JSON.stringify([r5.kunneIkke, b5.t.soeg]));
 
 // 4. Næsten færdig artikel
-tjek('3 snublesætninger: advarsel, ikke stop', (() => { const v = vurderRest({ laeser: [1, 2, 3].map((i) => ({ saetning: `S${i}`, problem: 'UNCLEAR' })) }); return !v.stop && v.advarsler.length === 1 && /S1/.test(v.advarsler[0]); })());
-tjek('7 snublesætninger: stop', !!vurderRest({ laeser: Array(7).fill({ saetning: 'x', problem: 'UNCLEAR' }) }).stop);
+// Fundene kommer fra den rigtige laeserTjek (falsk model), så formen altid er den, robotten får. 13/12-2026: testen
+// brugte selv feltet "saetning", mens laeserTjek leverer "sentence" - på /godkend stod der "[object Object]".
+const snubl = Array.from({ length: 7 }, (_, i) => `Stumble sentence number ${i + 1}.`);
+const snublModel = { getGenerativeModel: () => ({ generateContent: async () => ({ response: { text: () => JSON.stringify(snubl.map((sentence) => ({ sentence, problem: 'NAME', why: 'x' }))), candidates: [{ finishReason: 'STOP' }], usageMetadata: {} } }) }) };
+const snublFund = await laeserTjek(snublModel, snubl.join(' '));
+tjek('læsertjekket finder de 7 snublesætninger', snublFund?.length === 7, JSON.stringify(snublFund));
+tjek('3 snublesætninger: advarsel med selve sætningerne, ikke stop', (() => { const v = vurderRest({ laeser: (snublFund || []).slice(0, 3) }); return !v.stop && v.advarsler.length === 1 && snubl.slice(0, 3).every((x) => v.advarsler[0].includes(x)) && !/object Object/.test(v.advarsler[0]); })());
+tjek('7 snublesætninger: stop med selve sætningerne', (() => { const v = vurderRest({ laeser: snublFund || [] }); return v.stop.includes(snubl[0]) && !/object Object/.test(v.stop); })());
 tjek('1 ubesvaret delspørgsmål: advarsel med spørgsmålet', (() => { const v = vurderRest({ ubesvarede: [{ spoergsmaal: 'What are the limits?' }] }); return !v.stop && /What are the limits/.test(v.advarsler[0]); })());
 tjek('3 ubesvarede: stop', !!vurderRest({ ubesvarede: Array(3).fill({ spoergsmaal: 'x' }) }).stop);
 tjek('1 reklamesætning: advarsel, 3: stop', !vurderRest({ reklame: ['Buy'] }).stop && vurderRest({ reklame: ['Buy'] }).advarsler.length === 1 && !!vurderRest({ reklame: ['a', 'b', 'c'] }).stop);
