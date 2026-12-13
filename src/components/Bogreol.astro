@@ -1,0 +1,162 @@
+---
+// Bogreolen øverst på forsiden (Jacobs ja 13/12-2026). Hvert emne er en bog; bredden følger antal artikler.
+// Bøgerne er almindelige links til emnesiderne, så reolen virker uden JavaScript og kan følges af Google.
+// Peger man på en bog, skifter opslaget til højre til emnets nyeste artikler.
+import fs from 'node:fs';
+import { HYLDER, emneartikler, rygfarve, slugAf } from '../lib/hylder.mjs';
+import { TAG_COLORS, tagSlug } from '../lib/tags';
+
+const { videos, antalArtikler, antalTools } = Astro.props;
+const HOEJDER = [272, 238, 258, 228, 266, 246, 234];
+const harAi = (v: any) => fs.existsSync(`public/billeder/${slugAf(v)}.webp`);
+
+let nr = 0;
+const hylder = HYLDER.map((h) => ({
+  navn: h.navn,
+  boeger: h.emner.map((emne) => {
+    const { antal, artikler } = emneartikler(videos, emne);
+    const i = nr++;
+    return { i, emne, antal, artikler: artikler.slice(0, 2), billede: artikler.slice(0, 2).find(harAi) || artikler[0], farve: rygfarve(TAG_COLORS[emne] || '#2563eb'), hoejde: HOEJDER[i % HOEJDER.length], bredde: Math.round(29 + Math.min(antal, 30) * 0.35) };
+  }),
+}));
+const boeger = hylder.flatMap((h) => h.boeger);
+---
+
+<section class="reol-felt" aria-label="Browse by topic">
+  <div class="reol-top">
+    {/* h1 har både sitets løfte og de samme ord som <title>, så Google og skærmlæsere får ét klart emne. */}
+    <h1><span class="reol-titel">Pull an answer off&nbsp;the&nbsp;shelf</span> <span class="reol-under">AI, tech, fintech and crypto, explained</span></h1>
+    <form class="reol-soeg" action="/search" method="get" role="search">
+      <input type="search" name="q" id="heroSearchInput" autocomplete="off" aria-label="Search articles, tools and guides" placeholder={`Search ${antalArtikler} articles and ${antalTools} tools`} />
+      <button type="submit">Search</button>
+      <div class="search-suggest" id="heroSearchSuggest"></div>
+    </form>
+  </div>
+  <div class="reol-krop">
+    <div class="reol">
+      {hylder.map((h) => (
+        <div class="reol-hylde">
+          <div class="reol-boeger">
+            {h.boeger.map((b) => (
+              <a href={`/tag/${tagSlug(b.emne)}`} class:list={['bog', { valgt: b.i === 0 }]} data-bog={b.i} aria-label={`${b.emne}, ${b.antal} articles`} style={`--ryg:${b.farve};--hoejde:${b.hoejde}px;--bredde:${b.bredde}px`}>
+                <i></i><span>{b.emne}</span><i></i><em>{b.antal}</em>
+              </a>
+            ))}
+          </div>
+          <div class="reol-braet"><span>{h.navn.replace('& ', '&\u00a0')}</span></div>
+        </div>
+      ))}
+    </div>
+    <div class="opslag-plads">
+      {boeger.map((b) => (
+        <div class="opslag" data-opslag={b.i} hidden={b.i !== 0} style={`--ryg:${b.farve}`}>
+          {b.billede && <img src={`/kort/${slugAf(b.billede)}.webp`} width="480" height="270" alt="" loading={b.i === 0 ? 'eager' : 'lazy'} />}
+          <div>
+            <h2>{b.emne}</h2>
+            {b.artikler.map((v: any) => <a href={`/video/${slugAf(v)}`}><span class="opslag-titel">{v.frontmatter.title}</span></a>)}
+            <a class="opslag-alle" href={`/tag/${tagSlug(b.emne)}`} aria-label={`See all ${b.antal} articles about ${b.emne}`}>See all {b.antal} articles</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .reol-felt { margin: 20px 0 34px; padding: 40px 36px 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; border-radius: 20px; color: #fff; background: radial-gradient(60% 70% at 36% 44%, #34419e 0, transparent 72%), linear-gradient(#1a2270, #0b0f38) #1a2270; }
+  body.dark-mode .reol-felt { background: radial-gradient(60% 70% at 36% 44%, #2a3480 0, transparent 72%), linear-gradient(#141a52, #0c1038) #141a52; }
+  .reol-felt a { text-decoration: none; }
+  .reol-felt a:focus-visible, .reol-felt button:focus-visible, .reol-soeg input:focus-visible { outline: 3px solid #f5b83d; outline-offset: 2px; }
+  .reol-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: end; }
+  .reol-top h1 { margin: 0; }
+  .reol-titel { display: block; font-size: clamp(2.1rem, 4.2vw, 3.8rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+  .reol-under { display: block; margin-top: 12px; font-size: 1.1rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: #d5dcff; }
+  .reol-soeg { position: relative; z-index: 5; display: flex; padding: 5px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgba(8, 10, 50, 0.25); }
+  .reol-soeg input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 8px; background: none; color: #111827; font: inherit; font-size: 1.06rem; -webkit-appearance: none; appearance: none; }
+  .reol-soeg input::placeholder { color: #5b6478; opacity: 1; }
+  .reol-soeg button { padding: 0 24px; border: 0; border-radius: 8px; background: #f5b83d; color: #1a1300; font: inherit; font-weight: 750; cursor: pointer; }
+  .reol-soeg button:hover { background: #ffc957; }
+  .reol-soeg .search-suggest { color: var(--text-color); }
+
+  .reol-krop { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: end; }
+  .reol { display: flex; overflow-x: auto; scrollbar-width: none; padding-top: 24px; }
+  .reol::-webkit-scrollbar { display: none; }
+  .reol-hylde { flex: 1 0 auto; min-width: 98px; }
+  .reol-boeger { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 284px; padding: 0 3px; }
+  .bog { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: var(--bredde); height: var(--hoejde); padding: 14px 0 9px; border-radius: 3px 4px 1px 1px; color: #fff; background: linear-gradient(90deg, rgba(255,255,255,0.2) 0 3px, rgba(0,0,0,0.2) 6px, transparent 13px 72%, rgba(0,0,0,0.3)), var(--ryg); box-shadow: 3px 0 7px -2px rgba(0,0,0,0.6); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .bog i { flex: none; width: 100%; height: 7px; border: solid #f2cf7c; border-width: 1.5px 0; }
+  .bog span { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 10px 0 12px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .bog em { padding-top: 8px; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.1; color: #fff4d6; }
+  .bog:hover, .bog.valgt { transform: translateY(-22px); }
+  .bog.valgt::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 22px; background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.25)); }
+  .reol-braet { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 0; min-width: 100%; height: 62px; padding: 6px 5px; border-top: 4px solid #d9ae78; background: repeating-linear-gradient(91deg, rgba(60,30,8,0.14) 0 2px, transparent 2px 9px, rgba(255,220,170,0.08) 9px 11px, transparent 11px 23px), linear-gradient(#a97643, #7d522a) #7d522a; }
+  .reol-braet span { padding: 5px 8px; border-radius: 3px; background: linear-gradient(#f6dc9c, #d9b25e) #d9b25e; color: #2b1a05; font-size: 13px; font-weight: 750; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+
+  .opslag { min-height: 366px; box-sizing: border-box; margin: 0 9px 9px 0; overflow: hidden; border-left: 13px solid var(--ryg); border-radius: 4px 12px 12px 4px; background: #fffdf7; color: #111827; box-shadow: 5px 5px 0 -1px #e6dfcf, 9px 9px 0 -2px #cfc6b2, 0 26px 34px -10px rgba(0,0,0,0.6); }
+  .opslag[hidden] { display: none; }
+  .opslag img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+  .opslag > div { padding: 13px 15px 14px; }
+  .opslag h2 { margin: 0 0 8px; font-size: 1.2rem; line-height: 1.2; }
+  .opslag a { display: block; padding: 8px 0; border-top: 1px solid #e3dccb; color: inherit; font-size: 0.89rem; font-weight: 600; line-height: 1.35; }
+  /* Højst to linjer pr. titel: opslaget er lige højt for alle bøger, så siden ikke hopper, når man skifter. */
+  .opslag-titel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .opslag a:hover, .opslag .opslag-alle { color: #1d4ed8; }
+  .opslag .opslag-alle { font-weight: 700; }
+
+  /* Mellemstore skærme: opslaget står under reolen, så alle 18 bøger kan ses. */
+  @media (max-width: 1340px) {
+    .reol-krop { grid-template-columns: minmax(0, 1fr); }
+    .opslag { display: grid; grid-template-columns: 300px 1fr; min-height: 180px; }
+    .opslag img { height: 100%; }
+  }
+  @media (max-width: 1120px) {
+    .reol-felt { padding: 32px 20px; }
+    .bog { width: calc(var(--bredde) * 0.8); }
+    .bog span { font-size: 13px; }
+    .reol-hylde { min-width: 90px; }
+    .reol-braet span { padding: 5px 5px; font-size: 12px; }
+  }
+  @media (max-width: 900px) {
+    .reol-top { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .bog { width: var(--bredde); min-width: 44px; }
+    .bog span { font-size: 14px; }
+  }
+  @media (max-width: 768px) {
+    /* Feltet går helt ud til kanterne på telefonen. Reolen rulles sidelæns; lodret rulning går videre til siden. */
+    .reol-felt { margin: 0 -15px 30px; padding: 26px 16px 28px; gap: 16px; border-radius: 0; }
+    .reol-under { margin-top: 8px; font-size: 1rem; }
+    .reol { margin: 0 -16px; padding: 24px 16px 0; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+    .reol-boeger { height: 250px; }
+    .bog { height: calc(var(--hoejde) * 0.88); }
+    .reol-soeg input { padding: 0 10px; font-size: 1rem; }
+    .reol-soeg button { padding: 0 16px; }
+    .opslag { display: block; min-height: 0; }
+    .opslag img { height: auto; }
+    .opslag a { min-height: 58px; box-sizing: border-box; display: flex; align-items: center; font-size: 0.95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bog { transition: none; } }
+</style>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const boeger = [...document.querySelectorAll('.bog')];
+    const opslag = [...document.querySelectorAll('.opslag')];
+    let venter;
+    const vis = (bog) => {
+      clearTimeout(venter);
+      if (bog.classList.contains('valgt')) return;
+      boeger.forEach((b) => b.classList.toggle('valgt', b === bog));
+      opslag.forEach((o) => { o.hidden = o.dataset.opslag !== bog.dataset.bog; });
+    };
+    boeger.forEach((bog) => {
+      // Musen skal hvile på bogen et øjeblik. Ellers skifter opslaget for hver bog, man kører hen over på vej til det.
+      bog.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(venter); venter = setTimeout(() => vis(bog), 130); } });
+      bog.addEventListener('pointerleave', () => clearTimeout(venter));
+      bog.addEventListener('focus', () => { if (bog.matches(':focus-visible')) vis(bog); });
+      // Finger: første tryk trækker bogen ud og viser opslaget, næste tryk åbner emnet.
+      let finger = false;
+      bog.addEventListener('pointerdown', (e) => { finger = e.pointerType !== 'mouse'; });
+      bog.addEventListener('click', (e) => { if (finger && !bog.classList.contains('valgt')) { e.preventDefault(); vis(bog); } });
+    });
+  });
+</script>
