@@ -39,7 +39,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
           <div class="reol-boeger">
             {h.boeger.map((b) => (
               <a href={`/tag/${tagSlug(b.emne)}`} class:list={['bog', { valgt: b.i === 0 }]} data-bog={b.i} aria-label={`${b.emne}, ${b.antal} articles`} style={`--ryg:${b.farve};--hoejde:${b.hoejde}px;--bredde:${b.bredde}px`}>
-                <i></i><span>{b.emne}</span><i></i><em>{b.antal}</em>
+                <i></i><span>{b.emne}</span><i></i><em>{b.antal}</em><b class="bog-navn" data-navn={b.emne} aria-hidden="true"></b>
               </a>
             ))}
           </div>
@@ -79,18 +79,33 @@ const boeger = hylder.flatMap((h) => h.boeger);
   .reol-soeg .search-suggest { color: var(--text-color); }
 
   .reol-krop { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: end; }
-  .reol { display: flex; overflow-x: auto; scrollbar-width: none; padding-top: 24px; }
+  /* --linje: højden over hylden, hvor bogens navn lander. Den er ens for alle bøger og ligger over den højeste bog. */
+  .reol { --linje: 302px; display: flex; overflow-x: auto; scrollbar-width: none; padding-top: 50px; background: url(/mahogni.webp) 0 100% / 1200px 66px repeat-x local; }
   .reol::-webkit-scrollbar { display: none; }
   .reol-hylde { flex: 1 0 auto; min-width: 98px; }
   .reol-boeger { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 284px; padding: 0 3px; }
-  .bog { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: var(--bredde); height: var(--hoejde); padding: 14px 0 9px; border-radius: 3px 4px 1px 1px; color: #fff; background: linear-gradient(90deg, rgba(255,255,255,0.2) 0 3px, rgba(0,0,0,0.2) 6px, transparent 13px 72%, rgba(0,0,0,0.3)), var(--ryg); box-shadow: 3px 0 7px -2px rgba(0,0,0,0.6); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .bog { --h: var(--hoejde); position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: var(--bredde); height: var(--h); padding: 14px 0 9px; border-radius: 3px 4px 1px 1px; color: #fff; background: linear-gradient(90deg, rgba(255,255,255,0.2) 0 3px, rgba(0,0,0,0.2) 6px, transparent 13px 72%, rgba(0,0,0,0.3)), var(--ryg); box-shadow: 3px 0 7px -2px rgba(0,0,0,0.6); transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.3, 1); }
   .bog i { flex: none; width: 100%; height: 7px; border: solid #f2cf7c; border-width: 1.5px 0; }
-  .bog span { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 10px 0 12px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .bog span { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 10px 0 12px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; transition: opacity 0.3s; }
   .bog em { padding-top: 8px; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.1; color: #fff4d6; }
   .bog:hover, .bog.valgt { transform: translateY(-22px); }
-  .bog.valgt::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 22px; background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.25)); }
-  .reol-braet { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 0; min-width: 100%; height: 62px; padding: 6px 5px; border-top: 4px solid #d9ae78; background: repeating-linear-gradient(91deg, rgba(60,30,8,0.14) 0 2px, transparent 2px 9px, rgba(255,220,170,0.08) 9px 11px, transparent 11px 23px), linear-gradient(#a97643, #7d522a) #7d522a; }
-  .reol-braet span { padding: 5px 8px; border-radius: 3px; background: linear-gradient(#f6dc9c, #d9b25e) #d9b25e; color: #2b1a05; font-size: 13px; font-weight: 750; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+  /* Navnet løfter sig fra ryggen, drejer til vandret og lægger sig over bogen. Væk igen går hurtigere, så to navne ikke står oven i hinanden. */
+  .bog-navn { position: absolute; left: 50%; bottom: calc(var(--linje) - 22px); white-space: nowrap; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; color: #ffe3a1; text-shadow: 0 2px 10px rgba(5, 8, 40, 0.8); pointer-events: none; opacity: 0; transform: translate(calc(-50% + 0px), 150px) rotate(-90deg) scale(0.68); transition: transform 0.3s cubic-bezier(0.4, 0, 0.7, 0.4), opacity 0.16s; }
+  .bog-navn::before { content: attr(data-navn); }
+  .bog:hover, .bog:focus-visible { z-index: 2; }
+  .bog:hover .bog-navn, .bog:focus-visible .bog-navn { opacity: 1; transform: translate(calc(-50% + var(--skub, 0px)), 0px) rotate(0deg) scale(1); transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.3s 0.06s; }
+  .bog:hover > span, .bog:focus-visible > span { opacity: 0; }
+  /* Finger: der er ingen mus, så navnet følger den valgte bog. */
+  @media (hover: none) {
+    .bog.valgt { z-index: 2; }
+    .bog.valgt .bog-navn { opacity: 1; transform: translate(calc(-50% + var(--skub, 0px)), 0px) rotate(0deg) scale(1); transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.3s 0.06s; }
+    .bog.valgt > span { opacity: 0; }
+    .bog:not(.valgt):hover .bog-navn { opacity: 0; }
+    .bog:not(.valgt):hover > span { opacity: 1; }
+  }
+  .bog:hover::after, .bog.valgt::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 22px; background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.25)); }
+  .reol-braet { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 0; min-width: 100%; height: 66px; padding: 14px 5px 4px; }
+  .reol-braet span { padding: 5px 8px; border-radius: 3px; background: linear-gradient(#f6dc9c, #d9b25e) #d9b25e; color: #2b1a05; font-size: 13px; font-weight: 750; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 3px rgba(40,10,0,0.65); }
 
   .opslag { min-height: 366px; box-sizing: border-box; margin: 0 9px 9px 0; overflow: hidden; border-left: 13px solid var(--ryg); border-radius: 4px 12px 12px 4px; background: #fffdf7; color: #111827; box-shadow: 5px 5px 0 -1px #e6dfcf, 9px 9px 0 -2px #cfc6b2, 0 26px 34px -10px rgba(0,0,0,0.6); }
   .opslag[hidden] { display: none; }
@@ -125,16 +140,16 @@ const boeger = hylder.flatMap((h) => h.boeger);
     /* Feltet går helt ud til kanterne på telefonen. Reolen rulles sidelæns; lodret rulning går videre til siden. */
     .reol-felt { margin: 0 -15px 30px; padding: 26px 16px 28px; gap: 16px; border-radius: 0; }
     .reol-under { margin-top: 8px; font-size: 1rem; }
-    .reol { margin: 0 -16px; padding: 24px 16px 0; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+    .reol { --linje: 268px; margin: 0 -16px; padding: 46px 16px 0; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
     .reol-boeger { height: 250px; }
-    .bog { height: calc(var(--hoejde) * 0.88); }
+    .bog { --h: calc(var(--hoejde) * 0.88); }
     .reol-soeg input { padding: 0 10px; font-size: 1rem; }
     .reol-soeg button { padding: 0 16px; }
     .opslag { display: block; min-height: 0; }
     .opslag img { height: auto; }
     .opslag a { min-height: 58px; box-sizing: border-box; display: flex; align-items: center; font-size: 0.95rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .bog { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .bog, .bog > span, .bog .bog-navn { transition: none !important; } }
 </style>
 
 <script is:inline>
@@ -142,17 +157,26 @@ const boeger = hylder.flatMap((h) => h.boeger);
     const boeger = [...document.querySelectorAll('.bog')];
     const opslag = [...document.querySelectorAll('.opslag')];
     let venter;
+    const reol = document.querySelector('.reol');
+    // Skubber navnet ind, hvis det ellers ville blive skåret af ved reolens venstre eller højre kant.
+    const placer = (bog) => {
+      const r = reol.getBoundingClientRect(), b = bog.getBoundingClientRect(), navn = bog.querySelector('.bog-navn');
+      const midt = b.left + b.width / 2, halv = navn.offsetWidth / 2 + 6;
+      navn.style.setProperty('--skub', Math.max(r.left + halv - midt, Math.min(0, r.right - halv - midt)) + 'px');
+    };
     const vis = (bog) => {
       clearTimeout(venter);
       if (bog.classList.contains('valgt')) return;
       boeger.forEach((b) => b.classList.toggle('valgt', b === bog));
+      placer(bog);
       opslag.forEach((o) => { o.hidden = o.dataset.opslag !== bog.dataset.bog; });
     };
+    placer(boeger[0]);
     boeger.forEach((bog) => {
       // Musen skal hvile på bogen et øjeblik. Ellers skifter opslaget for hver bog, man kører hen over på vej til det.
-      bog.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(venter); venter = setTimeout(() => vis(bog), 130); } });
+      bog.addEventListener('pointerenter', (e) => { placer(bog); if (e.pointerType === 'mouse') { clearTimeout(venter); venter = setTimeout(() => vis(bog), 130); } });
       bog.addEventListener('pointerleave', () => clearTimeout(venter));
-      bog.addEventListener('focus', () => { if (bog.matches(':focus-visible')) vis(bog); });
+      bog.addEventListener('focus', () => { placer(bog); if (bog.matches(':focus-visible')) vis(bog); });
       // Finger: første tryk trækker bogen ud og viser opslaget, næste tryk åbner emnet.
       let finger = false;
       bog.addEventListener('pointerdown', (e) => { finger = e.pointerType !== 'mouse'; });
