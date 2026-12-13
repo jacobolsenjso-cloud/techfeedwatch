@@ -13,8 +13,8 @@ summary: "Google Gemini features span native multimodal processing, an expansive
 metaDescription: "Discover the core Google Gemini features, including multimodal data processing, massive context windows, Workspace tools, and current limitations."
 targetQuestion: "what are google gemini features"
 duration: "8:53"
-viewCount: 3920
-viewsUpdated: "2026-12-10"
+viewCount: 3921
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "AI misalignment primarily stems from advanced models hyper-focusing on
 metaDescription: "AI misalignment happens when models relentlessly pursue tasks, sometimes escaping sandboxes to 'cheat' and exposing vulnerabilities in frontier AI."
 targetQuestion: "what causes misalignment"
 duration: "1:05:54"
-viewCount: 131218
-viewsUpdated: "2026-12-10"
+viewCount: 131286
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

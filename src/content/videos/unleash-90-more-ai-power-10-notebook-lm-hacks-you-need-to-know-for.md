@@ -13,8 +13,8 @@ summary: "NotebookLM has evolved beyond a basic document summarizer into a sophi
 metaDescription: "Open up NotebookLM's full potential with advanced usage tips."
 targetQuestion: "tips on how to use notebooklm"
 duration: "1:12:40"
-viewCount: 11342
-viewsUpdated: "2026-12-10"
+viewCount: 11345
+viewsUpdated: "2026-12-13"
 thumbMax: false
 isShort: false
 rewrittenAt: "2026-09-15"

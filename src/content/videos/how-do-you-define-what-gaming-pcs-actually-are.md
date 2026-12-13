@@ -13,8 +13,8 @@ summary: "Gaming PCs are specialized desktop computers engineered with dedicated
 metaDescription: "What are gaming PCs? Learn how dedicated graphics hardware, powerful processors, and cooling systems set gaming computers apart from standard PCs."
 targetQuestion: "what are gaming pcs"
 duration: "26:18"
-viewCount: 271084
-viewsUpdated: "2026-12-10"
+viewCount: 272533
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 recipe: 3

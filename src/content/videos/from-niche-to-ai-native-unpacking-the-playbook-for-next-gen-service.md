@@ -13,8 +13,8 @@ summary: "AI-native service companies represent a new breed of businesses rebuil
 metaDescription: "Discover what AI native service companies are, how they operate, their financial models, and why they're poised to capture trillions in new market value."
 targetQuestion: "what are ai native service companies"
 duration: "52:31"
-viewCount: 206947
-viewsUpdated: "2026-12-10"
+viewCount: 210583
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

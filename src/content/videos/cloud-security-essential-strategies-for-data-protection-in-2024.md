@@ -13,8 +13,8 @@ summary: "As organizations increasingly migrate operations to cloud platforms, r
 metaDescription: "As organizations increasingly migrate operations to cloud platforms, robust cloud security becomes paramount."
 targetQuestion: "security of the cloud vs security in the cloud"
 duration: "8:12"
-viewCount: 20283
-viewsUpdated: "2026-12-10"
+viewCount: 20551
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 faqs:

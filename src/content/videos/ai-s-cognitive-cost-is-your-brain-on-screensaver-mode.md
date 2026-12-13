@@ -13,8 +13,8 @@ summary: "AI tools, particularly general-purpose chatbots, can measurably reduce
 metaDescription: "AI tools can reduce critical thinking by lowering neural engagement and memory recall."
 targetQuestion: "how does ai reduce critical thinking"
 duration: "21:47"
-viewCount: 278294
-viewsUpdated: "2026-12-10"
+viewCount: 278512
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

@@ -13,8 +13,8 @@ summary: "Putting a gaming PC together requires careful component staging, corre
 metaDescription: "Learn how to put a gaming PC together safely with proper workspace prep, sequenced component installation, and secure high-power cable connections."
 targetQuestion: "how to put a gaming pc together"
 duration: "51:59"
-viewCount: 72090
-viewsUpdated: "2026-12-10"
+viewCount: 73154
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 faqs:

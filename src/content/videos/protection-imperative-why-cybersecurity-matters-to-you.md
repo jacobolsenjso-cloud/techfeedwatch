@@ -13,8 +13,8 @@ summary: "AI agents represent a powerful technological advancement, capable of a
 metaDescription: "Understand why cybersecurity matters for AI agents. Explore the unique vulnerabilities autonomous AI systems introduce and how to mitigate them."
 targetQuestion: "why cybersecurity matters"
 duration: "1:45:40"
-viewCount: 60922
-viewsUpdated: "2026-12-10"
+viewCount: 61732
+viewsUpdated: "2026-12-13"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"
