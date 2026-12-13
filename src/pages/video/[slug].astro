@@ -1352,7 +1352,7 @@ const metaDesc = rawMeta.length > 157
                 )}
                 <dt>Written</dt><dd>{antalWebKilder > 0 ? 'With AI from the named sources' : "With AI from the video's transcript"}</dd>
               </dl>
-              <p class="verif-note">TechFeedWatch is not affiliated with the creator, and all rights to the video remain theirs.</p>
+              {!videoVaek && <p class="verif-note">TechFeedWatch is not affiliated with the creator, and all rights to the video remain theirs.</p>}
               <a class="verif-link" href="/editorial-guidelines/#verification-record">How we verify →</a>
             </div>
           </details>
@@ -1453,6 +1453,8 @@ const metaDesc = rawMeta.length > 157
         </>)}
 
         <div class="cinema-reading-block">
+        {/* Uden video står knapperne og emnerne efter teksten, ikke midt i den */}
+        {videoVaek && <article class="video-content" set:html={artikelResten}></article>}
         {videoMinutter > 0 && (
           <p class="time-compare">
             {videoAfsnitH2
@@ -1506,7 +1508,7 @@ const metaDesc = rawMeta.length > 157
         )}
 
         {/* Indholdsfortegnelsen er flyttet op under billedet (13/10) */}
-        <article class="video-content" set:html={artikelResten}></article>
+        {!videoVaek && <article class="video-content" set:html={artikelResten}></article>}
 
         {!video.frontmatter.isShort && (
           <aside class="artikel-afslutning" aria-label="More from TechFeedWatch">
