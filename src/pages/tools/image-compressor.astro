@@ -104,10 +104,13 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
 
       let img: HTMLImageElement | null = null;
       let origSize = 0;
+      // toBlob runs in the background: a slow, older run must never overwrite a newer one.
+      let latestRun = 0;
       const fmtBytes = (b: number) => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
 
       const process = () => {
         if (!img) return;
+        const run = ++latestRun;
         const maxW = Math.max(16, parseInt(widthI.value, 10) || img.width);
         const scale = Math.min(1, maxW / img.width);
         const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
@@ -120,7 +123,7 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
         qualityWrap.style.display = isPng ? 'none' : 'block';
         const q = parseInt(quality.value, 10) / 100;
         canvas.toBlob((blob) => {
-          if (!blob) return;
+          if (!blob || run !== latestRun) return;
           const url = URL.createObjectURL(blob);
           outImg.src = url;
           const ext = type.split('/')[1].replace('jpeg', 'jpg');
