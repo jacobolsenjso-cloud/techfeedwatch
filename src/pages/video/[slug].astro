@@ -443,11 +443,11 @@ const metaDesc = rawMeta.length > 157
     /* Emne-chippen på artiklen i samme farve som på forsiden, så emnet genkendes på tværs. */
     .focus-chip-accent.active, body.dark-mode .focus-chip-accent.active { background: var(--tag-accent); border-color: var(--tag-accent); color: #fff; }
     .focus-chip-accent.active:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .breadcrumbs-bar { background: var(--hover-bg); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 20px; color: #6b7280; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-color); }
+    .breadcrumbs-bar { background: var(--hover-bg); padding: 0 16px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 20px; color: #6b7280; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-color); }
     /* inline-block + padding: brødkrumme-links var 70x17. De er ikke links midt
        i en sætning, så undtagelsen for løbende tekst gælder ikke — de skal have
        24px i højden som ethvert andet tryk-mål. */
-    .breadcrumbs-bar a { color: var(--teal-text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; }
+    .breadcrumbs-bar a { color: var(--teal-text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
     body.dark-mode .breadcrumbs-bar a { color: #22d3ee; }
     /* Brødkrummelinjens grå var 3,21:1 mod den mørke baggrund. Farven er
        årsagen, ikke opacity — det var min første og forkerte diagnose. */
@@ -456,9 +456,12 @@ const metaDesc = rawMeta.length > 157
     .title-row { margin-bottom: 15px; }
     h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
     .tag-container { margin-bottom: 25px; display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-badge { display: inline-block; background-color: #e2e8f0; color: #334155; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease; border: 1px solid transparent; }
-    body.dark-mode .tag-badge { background-color: #27272a; color: #d4d4d8; }
-    .tag-badge:hover { background-color: #cbd5e1; color: #0f172a; transform: translateY(-1px); }
+    /* 14/12-2026: emnets farve som prik, kant og svag tone - aldrig som tekst (FARVEREGEL). 44 px høj på mobil. */
+    .tag-badge { --prik: var(--tag-accent, #64748b); display: inline-flex; align-items: center; gap: 8px; min-height: 34px; background-color: color-mix(in srgb, var(--prik) 9%, var(--card-bg)); color: var(--text-color); padding: 0 14px; border-radius: 22px; font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease; border: 1px solid color-mix(in srgb, var(--prik) 45%, var(--border-color)); }
+    .tag-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--prik); flex-shrink: 0; }
+    body.dark-mode .tag-badge { --prik: color-mix(in srgb, var(--tag-accent, #64748b) 70%, #fff); }
+    .tag-badge:hover { background-color: color-mix(in srgb, var(--prik) 20%, var(--card-bg)); transform: translateY(-1px); }
+    @media (max-width: 768px) { .tag-badge { min-height: 44px; } }
     .iframe-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.10); background-color: #000; }
     .iframe-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
     /* 9/12-2026: miniature + afspilknap, indtil læseren trykker (afspilleren hentes først da) */
@@ -476,7 +479,7 @@ const metaDesc = rawMeta.length > 157
     .byline-share { margin-left: auto; flex-shrink: 0; }
     /* 19/11-2026: Listen · Share · Save under byline. Aktiv (gemt / læser op) = fast #0e7490 bag hvid tekst (FARVEREGEL). */
     .byline-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
-    .byline-knapper .action-pill.aktiv { background: #0e7490; color: #fff; border-color: #0e7490; }
+    .byline-knapper .action-pill.aktiv, body .byline-knapper .action-pill.aktiv:hover { background: #0e7490; color: #fff; border-color: #0e7490; }
     .byline-knapper .action-pill[hidden] { display: none; } /* .action-pill sætter display - ellers ville "hidden" ikke virke */
     /* Mobil: byline-linjen bryder om, og de tre knapper står på deres egen linje under navnet (ellers for bred) */
     @media (max-width: 600px) { .article-byline { flex-wrap: wrap; } .byline-knapper { margin-left: 0; width: 100%; } }
@@ -588,8 +591,8 @@ const metaDesc = rawMeta.length > 157
       .action-icon { width: 20px; height: 20px; }
       .pill-divider { height: 26px; background: var(--text-color); opacity: 0.28; }
     }
-    .btn-active { color: var(--teal-text) !important; }
-    .btn-active svg { fill: #2563eb; stroke: #2563eb; }
+    /* 14/12-2026: samme valgte udseende som knapperne under byline og i bunden (FARVEREGEL) - før var de blå her. */
+    .btn-active, .action-bar .btn-active:hover { background: #0e7490 !important; border-color: #0e7490; color: #fff !important; }
     .summary-box { background-color: var(--hover-bg); border-left: 4px solid #2563eb; padding: 15px 20px; margin-bottom: 15px; border-radius: 4px; font-size: 1.05rem; line-height: 1.6; font-weight: 500; }
     /* Faktaboks (trin 4, 16/10). Jacob 16/10: skal skille sig tydeligt ud og stå centreret.
        Derfor: hel farvet ramme + skygge, farvet top-bånd med ikon, nummererede cirkler og en
@@ -860,7 +863,7 @@ const metaDesc = rawMeta.length > 157
     .nav-card { flex: 1; background: var(--card-bg); border: 2px solid var(--border-color); padding: 15px 20px; border-radius: 8px; text-decoration: none; color: var(--text-color); transition: all 0.2s ease; display: flex; flex-direction: column; gap: 5px; box-sizing: border-box; overflow: hidden; }
     .nav-card:hover { transform: translateY(-3px); border-color: var(--teal-text); box-shadow: 0 6px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04); }
     .nav-label { font-size: 0.8rem; color: var(--teal-text); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-    .nav-title { font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-title { font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
     .nav-card.disabled { opacity: 0.4; pointer-events: none; border-color: var(--border-color); }
 
     .related-title { font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; }
@@ -954,9 +957,8 @@ const metaDesc = rawMeta.length > 157
     .shorts-circle-btn:hover { background: #e5e7eb; transform: scale(1.05); }
     body.dark-mode .shorts-circle-btn { background: #1e293b; border-color: transparent; color: #f1f5f9; }
     body.dark-mode .shorts-circle-btn:hover { background: #334155; }
-    .shorts-circle-btn.btn-active { color: var(--teal-text) !important; background: var(--card-bg); border-color: var(--teal-text); }
+    .shorts-circle-btn.btn-active { border-color: #0e7490; }
     .shorts-circle-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; }
-    .shorts-circle-btn.btn-active svg { fill: #2563eb; stroke: #2563eb; }
     .shorts-label { color: var(--text-color); font-size: 0.75rem; text-align: center; margin-top: 6px; font-weight: 600; }
 
     @media (max-width: 1024px) {
@@ -1256,8 +1258,8 @@ const metaDesc = rawMeta.length > 157
 
         <div class="cinema-reading-block">
           <div class="breadcrumbs-bar">
-            <a href="/">Frontpage</a> <span>/</span>
-            <a href="/library">Archive</a>
+            <a href="/">Home</a> <span>/</span>
+            <a href="/library">Library</a>
           </div>
 
           <div class="title-row">
@@ -1437,7 +1439,7 @@ const metaDesc = rawMeta.length > 157
           <div id="cinemaChips" class="cinema-chips">
             <button type="button" class="cinema-chip active" data-filter="all">All</button>
             <button type="button" class="cinema-chip" data-filter="related">Related</button>
-            <button type="button" class="cinema-share-btn share-trigger" aria-label="Share Video" title="Share">
+            <button type="button" class="cinema-share-btn share-trigger" aria-label="Share this article" title="Share">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
               <span class="share-text">Share</span>
             </button>
@@ -1487,12 +1489,12 @@ const metaDesc = rawMeta.length > 157
             </button>
           </div>
 
-          <button class="action-pill share-trigger" id="shareBtn" aria-label="Share Video" title="Share">
+          <button class="action-pill share-trigger" id="shareBtn" aria-label="Share this article" title="Share">
             <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             <span id="shareText" class="share-text">Share</span>
           </button>
 
-          <button class="action-pill" id="saveBtn" data-slug={slug} data-title={title} data-img={`/kort/${slug}.webp`} aria-label="Save Video" title="Save">
+          <button class="action-pill" id="saveBtn" data-slug={slug} data-title={title} data-img={`/kort/${slug}.webp`} aria-label="Save this article" title="Save">
             <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
             <span id="saveText">Save</span>
           </button>
@@ -1502,7 +1504,7 @@ const metaDesc = rawMeta.length > 157
         {tagsArray.length > 0 && (
           <div class="tag-container">
             {tagsArray.map((t: string) => (
-              <a href={`/tag/${tagSlug(t)}`} class="tag-badge">#{t}</a>
+              <a href={`/tag/${tagSlug(t)}`} class="tag-badge" style={TAG_COLORS[t] ? `--tag-accent: ${TAG_COLORS[t]}` : undefined}>#{t}</a>
             ))}
           </div>
         )}
@@ -1810,20 +1812,28 @@ const metaDesc = rawMeta.length > 157
           (function () {
             // Fremhæver det afsnit, læseren er i. Overskrifterne står i artiklen før sidebjælken.
             var nav = document.querySelector('.toc-flydende');
-            if (!nav || !('IntersectionObserver' in window)) return;
+            var rul = document.querySelector('main.content-area');
+            if (!nav || !rul) return;
             var links = {};
             nav.querySelectorAll('a[data-toc-slug]').forEach(function (a) { links[a.getAttribute('data-toc-slug')] = a; });
             var aktiv = null;
             function saet(id) {
-              if (aktiv === id || !links[id]) return;
-              if (aktiv && links[aktiv]) links[aktiv].classList.remove('aktiv');
-              links[id].classList.add('aktiv');
+              if (aktiv === id) return;
+              if (aktiv) { links[aktiv].classList.remove('aktiv'); links[aktiv].removeAttribute('aria-current'); }
+              if (id) { links[id].classList.add('aktiv'); links[id].setAttribute('aria-current', 'true'); }
               aktiv = id;
             }
-            var obs = new IntersectionObserver(function (entries) {
-              entries.forEach(function (e) { if (e.isIntersecting) saet(e.target.id); });
-            }, { rootMargin: '-90px 0px -65% 0px' });
-            Object.keys(links).forEach(function (id) { var h = document.getElementById(id); if (h) obs.observe(h); });
+            // 14/12-2026: den sidste overskrift, der er passeret. Før blev der kun lyttet efter overskrifter, der
+            // krydsede en zone - efter et langt spring kunne det forkerte afsnit være markeret.
+            var hoveder = Object.keys(links).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+            function maal() {
+              if (!nav.offsetParent) return; // skjult på mobil
+              var graense = rul.getBoundingClientRect().top + 60, nu = null;
+              hoveder.forEach(function (h) { if (h.getBoundingClientRect().top <= graense) nu = h.id; });
+              saet(nu);
+            }
+            rul.addEventListener('scroll', maal, { passive: true });
+            maal();
           })();
         </script>
 

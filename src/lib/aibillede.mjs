@@ -23,7 +23,7 @@ const RAA_MAPPE = './.cache/ai-billeder';             // originalerne: mærker k
 const TONE = {
   'AI & Tech': 'cyan', 'SEO': 'indigo', 'Automation': 'teal', 'Coding': 'blue', 'Business & Money': 'emerald green',
   'AI Video': 'deep teal', 'Productivity': 'violet', 'Fintech': 'deep blue', 'Crypto': 'amber', 'Cybersecurity': 'red',
-  'Quantum Computing': 'purple', 'Hardware & Chips': 'orange', 'AR & VR': 'pink',
+  'Quantum Computing': 'purple', 'Hardware & Chips': 'orange', 'AR & VR': 'copper brown',
   'AI Agents': 'sky blue', 'Investing & Trading': 'lime green', 'Smartphones & Gadgets': 'silver grey', 'Robotics': 'crimson', 'PC Building & Gaming': 'gold',
 };
 export function billedPrompt({ titel, emne, resume }) {

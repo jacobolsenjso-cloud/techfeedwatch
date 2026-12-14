@@ -127,7 +127,7 @@ const formatDate = (d: string) => {
     
     {/* 19/10: samme farvede top og store første kort som emnens side 1 */}
     <ListeTop accent={tagAccent} eyebrow={`Topic · page ${currentPage} of ${lastPage}`} beskrivelse={currentDescription}
-      krummer={[{ tekst: 'Frontpage', href: '/' }, { tekst: 'Library', href: '/library' }, { tekst: tagName, href: `/tag/${tagSlug}` }, { tekst: `Page ${currentPage}` }]}>
+      krummer={[{ tekst: 'Home', href: '/' }, { tekst: 'Library', href: '/library' }, { tekst: tagName, href: `/tag/${tagSlug}` }, { tekst: `Page ${currentPage}` }]}>
       <h1 slot="titel" class="header-title">Articles in <span>#{tagName}</span></h1>
     </ListeTop>
 
