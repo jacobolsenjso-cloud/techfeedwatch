@@ -291,7 +291,7 @@
     }
     if (faerdige.length) liste.append(lav('h3', 'sp', 'Det har du svaret på'));
     for (const k of faerdige) {
-      const b = beslutningFor(k); const f = lav('div', 'faerdig'); const t = lav('div'); t.append(lav('b', '', k.visning?.da?.title || k.visning?.title || k.slug), document.createElement('br'), HANDLING[b.handling](b));
+      const b = beslutningFor(k); const f = lav('div', 'faerdig'); const t = lav('div'); t.append(lav('b', '', k.visning?.da?.title || k.visning?.title || k.slug), document.createElement('br'), b.handling === 'omskriv' && k.venter ? 'Claude-kontoen er tom eller har nået sit loft. Din note er gemt, og robotten prøver selv igen hver time.' : HANDLING[b.handling](b));
       const knap = lav('button', '', 'Fortryd'); knap.onclick = () => gem(k, 'fortryd', '', f); f.append(t, knap); liste.append(f);
     }
   }

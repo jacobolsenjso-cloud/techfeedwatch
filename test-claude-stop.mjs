@@ -1,8 +1,9 @@
 // node test-claude-stop.mjs - Claude skriver de nye artikler (14/12-2026). Ingen netværk, ingen udgifter.
 // Vagten: løber Claude-kontoen tør, skal kørslen blive RØD (mail til Jacob), og Gemini må ikke koste noget imens.
 import fs from 'node:fs';
-import { claudeBlokeret, claudeKlar } from './src/lib/claude-skriv.mjs';
-import { STOPFIL, meldClaudeStop } from './src/lib/model.mjs';
+import { claudeBlokeret, claudeKlar, claudeMidlertidig } from './src/lib/claude-skriv.mjs';
+import { STOPFIL, meldClaudeStop, ruting } from './src/lib/model.mjs';
+import { laesJson } from './kladder.mjs';
 let fejl = 0;
 const t = (navn, f, v) => { const ok = JSON.stringify(f) === JSON.stringify(v); if (!ok) fejl++; console.log(`${ok ? 'OK  ' : 'FEJL'} ${navn}${ok ? '' : `\n     fik ${JSON.stringify(f)}\n     ville ${JSON.stringify(v)}`}`); };
 const f = (status, message) => Object.assign(new Error(message), { status });
@@ -17,6 +18,8 @@ t('nøgle mangler helt', claudeBlokeret(new Error('Could not resolve authenticat
 // Går over af sig selv, eller er en fejl i ét kald
 t('travlt', claudeBlokeret(f(529, '529 overloaded_error')), false);
 t('for mange kald', claudeBlokeret(f(429, '429 rate_limit_error')), false);
+t('travlt er midlertidigt', [f(529, 'x'), f(429, 'x'), f(500, 'x'), new Error('Connection error.')].map(claudeMidlertidig), [true, true, true, true]);
+t('tom saldo og forkert kald er ikke midlertidigt', [f(402, 'x'), f(400, 'x'), new Error('nye links')].map(claudeMidlertidig), [false, false, false]);
 t('ét forkert kald', claudeBlokeret(f(400, '400 prompt is too long')), false);
 
 // Prøvekaldet, før Gemini koster noget
@@ -38,7 +41,30 @@ const robot = fs.readFileSync('auto-youtube.mjs', 'utf8');
 t('Claude skriver nye artikler', /^ +SKRIV_MODEL: claude-sonnet-5-5$/m.test(wf), true);
 t('nøglen sendes med', wf.includes('ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}'), true);
 t('sidste trin læser stopfilen', wf.includes(STOPFIL), true);
-t('omskrivninger er uændret', fs.readdirSync('.github/workflows').filter((x) => x !== 'daily-update.yml' && /^ +SKRIV_MODEL:/m.test(fs.readFileSync('.github/workflows/' + x, 'utf8'))), []);
+const flow = (x) => fs.readFileSync('.github/workflows/' + x, 'utf8');
+const medClaude = fs.readdirSync('.github/workflows').filter((x) => /^ +SKRIV_MODEL: claude-sonnet-5-5$/m.test(flow(x)));
+t('Claude skriver nye, gamle og rettelser fra /godkend', medClaude, ['daily-update.yml', 'kladder.yml', 'omskriv-gamle.yml']);
+t('alle tre har nøglen og bliver røde ved stop', medClaude.map((x) => flow(x).includes('secrets.ANTHROPIC_API_KEY') && flow(x).includes(`[ -f ${STOPFIL} ]`)), [true, true, true]);
+t('faktatjekket af gamle artikler bliver hos Gemini', flow('omskriv-gamle.yml').split('node faktatjek-gamle.mjs')[1].includes('SKRIV_MODEL'), false);
+const gamle = fs.readFileSync('omskriv-gamle.mjs', 'utf8');
+t('gamle: prøvekald før første omskrivning', gamle.indexOf('await claudeKlar(') > gamle.indexOf('koeFuld()') && gamle.indexOf('await claudeKlar(') < gamle.indexOf('.map(koersel1)'), true);
+
+// Rettelser fra /godkend: Claude svarer somme tider med tekst rundt om JSON
+t('ren JSON', laesJson('{"a":1}'), { a: 1 });
+t('JSON i kodeblok', laesJson('```json\n{"a":1}\n```'), { a: 1 });
+t('JSON med tekst omkring', laesJson('Here is the draft:\n```json\n{"a":"x } y"}\n```\nDone.'), { a: 'x } y' });
+let kastet = ''; try { laesJson('I cannot do that.'); } catch (e) { kastet = e.message; }
+t('intet JSON giver en forståelig fejl', kastet, 'svaret kunne ikke læses');
+
+// Kontrollanten låser til Gemini, men kun mens den kører - ellers skrev Gemini rettelse nr. 2 i samme kørsel
+const { kontrollerMarkdown } = await import('./src/lib/kontrollant.mjs');
+for (const start of [false, true]) {
+  ruting.kunGemini = start;
+  // log kaster, så kontrollanten stopper ved første fejl i stedet for at vente på genforsøg
+  await kontrollerMarkdown({ getGenerativeModel() { throw new Error('[403 Forbidden] falsk'); } }, 'ikke en artikel', () => { throw new Error('stop'); }).catch(() => {});
+  t(`skribenten er den samme efter kontrollen (${start})`, ruting.kunGemini, start);
+}
+ruting.kunGemini = false;
 t('robottens eget valg af emner bliver hos Gemini', robot.includes('ruting.kunGemini = true'), true);
 t('faktaark til kandidater bliver hos Gemini', /--faktaark-only'\], \{[^}]*env: \{ \.\.\.process\.env, SKRIV_MODEL: '' \}/.test(robot), true);
 const i = (s) => robot.indexOf(s);

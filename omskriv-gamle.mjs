@@ -16,6 +16,8 @@ import fs from 'node:fs';
 import 'dotenv/config'; // 26/10: YOUTUBE_API_KEY til videosøgningen ved lokale kørsler (GitHub giver den som env)
 import { spawn } from 'node:child_process';
 import { laesHjerne } from './src/lib/hjerne.mjs';
+import { STOPFIL, claudeKlar } from './src/lib/claude-skriv.mjs';
+import { meldClaudeStop } from './src/lib/model.mjs';
 import { hentTal, ordn, normaliser, talTekst, logLinje } from './src/lib/dataforseo.mjs';
 // 19/11-2026 (Jacob): omskrivningen rører ALDRIG den levende artikel - add-video --erstat gemmer en krypteret
 // kladde, som Jacob godkender på /godkend. Først da erstattes den levende artikel (kladder.mjs).
@@ -102,6 +104,15 @@ if (process.argv.includes('--vis')) { for (const a of gamle.slice(0, antal)) con
 // Kø-loft (19/11-2026): venter KLADDE_LOFT kladder på Jacob, betales der ikke for flere
 if (koeFuld()) { console.log(`Køen er fuld: ${antalVenter()}/${KLADDE_LOFT} kladder venter på Jacobs Godkend - ingen omskrivning i dag.`); console.log(`\nOMSKRIV: ${JSON.stringify({ omskrevet: 0, stoppet: 0, usd: 0, tilbage: gamle.length, koeFuld: true })}`); process.exit(0); }
 if (!laesHjerne()) { console.log('Stop: hjernen mangler (_hjerne / HJERNE_DIR) - ingen omskrivning uden Jacobs stemme.'); process.exit(1); }
+// 14/12-2026: Claude skriver omskrivningerne. Kan den ikke, må Gemini ikke bruge penge på forarbejdet.
+fs.rmSync(STOPFIL, { force: true });
+if (process.env.SKRIV_MODEL) {
+  const c = await claudeKlar(process.env.SKRIV_MODEL);
+  if (!c.klar) {
+    if (c.blokeret) meldClaudeStop(c.fejl); else console.log(`⏸️ Claude svarer ikke lige nu (${c.fejl}). Ingen omskrivning i dag.`);
+    process.exit(0);
+  }
+}
 const kørsel = { dato: new Date().toISOString(), omskrevet: [], stoppet: [], usd: 0, soegninger: 0 };
 // Søgetallenes pris står for sig (DataForSEO-saldoen er en anden konto end Gemini/YouTube)
 if (dfsLog) kørsel.dataforseo = { usd: dfsLog.pris, sendt: dfsLog.sendt, fraHusk: dfsLog.fraHusk, fejl: dfsLog.fejl };
@@ -186,7 +197,8 @@ for (let i = 0; i < valgte.length && !stop; i += PARALLELT) {
     kørsel.stoppet.push({ slug: a.slug, grund });
     // Midlertidige fejl hos Google (500/503/429, overbelastet, timeout) er ikke artiklens skyld —
     // den prøves igen næste dag. Kun egentlige stop huskes (og prøves igen efter 7 dage, højst 3 gange).
-    const midlertidig = /\[(500|502|503|504|429)\b|Internal Server Error|overloaded|high demand|UNAVAILABLE|RESOURCE_EXHAUSTED|ETIMEDOUT|ECONNRESET|fetch failed|midlertidig fejl|KLADDE_NOEGLE/i.test(grund);
+    const midlertidig = /\[(500|502|503|504|429)\b|Internal Server Error|overloaded|high demand|UNAVAILABLE|RESOURCE_EXHAUSTED|ETIMEDOUT|ECONNRESET|fetch failed|midlertidig fejl|KLADDE_NOEGLE|rate_limit_error|api_error|Connection error/i.test(grund) || fs.existsSync(STOPFIL); // tom Claude-konto er ikke artiklens skyld
+    if (fs.existsSync(STOPFIL)) stop = true;
     if (!midlertidig) fejl[a.slug] = { grund, recipe: 3, dato: new Date().toISOString().slice(0, 10), forsoeg: (fejl[a.slug]?.recipe === 3 ? (fejl[a.slug].forsoeg || 1) : 0) + 1 };
     iTraek++;
   }

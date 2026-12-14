@@ -51,6 +51,12 @@ export function claudePris(model, u) {
     + (u.cache_read_input_tokens || 0) * p.cacheLaes + (u.cache_creation_input_tokens || 0) * p.cacheSkriv) / 1e6;
 }
 
+// Læses af sidste trin i workflowet, som gør kørslen rød (mail til Jacob). Skrives af meldClaudeStop i model.mjs.
+export const STOPFIL = '_gemini-stop.txt';
+// Går over af sig selv: travlt, kortvarigt nede eller intet net.
+export function claudeMidlertidig(e) {
+  return e?.status === 429 || e?.status >= 500 || /connection error|timed out|fetch failed/i.test(String(e?.message || e));
+}
 // Fejl, kun et menneske kan rette: nøgle (401/403), betaling (402), tom saldo eller eget loft (kommer som 400).
 export function claudeBlokeret(e) {
   return [401, 402, 403].includes(e?.status)

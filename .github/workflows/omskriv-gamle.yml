@@ -111,6 +111,9 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 14/12-2026 (Jacobs ja): Claude skriver, Gemini søger og kontrollerer. Tilbage til kun Gemini: slet SKRIV_MODEL.
+          SKRIV_MODEL: claude-sonnet-5-5
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           # 19/11-2026: omskrivningen gemmes som krypteret kladde (src/lib/kladder.mjs) - Jacob godkender før live
           KLADDE_NOEGLE: ${{ secrets.KLADDE_NOEGLE }}
 
@@ -160,6 +163,8 @@ jobs:
 
       # 20/11-2026: kørslen 20/11 stod GRØN, selvom alle omskrivninger og hele faktatjekket stoppede på Gemini-loftet
       # ("monthly spending cap") - ingen fik besked. Nu bliver den RØD (= mail til Jacob), efter at loggene er gemt.
-      - name: Stoppede Gemini-loftet arbejdet?
+      - name: Stoppede Gemini eller Claude arbejdet?
         if: always()
-        run: node .github/tjek-gemini-stop.mjs
+        run: |
+          if [ -f _gemini-stop.txt ]; then cat _gemini-stop.txt; exit 1; fi
+          node .github/tjek-gemini-stop.mjs

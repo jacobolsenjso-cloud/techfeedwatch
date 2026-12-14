@@ -14,7 +14,7 @@
 // bagud — samme mønster, et sted ingen kiggede.
 import fs from 'node:fs';
 import { Agent, setGlobalDispatcher } from 'undici';
-import { claudeBlokeret, somTekst, claudeGenerate, claudePris } from './claude-skriv.mjs';
+import { STOPFIL, claudeBlokeret, somTekst, claudeGenerate, claudePris } from './claude-skriv.mjs';
 // 27/10 (Jacob: "når Gemini ikke svarer"): Nodes fetch giver op efter 5 minutter uden svar
 // ("fetch failed", målt 25/10 og igen 27/10 på kvantecomputer-artiklens skeptiker-kald). Lange
 // faktatjek med Google-søgning kan tage længere - og så blev en færdig, betalt artikel smidt ud.
@@ -24,14 +24,14 @@ setGlobalDispatcher(new Agent({ headersTimeout: 10 * 60e3, bodyTimeout: 10 * 60e
 
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
-// Claude skriver de nye artikler fra 14/12-2026 (sat i daily-update.yml). Tom = kun Gemini (omskrivninger m.m.).
+// Claude skriver nye artikler og omskrivninger fra 14/12-2026 (sat i daily-update, omskriv-gamle og kladder.yml). Tom = kun Gemini.
 // Sat (fx claude-sonnet-5-5): rene tekstkald går til Claude, se hentModel og src/lib/claude-skriv.mjs.
 export const SKRIV_MODEL = process.env.SKRIV_MODEL || '';
 // Kontrollanten sætter kunGemini, så den samme kontrollant tjekker begge modellers tekst.
 export const ruting = { kunGemini: false };
-// Læses af sidste trin i daily-update.yml, som gør kørslen rød. Skrives direkte herfra, fordi add-video.mjs
+export { STOPFIL };
+// Skrives direkte herfra, fordi add-video.mjs
 // kører som egen proces og selv fanger sine fejl - ellers ville kørslen være grøn uden artikel.
-export const STOPFIL = '_gemini-stop.txt';
 export function meldClaudeStop(fejl) {
   const t = `CLAUDE STOPPET - robotten kan ikke skrive nye artikler, før det er rettet: ${fejl}\nTypisk: fyld kredit på eller hæv loftet på platform.claude.com (Settings -> Billing / Limits).`;
   console.error(`❌ ${t}`);

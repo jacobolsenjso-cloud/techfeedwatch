@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import { laesKladder, skrivKladde, fjernKladde, afvisKladde, visning, noegle, gyldigBilledSti, BESLUTNINGER_URL, kontrollerKladde, resterendeAdvarsler } from './src/lib/kladder.mjs';
 import { dekrypter } from './src/lib/kryptering.mjs';
+import { STOPFIL, claudeBlokeret, claudeMidlertidig } from './src/lib/claude-skriv.mjs';
 import { gaarLive, gaeldendeBeslutning } from './src/lib/godkendlaas.mjs';
 import { retKladde } from './src/lib/kladdetjek.mjs';
 import { laesFelter, yaml } from './src/lib/artikelfelter.mjs';
@@ -169,21 +170,28 @@ export async function omskriv(k, note, kald) {
   return { markdown, aendringer: String(ny.changes || '').slice(0, 300), aendret: aendredeAfsnit(krop, body) };
 }
 
+// Claude kan skrive en linje før eller efter JSON'en eller pakke den i en kodeblok.
+export function laesJson(svar) {
+  const t = String(svar); const fra = t.indexOf('{'), til = t.lastIndexOf('}');
+  try { if (fra < 0 || til < fra) throw 0; return JSON.parse(t.slice(fra, til + 1)); }
+  catch { throw new Error('svaret kunne ikke læses'); }
+}
+
+// Med SKRIV_MODEL (kladder.yml) er det Claude, der skriver; hentModel sender kaldet videre.
 async function geminiKald() {
   const { GoogleGenerativeAI } = await import('@google/generative-ai');
   const { GEMINI_MODEL, hentModel, forbrug } = await import('./src/lib/model.mjs');
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   const kald = async (prompt) => {
     const r = await hentModel(genAI, { model: GEMINI_MODEL, generationConfig: { maxOutputTokens: 32768, temperature: 0.3, responseMimeType: 'application/json' } }).generateContent(prompt);
-    const t = r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
-    return JSON.parse(t);
+    return laesJson(r.response.text());
   };
   return { kald, forbrug };
 }
 
 export async function udfoer(opgaver, { kald = null, rod = process.cwd() } = {}) {
   const nu = new Date().toISOString();
-  const udgivne = []; let gemini = null;
+  const udgivne = []; let gemini = null, nyStop = false;
   const fejlFil = `${rod}/src/data/omskriv-fejl.json`;
   for (const o of opgaver) {
     const k = o.kladde; const live = `${rod}/src/content/videos/${k.slug}.md`;
@@ -216,7 +224,7 @@ export async function udfoer(opgaver, { kald = null, rod = process.cwd() } = {})
       } else if (o.handling === 'omskriv') {
         if (!kald && !gemini) gemini = await geminiKald();
         const r = await omskriv(k, note, kald || gemini.kald);
-        const { fejl: _f, fejltid: _ft, kontrol: _k, robotAdvarsler: _ra, ...rest } = k;
+        const { venter: _v, fejl: _f, fejltid: _ft, kontrol: _k, robotAdvarsler: _ra, ...rest } = k;
         const ra = resterendeAdvarsler(k.robotAdvarsler, note);
         // 20/11-2026: også omskrivningen efter Jacobs note går gennem kontrollanten (src/lib/kladder.mjs kontrollerKladde)
         const kt = await kontrollerKladde(k.slug, r.markdown);
@@ -225,8 +233,18 @@ export async function udfoer(opgaver, { kald = null, rod = process.cwd() } = {})
         summary(`**Omskrevet efter Jacobs note:** ${k.visning?.title || k.slug} (version ${k.version + 1}) — ${r.aendringer}`);
       }
     } catch (e) {
+      // 14/12-2026: kan Claude ikke skrive lige nu, er det ikke rettelsens skyld. Beslutningen bliver stående (ingen
+      // fejltid), så næste time prøver igen. Tom konto: rød kørsel (mail) første gang, ikke hver time.
+      if (o.handling === 'omskriv' && (claudeBlokeret(e) || claudeMidlertidig(e))) {
+        if (claudeBlokeret(e)) {
+          if (k.venter) { if (!nyStop) fs.rmSync(STOPFIL, { force: true }); }
+          else { nyStop = true; await skrivKladde({ ...k, venter: nu }); }
+        }
+        summary(`**Venter:** rettelsen af ${k.slug} prøves igen næste time (${String(e.message).slice(0, 200)})`);
+        continue;
+      }
       // En Omskriv, der fejler, prøves ikke igen hver time: fejlen og tiden gemmes i kladden og vises på siden.
-      if (o.handling === 'omskriv') await skrivKladde({ ...k, fejl: String(e.message).slice(0, 300), fejltid: nu });
+      if (o.handling === 'omskriv') await skrivKladde({ ...k, venter: undefined, fejl: String(e.message).slice(0, 300), fejltid: nu });
       summary(`**Kunne ikke udføre ${o.handling} for ${k.slug}:** ${String(e.message).slice(0, 300)}`);
       if (o.handling !== 'omskriv') process.exitCode = 1;
     }
