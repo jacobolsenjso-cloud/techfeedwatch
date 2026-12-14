@@ -775,7 +775,16 @@ const siteSchema = [
       .nav-right .icon-btn { width: 44px; height: 44px; font-size: 1.05rem; }
         .notif-badge { top: 2px; right: 2px; min-width: 15px; height: 15px; font-size: 9px; }
         /* MENU FIX: z-index hævet til 2000 for at sikre at den dækker videoen */
-        .sidebar { position: fixed; top: 60px; left: 0; height: calc(100vh - 60px); transform: translateX(-100%); z-index: 2000; }
+        .sidebar { position: fixed; top: 60px; left: 0; box-sizing: border-box; height: calc(100vh - 60px); height: calc(100dvh - 60px); padding-bottom: 0; overscroll-behavior: contain; transform: translateX(-100%); z-index: 2000; }
+        /* 14/12-2026 (Jacob): menuen gik under skærmens kant (luften lå oven i højden, og 100vh tæller browserens bjælke med),
+           så Dark mode ikke kunne nås. Nu står den fast i bunden af menuen og er synlig, så snart menuen åbnes. */
+        .sidebar > * { flex-shrink: 0; }
+        .sidebar .nav-item.nav-tema { position: sticky; bottom: 0; z-index: 1; margin-top: auto; min-height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: var(--sidebar-bg); border-top: 1px solid var(--border-color); border-radius: 0; transform: none; }
+        /* Hver anden linje har en svag farve, så øjet kan følge med ned. Den aktuelle side er klarere og har en streg. */
+        .sidebar a.nav-item:nth-of-type(even) { background: #e8f0fa; }
+        body.dark-mode .sidebar a.nav-item:nth-of-type(even) { background: #141d36; }
+        .sidebar a.nav-item.active, .sidebar a.nav-item.active:nth-of-type(even) { background: #cfe0fb; box-shadow: inset 4px 0 0 #1d4ed8; }
+        body.dark-mode .sidebar a.nav-item.active, body.dark-mode .sidebar a.nav-item.active:nth-of-type(even) { background: #1e3a5f; box-shadow: inset 4px 0 0 #22d3ee; }
         /* Skyggen kun, når menuen er åben - ellers lå den som en grå stribe langs skærmens venstre kant. */
         .sidebar.open { transform: translateX(0); box-shadow: 2px 0 15px rgba(0,0,0,0.2); }
 
