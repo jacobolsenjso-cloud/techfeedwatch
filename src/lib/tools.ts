@@ -394,7 +394,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic\'s Claude Code docs - length, imports, frontmatter, secrets.',
     category: 'developer',
-    updated: '2026-12-10',
+    updated: '2026-12-14',
   },
   // 10/12-2026 (Jacobs ja): fire værktøjer fra gennemgangen af 50 værktøjssider. Kører i browseren.
   {
