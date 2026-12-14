@@ -7,6 +7,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import { venterPaaOmskrivning } from '../../lib/noindex-gamle.mjs';
 import FAQ from '../../components/FAQ.astro';
 import { tagSlug } from '../../lib/tags';
+import FortsaetGem from '../../components/FortsaetGem.astro';
 import { compareTimes } from '../../lib/time-saved.mjs';
 import { asQuestion, faellesOrd } from '../../lib/question.mjs';
 import { vaerktoejTil } from '../../lib/vaerktoej.mjs';
@@ -2736,4 +2737,5 @@ const metaDesc = rawMeta.length > 157
       }
     });
   </script>
+  {!isShort && <FortsaetGem slug={slug} title={title} />}
 </MainLayout>

@@ -30,6 +30,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
       <input type="search" name="q" id="heroSearchInput" autocomplete="off" aria-label="Search articles, tools and guides" placeholder="Search articles and tools" data-lang={`Search ${antalArtikler} articles and ${antalTools} tools`} />
       {/* Teksten med tal blev skåret af på telefoner; den bruges kun, hvor der er plads. */}
       <script is:inline>if (window.innerWidth > 480) { const f = document.getElementById('heroSearchInput'); f.placeholder = f.dataset.lang; }</script>
+      <kbd class="reol-genvej" aria-hidden="true" title="Press / to search">/</kbd>
       <button type="submit">Search</button>
       <div class="search-suggest" id="heroSearchSuggest"></div>
     </form>
@@ -69,12 +70,15 @@ const boeger = hylder.flatMap((h) => h.boeger);
   body.dark-mode .reol-felt { background: radial-gradient(60% 70% at 36% 44%, #2a3480 0, transparent 72%), linear-gradient(#141a52, #0c1038) #141a52; }
   .reol-felt a { text-decoration: none; }
   .reol-felt a:focus-visible, .reol-felt button:focus-visible, .reol-soeg input:focus-visible { outline: 3px solid #f5b83d; outline-offset: 2px; }
-  .reol-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: end; }
+  .reol-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: end; }
   .reol-top h1 { margin: 0; }
   .reol-titel { display: block; font-size: clamp(2.1rem, 4.2vw, 3.8rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
   .reol-under { display: block; margin-top: 12px; font-size: 1.1rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: #d5dcff; }
   .reol-soeg { position: relative; z-index: 5; display: flex; padding: 5px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgba(8, 10, 50, 0.25); }
   .reol-soeg input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 8px; background: none; color: #111827; font: inherit; font-size: 1.06rem; -webkit-appearance: none; appearance: none; }
+  /* Viser genvejen "/" - kun hvor der er mus og tastatur, og kun mens feltet er tomt og ikke i brug. */
+  .reol-genvej { display: none; align-self: center; margin: 0 8px 0 4px; padding: 3px 8px; border: 1px solid #c3cadb; border-radius: 6px; background: #f3f5fa; color: #4b5468; font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) { .reol-soeg input { padding-right: 4px; } .reol-soeg input:placeholder-shown:not(:focus) ~ .reol-genvej { display: block; } }
   .reol-soeg input::placeholder { color: #5b6478; opacity: 1; }
   .reol-soeg button { padding: 0 24px; border: 0; border-radius: 8px; background: #f5b83d; color: #1a1300; font: inherit; font-weight: 750; cursor: pointer; }
   .reol-soeg button:hover { background: #ffc957; }

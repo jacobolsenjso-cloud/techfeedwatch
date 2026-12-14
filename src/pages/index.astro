@@ -6,6 +6,7 @@ import channelData from '../data/channel-averages.json';
 import MainLayout from '../layouts/MainLayout.astro';
 import SourceLine from '../components/SourceLine.astro';
 import Bogreol from '../components/Bogreol.astro';
+import Fortsaet from '../components/Fortsaet.astro';
 import { TOOLS, featuredTools } from '../lib/tools';
 import { asQuestion } from '../lib/question.mjs';
 
@@ -428,6 +429,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
     <Bogreol videos={alleArtikler} antalArtikler={alleArtikler.length} antalTools={toolCount} />
 
     <div id="defaultView">
+      <Fortsaet />
       {/* 1) De fire nyeste artikler */}
       {nyeste.length > 0 && (
         <section class="home-nyeste" aria-labelledby="h-nyeste">

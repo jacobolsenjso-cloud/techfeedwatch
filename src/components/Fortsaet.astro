@@ -1,0 +1,57 @@
+---
+// "Continue reading", del 2: kortet på forsiden. Ses kun af læsere med en artikel i gang (FortsaetGem.astro gemmer den).
+// Scriptet står lige efter kortet, så det er fremme fra første optegning, og siden ikke hopper.
+---
+<section class="fortsaet" id="fortsaet" aria-label="Continue reading" hidden>
+  <a class="fortsaet-kort" id="fortsaetLink" href="/history/">
+    <img id="fortsaetBillede" alt="" width="240" height="135" />
+    <span class="fortsaet-tekst">
+      <span class="fortsaet-etiket">Continue reading</span>
+      <span class="fortsaet-titel" id="fortsaetTitel"></span>
+      <span class="fortsaet-meta" id="fortsaetMeta"></span>
+      <span class="fortsaet-spor" aria-hidden="true"><span id="fortsaetFyld"></span></span>
+    </span>
+  </a>
+  <button type="button" id="fortsaetLuk" aria-label="Remove from Continue reading">&times;</button>
+</section>
+<script is:inline>
+  (function () {
+    var N = 'tfw_fortsaet', el = function (id) { return document.getElementById(id); }, boks = el('fortsaet');
+    var vis = function () {
+      var g = null;
+      try { g = JSON.parse(localStorage.getItem(N) || 'null'); } catch (e) {}
+      // Efter 30 dage er den ikke længere "i gang".
+      var ok = g && /^[\w-]+$/.test(g.slug || '') && g.title && Date.now() - g.tid < 30 * 864e5;
+      boks.hidden = !ok;
+      if (!ok) return;
+      el('fortsaetLink').href = '/video/' + g.slug + '/#continue';
+      el('fortsaetBillede').src = '/kort-240/' + g.slug + '.webp';
+      el('fortsaetTitel').textContent = g.title;
+      el('fortsaetMeta').textContent = 'About ' + g.min + ' min left';
+      el('fortsaetFyld').style.width = g.andel + '%';
+    };
+    vis();
+    el('fortsaetLuk').addEventListener('click', function () { try { localStorage.removeItem(N); } catch (e) {} boks.hidden = true; });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) vis(); });
+  })();
+</script>
+<style>
+  .fortsaet { position: relative; margin-bottom: 34px; }
+  .fortsaet[hidden] { display: none; }
+  .fortsaet-kort { display: flex; align-items: center; gap: 18px; padding: 12px 60px 12px 12px; border: 1px solid var(--border-color); border-left: 4px solid #1d4ed8; border-radius: 14px; background: var(--card-bg); color: var(--text-color); text-decoration: none; transition: box-shadow 0.2s; }
+  .fortsaet-kort:hover { box-shadow: 0 8px 24px rgba(11, 16, 32, 0.12); }
+  .fortsaet-kort img { flex: none; width: 128px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--hover-bg); }
+  .fortsaet-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .fortsaet-etiket { color: #1d4ed8; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .fortsaet-titel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+  .fortsaet-meta { color: #5b6478; font-size: 0.88rem; }
+  .fortsaet-spor { height: 5px; max-width: 420px; margin-top: 4px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+  .fortsaet-spor span { display: block; height: 100%; border-radius: 3px; background: #1d4ed8; }
+  .fortsaet button { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text-color); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .fortsaet button:hover { background: var(--hover-bg); }
+  :global(body.dark-mode) .fortsaet-kort { border-left-color: #8fb0ff; }
+  :global(body.dark-mode) .fortsaet-etiket { color: #8fb0ff; }
+  :global(body.dark-mode) .fortsaet-meta { color: #b6bcc7; }
+  :global(body.dark-mode) .fortsaet-spor span { background: #8fb0ff; }
+  @media (max-width: 600px) { .fortsaet-kort { gap: 12px; padding: 10px 48px 10px 10px; } .fortsaet-kort img { width: 92px; } .fortsaet-titel { font-size: 0.98rem; } }
+</style>
