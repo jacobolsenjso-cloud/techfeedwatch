@@ -27,7 +27,9 @@ const boeger = hylder.flatMap((h) => h.boeger);
     {/* h1 har både sitets løfte og de samme ord som <title>, så Google og skærmlæsere får ét klart emne. */}
     <h1><span class="reol-titel">Pull an answer off&nbsp;the&nbsp;shelf</span> <span class="reol-under">AI, tech, fintech and crypto, explained</span></h1>
     <form class="reol-soeg" action="/search" method="get" role="search">
-      <input type="search" name="q" id="heroSearchInput" autocomplete="off" aria-label="Search articles, tools and guides" placeholder={`Search ${antalArtikler} articles and ${antalTools} tools`} />
+      <input type="search" name="q" id="heroSearchInput" autocomplete="off" aria-label="Search articles, tools and guides" placeholder="Search articles and tools" data-lang={`Search ${antalArtikler} articles and ${antalTools} tools`} />
+      {/* Teksten med tal blev skåret af på telefoner; den bruges kun, hvor der er plads. */}
+      <script is:inline>if (window.innerWidth > 480) { const f = document.getElementById('heroSearchInput'); f.placeholder = f.dataset.lang; }</script>
       <button type="submit">Search</button>
       <div class="search-suggest" id="heroSearchSuggest"></div>
     </form>

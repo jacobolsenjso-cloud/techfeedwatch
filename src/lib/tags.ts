@@ -34,7 +34,7 @@ export const TAG_COLORS: Record<string, string> = {
   "Cybersecurity": "#dc2626",
   "Quantum Computing": "#7c3aed",
   "Hardware & Chips": "#ea580c",
-  "AR & VR": "#db2777",
+  "AR & VR": "#92400e", // 14/12: var pink - pink er ude af sitets farver
   // Nye emner 17/10
   "AI Agents": "#0ea5e9",
   "Investing & Trading": "#65a30d",
