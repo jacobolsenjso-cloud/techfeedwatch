@@ -63,6 +63,21 @@ const ondtSvar = async () => ({ ...(await godSvar()), body: (await godSvar()).bo
 await udfoer(aktuelle([{ id: k1.id, version: 3, handling: 'omskriv', note: '', tid: '2026-11-19T13:00:00Z' }], await K.laesKladder()), { kald: ondtSvar, rod: ROD });
 k = (await K.laesKladder())[0];
 tjek('omskrivning med nyt link afvises og fejlen gemmes i kladden', k.version === 3 && /nye links/.test(k.fejl || ''));
+// --- 14/12-2026: kan Claude ikke skrive, må Jacobs note ikke gå tabt ---
+const beslut = { id: k1.id, version: 3, handling: 'omskriv', note: noteKrypt, tid: '2099-01-01T00:00:00Z' };
+const tom = async () => { throw Object.assign(new Error('402 billing_error'), { status: 402 }); };
+fs.writeFileSync('_gemini-stop.txt', 'x');
+await udfoer(aktuelle([beslut], await K.laesKladder()), { kald: tom, rod: ROD });
+k = (await K.laesKladder())[0];
+tjek('tom Claude-konto: noten venter, og kørslen bliver rød første gang', k.version === 3 && Boolean(k.venter) && aktuelle([beslut], [k]).length === 1 && fs.existsSync('_gemini-stop.txt'));
+await udfoer(aktuelle([beslut], await K.laesKladder()), { kald: tom, rod: ROD });
+tjek('tom Claude-konto: ingen ny mail hver time', !fs.existsSync('_gemini-stop.txt'));
+const foerTravlt = JSON.stringify((await K.laesKladder())[0]);
+await udfoer(aktuelle([beslut], await K.laesKladder()), { kald: async () => { throw Object.assign(new Error('529 overloaded'), { status: 529 }); }, rod: ROD });
+tjek('Claude har travlt: kladden er urørt og prøves igen', JSON.stringify((await K.laesKladder())[0]) === foerTravlt && aktuelle([beslut], await K.laesKladder()).length === 1);
+await udfoer(aktuelle([{ ...beslut, note: '' }], await K.laesKladder()), { kald: ondtSvar, rod: ROD });
+k = (await K.laesKladder())[0];
+tjek('en rigtig fejl bagefter fjerner ventebeskeden', !k.venter && /nye links/.test(k.fejl || ''));
 // --- Jacobs erfaring har en fast plads (2/12-2026): robotten vælger ikke selv stedet ---
 const intro = `Intro one.\n\nIntro two.\n\n## First part\n\nText A.\n\n- list item\n\n## Second part\n\nText B.\n\n## Sources\n\n- [Example](https://example.com/kilde)\n`;
 const e1 = saetErfaring(intro, 'In my experience, tests save time.');

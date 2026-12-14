@@ -1,7 +1,7 @@
 # KLADDER (Jacob 19/11-2026): robotten udgiver ALDRIG selv. Jacob trykker Godkend / Omskriv / Afvis på
 # techfeedwatch.com/godkend, og her udføres det - hver time (kladder.mjs).
 #   Godkend -> kladden bliver til en levende artikel i src/content/videos (samme tjek som robottens udgivelser)
-#   Omskriv -> Gemini retter kladden efter Jacobs note (ny version, venter igen på Jacob)
+#   Omskriv -> Claude retter kladden efter Jacobs note (ny version, venter igen på Jacob)
 #   Afvis   -> kladden gemmes krypteret i kladder-afviste/ (slettes aldrig)
 # Startes af tfw-starter (Cloudflare, xx:37 hver time) - GitHubs egen tidsplan dropper de fleste kørsler (målt 15/10).
 # Ingen ny nøgle: beslutningerne læses fra den offentlige adresse /api/kladde-beslutninger; kun Jacob kan gemme dem.
@@ -53,6 +53,9 @@ jobs:
 
           KONTROLLANT: ${{ vars.KONTROLLANT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 14/12-2026 (Jacobs ja): Claude skriver, Gemini søger og kontrollerer. Tilbage til kun Gemini: slet SKRIV_MODEL.
+          SKRIV_MODEL: claude-sonnet-5-5
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node kladder.mjs --udfoer
       # Samme sikkerhedsnet som robottens udgivelser (daily-update.yml): noget, der ødelægger sitet, når aldrig main
       - name: Ret forældede linktekster
@@ -84,3 +87,8 @@ jobs:
           if [ "$kode" = "1" ]; then echo "Intet at lægge på main"; exit 0; fi
           if [ "$kode" != "0" ]; then exit 1; fi
           bash .github/udgiv.sh
+      # Tom Claude-konto: kørslen bliver rød (= mail til Jacob) første gang. Noten er gemt og prøves igen hver time.
+      - name: Meld hvis Claude er stoppet
+        if: always()
+        run: |
+          if [ -f _gemini-stop.txt ]; then cat _gemini-stop.txt; exit 1; fi

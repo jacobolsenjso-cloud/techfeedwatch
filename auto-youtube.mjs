@@ -5,7 +5,10 @@ import { hentForslag, PRAEFIKSER, godtForslag } from './src/lib/suggest.mjs';
 import { faellesOrd } from './src/lib/question.mjs';
 import { emneRaekke as beregnEmneRaekke } from './src/lib/emner.mjs';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { GEMINI_MODEL, hentModel, geminiStop } from './src/lib/model.mjs';
+import { GEMINI_MODEL, SKRIV_MODEL, STOPFIL, hentModel, geminiStop, meldClaudeStop, ruting } from './src/lib/model.mjs';
+import { claudeKlar } from './src/lib/claude-skriv.mjs';
+// 14/12-2026: Claude skriver artiklen (add-video.mjs). Valget af emne og kandidater her bliver hos Gemini, som i prøven.
+ruting.kunGemini = true;
 import { fjernDubletter, eksisterendeArtikler } from './src/lib/dublet.mjs';
 import { retSpoergsmaal, passerEmnet, redaktoerPrompt } from './src/lib/spoergsmaalsfilter.mjs';
 import { forhaandsScorer, SKAER } from './src/lib/forhaandstjek.mjs';
@@ -540,7 +543,7 @@ const KANDIDATER = 4;
 
 function faktaarkScoreFor(videoUrl, tag, qArgs) {
   try {
-    const ud = execFileSync(process.execPath, ['add-video.mjs', videoUrl, '--tag', tag, ...qArgs, '--faktaark-only'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const ud = execFileSync(process.execPath, ['add-video.mjs', videoUrl, '--tag', tag, ...qArgs, '--faktaark-only'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, SKRIV_MODEL: '' } });
     process.stdout.write(ud.split('\n').map((l) => '   │ ' + l).join('\n') + '\n');
     const m = ud.match(/FAKTAARK-SCORE:\s*(\d+)/);
     const score = m ? Number(m[1]) : 0;
@@ -742,6 +745,15 @@ async function findNewestVideos() {
     return;
   }
   const remainingToday = MAX_PER_DAY - publishedToday;
+  // 14/12-2026: kan Claude ikke skrive, må Gemini ikke bruge penge på forarbejdet.
+  if (SKRIV_MODEL) {
+    const c = await claudeKlar(SKRIV_MODEL);
+    if (!c.klar) {
+      if (c.blokeret) meldClaudeStop(c.fejl);
+      else console.log(`⏸️ Claude svarer ikke lige nu (${c.fejl}). Springer denne kørsel over; næste kørsel prøver igen.`);
+      return;
+    }
+  }
   // Aldrig flere end der er tilbage af dagens kvote.
   const runBudget = process.argv.includes('--ignorer-loft') ? MAX_NORMAL_PER_RUN : Math.min(MAX_NORMAL_PER_RUN, remainingToday);
 
@@ -866,7 +878,7 @@ async function findNewestVideos() {
   if (geminiStop.fejl) {
     const tekst = `GEMINI STOPPET — robotten kan ikke skrive artikler, før det er rettet: ${geminiStop.fejl}\nTypisk: fyld kreditter på i Google AI Studio (ai.studio/projects -> Billing).`;
     console.error(`❌ ${tekst}`);
-    fs.writeFileSync('_gemini-stop.txt', tekst + '\n');
+    fs.writeFileSync(STOPFIL, tekst + '\n');
   }
 }
 

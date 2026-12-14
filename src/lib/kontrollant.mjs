@@ -569,10 +569,13 @@ export async function kontrollant(genAI, f, { kanal = '', log = console.log } = 
 // Indgangen fra gemKladde: hele artiklens markdown ind, rettet markdown + rapport ud.
 export async function kontrollerMarkdown(genAI, markdown, log = console.log) {
   const { laesFelter, medFelter } = await import('./artikelfelter.mjs');
-  ruting.kunGemini = true; // prøven Gemini mod Claude: kontrollen er den samme for begge (model.mjs)
   const l = laesFelter(markdown);
   const kanal = l.felt('channelTitle');
-  const kontrol = await kontrollant(genAI, l.f, { kanal, log });
+  // Kontrollen er altid Gemini (model.mjs). Sættes tilbage bagefter: kladder.mjs kan have flere rettelser i samme kørsel.
+  const foer = ruting.kunGemini;
+  ruting.kunGemini = true;
+  let kontrol;
+  try { kontrol = await kontrollant(genAI, l.f, { kanal, log }); } finally { ruting.kunGemini = foer; }
   // Gratis oprydning af den færdige kladde (src/lib/kladdetjek.mjs): løse klammer, link-kode i korte felter, dobbelte fakta
   return { markdown: retKladde(medFelter(markdown, l).raw).markdown, kontrol };
 }

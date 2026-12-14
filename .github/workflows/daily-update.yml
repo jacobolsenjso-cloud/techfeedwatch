@@ -65,7 +65,7 @@ jobs:
       - name: Selvtest af skrivereglerne
         # 13/11-2026: også noindex-reglen for gamle artikler (ingen Google-vist artikel må få noindex)
         # 19/11-2026: også kladde-køen (kryptering, Godkend/Omskriv/Afvis, låsen) - fejler den, skrives intet
-        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-kontrollant.mjs && node test-gentagelse.mjs && node test-kladdetjek.mjs && node test-spar.mjs && node test-godkend.mjs
+        run: node test-skriveregler.mjs && node test-noindex-gamle.mjs && node test-kladder.mjs && node test-claude-stop.mjs && node test-kontrollant.mjs && node test-gentagelse.mjs && node test-kladdetjek.mjs && node test-spar.mjs && node test-godkend.mjs
 
       # Outputtet gemmes også i en fil til robottens logbog (14/10). pipefail: uden den ville tee
       # skjule, hvis robotten fejlede, og kørslen blive grøn.
@@ -76,6 +76,10 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 14/12-2026 (Jacobs ja): Claude skriver de nye artikler; Gemini søger og kontrollerer (src/lib/model.mjs).
+          # Tilbage til kun Gemini: slet SKRIV_MODEL-linjen.
+          SKRIV_MODEL: claude-sonnet-5-5
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           # 19/11-2026: nye artikler gemmes som krypterede kladder (src/lib/kladder.mjs) - Jacob godkender før live
           KLADDE_NOEGLE: ${{ secrets.KLADDE_NOEGLE }}
 
@@ -166,8 +170,8 @@ jobs:
 
       # Gemini-stop (8/10): kreditter brugt op / ugyldig nøgle / dagsloft. Robotten skriver
       # _gemini-stop.txt; her bliver kørslen RØD (= mail), efter at alt andet er gemt.
-      - name: Meld hvis Gemini er stoppet
+      - name: Meld hvis Gemini eller Claude er stoppet
         if: always()
         run: |
           if [ -f _gemini-stop.txt ]; then cat _gemini-stop.txt; exit 1; fi
-          echo "Gemini svarede normalt."
+          echo "Gemini og Claude svarede normalt."

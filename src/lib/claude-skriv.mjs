@@ -1,4 +1,4 @@
-// Claude som skribent - KUN til prøven Gemini mod Claude (Jacobs ja 11/12-2026: "forbered prøven").
+// Claude som skribent. Prøvet mod Gemini 11/12 og 13/12-2026; skriver de nye artikler fra 14/12-2026 (Jacobs ja).
 // Slås kun til med SKRIV_MODEL (fx claude-sonnet-5-5). Uden den kører robotten præcis som før.
 //
 // Mellemvejen: Claude tager rene tekstkald (skrivning, omskrivning, læsbarhed, stemme ...).
@@ -51,15 +51,44 @@ export function claudePris(model, u) {
     + (u.cache_read_input_tokens || 0) * p.cacheLaes + (u.cache_creation_input_tokens || 0) * p.cacheSkriv) / 1e6;
 }
 
+// Læses af sidste trin i workflowet, som gør kørslen rød (mail til Jacob). Skrives af meldClaudeStop i model.mjs.
+export const STOPFIL = '_gemini-stop.txt';
+// Går over af sig selv: travlt, kortvarigt nede eller intet net.
+export function claudeMidlertidig(e) {
+  return e?.status === 429 || e?.status >= 500 || /connection error|timed out|fetch failed/i.test(String(e?.message || e));
+}
+// Fejl, kun et menneske kan rette: nøgle (401/403), betaling (402), tom saldo eller eget loft (kommer som 400).
+export function claudeBlokeret(e) {
+  return [401, 402, 403].includes(e?.status)
+    || /credit balance|usage limits|could not resolve authentication/i.test(String(e?.message || e));
+}
+
 let klient = null;
+// maxRetries 5 (SDK'ens standard er 2): et kort udfald må ikke koste en artikel, Gemini allerede har søgt til.
+async function hentKlient() {
+  if (!klient) { const { default: Anthropic } = await import('@anthropic-ai/sdk'); klient = new Anthropic({ maxRetries: 5 }); }
+  return klient;
+}
+
+// Ét bittelille kald, FØR Gemini bruger penge på forarbejdet. Uden det ville en tom Claude-konto koste
+// et nyt forarbejde hver time hele dagen.
+export async function claudeKlar(model, k = null) {
+  try {
+    await (k || await hentKlient()).messages.create({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Reply OK' }] });
+    return { klar: true, blokeret: false, fejl: '' };
+  } catch (e) {
+    return { klar: false, blokeret: claudeBlokeret(e), fejl: String(e?.message || e).slice(0, 300) };
+  }
+}
+
 // opts: Gemini-opts (generationConfig.maxOutputTokens, systemInstruction). temperature og thinkingConfig
 // ignoreres: Claude Sonnet 5.5 afviser temperature, og tænkning styres med effort.
 export async function claudeGenerate(model, opts, tekst) {
-  if (!klient) { const { default: Anthropic } = await import('@anthropic-ai/sdk'); klient = new Anthropic(); }
+  const k = await hentKlient();
   const max = Math.min(Math.max(opts?.generationConfig?.maxOutputTokens || 16000, 8192), 64000);
   const sys = typeof opts?.systemInstruction === 'string' ? opts.systemInstruction
     : opts?.systemInstruction?.parts?.map((p) => p.text).join('\n') || undefined;
-  const msg = await klient.beta.messages.stream({
+  const msg = await k.beta.messages.stream({
     model,
     max_tokens: max,
     betas: ['server-side-fallback-2026-07-01'],

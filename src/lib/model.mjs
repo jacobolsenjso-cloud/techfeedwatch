@@ -12,8 +12,9 @@
 // Vi opdagede det, fordi en artikel på sitet kaldte 3.6 "Google's fastest AI
 // model to date", mens 3.8 var udkommet. Robotten selv var altså også
 // bagud — samme mønster, et sted ingen kiggede.
+import fs from 'node:fs';
 import { Agent, setGlobalDispatcher } from 'undici';
-import { somTekst, claudeGenerate, claudePris } from './claude-skriv.mjs';
+import { STOPFIL, claudeBlokeret, somTekst, claudeGenerate, claudePris } from './claude-skriv.mjs';
 // 27/10 (Jacob: "når Gemini ikke svarer"): Nodes fetch giver op efter 5 minutter uden svar
 // ("fetch failed", målt 25/10 og igen 27/10 på kvantecomputer-artiklens skeptiker-kald). Lange
 // faktatjek med Google-søgning kan tage længere - og så blev en færdig, betalt artikel smidt ud.
@@ -23,12 +24,24 @@ setGlobalDispatcher(new Agent({ headersTimeout: 10 * 60e3, bodyTimeout: 10 * 60e
 
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
-// Prøven Gemini mod Claude (Jacobs ja 11/12-2026). Tom = robotten kører kun Gemini, som altid.
+// Claude skriver nye artikler og omskrivninger fra 14/12-2026 (sat i daily-update, omskriv-gamle og kladder.yml). Tom = kun Gemini.
 // Sat (fx claude-sonnet-5-5): rene tekstkald går til Claude, se hentModel og src/lib/claude-skriv.mjs.
 export const SKRIV_MODEL = process.env.SKRIV_MODEL || '';
 // Kontrollanten sætter kunGemini, så den samme kontrollant tjekker begge modellers tekst.
 export const ruting = { kunGemini: false };
+export { STOPFIL };
+// Skrives direkte herfra, fordi add-video.mjs
+// kører som egen proces og selv fanger sine fejl - ellers ville kørslen være grøn uden artikel.
+export function meldClaudeStop(fejl) {
+  const t = `CLAUDE STOPPET - robotten kan ikke skrive nye artikler, før det er rettet: ${fejl}\nTypisk: fyld kredit på eller hæv loftet på platform.claude.com (Settings -> Billing / Limits).`;
+  console.error(`❌ ${t}`);
+  fs.writeFileSync(STOPFIL, t + '\n');
+}
 async function claudeKald(opts, tekst) {
+  try { return await claudeSvar(opts, tekst); }
+  catch (e) { if (claudeBlokeret(e)) meldClaudeStop(String(e.message || e).slice(0, 300)); throw e; }
+}
+async function claudeSvar(opts, tekst) {
   let r = await claudeGenerate(SKRIV_MODEL, opts, tekst);
   if (r.response.candidates[0].finishReason === 'MAX_TOKENS') {
     taelClaude(r.claudeUsage);
