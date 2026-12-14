@@ -17,12 +17,16 @@ const hylder = HYLDER.map((h) => {
   const spoerg = medSpoergsmaal.find((v: any) => v !== artikler[0]) || medSpoergsmaal[0];
   return { ...h, billede: artikler[0] && slugAf(artikler[0]), spoerg, tool: findTool(h.vaerktoej) };
 });
+
+// Stregen under ordet bliver stående på siden selv ("page") og på dens undersider ("true"), fx et enkelt værktøj.
+const sti = Astro.url.pathname.replace(/\/$/, '');
+const her = (side: string) => sti === side ? 'page' : sti.startsWith(side + '/') ? 'true' : undefined;
 ---
 
 <div class="shelves-wrap" id="shelvesWrap">
   {/* Først i bjælken (Jacob 14/12-2026), så en ny besøgende ser den. Under 900 px ligger den i sidemenuen. */}
   <div class="shelves-links">
-    <a href="/start-here">Start Here</a>
+    <a href="/start-here" aria-current={her('/start-here')}>Start Here</a>
   </div>
   <button type="button" class="shelves-btn" id="shelvesBtn" aria-expanded="false" aria-controls="shelvesMenu" aria-label="Shelves: browse all topics">
     <svg class="shelves-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM8 7h4v13H8zM14.200 6.300l3.800-1 3.700 14-3.800 1z"/></svg>
@@ -30,9 +34,9 @@ const hylder = HYLDER.map((h) => {
     <svg class="shelves-pil" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
   </button>
   <div class="shelves-links">
-    <a href="/tools">Tools</a>
-    <a href="/guides">Guides</a>
-    <a href="/glossary">Glossary</a>
+    <a href="/tools" aria-current={her('/tools')}>Tools</a>
+    <a href="/guides" aria-current={her('/guides')}>Guides</a>
+    <a href="/glossary" aria-current={her('/glossary')}>Glossary</a>
   </div>
   <div class="shelves-menu" id="shelvesMenu">
     <div class="shelves-grid">
@@ -68,6 +72,19 @@ const hylder = HYLDER.map((h) => {
   .shelves-pil { transition: transform 0.2s; }
   .shelves-btn[aria-expanded="true"] .shelves-pil { transform: rotate(180deg); }
   .shelves-links { display: flex; }
+  /* Computer (Jacob 14/12-2026): en streg glider ind under ordet fra venstre og ud til højre, i stedet for en boks.
+     Den bliver stående på den side, man er på, og under Shelves, mens menuen er åben. */
+  @media (min-width: 901px) {
+    .shelves-btn, .shelves-links a { position: relative; }
+    .shelves-btn:hover, .shelves-links a:hover, .shelves-btn[aria-expanded="true"],
+    body.dark-mode .shelves-btn:hover, body.dark-mode .shelves-links a:hover, body.dark-mode .shelves-btn[aria-expanded="true"] { background: none; }
+    .shelves-btn::after, .shelves-links a::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 5px; height: 3px; border-radius: 2px; background: #1d4ed8; transform: scaleX(0); transform-origin: right; transition: transform 0.25s ease; }
+    body.dark-mode .shelves-btn::after, body.dark-mode .shelves-links a::after { background: #8fb0ff; }
+    .shelves-links a[aria-current]::after, .shelves-btn[aria-expanded="true"]::after, .shelves-btn:focus-visible::after, .shelves-links a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  }
+  @media (min-width: 901px) and (hover: hover) {
+    .shelves-btn:hover::after, .shelves-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+  }
 
   .shelves-slor { position: fixed; inset: 0; z-index: 900; background: rgba(8, 12, 35, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.18s; }
   body.shelves-aaben .shelves-slor { opacity: 1; pointer-events: auto; }
@@ -144,7 +161,7 @@ const hylder = HYLDER.map((h) => {
     .shelves-ord, .shelves-pil { display: none; }
   }
   body.shorts-mode .shelves-slor { display: none; }
-  @media (prefers-reduced-motion: reduce) { body.shelves-aaben .shelves-menu { animation: none; } .shelves-pil, .hylde, .hylde-top svg, .shelves-slor { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { body.shelves-aaben .shelves-menu { animation: none; } .shelves-pil, .hylde, .hylde-top svg, .shelves-slor, .shelves-btn::after, .shelves-links a::after { transition: none; } }
 </style>
 
 <script is:inline>
