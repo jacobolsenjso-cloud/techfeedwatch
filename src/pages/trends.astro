@@ -144,7 +144,7 @@ const exploreUrl = (q: string) => `https://trends.google.com/trends/explore?date
       .tr-num { grid-area: num; }
       .tr-bar { grid-area: bar; }
       .tr-spark { grid-area: spark; }
-      .tr-grid { grid-template-columns: 1fr 1fr; }
+      .tr-grid { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
     }
   </style>
 

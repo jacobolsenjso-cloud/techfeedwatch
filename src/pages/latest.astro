@@ -141,8 +141,8 @@ const listeSchema = {
 
   <div class="latest-wrapper">
     {/* 19/10: samme felt i sitets farver og samme store første kort som emne- og listesiderne */}
-    <ListeTop eyebrow="Updated every day" beskrivelse="Fresh analysis from the last couple of days — AI, tech, fintech, and crypto."
-      tal={`${today.length} today · ${yesterday.length} yesterday`}>
+    <ListeTop eyebrow="New every week" beskrivelse="The newest articles on AI, tech, fintech, and crypto."
+      tal={foerste ? `Newest: ${formatDate(foerste.fm.date)}` : undefined}>
       <h1 slot="titel" class="latest-header">🆕 Latest</h1>
     </ListeTop>
 
@@ -186,7 +186,7 @@ const listeSchema = {
 
     {sections.length > 0 && (
       <p class="latest-more">
-        That is the last couple of days. <a href="/page/2">Keep reading from here</a>, or browse the
+        Those are the newest articles. <a href="/page/2">Keep reading from here</a>, or browse the
         whole archive by month in the <a href="/library#browse-by-month">library</a>.
       </p>
     )}
