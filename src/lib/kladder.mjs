@@ -15,6 +15,7 @@ import { krypterJson, dekrypterJson } from './kryptering.mjs';
 import { laesFelter } from './artikelfelter.mjs';
 import { retKladde, kladdeAdvarsler } from './kladdetjek.mjs';
 import { jegSaetninger } from './godkendlaas.mjs';
+import { tjekForskning } from './forskning.mjs';
 
 const ROD = () => process.env.KLADDE_ROD || process.cwd(); // KLADDE_ROD kun til test-kladder.mjs
 export const KLADDE_DIR = 'public/_kladder';
@@ -153,11 +154,14 @@ export async function gemKladde({ slug, markdown, type, billeder = {}, advarsler
   let kontrol;
   ({ markdown, kontrol } = await kontrollerKladde(slug, markdown));
   markdown = retKladde(markdown).markdown; // også når kontrollanten er slukket eller fejlede
+  const forskning = await tjekForskning(markdown); // 14/12-2026: gratis opslag, se src/lib/forskning.mjs
+  if (forskning) advarsler = [...advarsler, ...forskning.advarsler];
   const k = {
     id: findes?.id || crypto.randomBytes(8).toString('hex'), slug, type, version: (findes?.version || 0) + 1,
     oprettet: findes?.oprettet || nu, skrevet: nu, markdown, visning: await visning(markdown, kontrol?.rettelser, advarsler),
     billeder: Object.keys(nyeBilleder).length ? nyeBilleder : (findes?.billeder || {}),
     ...(kontrol ? { kontrol } : {}), ...(advarsler.length ? { robotAdvarsler: advarsler } : {}),
+    ...(forskning ? { forskning } : {}),
   };
   await skrivKladde(k, { id: k.id, type, skrevet: nu });
   // Linjen læses af omskriv-gamle.mjs og auto-youtube.mjs (var kladden gemt?). Ændr ikke formatet.

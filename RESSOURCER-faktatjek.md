@@ -1,7 +1,7 @@
 # Ressourcer til faktatjek og kilder
 
 Gemt 13/12-2026 (Jacobs ja). Udvalgt fra en liste med 50 "skjulte" websider. Kun det, der kan bruges på techfeedwatch.com, er med.
-Intet her er bygget ind i robotten endnu. Hvert punkt bygges som sin egen PR med Jacobs ja, **efter** trin 1 og 2 med Claude som skribent.
+**Bygget 14/12-2026:** forskningstjekket med [OpenAlex](https://openalex.org) (`src/lib/forskning.mjs`). Det afløser Unpaywall (deres søgning lukkede 18/9-2026), Semantic Scholar (dele af data er CC BY-NC, ikke til kommerciel brug) og DOAJ. OpenAlex er CC0 og kræver ingen nøgle til opslag på ét studie. Resten er ikke bygget. Hvert punkt bygges som sin egen PR med Jacobs ja, **efter** trin 1 og 2 med Claude som skribent.
 Licens og vilkår for hvert API tjekkes, før det bygges ind.
 
 ## 1. Til robotten: faktatjek og kilder
@@ -14,7 +14,7 @@ Licens og vilkår for hvert API tjekkes, før det bygges ind.
 | [doaj.org](https://doaj.org) | Liste over seriøse open access-tidsskrifter, API | Sortere tvivlsomme tidsskrifter fra som kilder | 3 |
 | [wolframalpha.com](https://www.wolframalpha.com) | Beregninger og faktaopslag | Kun hvis licensen tillader kommerciel brug | 4 |
 
-**Forslag til rækkefølge:** 1. arkiv-links, 2. Unpaywall + Semantic Scholar i kontrollanten, 3. DOAJ.
+**Næste:** arkiv-links til døde kilder (14/12: 3 døde af 897, alle i artiklen om løn i cybersikkerhed).
 
 ## 2. Til Jacob: manuelle værktøjer
 

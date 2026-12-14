@@ -10,6 +10,7 @@ import { laesKladder, skrivKladde, fjernKladde, afvisKladde, visning, noegle, gy
 import { dekrypter } from './src/lib/kryptering.mjs';
 import { STOPFIL, claudeBlokeret, claudeMidlertidig } from './src/lib/claude-skriv.mjs';
 import { gaarLive, gaeldendeBeslutning } from './src/lib/godkendlaas.mjs';
+import { tjekForskning, erForskningsadvarsel } from './src/lib/forskning.mjs';
 import { retKladde } from './src/lib/kladdetjek.mjs';
 import { laesFelter, yaml } from './src/lib/artikelfelter.mjs';
 
@@ -154,12 +155,17 @@ ${krop}
 Return JSON only: {"title": "...", "metaDescription": "120-160 characters", "summary": "...", "faqs": [{"question": "...", "answer": "..."}], "body": "the full revised article Markdown", "experience": "", "changes": "one short line in Danish: what you changed"}`;
 
 export async function omskriv(k, note, kald) {
-  const { fm, krop } = delOp(k.markdown);
+  const { fm, krop: heleKrop } = delOp(k.markdown);
+  // 14/12-2026: kildelisten er ellers låst. Et studie, der er trukket tilbage, og som noten beder om at fjerne, tages
+  // ud af listen her i koden - ellers kunne fejlen aldrig rettes.
+  const trukne = (k.forskning?.studier || []).filter((s) => s.trukket && String(note).includes(s.url)).map((s) => s.url);
+  const krop = heleKrop.split('\n').filter((l) => !(/^\s*- \[/.test(l) && trukne.some((u) => l.includes(`(${u})`)))).join('\n');
   const lf = laesFelter(k.markdown);
   const felter = { title: lf.felt('title'), meta: lf.felt('metaDescription'), summary: lf.felt('summary'), faqs: lf.faqs };
   const ny = await kald(PROMPT(felter, krop, String(note).slice(0, 2000)));
   if (ny && typeof ny.body === 'string') ny.body = saetErfaring(ny.body, ny.experience);
   const fejl = tjekRettelse({ krop, faqs: lf.faqs }, ny);
+  if (trukne.some((u) => String(ny?.body).includes(u))) throw new Error('teksten linker stadig til et studie, der er trukket tilbage');
   if (fejl) throw new Error(`omskrivningen bestod ikke kontrollen: ${fejl}`);
   let f = saetFelt(fm, 'title', yaml(String(ny.title).trim()));
   f = saetFelt(f, 'metaDescription', yaml(String(ny.metaDescription).trim()), 'summary');
@@ -224,12 +230,14 @@ export async function udfoer(opgaver, { kald = null, rod = process.cwd() } = {})
       } else if (o.handling === 'omskriv') {
         if (!kald && !gemini) gemini = await geminiKald();
         const r = await omskriv(k, note, kald || gemini.kald);
-        const { venter: _v, fejl: _f, fejltid: _ft, kontrol: _k, robotAdvarsler: _ra, ...rest } = k;
-        const ra = resterendeAdvarsler(k.robotAdvarsler, note);
+        const { venter: _v, fejl: _f, fejltid: _ft, kontrol: _k, robotAdvarsler: _ra, forskning: _fo, ...rest } = k;
+        let ra = resterendeAdvarsler(k.robotAdvarsler, note);
         // 20/11-2026: også omskrivningen efter Jacobs note går gennem kontrollanten (src/lib/kladder.mjs kontrollerKladde)
         const kt = await kontrollerKladde(k.slug, r.markdown);
         kt.markdown = retKladde(kt.markdown).markdown; // også når kontrollanten er slukket eller fejlede
-        await skrivKladde({ ...rest, version: k.version + 1, markdown: kt.markdown, visning: await visning(kt.markdown, kt.kontrol?.rettelser, ra), ...(ra.length ? { robotAdvarsler: ra } : {}), note, aendringer: r.aendringer, aendret: r.aendret, rettet: nu, ...(kt.kontrol ? { kontrol: kt.kontrol } : {}) });
+        const forskning = await tjekForskning(kt.markdown); // står studiet der stadig? Den gamle advarsel gælder ikke mere
+        ra = [...ra.filter((a) => !erForskningsadvarsel(a)), ...(forskning?.advarsler || [])];
+        await skrivKladde({ ...rest, ...(forskning ? { forskning } : {}), version: k.version + 1, markdown: kt.markdown, visning: await visning(kt.markdown, kt.kontrol?.rettelser, ra), ...(ra.length ? { robotAdvarsler: ra } : {}), note, aendringer: r.aendringer, aendret: r.aendret, rettet: nu, ...(kt.kontrol ? { kontrol: kt.kontrol } : {}) });
         summary(`**Omskrevet efter Jacobs note:** ${k.visning?.title || k.slug} (version ${k.version + 1}) — ${r.aendringer}`);
       }
     } catch (e) {
