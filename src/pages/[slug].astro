@@ -46,6 +46,11 @@ const html = (await page.compiledContent())
   .replaceAll('{{TOPICS}}', String(ALLE_EMNER.length))
   .replaceAll('<p>{{NEWEST_PER_TOPIC}}</p>', nyestePrEmne());
 
+// Talboksen på /start-here står under "What is here" (Jacob 14/12-2026), så siden åbner med sin overskrift og intro.
+// Findes overskriften ikke (fx på /about), står boksen øverst.
+const foerBoks = html.match(/^[\s\S]*?<h2 id="what-is-here"[^>]*>[\s\S]*?<\/h2>/)?.[0] ?? '';
+const efterBoks = html.slice(foerBoks.length);
+
 // Samlet video-tid mod samlet læsetid. Regnes ved build, så tallet vokser af
 // sig selv når robotten udgiver — ingen har et tal at huske at rette.
 // Kun på /start-here og /about; andre sider har ikke brug for det.
@@ -141,6 +146,7 @@ const sideSchema =
   </style>
 
   <article class="text-container">
+    {foerBoks && <div set:html={foerBoks} />}
     {tally && (
       <div class="time-tally">
         <div class="time-tally-figures">
@@ -165,7 +171,7 @@ const sideSchema =
         </p>
       </div>
     )}
-    <div set:html={html} />
+    <div set:html={efterBoks} />
   </article>
 
 </MainLayout>
