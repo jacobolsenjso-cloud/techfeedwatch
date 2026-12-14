@@ -78,10 +78,12 @@ const glossaryTerms = fs.existsSync(glossaryDir)
         const term = (c.match(/term:\s*"(.*?)"/) || [])[1];
         const slug = (c.match(/slug:\s*"(.*?)"/) || [])[1];
         if (!term || !slug) return [];
+        // Forklaringen vises, når musen holdes over ordet (src/components/Laesehjaelp.astro).
+        const def = (c.match(/^definition:\s*"(.*)"\s*$/m) || [])[1];
         // aliases: ["LLM", "LLMs"] — valgfri liste på én linje
         const raw = (c.match(/aliases:\s*\[(.*?)\]/) || [])[1] || '';
         const aliases = raw.split(',').map((s) => s.trim().replace(/^"|"$/g, '')).filter(Boolean);
-        return [{ term, slug }, ...aliases.map((a) => ({ term: a, slug }))];
+        return [{ term, slug, def }, ...aliases.map((a) => ({ term: a, slug, def }))];
       })
       // Længste termer først, så fx "Machine Learning" vinder over kortere delmatch
       .sort((a, b) => b.term.length - a.term.length)
@@ -105,7 +107,7 @@ function rehypeGlossaryLinks() {
       let best = null;
       for (const t of remaining) {
         const m = t.re.exec(value);
-        if (m && (best === null || m.index < best.index)) best = { index: m.index, matched: m[0], slug: t.slug, term: t.term };
+        if (m && (best === null || m.index < best.index)) best = { index: m.index, matched: m[0], slug: t.slug, term: t.term, def: t.def };
       }
       if (!best) return null;
       // Fjern ALLE skrivemåder der peger på samme opslag, ikke kun den der ramte.
@@ -120,7 +122,7 @@ function rehypeGlossaryLinks() {
       if (before) nodes.push({ type: 'text', value: before });
       nodes.push({
         type: 'element', tagName: 'a',
-        properties: { href: `/glossary/${best.slug}`, className: ['glossary-link'] },
+        properties: { href: `/glossary/${best.slug}`, className: ['glossary-link'], dataDef: best.def },
         children: [{ type: 'text', value: best.matched }],
       });
       if (after) nodes.push({ type: 'text', value: after });

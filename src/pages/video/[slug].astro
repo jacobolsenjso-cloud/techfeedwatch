@@ -404,7 +404,7 @@ const metaDesc = rawMeta.length > 157
   : rawMeta;
 ---
 
-<MainLayout title={title} description={metaDesc} image={`https://techfeedwatch.com/og/${slug}.jpg`} imageWidth={1200} imageHeight={630} schema={pageSchema} noindex={isShort === true || venterPaaOmskrivning(video.frontmatter, slug)}>
+<MainLayout title={title} emne={tagsArray[0] && { navn: tagsArray[0], url: `/tag/${tagSlug(tagsArray[0])}/` }} description={metaDesc} image={`https://techfeedwatch.com/og/${slug}.jpg`} imageWidth={1200} imageHeight={630} schema={pageSchema} noindex={isShort === true || venterPaaOmskrivning(video.frontmatter, slug)}>
 
   {isShort && <script is:inline>document.body.classList.add('shorts-mode');</script>}
 
@@ -1260,6 +1260,7 @@ const metaDesc = rawMeta.length > 157
           <div class="breadcrumbs-bar">
             <a href="/">Home</a> <span>/</span>
             <a href="/library">Library</a>
+            {tagsArray[0] && <Fragment><span>/</span> <a href={`/tag/${tagSlug(tagsArray[0])}`}>{tagsArray[0]}</a></Fragment>}
           </div>
 
           <div class="title-row">

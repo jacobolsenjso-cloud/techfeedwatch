@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import RelatedTools from '../components/RelatedTools.astro';
 import ShelvesMenu from '../components/ShelvesMenu.astro';
+import Laesehjaelp from '../components/Laesehjaelp.astro';
 import { findTool } from '../lib/tools';
 import { ikonIndhold } from '../lib/logo.mjs';
 import { organisation, person, udgiverRef } from '../lib/entitet.mjs';
@@ -14,7 +15,7 @@ import { organisation, person, udgiverRef } from '../lib/entitet.mjs';
 // nocanonical: kun til 404-siden. Den bliver serveret på hver eneste adresse,
 // der ikke findes, så en canonical ville pege alle døde adresser hen på
 // /404/ — en side der ikke selv findes. Ingen canonical er det ærlige svar.
-const { title, description, image, imageWidth, imageHeight, schema, noindex, nocanonical } = Astro.props;
+const { title, description, image, imageWidth, imageHeight, schema, noindex, nocanonical, emne } = Astro.props;
 const currentPath = Astro.url.pathname;
 
 // Værktøjssider får automatisk relaterede værktøjer nederst. Kun rigtige
@@ -78,7 +79,9 @@ const breadcrumbSchema = {
 // Bygger dynamisk stien til Google ud fra hvor vi er
 if (currentPath.startsWith('/video/')) {
   breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 2, "name": "Library", "item": "https://techfeedwatch.com/library/" });
-  if (title) breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 3, "name": title, "item": `https://techfeedwatch.com${currentPath}` });
+  // Artiklens emne (14/12-2026): samme sti, som læseren ser øverst på artiklen.
+  if (emne) breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 3, "name": emne.navn, "item": `https://techfeedwatch.com${emne.url}` });
+  if (title) breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": breadcrumbSchema.itemListElement.length + 1, "name": title, "item": `https://techfeedwatch.com${currentPath}` });
 } else if (currentPath.startsWith('/tag/')) {
   breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 2, "name": "Tags", "item": "https://techfeedwatch.com/" });
   if (title) breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 3, "name": title, "item": `https://techfeedwatch.com${currentPath}` });
@@ -816,6 +819,7 @@ const siteSchema = [
         } catch (e) {}
       })();
     </script>
+    <Laesehjaelp />
     <div class="tfw-progress" id="tfwProgress"></div>
     
     <header class="top-navbar" id="mainHeader">
