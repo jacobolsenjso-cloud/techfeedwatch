@@ -312,6 +312,30 @@
       "note": "Trettende aflaesning, syv dage efter den tolvte. Google har genberegnet: \"Seneste opdatering\" staar paa 27.11.2026 mod 16.11.2026 sidst. Indekseret 37 -> 31 (-6), laveste i hele serien (hoejest 82 den 21/9). Ikke indekseret 565 -> 576 (+11). Sitemappet staar HELT stille: 276 adresser og 28.244 bytes, bit for bit det samme som 23/11 - maalt to gange paa det levende site med cache-buster, status 200, samme tal begge gange. Det betyder, at der ikke er kommet en eneste ny adresse paa sitet i syv dage; jeg har IKKE maalt hvorfor (robottens koersler er ikke undersoegt i denne aflaesning). Det, der flyttede sig i aarsagerne: \"Registreret - endnu ikke indekseret\" 226 -> 232 (+6), \"Crawlet - endnu ikke indekseret\" 60 -> 71 (+11), \"Webadressen blev ekskluderet af tagget noindex\" 1 -> 7 (+6), mens \"Side med omdirigering\" faldt 150 -> 143 (-7) og \"Dublet uden kanonisk side valgt af brugeren\" 57 -> 52 (-5). \"Ikke fundet (404)\" (64), \"Dublet, Google valgte en anden kanonisk side\" (4) og \"Blokeret af robots.txt\" (3) staar stille. Soegekonsollen viser 8 aarsager; \"Serverfejl (5xx)\" er fortsat ikke paa listen og er skrevet som 0 for at bevare formen. Aarsagerne summer til 576. Validering er flyttet: \"Godkendt\" for Registreret (var \"Startet\") og fortsat for robots.txt, \"Mislykkedes\" for omdirigering, Crawlet og Dublet-Google, \"Ikke startet\" for 404, Dublet-bruger og noindex. Effektiviteten faldt videre og er den laveste i serien: klik 6 -> 4 (-2), eksponeringer 43 -> 33 (-10), klikrate 14 -> 12,1 %, position 22,8 -> 47,7 i det rullende 28-dages vindue (1/11-28/11). Alle ti viste forespoergsler har 0 klik; \"pulse of fintech\" har 8 eksponeringer, \"ai meta\" 4, \"latest tech news feedcryptobuzz\" og \"meta ai\" 2, de seks andre 1. De fire klik staar altsaa ikke paa nogen af de viste forespoergsler. Jeg har IKKE maalt hvorfor positionen faldt fra 22,8 til 47,7 - det staar der kun, at den gjorde."
     },
     {
+      "dato": "2026-12-09",
+      "adresser": 282,
+      "indekseret": 31,
+      "ikkeIndekseret": 575,
+      "aarsager": {
+        "Registreret - endnu ikke indekseret": 232,
+        "Side med omdirigering": 142,
+        "Crawlet - endnu ikke indekseret": 81,
+        "Ikke fundet (404)": 65,
+        "Dublet uden kanonisk side valgt af brugeren": 41,
+        "Webadressen blev ekskluderet af tagget noindex": 7,
+        "Dublet, Google valgte en anden kanonisk side": 4,
+        "Blokeret af robots.txt": 3,
+        "Serverfejl (5xx)": 0
+      },
+      "effektivitet": {
+        "klik": 3,
+        "eksponeringer": 43,
+        "klikrate": 7,
+        "position": 41.3
+      },
+      "note": "Fjortende aflaesning, ni dage efter den trettende. Skrevet ind 14/12-2026 ud fra den gemte raatekst af aflaesningen 9/12 kl. 11:30 dansk tid. \"Seneste opdatering\" staar paa 04.12.2026. Indekseret 31 -> 31 (0), ikke indekseret 576 -> 575 (-1). Det, der flyttede sig: \"Crawlet - endnu ikke indekseret\" 71 -> 81 (+10), \"Dublet uden kanonisk side valgt af brugeren\" 52 -> 41 (-11), \"Side med omdirigering\" 143 -> 142 (-1) og 404 64 -> 65 (+1). Aarsagerne summer til 575. FORBEHOLD: antallet af adresser (282) er IKKE maalt paa det levende site; det er sitemappet i et lokalt byg samme aften (audit-site, kl. 20:17 dansk tid). \"Serverfejl (5xx)\" er ikke paa listen og er skrevet som 0. Effektivitet i 28-dages vinduet 10/11-7/12: 3 klik, alle paa forsiden. \"pulse of fintech\" har 19 af de 43 eksponeringer."
+    },
+    {
       "dato": "2026-12-14",
       "adresser": 292,
       "indekseret": 29,
@@ -333,7 +357,7 @@
         "klikrate": 10,
         "position": 39.8
       },
-      "note": "Fjortende aflaesning, fjorten dage efter den trettende - aflaesningen mandag 7/12 blev ikke lavet, saa dette punkt daekker to uger. Google har genberegnet: \"Seneste opdatering\" staar paa 11.12.2026 mod 27.11.2026 sidst. Indekseret 31 -> 29 (-2), laveste i hele serien (hoejest 82 den 21/9). Ikke indekseret 576 -> 582 (+6). Sitemappet er vokset igen efter en uge helt stille: 276 -> 292 adresser (+16), 29.925 bytes, maalt paa det levende site med cache-buster, status 200. Det, der flyttede sig i aarsagerne: \"Crawlet - endnu ikke indekseret\" 71 -> 83 (+12), \"Registreret - endnu ikke indekseret\" 232 -> 237 (+5), \"Ikke fundet (404)\" 64 -> 65 (+1), mens \"Dublet uden kanonisk side valgt af brugeren\" faldt 52 -> 41 (-11) og \"Side med omdirigering\" faldt 143 -> 142 (-1). \"Webadressen blev ekskluderet af tagget noindex\" (7), \"Dublet, Google valgte en anden kanonisk side\" (4) og \"Blokeret af robots.txt\" (3) staar bit for bit stille. Soegekonsollen viser 8 aarsager; \"Serverfejl (5xx)\" er fortsat ikke paa listen og er skrevet som 0 for at bevare formen. Aarsagerne summer til 582. Validering: \"Mislykkedes\" for omdirigering og Crawlet, \"Godkendt\" for Registreret og robots.txt, \"Ikke startet\" for 404, Dublet-bruger, noindex og Dublet-Google (Dublet-Google er skiftet fra \"Mislykkedes\" til \"Ikke startet\" siden 30/11). Effektiviteten staar naesten stille paa et lavt niveau: klik 4 -> 4 (uaendret), eksponeringer 33 -> 40 (+7), klikrate 12,1 -> 10 %, position 47,7 -> 39,8 i det rullende 28-dages vindue (15/11-12/12). Alle fem viste forespoergsler har 0 klik; \"pulse of fintech\" har 19 eksponeringer, \"latest tech news feedcryptobuzz\" 2, de tre andre 1 - de fire klik staar altsaa ikke paa nogen af de viste forespoergsler. Jeg har IKKE maalt hvorfor positionen blev bedre, mens indekseringen faldt videre - det staar der kun, at begge dele skete."
+      "note": "Femtende aflaesning, fem dage efter den fjortende. Googles tal er fra 11/12-2026. Indekseret 31 -> 29 (-2), laveste i serien. Ikke indekseret 575 -> 582 (+7): \"Registreret - endnu ikke indekseret\" 232 -> 237 (+5) og \"Crawlet - endnu ikke indekseret\" 81 -> 83 (+2); de seks andre staar stille. Aarsagerne summer til 582. Sitemappet har 292 adresser, maalt paa det levende site. Effektivitet i det rullende 28-dages vindue: 4 klik og 40 eksponeringer, heraf 19 paa \"pulse of fintech\" med 0 klik. AENDRINGER PAA SITET, som tallene endnu ikke kan vise noget om: 9-10/12 trin 1 (videoen midt i artiklen, ingen isBasedOn/VideoObject), 13/12 ny forside og menu (PR 18), tekster om kilder (PR 20) og artikler, der ikke laengere slettes med videoen (PR 21). Videorapporten (10/12) har stadig 19 indekserede videoer. Jeg har IKKE maalt, hvorfor to sider forsvandt."
     }
   ]
 }
