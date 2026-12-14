@@ -845,7 +845,7 @@ const siteSchema = [
           </div>
         </div>
         {/* Tilføjet aria-expanded og aria-controls til AI Agenter */}
-        <button id="searchBtn" class="icon-btn" aria-label="Open search" aria-expanded="false" aria-controls="searchOverlay">🔍</button>
+        <button id="searchBtn" class="icon-btn" aria-label="Open search" title="Search (press /)" aria-keyshortcuts="/" aria-expanded="false" aria-controls="searchOverlay">🔍</button>
         <button id="themeToggle" class="icon-btn" aria-label="Toggle Dark Mode">🌙</button>
       </div>
       <div class="search-overlay" id="searchOverlay">
@@ -1235,6 +1235,19 @@ const siteSchema = [
         if (searchBtn && topSearchInput) {
           searchBtn.addEventListener('click', () => setTimeout(() => topSearchInput.focus(), 30));
         }
+        // Genvej (Jacobs ja 14/12-2026): "/" går til søgningen. Er sidens eget søgefelt i syne, bruges det, ellers topbjælkens.
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return;
+          if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+          const felt = document.getElementById('searchPageInput') || document.getElementById('heroSearchInput');
+          const r = felt && felt.getBoundingClientRect();
+          if (r && r.top >= 60 && r.bottom <= window.innerHeight) { e.preventDefault(); felt.focus(); felt.select(); }
+          else if (searchBtn && topSearchInput) { e.preventDefault(); searchBtn.click(); }
+        });
+        // Escape lukker topbjælkens søgefelt igen og giver fokus tilbage til knappen.
+        if (topSearchInput) topSearchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && closeSearchBtn) { closeSearchBtn.click(); searchBtn.focus(); }
+        });
         // Samme forslag i topbjælken og i forsidens store søgefelt (13/12-2026).
         const tilslutSoegning = (topSearchInput, searchSuggest) => {
           let sData = null, sLoading = false, activeIdx = -1;

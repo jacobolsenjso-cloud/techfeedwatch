@@ -1,0 +1,44 @@
+---
+// "Continue reading", del 1 (Jacobs ja 14/12-2026): artiklen husker, hvor langt læseren er nået. Kun i læserens egen
+// browser (tfw_fortsaet), kun den seneste artikel, og den slettes, når artiklen er læst til ende. Kortet: Fortsaet.astro.
+const { slug, title } = Astro.props;
+---
+<script is:inline define:vars={{ slug, title }}>
+  document.addEventListener('DOMContentLoaded', () => {
+    const NOEGLE = 'tfw_fortsaet';
+    const rulle = document.querySelector('.content-area');
+    const blokke = [...document.querySelectorAll('.video-content > :is(p, h2, h3, ul, ol, table, blockquote)')];
+    if (!rulle || blokke.length < 4) return;
+    const ord = blokke.map((b) => b.textContent.trim().split(/\s+/).length);
+    const iAlt = ord.reduce((a, b) => a + b, 0);
+    // Bjælken øverst er 60 px; det første afsnit, der ikke er rullet forbi den, er dér, læseren er nået til.
+    const naaet = () => blokke.findIndex((b) => b.getBoundingClientRect().bottom > 80);
+
+    const gem = () => {
+      const nr = naaet();
+      try {
+        const foer = JSON.parse(localStorage.getItem(NOEGLE) || 'null');
+        const tilbage = nr < 0 ? 0 : ord.slice(nr).reduce((a, b) => a + b, 0);
+        const andel = 1 - tilbage / iAlt;
+        if (andel >= 0.9) { if (foer && foer.slug === slug) localStorage.removeItem(NOEGLE); return; }
+        if (andel < 0.08) return; // kun kigget på toppen: en tidligere artikel skal ikke overskrives
+        localStorage.setItem(NOEGLE, JSON.stringify({ slug, title, nr, andel: Math.round(andel * 100), min: Math.max(1, Math.round(tilbage / 200)), tid: Date.now() }));
+      } catch (e) {}
+    };
+    let vent;
+    const lyt = () => rulle.addEventListener('scroll', () => { clearTimeout(vent); vent = setTimeout(gem, 400); }, { passive: true });
+
+    if (location.hash !== '#continue') { lyt(); return; }
+    // Kommer fra kortet på forsiden: rul til afsnittet. Billeder og skrift kan flytte teksten lidt, så der rettes til én gang.
+    let nr = 0;
+    try { const g = JSON.parse(localStorage.getItem(NOEGLE) || 'null'); if (g && g.slug === slug) nr = g.nr; } catch (e) {}
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const maal = blokke[Math.min(nr, blokke.length - 1)];
+    let selv = false; // har læseren selv rullet, må siden ikke hoppe
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((h) => window.addEventListener(h, () => { selv = true; }, { once: true, passive: true }));
+    const rul = () => { if (nr > 0 && !selv) rulle.scrollTo({ top: rulle.scrollTop + maal.getBoundingClientRect().top - rulle.getBoundingClientRect().top - 40, behavior: 'instant' }); };
+    rul();
+    const efter = () => { rul(); lyt(); };
+    if (document.readyState === 'complete') efter(); else window.addEventListener('load', efter, { once: true });
+  });
+</script>
