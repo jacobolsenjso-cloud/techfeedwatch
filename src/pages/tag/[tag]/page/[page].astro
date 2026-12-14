@@ -54,7 +54,7 @@ const { tagName, tagSlug, pageVideos, currentPage, lastPage } = Astro.props as a
 
 const tagAccent = TAG_COLORS[tagName] || "#6b7280";
 
-const currentDescription = `Explore our curated collection of videos related to ${tagName}. Page ${currentPage} of ${lastPage}.`;
+const currentDescription = `${tagName} articles in plain language, each answering a question people search for. Page ${currentPage} of ${lastPage}.`;
 
 const prevUrl = currentPage <= 2 ? `/tag/${tagSlug}` : `/tag/${tagSlug}/page/${currentPage - 1}`;
 const nextUrl = currentPage < lastPage ? `/tag/${tagSlug}/page/${currentPage + 1}` : null;

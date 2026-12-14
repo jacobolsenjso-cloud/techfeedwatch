@@ -1619,8 +1619,10 @@ const metaDesc = rawMeta.length > 157
                 if (vSaveTxt) vSaveTxt.innerHTML = g ? 'Saved' : 'Save';
               }
               function saetStemme(v) { var ny = stemme() === v ? 'none' : v; try { localStorage.setItem('interaction_' + slug, ny); } catch (e) {} return ny; }
-              ja.addEventListener('click', function () { var s = saetStemme('liked'); grunde.hidden = true; tak.textContent = s === 'liked' ? 'Thanks!' : ''; tegn(); if (s === 'liked') spor('article_helpful', { answer: 'yes', placement: 'bund' }); });
-              nej.addEventListener('click', function () { var s = saetStemme('disliked'); grunde.hidden = s !== 'disliked'; tak.textContent = ''; tegn(); if (s === 'disliked') spor('article_helpful', { answer: 'no', placement: 'bund' }); });
+              // Samme svar på skærmen, uanset om der trykkes her eller under videoen (14/12-2026).
+              function visSvar(s) { grunde.hidden = s !== 'disliked'; tak.textContent = s === 'liked' ? 'Thanks!' : ''; tegn(); }
+              ja.addEventListener('click', function () { var s = saetStemme('liked'); visSvar(s); if (s === 'liked') spor('article_helpful', { answer: 'yes', placement: 'bund' }); });
+              nej.addEventListener('click', function () { var s = saetStemme('disliked'); visSvar(s); if (s === 'disliked') spor('article_helpful', { answer: 'no', placement: 'bund' }); });
               boks.querySelectorAll('.tfw-grund').forEach(function (b) {
                 b.addEventListener('click', function () {
                   boks.querySelectorAll('.tfw-grund').forEach(function (x) { x.classList.toggle('aktiv', x === b); x.setAttribute('aria-pressed', String(x === b)); });
@@ -1639,7 +1641,8 @@ const metaDesc = rawMeta.length > 157
                 });
               });
               // Videoens egne knapper: deres kode kører, derefter følger de nye med
-              [vLike, vDis, vSave].forEach(function (b) { if (b) b.addEventListener('click', function () { setTimeout(tegn, 0); }); });
+              if (vSave) vSave.addEventListener('click', function () { setTimeout(tegn, 0); });
+              [vLike, vDis].forEach(function (b) { if (b) b.addEventListener('click', function () { setTimeout(function () { visSvar(stemme()); }, 0); }); });
               // Måling af videoens knapper (markup og kode urørt - kun en ekstra lytter): tilstanden læses EFTER deres kode
               if (vLike) vLike.addEventListener('click', function () { setTimeout(function () { if (stemme() === 'liked') spor('article_helpful', { answer: 'yes', placement: 'video' }); }, 0); });
               if (vDis) vDis.addEventListener('click', function () { setTimeout(function () { if (stemme() === 'disliked') spor('article_helpful', { answer: 'no', placement: 'video' }); }, 0); });
@@ -1947,12 +1950,17 @@ const metaDesc = rawMeta.length > 157
             try { await navigator.share({ title: document.title, url: window.location.href }); }
             catch (err) { }
           } else {
-            navigator.clipboard.writeText(window.location.href);
+            // 14/12-2026: teksten gemmes første gang. Før blev den læst ved hvert tryk, så to hurtige tryk
+            // gemte "Copied!" som den oprindelige tekst, og knappen blev stående på den.
+            // "Copied!" vises kun, når linket faktisk blev kopieret.
             const label = btn.querySelector('.share-text') || (btn.parentElement && btn.parentElement.querySelector('.share-text'));
+            let besked = 'Copied!';
+            try { await navigator.clipboard.writeText(window.location.href); } catch (err) { besked = 'Copy failed'; }
             if (label) {
-              const originalText = label.innerText;
-              label.innerText = 'Copied!';
-              setTimeout(() => label.innerText = originalText, 2000);
+              if (!label.dataset.tekst) label.dataset.tekst = label.textContent;
+              label.textContent = besked;
+              clearTimeout(label.nulstil);
+              label.nulstil = setTimeout(() => { label.textContent = label.dataset.tekst; }, 2000);
             }
           }
         });
@@ -2195,6 +2203,8 @@ const metaDesc = rawMeta.length > 157
           requestAnimationFrame(trin);
         }
 
+        let pladsFoerVideo = null; // hvor læseren stod i artiklen, da videoen blev fastlåst
+
         function flipCinema(enter, efter) {
           const el = document.getElementById('stickyVideo');
           // efter: kører lige efter skiftet (fx tegning af listen) - inde i overgangen, så den ses som én bevægelse.
@@ -2214,9 +2224,30 @@ const metaDesc = rawMeta.length > 157
           // først — og den opfylder også "kan rulle", så løkken stoppede der og
           // nulstillede det forkerte element. Beholderen navngives derfor
           // direkte, med de generiske kandidater kun som reserve.
+          const beholder = document.querySelector('main.content-area')
+            || document.querySelector('main, .content-area');
+          if (enter && beholder) pladsFoerVideo = beholder.scrollTop;
+
+          // Lukkes videoen, skal læseren tilbage til sin plads (14/12-2026). Videoen ligger midt i artiklen,
+          // så et hop til toppen smed læseren flere skærme væk. Har læseren valgt "Read Article" og rullet
+          // videre, holdes den tekst, der er på skærmen nu. Ellers: pladsen fra før videoen.
+          const laeser = document.body.classList.contains('cinema-reading') && beholder && beholder.scrollTop > 40;
+          const anker = !enter && laeser
+            ? [...document.querySelectorAll('.video-content > *')].find((n) => n.getBoundingClientRect().bottom > 330)
+            : null;
+          const ankerTop = anker ? anker.getBoundingClientRect().top : 0;
+          const genskabRul = () => {
+            if (!beholder) return;
+            // Pladsen til videoen (padding-top) fjernes blødt. Her skal den være væk med det samme, ellers måles forkert.
+            const felt = document.querySelector('.video-primary');
+            if (felt) { felt.style.transition = 'none'; setTimeout(() => { felt.style.transition = ''; }, MOVE_MS); }
+            if (anker) beholder.scrollTop += anker.getBoundingClientRect().top - ankerTop;
+            else if (pladsFoerVideo !== null) beholder.scrollTop = pladsFoerVideo;
+            pladsFoerVideo = null;
+          };
+
           const nulstilRul = () => {
-            const beholder = document.querySelector('main.content-area')
-              || document.querySelector('main, .content-area');
+            if (!enter) { genskabRul(); return; }
             if (beholder) beholder.scrollTop = 0;
             if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
             window.scrollTo(0, 0);

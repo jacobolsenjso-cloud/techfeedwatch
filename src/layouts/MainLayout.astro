@@ -45,7 +45,7 @@ const toolSchema = toolData ? {
 } : null;
 
 // Standard SEO beskrivelse hvis ingen er angivet
-const defaultDesc = "Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. Updated daily.";
+const defaultDesc = "Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. New articles every week.";
 
 // Standard OG-delebillede hvis siden ikke selv angiver et (fx bruger videosider deres thumbnail)
 const ogImage = image || "https://techfeedwatch.com/og-default-v3.png";
@@ -102,7 +102,7 @@ const siteSchema = [
     "@type": "WebSite",
     "name": "TechFeedWatch",
     "alternateName": "Tech Feed Watch",
-    "description": "Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. Updated daily.",
+    "description": "Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. New articles every week.",
     "url": "https://techfeedwatch.com/",
     "potentialAction": {
       "@type": "SearchAction",
@@ -766,6 +766,8 @@ const siteSchema = [
         .nav-right { gap: 0; margin-left: 0; }
         /* Shelves-knappen har taget lys/mørk-knappens plads i topbjælken; den ligger nu nederst i ☰-menuen. */
         .nav-right #themeToggle { display: none; }
+        /* Små telefoner (under 360 px): tre ikoner + Shelves fyldte 345 px, så søgeknappen blev skåret af. Navnet bliver. */
+        @media (max-width: 359px) { .logo-mark { display: none; } }
         .nav-item.nav-tema { display: flex; width: 100%; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
         /* Skruede før ikonknapperne ned til 36px på mobil — altså mindst dér hvor
          de rammes med en finger og ikke med en musemarkør. Skriftstørrelsen
