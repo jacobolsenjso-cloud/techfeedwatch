@@ -7,6 +7,8 @@
 //
 //   public/kort/<slug>.webp      -> dist/kort-240/<slug>.webp     (240 px bred)
 //   public/billeder/<slug>.webp  -> dist/billeder-720/<slug>.webp (720 px bred)
+//   public/jacob-olsen.jpg       -> dist/jacob-olsen-160.webp og -240.webp (15/12-2026: fotoet er 800 px,
+//                                   men vises 40-110 px. Jpg'en bliver, for schema og deling bruger den.)
 //
 // Fejler noget, stopper bygningen (exit 1) - så bliver det gamle site stående i stedet for et site
 // med manglende billeder.
@@ -25,6 +27,13 @@ const JOB = [
 ];
 const t0 = Date.now();
 let lavet = 0, fejl = 0, foer = 0, efter = 0;
+for (const bredde of [160, 240]) {
+  try {
+    const ud = `dist/jacob-olsen-${bredde}.webp`;
+    await sharp('public/jacob-olsen.jpg').resize({ width: bredde, withoutEnlargement: true }).webp({ quality: 80 }).toFile(ud);
+    foer += fs.statSync('public/jacob-olsen.jpg').size; efter += fs.statSync(ud).size; lavet++;
+  } catch (e) { fejl++; console.error(`lav-smaa-billeder: jacob-olsen ${bredde}: ${e.message}`); }
+}
 for (const j of JOB) {
   fs.mkdirSync(j.til, { recursive: true });
   const filer = fs.readdirSync(j.fra).filter((f) => f.endsWith('.webp'));
