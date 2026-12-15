@@ -107,9 +107,9 @@ const description = "Search every article, free tool, glossary term and guide on
 
       // Alle ord skal findes, men ikke nødvendigvis i rækkefølge: "hreflang generator"
       // finder "Hreflang Tags Generator". Før krævede søgningen hele frasen ordret.
-      const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9#+.]+/g, ' ');
-      const ord = (q) => norm(q).split(' ').filter(Boolean);
-      const passer = (tekst, ordliste) => { const h = norm(tekst); return ordliste.every((w) => h.includes(w)); };
+      // 16/12-2026: fælles regel i src/lib/soeg.mjs (window.tfwSoeg) - fyldord springes over, stavefejl tåles.
+      const sideTekst = (p) => p.title + ' ' + p.text + ' ' + p.type;
+      const artTekst = (v) => (v.title || '') + ' ' + (v.summary || '') + ' ' + (v.tags || []).join(' ');
 
       const TYPE_ORDEN = { Tool: 0, Glossary: 1, Guide: 2, Topic: 3, Tools: 4, Page: 5 };
       const buildHit = (p) => (
@@ -132,13 +132,14 @@ const description = "Search every article, free tool, glossary term and guide on
           count.textContent = 'Type a word to search articles, tools, the glossary and guides.';
           return;
         }
-        const w = ord(q);
+        const m = window.tfwSoeg.matcher(q, pages.map(sideTekst).concat(data.map(artTekst)));
+        const iTitel = window.tfwSoeg.matcher(q, pages.map((p) => p.title));
         const pageHits = pages
-          .filter((p) => passer(p.title + ' ' + p.text + ' ' + p.type, w))
-          .map((p) => ({ p, s: (passer(p.title, w) ? 0 : 10) + (TYPE_ORDEN[p.type] ?? 9) }))
+          .filter((p) => m(sideTekst(p)))
+          .map((p) => ({ p, s: (iTitel(p.title) ? 0 : 10) + (TYPE_ORDEN[p.type] ?? 9) }))
           .sort((a, b) => a.s - b.s)
           .map((x) => x.p);
-        const matches = data.filter((v) => passer((v.title || '') + ' ' + (v.summary || '') + ' ' + (v.tags || []).join(' '), w));
+        const matches = data.filter((v) => m(artTekst(v)));
         const n = pageHits.length + matches.length;
         count.textContent = n + (n === 1 ? ' result' : ' results') + ' for "' + q + '"';
         if (pageHits.length) {

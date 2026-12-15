@@ -83,7 +83,10 @@ const newPage = async (w = 1280, h = 900) => {
 // --- Gem + historik fra artikelside
 {
   const p = await newPage();
-  await p.goto(B + '/video/ai-hacking-autonomous-agents-threaten-corporate-networks/', { waitUntil: 'networkidle2', timeout: 45000 });
+  // 16/12-2026: den nyeste artikel fra sitets eget katalog. Før stod én fast adresse her; artiklen blev
+  // flyttet (301), og så fejlede Gem, historik og Helpful, selvom knapperne virkede.
+  const nyeste = (await (await fetch(B + '/videos-lite.json')).json()).find((v) => !v.isShort);
+  await p.goto(B + '/video/' + nyeste.slug + '/', { waitUntil: 'networkidle2', timeout: 45000 });
   await new Promise((r) => setTimeout(r, 3000));
   const res = await p.evaluate(async () => {
     const save = document.getElementById('saveBtn');

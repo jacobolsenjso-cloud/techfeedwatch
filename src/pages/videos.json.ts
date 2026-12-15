@@ -1,3 +1,4 @@
+import { visKanal } from '../lib/kanal.mjs';
 import type { APIRoute } from 'astro';
 
 const allVideos = Object.values(import.meta.glob('../content/videos/*.md', { eager: true }));
@@ -17,7 +18,7 @@ export const GET: APIRoute = () => {
         isShort: video.frontmatter.isShort,
         summary: video.frontmatter.summary || '',
         // Kildeangivelse, så klient-renderede kort kan kreditere den rigtige kanal
-        channelTitle: video.frontmatter.channelTitle || '',
+        channelTitle: visKanal(video.frontmatter) || '',
         tags,
       };
     })

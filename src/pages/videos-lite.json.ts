@@ -1,3 +1,4 @@
+import { visKanal } from '../lib/kanal.mjs';
 import type { APIRoute } from 'astro';
 
 // Slankt videokatalog til klokke-badge, emne-filter, cinema-browser, historik
@@ -31,7 +32,7 @@ export const GET: APIRoute = () => {
         isShort: video.frontmatter.isShort,
         summary: udpluk(video.frontmatter.summary),
         // Kildeangivelse, så klient-renderede kort kan kreditere den rigtige kanal
-        channelTitle: video.frontmatter.channelTitle || '',
+        channelTitle: visKanal(video.frontmatter) || '',
         tags,
         // Læsetid til klokkens liste (17/10) - samme tal som artiklen selv viser ("N min read").
         minutesRead: video.frontmatter.minutesRead || 0,
