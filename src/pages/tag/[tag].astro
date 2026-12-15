@@ -204,7 +204,8 @@ const listeSchema = {
     {/* 19/10: toppen er et felt i emnets farve (ListeTop). h1-teksten er uændret. */}
     <ListeTop accent={tagAccent} eyebrow="Topic" beskrivelse={currentDescription} tal={topTal}
       krummer={[{ tekst: 'Home', href: '/' }, { tekst: 'Library', href: '/library' }, { tekst: tagName }]}>
-      <h1 slot="titel" class="header-title">Articles in <span>#{tagName}</span></h1>
+      {/* view-transition-name: bogen fra forsidens reol glider over i emnets navn (16/12-2026). */}
+      <h1 slot="titel" class="header-title">Articles in <span style="view-transition-name: tfw-emne; display: inline-block">#{tagName}</span></h1>
       <div class="emne-foelg-raekke">
         <button type="button" class="emne-foelg" data-emne={tagName} aria-pressed="false">🔔 <span class="emne-foelg-tekst">Follow this topic</span></button>
         <span class="emne-foelg-note">The bell at the top then counts only the topics you follow.</span>
