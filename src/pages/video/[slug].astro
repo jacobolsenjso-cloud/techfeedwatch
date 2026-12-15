@@ -132,6 +132,8 @@ const verifResume = [
 // udgave (960x540) her, med en alt-tekst der siger, at det er AI-genereret. Ellers emnekortet.
 const aiBillede = fs.existsSync(`public/billeder/${slug}.webp`);
 const kortBillede = aiBillede ? `/billeder/${slug}.webp` : (fs.existsSync(`public/kort/${slug}.webp`) ? `/kort/${slug}.webp` : null);
+// 15/12-2026: telefoner henter den mindre udgave. lav-smaa-billeder.mjs laver 720- og 240-udgaverne i dist/.
+const kortSrcset = aiBillede ? `/billeder-720/${slug}.webp 720w, /billeder/${slug}.webp 960w` : (kortBillede ? `/kort-240/${slug}.webp 240w, /kort/${slug}.webp 480w` : undefined);
 const billedAlt = aiBillede ? `AI-generated illustration: ${title}` : '';
 // Videoens plads i artiklen. Afspilleren må ikke ligge inde i en .cinema-reading-block
 // (biograf-tilstanden skjuler dem, og så ville videoen forsvinde), så artiklens HTML deles i to.
@@ -1269,7 +1271,7 @@ const metaDesc = rawMeta.length > 157
           </div>
 
           <div class="article-byline">
-            <img src="/jacob-olsen.jpg" alt="" class="byline-avatar" width="40" height="40" loading="lazy" decoding="async" />
+            <img src="/jacob-olsen-160.webp" alt="" class="byline-avatar" width="40" height="40" decoding="async" />
             <div class="byline-text">
               {/* 5/11-2026 (Jacob, som techmediaarch): navnet bag sitet står i bylinen og fører ned til forfatterboksen,
                  der siger ærligt, hvordan artiklen er lavet. Før stod "Published by TechFeedWatch". */}
@@ -1369,7 +1371,7 @@ const metaDesc = rawMeta.length > 157
               over videoen. Står i første .cinema-reading-block, så biograf-tilstanden på mobil
               skjuler dem som titlen — afspiller, videoliste og knapper er præcis som før. */}
           {kortBillede && (
-            <img class="artikel-billede" src={kortBillede} alt={billedAlt} width="960" height="540" loading="eager" decoding="async" />
+            <img class="artikel-billede" src={kortBillede} srcset={kortSrcset} sizes="(max-width: 768px) calc(100vw - 32px), 760px" alt={billedAlt} width="960" height="540" loading="eager" fetchpriority="high" />
           )}
           {/* Indholdsfortegnelsen (13/10, Jacob valgte A): op under billedet, så læseren straks ser,
               hvad artiklen dækker — før den var under videoen, og artiklen "startede forfra". */}
@@ -1728,7 +1730,7 @@ const metaDesc = rawMeta.length > 157
         )}
 
         <div class="author-box" id="author">
-          <img src="/jacob-olsen.jpg" alt="Jacob S. Olsen" class="author-box-photo" width="80" height="80" />
+          <img src="/jacob-olsen-160.webp" alt="Jacob S. Olsen" class="author-box-photo" width="80" height="80" loading="lazy" />
           <div>
             <p class="author-box-name"><a href="/author/jacob-olsen" class="author-box-link">Jacob S. Olsen</a></p>
             <p class="author-box-title">{PERSON_TITEL}, {BRAND}</p>
