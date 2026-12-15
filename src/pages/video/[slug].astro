@@ -8,6 +8,7 @@ import { venterPaaOmskrivning } from '../../lib/noindex-gamle.mjs';
 import FAQ from '../../components/FAQ.astro';
 import { tagSlug } from '../../lib/tags';
 import FortsaetGem from '../../components/FortsaetGem.astro';
+import OversaetKnap from '../../components/OversaetKnap.astro';
 import { compareTimes } from '../../lib/time-saved.mjs';
 import { asQuestion, faellesOrd } from '../../lib/question.mjs';
 import { vaerktoejTil } from '../../lib/vaerktoej.mjs';
@@ -1482,6 +1483,7 @@ const metaDesc = rawMeta.length > 157
             <svg class="action-icon" id="listenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             <span id="listenLabel">Listen</span>
           </button>
+          <OversaetKnap />
           <div class="pill-group">
             <button id="likeBtn" aria-label="Mark as helpful" title="Helpful">
               <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
@@ -1503,6 +1505,7 @@ const metaDesc = rawMeta.length > 157
             <span id="saveText">Save</span>
           </button>
         </div>
+        <p class="listen-note" id="oversaetNote" hidden>Machine-translated by your own browser. Facts, figures and sources are from the English original.</p>
         <p class="listen-note" id="listenNote" hidden>Read aloud by a synthetic voice — the one built into your browser.</p>
 
         {tagsArray.length > 0 && (
