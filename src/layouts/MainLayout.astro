@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import { soegKilde } from '../lib/soeg.mjs';
 // Preload af latin-varianten (den eneste teksten faktisk bruger ved første
 // maling): PageSpeed 27/8 viste fonten sidst i den kritiske kæde (412 ms på
 // langsom 4G). font-display:swap er allerede sat, så preload fjerner kun
@@ -132,6 +133,8 @@ const siteSchema = [
         noget som helst er tegnet. Ingen import, ingen ventetid — derfor
         heller ingen blink. Fejler localStorage (privat tilstand i nogle
         browsere), falder vi tilbage til lys uden at vælte siden. */}
+    {/* Fælles søgeregel (src/lib/soeg.mjs, 16/12-2026): fyldord ud, tåler stavefejl. Bruges af topbjælken, forsiden og /search. */}
+    <script is:inline set:html={'window.tfwSoeg=' + soegKilde + ';'} />
     <script is:inline>
       (function () {
         try {
@@ -819,6 +822,13 @@ const siteSchema = [
         } catch (e) {}
       })();
     </script>
+    {/* 16/12-2026: første tab-stop. Uden den skulle tastaturet igennem ca. 20 menulinks før indholdet. */}
+    <a class="skip-link" href="#indhold">Skip to content</a>
+    <style is:global>
+      .skip-link { position: fixed; left: 12px; top: -60px; z-index: 10000; padding: 10px 16px; border-radius: 8px; background: #1d4ed8; color: #fff; font-weight: 700; text-decoration: none; }
+      .skip-link:focus { top: 12px; outline: 3px solid #fbbf24; outline-offset: 2px; }
+      #indhold:focus { outline: none; }
+    </style>
     <Laesehjaelp />
     <div class="tfw-progress" id="tfwProgress"></div>
     
@@ -957,7 +967,7 @@ const siteSchema = [
         </button>
       </aside>
 
-      <main class="content-area">
+      <main class="content-area" id="indhold" tabindex="-1">
         <slot /> 
 
         {toolSlug && <RelatedTools slug={toolSlug} />}
@@ -1254,8 +1264,6 @@ const siteSchema = [
           // Værktøjer, glossar, guides og emner (search-pages.json). Uden dem fandt
           // søgningen fx aldrig "Hreflang Generator" (Jacob, 24/9-2026).
           let sPages = [];
-          const sNorm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9#+.]+/g, ' ');
-          const sPasser = (tekst, ord) => { const h = sNorm(tekst); return ord.every((w) => h.includes(w)); };
           const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           const hideSuggest = () => { searchSuggest.classList.remove('active'); searchSuggest.innerHTML = ''; activeIdx = -1; };
           const goSearch = () => { const q = topSearchInput.value.trim(); if (q) window.location.href = '/search?q=' + encodeURIComponent(q); };
@@ -1274,11 +1282,14 @@ const siteSchema = [
             const q = topSearchInput.value.toLowerCase().trim();
             if (!q) { hideSuggest(); return; }
             if (!sData) { loadData(); searchSuggest.innerHTML = '<div class="search-suggest-empty">Searching…</div>'; searchSuggest.classList.add('active'); return; }
-            // Alle ord skal findes, i vilkårlig rækkefølge.
-            const ord = sNorm(q).split(' ').filter(Boolean);
-            const sideHits = sPages.filter((p) => sPasser(p.title + ' ' + p.text + ' ' + p.type, ord))
-              .sort((a, b) => (sPasser(a.title, ord) ? 0 : 1) - (sPasser(b.title, ord) ? 0 : 1)).slice(0, 3);
-            const matches = sData.filter((v) => sPasser((v.title || '') + ' ' + (v.summary || '') + ' ' + (v.tags || []).join(' '), ord)).slice(0, 7 - sideHits.length);
+            // Søgeregel: src/lib/soeg.mjs (fyldord springes over, stavefejl tåles).
+            const sideTekst = (p) => p.title + ' ' + p.text + ' ' + p.type;
+            const artTekst = (v) => (v.title || '') + ' ' + (v.summary || '') + ' ' + (v.tags || []).join(' ');
+            const m = window.tfwSoeg.matcher(q, sPages.map(sideTekst).concat(sData.map(artTekst)));
+            const iTitel = window.tfwSoeg.matcher(q, sPages.map((p) => p.title));
+            const sideHits = sPages.filter((p) => m(sideTekst(p)))
+              .sort((a, b) => (iTitel(a.title) ? 0 : 1) - (iTitel(b.title) ? 0 : 1)).slice(0, 3);
+            const matches = sData.filter((v) => m(artTekst(v))).slice(0, 7 - sideHits.length);
             if (!matches.length && !sideHits.length) { searchSuggest.innerHTML = '<div class="search-suggest-empty">No matches. Press Enter to search anyway.</div>'; searchSuggest.classList.add('active'); return; }
             let html = sideHits.map((p) => (
               '<a class="search-suggest-item" href="' + p.url + '">' +

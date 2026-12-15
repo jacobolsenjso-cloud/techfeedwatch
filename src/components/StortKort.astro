@@ -1,4 +1,5 @@
 ---
+import { visKanal } from '../lib/kanal.mjs';
 // Stort første kort på emne- og listesider (19/10). Samme form som forsidens hovedhistorie:
 // titlen ligger OVEN PÅ billedet med en mørk toning, uddrag og kilde står ved siden af
 // (desktop) eller under (mobil). Det bryder rækken af ens kort, så siden får en tydelig start.
@@ -47,7 +48,7 @@ const uddrag = (() => {
   </div>
   <div class="stort-kort-side">
     {uddrag && <p class="stort-kort-uddrag">{uddrag}</p>}
-    <SourceLine channel={fm.channelTitle} date={fm.date} minutesRead={fm.minutesRead} />
+    <SourceLine channel={visKanal(fm)} date={fm.date} minutesRead={fm.minutesRead} />
     <span class="stort-kort-laes" aria-hidden="true">Read the article →</span>
   </div>
 </a>

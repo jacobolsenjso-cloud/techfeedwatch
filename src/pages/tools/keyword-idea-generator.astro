@@ -79,7 +79,11 @@ const description = "Turn one seed keyword into hundreds of long-tail keyword id
       const groupsEl = document.getElementById('kwGroups') as HTMLDivElement;
       const countEl = document.getElementById('kwCount') as HTMLSpanElement;
 
-      const QUESTIONS = ['how to', 'what is', 'what are', 'why', 'when', 'where', 'which', 'who', 'can', 'is', 'are', 'does', 'will', 'should', 'how does', 'how much'];
+      // 16/12-2026: hele spørgsmål med {s} for søgeordet. Før blev ordet bare sat efter spørgeordet,
+      // så "solar panels" gav "how to solar panels" og "when solar panels".
+      const QUESTIONS = ['what is {s}', 'what are {s}', 'how does {s} work', 'how do {s} work', 'how to use {s}', 'how to choose {s}',
+        'how much does {s} cost', 'why use {s}', 'when to use {s}', 'where to buy {s}', 'which {s} is best', 'who makes {s}',
+        'is {s} worth it', 'are {s} worth it', 'does {s} work', 'should i buy {s}', 'what is the best {s}', 'can {s} save money'];
       const PREPOSITIONS = ['for', 'with', 'without', 'near me', 'to', 'in', 'on', 'like', 'versus', 'per'];
       const COMPARISONS = ['vs', 'or', 'and', 'compared to', 'alternative to'];
       const MODIFIERS_PRE = ['best', 'top', 'free', 'cheap', 'easy', 'simple', 'advanced', 'professional'];
@@ -90,7 +94,7 @@ const description = "Turn one seed keyword into hundreds of long-tail keyword id
         if (!s) return [] as { title: string; items: string[] }[];
         const uniq = (arr: string[]) => Array.from(new Set(arr));
         return [
-          { title: 'Questions', items: uniq(QUESTIONS.map((q) => `${q} ${s}`)) },
+          { title: 'Questions', items: uniq(QUESTIONS.map((q) => q.replace('{s}', s))) },
           { title: 'Prepositions', items: uniq(PREPOSITIONS.map((p) => `${s} ${p}`)) },
           { title: 'Comparisons', items: uniq(COMPARISONS.map((c) => `${s} ${c}`)) },
           { title: 'Modifiers (before)', items: uniq(MODIFIERS_PRE.map((m) => `${m} ${s}`)) },

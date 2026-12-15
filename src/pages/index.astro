@@ -1,4 +1,5 @@
 ---
+import { visKanal } from '../lib/kanal.mjs';
 import { kunAabne } from '../lib/aabne-artikler.mjs';
 import fs from 'node:fs';
 import { TAG_COLORS, tagSlug } from '../lib/tags';
@@ -439,7 +440,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
               <a href={`/video/${slugOf(v)}`} class="watch-card">
                 <div class="watch-card-thumb"><img src={kortBillede(v)} srcset={kortSrcset(v)} sizes="(max-width: 768px) 46vw, 290px" width="480" height="270" alt="" loading="lazy" /></div>
                 <h3 class="tma-grid-title">{v.frontmatter.title}</h3>
-                <SourceLine channel={v.frontmatter.channelTitle} date={v.frontmatter.date} className="tma-grid-meta" />
+                <SourceLine channel={visKanal(v.frontmatter)} date={v.frontmatter.date} className="tma-grid-meta" />
               </a>
             ))}
           </div>
@@ -489,7 +490,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
                 <a href={`/video/${slugOf(v)}`} class="tab-row">
                   <span class="tab-row-text">
                     <span class="tab-row-title">{v.frontmatter.title}</span>
-                    <span class="tab-row-meta">{formatDate(v.frontmatter.date)}{v.frontmatter.channelTitle ? ` · ${v.frontmatter.channelTitle}` : ''}</span>
+                    <span class="tab-row-meta">{formatDate(v.frontmatter.date)}{visKanal(v.frontmatter) ? ` · ${visKanal(v.frontmatter)}` : ''}</span>
                   </span>
                 </a>
               </li>
@@ -514,7 +515,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
               {firstTag(stortKort) && <span class="topic-pill" style={`--tag-accent: ${TAG_COLORS[firstTag(stortKort) as string] || '#2563eb'}`}>{firstTag(stortKort)}</span>}
               <h3 class="feature-title">{stortKort.frontmatter.title}</h3>
               <p class="feature-excerpt">{excerpt(stortKort.frontmatter.summary, 260)}</p>
-              <SourceLine channel={stortKort.frontmatter.channelTitle} date={stortKort.frontmatter.date} minutesRead={stortKort.frontmatter.minutesRead} />
+              <SourceLine channel={visKanal(stortKort.frontmatter)} date={stortKort.frontmatter.date} minutesRead={stortKort.frontmatter.minutesRead} />
             </div>
           </a>
         </section>
@@ -539,7 +540,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
                   <div class="top5-text">
                     {firstTag(x.v) && <span class="topic-pill" style={`--tag-accent: ${TAG_COLORS[firstTag(x.v) as string] || '#2563eb'}`}>{firstTag(x.v)}</span>}
                     <h3 class="top5-title">{x.v.frontmatter.title}</h3>
-                    <SourceLine channel={x.v.frontmatter.channelTitle} date={x.v.frontmatter.date} />
+                    <SourceLine channel={visKanal(x.v.frontmatter)} date={x.v.frontmatter.date} />
                   </div>
                 </a>
               </li>
@@ -564,7 +565,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
                   </div>
                   <div>
                     <h3 class="tma-grid-title">{video.frontmatter.title}</h3>
-                    <SourceLine channel={video.frontmatter.channelTitle} date={video.frontmatter.date} minutesRead={video.frontmatter.minutesRead} />
+                    <SourceLine channel={visKanal(video.frontmatter)} date={video.frontmatter.date} minutesRead={video.frontmatter.minutesRead} />
                   </div>
                 </a>
               ))}
@@ -634,7 +635,7 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
               <div>
                 <h3 class="tma-grid-title">{video.frontmatter.title}</h3>
                 <p class="card-excerpt">{excerpt(video.frontmatter.summary)}</p>
-                <SourceLine channel={video.frontmatter.channelTitle} date={video.frontmatter.date} minutesRead={video.frontmatter.minutesRead} />
+                <SourceLine channel={visKanal(video.frontmatter)} date={video.frontmatter.date} minutesRead={video.frontmatter.minutesRead} />
               </div>
             </a>
           ))}
