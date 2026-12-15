@@ -1,0 +1,97 @@
+---
+// "Read in your language" (16/12-2026, Jacobs ja til PR 2).
+// Knappen er skjult som udgangspunkt og vises kun, når læserens browser selv kan oversætte
+// fra engelsk til læserens sprog (Chromes indbyggede Translator API). Ingen server, ingen pris.
+// Oversættelsen gælder artiklens tekst (.video-content og faktaboksen). Titel, menu og kilder
+// står fortsat på engelsk, og "Show original" giver den præcise engelske tekst tilbage.
+---
+<button type="button" id="oversaetBtn" class="action-pill" hidden aria-pressed="false">
+  <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+  <span id="oversaetTekst">Translate</span>
+</button>
+
+<script>
+  import { maalSprog, sprogNavn, tekstKnuder, medKanter } from '../lib/laes-sprog.mjs';
+
+  const knap = document.getElementById('oversaetBtn') as HTMLButtonElement | null;
+  const etiket = document.getElementById('oversaetTekst');
+  const note = document.getElementById('oversaetNote');
+  const T: any = (globalThis as any).Translator;
+  const sprog = maalSprog(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]);
+
+  const start = async () => {
+    if (!knap || !etiket || !T || !sprog) return;
+    let tilgaengelig = 'unavailable';
+    try { tilgaengelig = await T.availability({ sourceLanguage: 'en', targetLanguage: sprog }); } catch (e) { return; }
+    if (tilgaengelig === 'unavailable') return;
+
+    const navn = sprogNavn(sprog);
+    const laesI = 'Read in ' + navn;
+    etiket.textContent = laesI;
+    knap.title = 'Translated by your own browser. Nothing is sent to us.';
+    knap.hidden = false;
+
+    const originaler = new Map<Text, string>();
+    let oversat = false;
+    let i_gang = false;
+    let oversaetter: any = null;
+
+    const rodder = () => Array.from(document.querySelectorAll<HTMLElement>('.video-content, .faktaboks'));
+
+    const visOriginal = () => {
+      originaler.forEach((tekst, knude) => { knude.nodeValue = tekst; });
+      rodder().forEach((r) => r.removeAttribute('lang'));
+      oversat = false;
+      etiket.textContent = laesI;
+      knap.setAttribute('aria-pressed', 'false');
+      if (note) note.hidden = true;
+    };
+
+    knap.addEventListener('click', async () => {
+      if (i_gang) return;
+      if (oversat) { visOriginal(); return; }
+      i_gang = true;
+      knap.disabled = true;
+      try {
+        if (!oversaetter) {
+          etiket.textContent = 'Preparing ' + navn + '…';
+          oversaetter = await T.create({
+            sourceLanguage: 'en',
+            targetLanguage: sprog,
+            monitor(m: any) {
+              m.addEventListener('downloadprogress', (e: any) => {
+                etiket.textContent = 'Downloading ' + navn + ' ' + Math.round((e.loaded || 0) * 100) + '%';
+              });
+            },
+          });
+        }
+        const knuder = rodder().flatMap((r) => tekstKnuder(r, document));
+        let faerdige = 0;
+        // Fem ad gangen: hurtigt nok, uden at browseren låser.
+        const koe = knuder.slice();
+        const arbejder = async () => {
+          for (let k = koe.shift(); k; k = koe.shift()) {
+            const original = originaler.has(k) ? originaler.get(k)! : k.nodeValue || '';
+            originaler.set(k, original);
+            try { k.nodeValue = medKanter(original, await oversaetter.translate(original.trim())); } catch (e) { /* stykket bliver på engelsk */ }
+            faerdige++;
+            if (faerdige % 10 === 0) etiket.textContent = 'Translating ' + Math.round((faerdige / knuder.length) * 100) + '%';
+          }
+        };
+        await Promise.all([arbejder(), arbejder(), arbejder(), arbejder(), arbejder()]);
+        rodder().forEach((r) => r.setAttribute('lang', sprog));
+        oversat = true;
+        etiket.textContent = 'Show English';
+        knap.setAttribute('aria-pressed', 'true');
+        if (note) note.hidden = false;
+      } catch (e) {
+        etiket.textContent = laesI;
+        if (note) { note.textContent = 'Translation is not available in this browser right now.'; note.hidden = false; }
+      } finally {
+        i_gang = false;
+        knap.disabled = false;
+      }
+    });
+  };
+  start();
+</script>
