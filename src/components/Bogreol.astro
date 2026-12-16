@@ -95,7 +95,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
   .reol-krop { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: end; }
   /* --linje: højden over hylden, hvor bogens navn lander. Den er ens for alle bøger og ligger over den højeste bog. */
   /* Skabet (B, 16/12-2026, Jacobs ja): bagvæg med skygge fra loftet, lys fra venstre, mellemvægge mellem hylderne. */
-  .reol { --linje: 302px; position: relative; display: flex; overflow-x: auto; scrollbar-width: none; padding: 50px 10px 0; border-radius: 10px 10px 4px 4px; background: url(/mahogni.webp) 0 100% / 1200px 66px repeat-x local, radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); box-shadow: inset 0 26px 30px -18px rgba(0, 0, 0, 0.85), inset 12px 0 18px -12px rgba(0, 0, 0, 0.7), inset -12px 0 18px -12px rgba(0, 0, 0, 0.7); }
+  .reol { --linje: 302px; position: relative; display: flex; overflow-x: auto; scrollbar-width: none; padding: 84px 10px 0; border-radius: 10px 10px 4px 4px; background: url(/mahogni.webp) 0 100% / 1200px 66px repeat-x local, radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); box-shadow: inset 0 26px 30px -18px rgba(0, 0, 0, 0.85), inset 12px 0 18px -12px rgba(0, 0, 0, 0.7), inset -12px 0 18px -12px rgba(0, 0, 0, 0.7); }
   /* Lyset falder ind fra venstre og fanger bøgerne; det tager ikke imod klik. */
   .reol::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: linear-gradient(100deg, rgba(255, 228, 170, 0.14), transparent 38%, transparent 70%, rgba(0, 0, 10, 0.22)); mix-blend-mode: soft-light; }
   .reol-hylde + .reol-hylde { box-shadow: inset 7px 0 9px -6px rgba(0, 0, 0, 0.75), inset 1px 0 0 rgba(255, 220, 160, 0.08); }
@@ -119,6 +119,12 @@ const boeger = hylder.flatMap((h) => h.boeger);
   /* Navnet løfter sig fra ryggen, drejer til vandret og lægger sig over bogen. Væk igen går hurtigere, så to navne ikke står oven i hinanden. */
   .bog-navn { position: absolute; left: 50%; bottom: calc(var(--linje) - 22px); white-space: nowrap; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; color: #ffe3a1; text-shadow: 0 2px 10px rgba(5, 8, 40, 0.8); pointer-events: none; opacity: 0; transform: translate(calc(-50% + 0px), 150px) rotate(-90deg) scale(0.68); transition: transform 0.3s cubic-bezier(0.4, 0, 0.7, 0.4), opacity 0.16s; }
   .bog-navn::before { content: attr(data-navn); }
+  /* Knappen under navnet (Jacobs ønske 16/12-2026): fortæller, at næste tryk slår bogen op. Den er en del af bogens link,
+     så et tryk på den åbner bogen. Den pulserer to gange, når den kommer frem. */
+  .bog-navn { text-align: center; }
+  .bog-navn::after { content: 'Click to open \203A'; display: table; margin: 8px auto 0; padding: 6px 14px 7px; border-radius: 999px; background: #f5b83d; color: #1a1300; font-size: 14px; font-weight: 750; letter-spacing: 0; text-shadow: none; box-shadow: 0 4px 12px rgba(5, 8, 40, 0.45); pointer-events: none; }
+  .bog:hover .bog-navn::after, .bog:focus-visible .bog-navn::after { pointer-events: auto; animation: bog-puls 0.75s 0.45s ease-in-out 2; }
+  @keyframes bog-puls { 0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(5, 8, 40, 0.45), 0 0 0 0 rgba(245, 184, 61, 0.7); } 50% { transform: scale(1.12); box-shadow: 0 4px 12px rgba(5, 8, 40, 0.45), 0 0 0 10px rgba(245, 184, 61, 0); } }
   .bog:hover, .bog:focus-visible { z-index: 2; }
   .bog:hover .bog-navn, .bog:focus-visible .bog-navn { opacity: 1; transform: translate(calc(-50% + var(--skub, 0px)), 0px) rotateY(24deg) rotateX(12deg) rotate(0deg) scale(1); transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.3s 0.06s; }
   .bog:hover > span, .bog:focus-visible > span { opacity: 0; }
@@ -127,6 +133,9 @@ const boeger = hylder.flatMap((h) => h.boeger);
     .bog.valgt { z-index: 2; }
     .bog.valgt .bog-navn { opacity: 1; transform: translate(calc(-50% + var(--skub, 0px)), 0px) rotateY(24deg) rotateX(12deg) rotate(0deg) scale(1); transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.3s 0.06s; }
     .bog.valgt > span { opacity: 0; }
+    .bog-navn::after { content: 'Tap to open \203A'; }
+    .bog:hover .bog-navn::after { pointer-events: none; animation: none; }
+    .bog.valgt .bog-navn::after { pointer-events: auto; animation: bog-puls 0.75s 0.45s ease-in-out 2; }
     .bog:not(.valgt):hover .bog-navn { opacity: 0; }
     .bog:not(.valgt):hover > span { opacity: 1; }
   }
@@ -203,7 +212,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
     /* Feltet går helt ud til kanterne på telefonen. Reolen rulles sidelæns; lodret rulning går videre til siden. */
     .reol-felt { margin: 0 -15px 30px; padding: 26px 16px 28px; gap: 16px; border-radius: 0; }
     .reol-under { margin-top: 8px; font-size: 1rem; }
-    .reol { --linje: 268px; margin: 0 -16px; padding: 46px 16px 0; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+    .reol { --linje: 268px; margin: 0 -16px; padding: 80px 16px 0; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
     .reol-boeger { height: 250px; }
     .bog { --h: calc(var(--hoejde) * 0.88); }
     .reol-soeg input { padding: 0 10px; font-size: 1rem; }
@@ -214,6 +223,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
   }
   @media (prefers-reduced-motion: reduce) {
     .bog, .bog > span, .bog .bog-navn { transition: none !important; }
+    .bog .bog-navn::after { animation: none !important; }
     .bog:hover, .bog.valgt { transform: translateY(-10px); }
     .bog:hover + .bog, .bog.valgt + .bog, .bog:has(+ .bog:hover), .bog:has(+ .bog.valgt) { transform: none; }
     .bog-aaben[open], .bog-aaben[open] .aaben-omslag { animation: none; }
