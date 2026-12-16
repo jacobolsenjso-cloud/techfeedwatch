@@ -75,6 +75,8 @@ If you think the automation makes the writing less trustworthy, that is a fair t
 
 **Read later and History.** Save any article with its Save button and find it again under [Read later](/watch-later); [History](/history) lists what you have read. Both are kept in your browser only.
 
+**Use it from your AI assistant.** The site runs a free MCP server at https://techfeedwatch.com/mcp. Add it as a connector in Claude, ChatGPT or another assistant that supports MCP, and the assistant can search the articles, list the topics and read an article with its sources, then link you back here. It needs no account or key, and it only reads what is already public on this site.
+
 ## If this site ever takes a partner
 
 It does not today. If there are ever collaborations or partner links here, they will say so where they appear, plainly and in the same breath as the recommendation. I am not in the business of leading readers somewhere without telling them why — I would rather lose the deal than hide it.

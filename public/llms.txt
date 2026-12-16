@@ -33,6 +33,13 @@ TechFeedWatch answers one real search question per article. Each piece is a stan
 - [Free tools](https://techfeedwatch.com/tools/) - browser-based tools; nothing you paste is uploaded
 - [Trends](https://techfeedwatch.com/trends/) - what the archive shows over time, with its limits stated
 
+## For AI assistants (MCP)
+
+- MCP server: https://techfeedwatch.com/mcp (Streamable HTTP, JSON-RPC over POST, no authentication)
+- Tools: search_site, list_topics, latest_articles, read_article (all read-only)
+- read_article returns the full text, key facts with sources, dates and the cited web sources. Please cite the article address.
+- Only articles open to search engines are served. Limit: 60 requests a minute.
+
 ## Usage
 
 Content may be cited with attribution and a link. See robots.txt for crawler permissions and content signals.
