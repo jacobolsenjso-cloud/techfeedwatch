@@ -494,11 +494,10 @@ const metaDesc = rawMeta.length > 157
     }
     /* Kapitlerne får et kort vandret mærke i emnets farve over overskriften (ikke en lodret streg - Jacob 16/12-2026),
        introen får en vandret kant foroven i stedet for den blå til venstre, og faktaboksen bærer emnets farve. */
-    /* Overskrifterne i artiklen (Jacob 16/12-2026: ingen kapitler eller numre, og ingen kasser). Tusch-markering:
-       en blød streg i bogens farve bag den nederste del af bogstaverne, som en overstregningstusch i en bog.
-       text-decoration følger teksten hen over flere linjer og tegnes bag bogstaverne. God luft op til afsnittet over. */
-    .video-page-layout .video-content:not(.kilde-sektion) h2 { margin-top: 2.1em; line-height: 1.28; text-decoration-line: underline; text-decoration-thickness: 0.42em; text-underline-offset: -0.26em; text-decoration-skip-ink: none; text-decoration-color: color-mix(in srgb, var(--emne) 36%, transparent); }
-    body.dark-mode .video-page-layout .video-content:not(.kilde-sektion) h2 { text-decoration-color: color-mix(in srgb, var(--emne) 60%, transparent); }
+    /* Overskrifterne i artiklen (Jacob 16/12-2026). Avis-princippet fra Wirecutter/NYT: én kraftig streg i bogens farve
+       på tværs af spalten lige over overskriften, fed og stramt sat, og god luft op til afsnittet over. Ingen kasser, numre eller pynt. */
+    .video-page-layout .video-content:not(.kilde-sektion) h2 { margin-top: 2.4em; padding-top: 0.55em; border-top: 4px solid var(--emne); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    body.dark-mode .video-page-layout .video-content:not(.kilde-sektion) h2 { border-top-color: color-mix(in srgb, var(--emne) 55%, #fff); }
     /* Åbn-knappen ved Verification record (Jacob 16/12-2026: pilen var for lille). En rund knap med tekst, så man kan se,
        at linjen kan foldes ud. Teksten skifter mellem Details og Hide. */
     .verif-knap { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 34px; padding: 0 10px 0 14px; border-radius: 999px; background: #e6eefc; color: #1d4ed8; font-size: 0.82rem; font-weight: 700; transition: background 0.2s; }
