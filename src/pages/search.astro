@@ -45,6 +45,21 @@ const description = "Search every article, free tool, glossary term and guide on
     .search-hit-text { display: block; font-size: 0.85rem; color: #6b7280; line-height: 1.45; }
     body.dark-mode .search-hit-text { color: #9ca3af; }
 
+    /* Smart søgesvar (16/12-2026): det bedste afsnit fra artiklerne, ordret. Ingen AI. */
+    .search-svar { border: 1px solid var(--border-color); border-left: 4px solid var(--teal-text, #2563eb); border-radius: 12px; background: var(--card-bg); padding: 16px 18px; margin: 0 0 26px 0; }
+    .search-svar[hidden] { display: none; }
+    .search-svar-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--teal-text); margin-bottom: 6px; }
+    .search-svar-h { display: block; font-size: 1.08rem; font-weight: 700; margin: 0 0 6px 0; color: var(--text-color); }
+    .search-svar-x { margin: 0 0 10px 0; line-height: 1.6; font-size: 0.98rem; color: var(--text-color); }
+    .search-svar-x mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px; padding: 0 1px; }
+    body.dark-mode .search-svar-x mark { background: rgba(250, 204, 21, 0.22); }
+    .search-svar-kilde { font-size: 0.9rem; margin: 0; }
+    .search-svar-kilde a { color: var(--teal-text); font-weight: 600; }
+    .search-svar-note { font-size: 0.8rem; color: #6b7280; margin: 8px 0 0 0; }
+    body.dark-mode .search-svar-note { color: #9ca3af; }
+    .search-svar-andre { font-size: 0.88rem; margin: 6px 0 0 0; padding-left: 18px; }
+    .search-svar-andre a { color: var(--text-color); }
+
     @media (max-width: 768px) {
       .search-page { padding: 20px 15px; }
       .search-pages { grid-template-columns: 1fr; }
@@ -58,12 +73,50 @@ const description = "Search every article, free tool, glossary term and guide on
       <input type="text" id="searchPageInput" class="search-page-input" placeholder="Search articles, tools, glossary..." autocomplete="off" />
     </div>
     <p class="search-count" id="searchCount"></p>
+    <section class="search-svar" id="searchSvar" hidden aria-live="polite"></section>
     <h2 class="search-section" id="searchPagesHead"></h2>
     <div class="search-pages" id="searchPages"></div>
     <h2 class="search-section" id="searchGridHead"></h2>
     <div class="search-grid" id="searchGrid"></div>
   </div>
 
+  <script>
+    // Smart søgesvar: window.tfwSvar(q) kaldes af søgningen nedenfor. Afsnittene hentes først ved første søgning.
+    import { bedsteSvar } from '../lib/svar.mjs';
+    import { lavSoegning } from '../lib/soeg.mjs';
+    const boks = document.getElementById('searchSvar') as HTMLElement;
+    const soegning = lavSoegning();
+    let afsnit: any[] | null = null, henter: Promise<any> | null = null, sidste = '';
+    const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fremhaev = (tekst: string, ord: string[]) => {
+      let h = esc(tekst);
+      const ren = ord.filter((w) => w.length > 2).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (ren.length) h = h.replace(new RegExp('\\b(' + ren.join('|') + ')', 'gi'), '<mark>$1</mark>');
+      return h;
+    };
+    const vis = (q: string) => {
+      if (q !== sidste) return;
+      const r = q && afsnit ? bedsteSvar(q, afsnit, soegning) : null;
+      if (!r) { boks.hidden = true; boks.innerHTML = ''; return; }
+      const b = r.bedste;
+      const url = '/video/' + b.s + '/' + (b.a ? '#' + b.a : '');
+      boks.innerHTML =
+        '<span class="search-svar-label">Best answer</span>' +
+        (b.h ? '<span class="search-svar-h">' + esc(b.h) + '</span>' : '') +
+        '<p class="search-svar-x">' + fremhaev(b.x, r.ord) + '</p>' +
+        '<p class="search-svar-kilde">From <a href="' + url + '">' + esc(b.t) + ' →</a></p>' +
+        (r.andre.length ? '<ul class="search-svar-andre">' + r.andre.map((o: any) => '<li>Also answered in <a href="/video/' + o.s + '/' + (o.a ? '#' + o.a : '') + '">' + esc(o.t) + '</a></li>').join('') + '</ul>' : '') +
+        '<p class="search-svar-note">Quoted word for word from the article. No AI writes this box.</p>';
+      boks.hidden = false;
+    };
+    (window as any).tfwSvar = (q: string) => {
+      sidste = String(q || '').trim();
+      if (!sidste) { boks.hidden = true; boks.innerHTML = ''; return; }
+      if (afsnit) { vis(sidste); return; }
+      henter ||= fetch('/svar-afsnit.json').then((r) => r.json()).then((d) => { afsnit = Array.isArray(d) ? d : []; }).catch(() => { afsnit = []; });
+      henter.then(() => vis(sidste));
+    };
+  </script>
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
       const input = document.getElementById('searchPageInput');
@@ -128,6 +181,7 @@ const description = "Search every article, free tool, glossary term and guide on
         if (!ready) { count.textContent = 'Loading...'; return; }
         pagesBox.innerHTML = ''; pagesHead.textContent = ''; gridHead.textContent = '';
         if (!q) {
+          if (window.tfwSvar) window.tfwSvar('');
           grid.innerHTML = '';
           count.textContent = 'Type a word to search articles, tools, the glossary and guides.';
           return;
@@ -142,6 +196,7 @@ const description = "Search every article, free tool, glossary term and guide on
         const matches = data.filter((v) => m(artTekst(v)));
         const n = pageHits.length + matches.length;
         count.textContent = n + (n === 1 ? ' result' : ' results') + ' for "' + q + '"';
+        if (window.tfwSvar) window.tfwSvar(q);
         if (pageHits.length) {
           pagesHead.textContent = 'Tools, glossary and guides (' + pageHits.length + ')';
           pagesBox.innerHTML = pageHits.map(buildHit).join('');
