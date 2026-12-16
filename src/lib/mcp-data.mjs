@@ -7,7 +7,7 @@
 // Ellers kunne "<scr<script>ipt>" blive til "<script>" (CodeQL, PR 38). "x < 5" bliver stående.
 function utenHtml(s) {
   let foer;
-  do { foer = s; s = s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^<>]*>/g, ''); } while (s !== foer);
+  do { foer = s; s = s.replace(/<[^<>]*>/g, ''); } while (s !== foer);
   return s.replace(/<(?=[a-zA-Z!\/?])/g, '');
 }
 
