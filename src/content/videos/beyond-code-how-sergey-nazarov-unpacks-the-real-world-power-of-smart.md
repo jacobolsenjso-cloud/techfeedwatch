@@ -13,8 +13,8 @@ summary: "Smart contracts execute self-running computer code directly on decentr
 metaDescription: "Learn how smart contracts work in blockchain networks, from automated code execution to external oracle feeds and key security risks."
 targetQuestion: "how do smart contracts work in blockchain"
 duration: "11:25"
-viewCount: 21628
-viewsUpdated: "2026-12-13"
+viewCount: 21632
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 recipe: 3

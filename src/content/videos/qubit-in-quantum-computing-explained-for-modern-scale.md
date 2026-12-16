@@ -12,8 +12,8 @@ summary: "A qubit serves as the fundamental building block of quantum computing,
 metaDescription: "Understand what a qubit in quantum computing is, how logical error correction works, and why 256 qubits create an exponential state space."
 targetQuestion: "what is a qubit in quantum computing"
 duration: "7:45"
-viewCount: 614053
-viewsUpdated: "2026-12-13"
+viewCount: 617293
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 faqs:

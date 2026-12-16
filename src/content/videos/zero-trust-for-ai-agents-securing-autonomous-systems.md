@@ -13,8 +13,8 @@ summary: "The rise of agentic AI introduces new security challenges, as systems 
 metaDescription: "Learn how to secure AI agents using Zero Trust principles, protecting against prompt injection, credential attacks, and evolving cyber threats."
 targetQuestion: "how to secure ai agents"
 duration: "1:37:16"
-viewCount: 231570
-viewsUpdated: "2026-12-13"
+viewCount: 232874
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

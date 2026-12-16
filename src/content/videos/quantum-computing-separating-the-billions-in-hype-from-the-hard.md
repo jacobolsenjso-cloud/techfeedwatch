@@ -13,8 +13,8 @@ summary: "Quantum computing replaces binary bits with qubits that calculate mult
 metaDescription: "Quantum computing explained simply: discover how qubits, superposition, and wave interference work, what problems they solve."
 targetQuestion: "quantum computing explained simply"
 duration: "25:56"
-viewCount: 11261
-viewsUpdated: "2026-12-13"
+viewCount: 11265
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 recipe: 3

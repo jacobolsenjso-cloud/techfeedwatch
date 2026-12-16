@@ -13,8 +13,8 @@ summary: "No single AI video generator leads every category, as benchmark scores
 metaDescription: "Discover which AI video generator ranks best based on benchmark data from Arena AI and CVF evaluations across cinematic and avatar generation tools."
 targetQuestion: "what is the best ai video generator"
 duration: "10:18"
-viewCount: 112698
-viewsUpdated: "2026-12-13"
+viewCount: 112851
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 recipe: 3

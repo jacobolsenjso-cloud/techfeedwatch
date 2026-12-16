@@ -13,8 +13,8 @@ summary: "Gaming PC specifications list the core hardware parts that dictate how
 metaDescription: "Wondering what gaming PC specs mean? Learn how processors, graphics cards, and memory shape your gaming performance with our clear explainer."
 targetQuestion: "what are gaming pc specs"
 duration: "16:16"
-viewCount: 62434
-viewsUpdated: "2026-12-13"
+viewCount: 62786
+viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
 recipe: 3
