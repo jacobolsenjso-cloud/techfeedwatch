@@ -3,11 +3,16 @@
 // Kun artikler Google må se (ikke noindex, ikke Shorts) kommer med: AI'er får det samme, som sitet står inde for.
 
 // Markdown til ren tekst. Links bliver til deres tekst (CLAUDE.md: [tekst](/video/x) vises som "tekst").
+// HTML fjernes, indtil intet mere ændrer sig, og et "<" foran et bogstav, "!", "/" eller "?" fjernes til sidst.
+// Ellers kunne "<scr<script>ipt>" blive til "<script>" (CodeQL, PR 38). "x < 5" bliver stående.
+function utenHtml(s) {
+  let foer;
+  do { foer = s; s = s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^<>]*>/g, ''); } while (s !== foer);
+  return s.replace(/<(?=[a-zA-Z!\/?])/g, '');
+}
+
 export function renTekst(md) {
-  return String(md || '')
-    .replace(/\r/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]+>/g, '')
+  return utenHtml(String(md || '').replace(/\r/g, ''))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
