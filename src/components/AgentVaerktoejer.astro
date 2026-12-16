@@ -1,0 +1,70 @@
+---
+// WebMCP-forsøget (16/12-2026, Jacobs ja). Fire værktøjer til AI-agenter i læserens browser.
+// Gør intet, medmindre browseren har document.modelContext (Chrome 149+ med WebMCP slået til).
+// Logik: src/lib/agent-vaerktoejer.mjs. Søgeregel: src/lib/soeg.mjs (samme som sitets søgefelt).
+---
+<script>
+  import { egenSti, soeg, emner, laesSide } from '../lib/agent-vaerktoejer.mjs';
+  import { lavSoegning } from '../lib/soeg.mjs';
+
+  const mc: any = (document as any).modelContext;
+  if (mc && typeof mc.registerTool === 'function') {
+    const origin = location.origin;
+    let data: Promise<{ artikler: any[]; sider: any[] }> | null = null;
+    const hent = () => (data ||= Promise.all([
+      fetch('/videos.json').then((r) => r.json()), // fuldt katalog, så søgningen giver samme svar som sitets søgeside
+      fetch('/search-pages.json').then((r) => r.json()).catch(() => []),
+    ]).then(([artikler, sider]) => ({ artikler, sider })));
+    const soegning = lavSoegning();
+
+    const vaerktoejer = [
+      {
+        name: 'search_site',
+        title: 'Search TechFeedWatch',
+        description: 'Search TechFeedWatch articles, tools, glossary terms and guides about AI, tech, fintech and crypto. Use it to find articles on a subject before reading one. Small typos are tolerated.',
+        inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What to look for, for example "quantum computing" or "stablecoins".' }, limit: { type: 'integer', description: 'Most articles to return, 1 to 20. Default 8.' } }, required: ['query'] },
+        annotations: { readOnlyHint: true },
+        execute: async (input: any) => soeg(input, { ...(await hent()), soegning, origin }),
+      },
+      {
+        name: 'list_topics',
+        title: 'List topics',
+        description: 'List the topics TechFeedWatch covers, with the number of articles in each and the address of the topic page.',
+        inputSchema: { type: 'object', properties: {} },
+        annotations: { readOnlyHint: true },
+        execute: async () => emner({ ...(await hent()), origin }),
+      },
+      {
+        name: 'read_article',
+        title: 'Read an article',
+        description: 'Read a TechFeedWatch article: its text, key facts, publication date and the sources it cites. Give the address of an article on this site, for example one returned by search_site.',
+        inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Address of an article on techfeedwatch.com, such as https://techfeedwatch.com/video/what-is-mixed-reality/' } }, required: ['url'] },
+        annotations: { readOnlyHint: true },
+        execute: async (input: any, opt: any) => {
+          const sti = egenSti(input && input.url, origin);
+          if (!sti || !sti.startsWith('/video/')) return { error: 'Give the address of an article on this site (it starts with /video/).' };
+          const svar = await fetch(sti, { signal: opt && opt.signal });
+          if (!svar.ok) return { error: 'No article at that address (HTTP ' + svar.status + ').' };
+          const doc = new DOMParser().parseFromString(await svar.text(), 'text/html');
+          return laesSide(doc, origin + new URL(svar.url).pathname);
+        },
+      },
+      {
+        name: 'open_page',
+        title: 'Open a page',
+        description: 'Open a page on TechFeedWatch in this tab so the reader can see it, for example an article or a topic page found with the other tools. Only addresses on this site are allowed.',
+        inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Address of a page on techfeedwatch.com.' } }, required: ['url'] },
+        execute: async (input: any) => {
+          const sti = egenSti(input && input.url, origin);
+          if (!sti) return { error: 'Only pages on this site can be opened.' };
+          setTimeout(() => { location.href = sti; }, 50);
+          return { opened: origin + sti };
+        },
+      },
+    ];
+    vaerktoejer.forEach((v) => {
+      // Fejler en registrering (fx samme navn to gange), virker siden som før.
+      Promise.resolve().then(() => mc.registerTool(v)).catch(() => {});
+    });
+  }
+</script>

@@ -9,6 +9,7 @@ import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-n
 import RelatedTools from '../components/RelatedTools.astro';
 import ShelvesMenu from '../components/ShelvesMenu.astro';
 import Laesehjaelp from '../components/Laesehjaelp.astro';
+import AgentVaerktoejer from '../components/AgentVaerktoejer.astro';
 import { findTool } from '../lib/tools';
 import { ikonIndhold } from '../lib/logo.mjs';
 import { organisation, person, udgiverRef } from '../lib/entitet.mjs';
@@ -830,6 +831,7 @@ const siteSchema = [
       #indhold:focus { outline: none; }
     </style>
     <Laesehjaelp />
+    <AgentVaerktoejer />
     <div class="tfw-progress" id="tfwProgress"></div>
     
     <header class="top-navbar" id="mainHeader">
