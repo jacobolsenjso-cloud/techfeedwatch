@@ -22,7 +22,7 @@ const aboTjekket = datoTekst(ABONNEMENT_TJEKKET);
     <div class="bt-grid">
       <div class="bt-field"><label for="aiMsgs">Messages per day</label><input type="number" id="aiMsgs" class="bt-input" value="20" min="0" step="1" /></div>
       <div class="bt-field"><label for="aiModel">API model</label>
-        <select id="aiModel" class="bt-input">{MODEL_PRICING.map((m, i) => (<option value={i} selected={m.name === 'Claude Sonnet 5'}>{m.provider} {m.name}</option>))}</select></div>
+        <select id="aiModel" class="bt-input">{MODEL_PRICING.map((m, i) => (<option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.provider} {m.name}</option>))}</select></div>
       <div class="bt-field"><label for="aiIn">Words you send per message</label><input type="number" id="aiIn" class="bt-input" value="150" min="0" step="1" /><span class="bt-hint">Include any text you paste in.</span></div>
       <div class="bt-field"><label for="aiOut">Words in each answer</label><input type="number" id="aiOut" class="bt-input" value="400" min="0" step="1" /></div>
       <div class="bt-field full"><label for="aiSub">Subscription to compare with ($ per month)</label>
@@ -36,7 +36,7 @@ const aboTjekket = datoTekst(ABONNEMENT_TJEKKET);
       <div class="bt-card"><div class="bt-label">Subscription per month</div><div class="bt-value" id="aiSubOut">-</div></div>
       <div class="bt-card full"><div class="bt-label">Tokens per month (estimate)</div><div class="bt-value" id="aiTok">-</div></div>
     </div>
-    <p class="bt-sources">API prices: standard list prices per 1M tokens, checked on {apiTjekket} on {PRIS_KILDER.map((k, i) => (<>{i > 0 && ', '}<a href={k.url} rel="noopener" target="_blank">{k.name}</a></>))}. Subscriptions: {ABONNEMENTER.map((a, i) => (<>{i > 0 && ', '}<a href={a.url} rel="noopener" target="_blank">{a.name}</a></>))}, checked on {aboTjekket}. ChatGPT Plus is not listed because its price was not shown as text on OpenAI's pricing page that day; choose "Other price" and enter it.</p>
+    <p class="bt-sources">API prices: standard list prices per 1M tokens, checked on {apiTjekket} on {PRIS_KILDER.map((k, i) => (<>{i > 0 && ', '}<a href={k.url} rel="noopener" target="_blank">{k.name}</a></>))}. Subscriptions: {ABONNEMENTER.map((a, i) => (<>{i > 0 && ', '}<a href={a.url} rel="noopener" target="_blank">{a.name}</a></>))}, checked on {aboTjekket}.</p>
 
     <div class="bt-info">
       <h2>How the estimate works</h2>
