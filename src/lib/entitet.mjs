@@ -22,7 +22,10 @@ export const PERSON_BIO = 'Jacob builds and runs three websites himself, includi
 // Sitets EGNE profiler (en TechFeedWatch-side på YouTube, Pinterest, Facebook …). TOM indtil Jacob har
 // oprettet dem, og de linker tilbage til sitet. Jacobs personlige profiler står på personen (person.mjs).
 // Én linje pr. profil, fx 'https://www.pinterest.com/techfeedwatch/'.
-export const PROFILER = [];
+// 17/12-2026 (Jacobs ja): Pinterest-siden (oprettet 24/10, domænet claimet, linker tilbage via RSS-pins).
+export const PROFILER = [
+  'https://www.pinterest.com/techfeedwatch/',
+];
 // Står ordret som første afsnit på about-siden (src/content/pages/about.md).
 // src/pages/[slug].astro stopper bygget, hvis de to ikke står ens — så schema og side ikke glider fra hinanden.
 export const BESKRIVELSE = 'TechFeedWatch gives straight answers to the questions people search for about AI, tech, fintech and crypto, in plain language. New articles are built on named web sources, with a related video as an extra and credit to its creator.';
