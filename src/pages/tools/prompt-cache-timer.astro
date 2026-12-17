@@ -1,0 +1,297 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+import { findTool } from '../../lib/tools';
+
+// Grundpriser fra MODEL_PRICING, cache-gangetal fra CACHE_* (begge i ai-priser.mjs), så siden
+// altid viser de samme tal som AI Token & Cost Calculator.
+import { MODEL_PRICING, CACHE_SKRIV, CACHE_TTL_MIN, CACHE_MIN_TOKENS, CACHE_MODELLER, CACHE_KILDER } from '../../lib/ai-priser.mjs';
+
+const MODELLER = CACHE_MODELLER.map((c) => {
+  const p = MODEL_PRICING.find((m) => m.name === c.name);
+  return { ...c, input: p ? p.input : 0 };
+}).filter((m) => m.input > 0);
+
+const tool = findTool('prompt-cache-timer');
+const tjekket = tool?.updated
+  ? new Date(tool.updated + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  : '';
+
+const title = "Claude Prompt Cache Timer & Cost Calculator";
+const description = "See when your Claude chat cache goes cold, what the next message costs with a warm or cold cache, and when a keep-warm ping pays off. Runs in your browser.";
+---
+
+<MainLayout title={title} description={description}>
+  <style is:global>
+    .ct-wrapper { max-width: 800px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
+    .ct-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
+    .ct-header p { color: #6b7280; margin: 0 0 26px 0; font-size: 1.05rem; }
+    body.dark-mode .ct-header p { color: #9ca3af; }
+
+    /* Uret: det store kort øverst, farven skifter med tilstanden. */
+    .ct-clock { --ct-farve: #0d9488; display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: center; padding: 22px; border-radius: 16px; border: 2px solid var(--ct-farve); background: var(--card-bg); margin-bottom: 26px; }
+    .ct-clock.is-warn { --ct-farve: #d97706; }
+    .ct-clock.is-cold { --ct-farve: #6b7280; }
+    .ct-ring { position: relative; width: 170px; height: 170px; }
+    .ct-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ct-ring circle { fill: none; stroke-width: 12; }
+    .ct-ring .ct-spor { stroke: var(--border-color); }
+    .ct-ring .ct-bue { stroke: var(--ct-farve); stroke-linecap: round; transition: stroke-dashoffset 0.4s linear, stroke 0.3s; }
+    .ct-tid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ct-tid strong { font-size: 2.1rem; font-variant-numeric: tabular-nums; }
+    .ct-tid span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ct-farve); font-weight: 700; }
+    .ct-clock-tekst h2 { margin: 0 0 6px 0; font-size: 1.25rem; }
+    .ct-clock-tekst p { margin: 0 0 14px 0; font-size: 0.95rem; color: #4b5563; line-height: 1.5; }
+    body.dark-mode .ct-clock-tekst p { color: #9ca3af; }
+    .ct-knapper { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ct-knap { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--ct-farve); background: var(--ct-farve); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
+    .ct-knap.ct-sekundaer { background: transparent; color: var(--text-color); border-color: var(--border-color); }
+    .ct-knap:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .ct-lyd { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.88rem; }
+
+    .ct-felter { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .ct-felt label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+    .ct-felt select, .ct-felt input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
+    .ct-felt select:focus, .ct-felt input:focus { outline: none; border-color: var(--teal-text); }
+    .ct-ttl { display: flex; gap: 8px; }
+    .ct-ttl label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; font-weight: 600; min-height: 44px; box-sizing: border-box; margin: 0; }
+    .ct-ttl label:has(input:checked) { border-color: var(--teal-text); background: var(--hover-bg); }
+
+    .ct-skyder { margin: 6px 0 22px 0; }
+    .ct-skyder label { font-weight: 600; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 10px; }
+    .ct-skyder input { width: 100%; margin-top: 10px; accent-color: var(--teal-text); }
+    .ct-tidslinje { position: relative; height: 10px; border-radius: 5px; background: var(--border-color); overflow: hidden; margin-top: 6px; }
+    .ct-tidslinje-varm { position: absolute; left: 0; top: 0; bottom: 0; background: #0d9488; }
+
+    .ct-kort { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .ct-kort > div { background: var(--hover-bg); border-radius: 12px; padding: 16px; text-align: center; border: 2px solid transparent; }
+    .ct-kort > div.is-aktiv { border-color: var(--teal-text); }
+    .ct-kort strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .ct-kort span { font-size: 0.78rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    body.dark-mode .ct-kort span { color: #9ca3af; }
+    .ct-dom { padding: 16px 18px; border-radius: 12px; background: var(--hover-bg); border-left: 4px solid var(--teal-text); font-size: 0.98rem; line-height: 1.55; margin-bottom: 10px; }
+    .ct-note { font-size: 0.85rem; color: #6b7280; margin: 8px 0 0 0; }
+    body.dark-mode .ct-note { color: #9ca3af; }
+    .ct-note a { color: var(--teal-text); }
+
+    .ct-guide { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); }
+    .ct-guide h2 { font-size: 1.3rem; margin: 26px 0 10px 0; }
+    .ct-guide h2:first-child { margin-top: 0; }
+    .ct-guide p { font-size: 0.95rem; line-height: 1.65; color: #4b5563; margin: 0 0 14px 0; }
+    body.dark-mode .ct-guide p { color: #9ca3af; }
+    .ct-guide a { color: var(--teal-text); }
+
+    @media (max-width: 768px) {
+      .ct-wrapper { padding: 20px 15px; }
+      .ct-clock { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px; }
+      .ct-ring { width: 150px; height: 150px; }
+      .ct-knapper, .ct-lyd { justify-content: center; }
+      .ct-felter { grid-template-columns: 1fr; }
+      .ct-kort { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="ct-wrapper">
+    <div class="ct-header">
+      <h1>⏱️ Claude Prompt Cache Timer</h1>
+      <ToolUpdated slug="prompt-cache-timer" />
+      <p>Claude keeps the start of your chat in a short-lived cache. Reply in time and that part is billed at a fraction of the price; wait too long and the whole chat is billed again at full price. Start the timer when you send a message, or use the calculator below. Everything runs in your browser.</p>
+    </div>
+
+    <section class="ct-clock" id="ctClock" aria-labelledby="ctClockTitle">
+      <div class="ct-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ct-spor" cx="60" cy="60" r="52"></circle>
+          <circle class="ct-bue" id="ctBue" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ct-tid">
+          <strong id="ctTid" aria-live="off">5:00</strong>
+          <span id="ctStatus">Ready</span>
+        </div>
+      </div>
+      <div class="ct-clock-tekst">
+        <h2 id="ctClockTitle">Cache countdown</h2>
+        <p id="ctClockHint">Press start right after you send a message to Claude. The ring shows how long the cache stays warm.</p>
+        <div class="ct-knapper">
+          <button type="button" class="ct-knap" id="ctStart">I just sent a message</button>
+          <button type="button" class="ct-knap ct-sekundaer" id="ctStop">Reset</button>
+        </div>
+        <label class="ct-lyd"><input type="checkbox" id="ctLyd" checked /> Beep when 1 minute is left</label>
+        <p class="ct-note" id="ctLive" role="status"></p>
+      </div>
+    </section>
+
+    <div class="ct-felter">
+      <div class="ct-felt">
+        <label for="ctModel">Model</label>
+        <select id="ctModel">
+          {MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+        </select>
+      </div>
+      <div class="ct-felt">
+        <label for="ctKontekst">Chat length so far (tokens)</label>
+        <input type="number" id="ctKontekst" value="50000" min="0" step="1000" inputmode="numeric" />
+      </div>
+      <div class="ct-felt">
+        <span style="display:block;font-weight:600;font-size:0.92rem;margin-bottom:6px;">Cache lifetime</span>
+        <div class="ct-ttl" role="radiogroup" aria-label="Cache lifetime">
+          <label><input type="radio" name="ctTtl" value="5m" checked /> 5 minutes</label>
+          <label><input type="radio" name="ctTtl" value="1h" /> 1 hour</label>
+        </div>
+      </div>
+      <div class="ct-felt">
+        <label for="ctNy">Your next message (tokens)</label>
+        <input type="number" id="ctNy" value="500" min="0" step="100" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="ct-skyder">
+      <label for="ctMinutter"><span>Minutes since your last message</span><span id="ctMinutterVis">3 min</span></label>
+      <input type="range" id="ctMinutter" min="0" max="90" step="1" value="3" />
+      <div class="ct-tidslinje" aria-hidden="true"><div class="ct-tidslinje-varm" id="ctVarmZone"></div></div>
+    </div>
+
+    <div class="ct-kort">
+      <div id="ctKortVarm"><strong id="ctVarm">-</strong><span>Next message, warm cache</span></div>
+      <div id="ctKortKold"><strong id="ctKold">-</strong><span>Next message, cold cache</span></div>
+      <div><strong id="ctPing">-</strong><span>One keep-warm ping</span></div>
+    </div>
+    <div class="ct-dom" id="ctDom" role="status"></div>
+    <p class="ct-note">Input cost only; the answer costs the same either way. Rates are Anthropic's standard API prices (no batch discount), checked {tjekket}: {CACHE_KILDER.map((k, i) => <>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>)}.</p>
+
+    <div class="ct-guide">
+      <h2>What this tool does</h2>
+      <p>It shows when the cache behind a Claude chat runs out, and what that does to the price of your next message. Anthropic's docs say the cache lives 5 minutes by default, or 1 hour if you pay for the longer lifetime, and that the timer is refreshed for free every time the cached text is used. The calculator compares three prices for the same chat: a warm cache (the old part is read at the cache rate), a cold cache (the whole chat is written to the cache again), and one small "ping" message that keeps the cache warm.</p>
+      <h2>When to use it</h2>
+      <p>Use the countdown when you work in long chats and step away between messages, such as Claude Code sessions or API scripts with a large system prompt. Use the calculator before you decide between the 5-minute and the 1-hour cache: the 1-hour write costs more, so it only pays off when your pauses are longer than 5 minutes but shorter than an hour.</p>
+      <h2>How to read the result</h2>
+      <p>The highlighted card is the price that applies at the minute you picked on the slider. The box below it tells you how many keep-warm pings you could send before a cold restart becomes cheaper. A cache write costs 1.25 times the normal input price for 5 minutes and 2 times for 1 hour. A cache read costs 0.025 to 0.1 times the normal price, depending on the model. If you also want to price the answer, use the <a href="/tools/ai-token-calculator">AI Token &amp; Cost Calculator</a>; to keep the start of every Claude Code chat short, check your file with the <a href="/tools/claude-md-checker">CLAUDE.md Checker</a>.</p>
+      <h2>Limits</h2>
+      <p>The countdown runs from when you press start, while the real cache timer starts when Claude begins answering, and the time Claude spends writing its answer counts too, so start the timer right away and treat the last minute as a margin. Prompts under {CACHE_MIN_TOKENS} tokens are not cached at all. Changing tools, images or thinking settings breaks the cache early. On a Claude Pro or Max subscription you pay a flat fee rather than per token, and Anthropic does not publish how caching counts against those usage limits, so read the token numbers as a guide, not a bill. Haiku 5.5 switches to its higher rate above 100,000 tokens, and cached tokens count toward that length.</p>
+    </div>
+  </div>
+
+  <script define:vars={{ MODELLER, CACHE_SKRIV, CACHE_TTL_MIN }}>
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+      const elModel = $('ctModel'), elKontekst = $('ctKontekst'), elNy = $('ctNy'), elMin = $('ctMinutter');
+      const ttl = () => document.querySelector('input[name="ctTtl"]:checked').value;
+
+      const kr = (v) => {
+        if (v === 0) return '$0.00';
+        if (v < 0.0001) return '< $0.0001';
+        return '$' + v.toFixed(v < 0.01 ? 4 : v < 1 ? 3 : 2);
+      };
+      const tal = (el) => Math.max(0, Number(el.value) || 0);
+
+      function beregn() {
+        const m = MODELLER[Number(elModel.value)] || MODELLER[0];
+        const C = tal(elKontekst), n = tal(elNy);
+        const t = ttl();
+        // Haiku 5.5: højere grundpris når hele prompten er over grænsen.
+        const grund = (m.lang && C + n > m.lang.over ? m.lang.input : m.input) / 1e6;
+        const skriv = grund * CACHE_SKRIV[t];
+        const hit = grund * m.hit;
+        const varm = C * hit + n * skriv;
+        const kold = (C + n) * skriv;
+        const ping = C * hit + 20 * skriv;
+        return { varm, kold, ping, ttlMin: CACHE_TTL_MIN[t], C };
+      }
+
+      function opdater() {
+        const r = beregn();
+        const min = Number(elMin.value);
+        const erVarm = min < r.ttlMin;
+        $('ctVarm').textContent = kr(r.varm);
+        $('ctKold').textContent = kr(r.kold);
+        $('ctPing').textContent = kr(r.ping);
+        $('ctMinutterVis').textContent = min + ' min' + (erVarm ? ' · warm' : ' · cold');
+        $('ctKortVarm').classList.toggle('is-aktiv', erVarm);
+        $('ctKortKold').classList.toggle('is-aktiv', !erVarm);
+        $('ctVarmZone').style.width = Math.min(100, (r.ttlMin / Number(elMin.max)) * 100) + '%';
+        if (r.C < 512) {
+          $('ctDom').textContent = 'Under 512 tokens nothing is cached, so every message costs the normal input price.';
+          return;
+        }
+        const ekstra = r.kold - r.varm;
+        const pings = r.ping > 0 ? Math.floor(ekstra / r.ping) : 0;
+        const minutter = pings * Math.max(1, r.ttlMin - 1);
+        const gange = r.varm > 0 ? (r.kold / r.varm) : 0;
+        $('ctDom').textContent = (erVarm
+          ? `Warm: your next message costs ${kr(r.varm)}. Wait past ${r.ttlMin} minutes and it jumps to ${kr(r.kold)}, about ${gange.toFixed(0)} times as much.`
+          : `Cold: the cache ran out after ${r.ttlMin} minutes, so your next message costs ${kr(r.kold)} instead of ${kr(r.varm)}.`)
+          + (pings >= 1
+            ? ` A cold restart costs as much as ${pings} keep-warm ping${pings === 1 ? '' : 's'}, so pinging pays off for breaks up to about ${minutter} minutes.`
+            : ' Here a keep-warm ping costs about as much as a cold restart, so it does not pay off.');
+      }
+
+      [elModel, elKontekst, elNy, elMin].forEach((el) => el.addEventListener('input', opdater));
+      document.querySelectorAll('input[name="ctTtl"]').forEach((el) => el.addEventListener('change', () => { opdater(); if (!slut) visTid(CACHE_TTL_MIN[ttl()] * 60); }));
+      opdater();
+
+      // Nedtællingen
+      const OMKREDS = 326.73;
+      const elClock = $('ctClock'), elBue = $('ctBue'), elTid = $('ctTid'), elStatus = $('ctStatus');
+      const grundTitel = document.title;
+      let slut = 0, timer = 0, bippet = false;
+
+      function bip() {
+        if (!$('ctLyd').checked) return;
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.frequency.value = 880; g.gain.value = 0.08;
+          o.connect(g); g.connect(ac.destination);
+          o.start(); o.stop(ac.currentTime + 0.25);
+        } catch (e) { /* ingen lyd i denne browser */ }
+      }
+
+      function visTid(sek) {
+        const total = CACHE_TTL_MIN[ttl()] * 60;
+        const s = Math.max(0, Math.ceil(sek));
+        const mm = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0');
+        elTid.textContent = `${mm}:${ss}`;
+        elBue.style.strokeDashoffset = String(OMKREDS * (1 - s / total));
+        return { s, tekst: `${mm}:${ss}` };
+      }
+
+      function tik() {
+        const { s, tekst } = visTid((slut - Date.now()) / 1000);
+        elClock.classList.toggle('is-warn', s > 0 && s <= 60);
+        elClock.classList.toggle('is-cold', s === 0);
+        if (s > 60) elStatus.textContent = 'Warm';
+        else if (s > 0) elStatus.textContent = 'Reply now';
+        else elStatus.textContent = 'Cold';
+        if (s <= 60 && s > 0 && !bippet) {
+          bippet = true; bip();
+          $('ctLive').textContent = 'About a minute left before the cache goes cold.';
+        }
+        document.title = s > 0 ? `⏱️ ${tekst} warm · ${grundTitel}` : `❄️ Cold · ${grundTitel}`;
+        if (s === 0) {
+          clearInterval(timer); timer = 0;
+          $('ctLive').textContent = 'The cache has gone cold. Your next message pays the full write price.';
+        }
+      }
+
+      $('ctStart').addEventListener('click', () => {
+        slut = Date.now() + CACHE_TTL_MIN[ttl()] * 60 * 1000;
+        bippet = false;
+        $('ctLive').textContent = 'Timer started.';
+        $('ctStart').textContent = 'I sent another message';
+        clearInterval(timer);
+        timer = setInterval(tik, 500);
+        tik();
+      });
+      $('ctStop').addEventListener('click', () => {
+        clearInterval(timer); timer = 0; slut = 0;
+        elClock.classList.remove('is-warn', 'is-cold');
+        elStatus.textContent = 'Ready';
+        $('ctLive').textContent = '';
+        $('ctStart').textContent = 'I just sent a message';
+        document.title = grundTitel;
+        visTid(CACHE_TTL_MIN[ttl()] * 60);
+      });
+      visTid(CACHE_TTL_MIN[ttl()] * 60);
+    });
+  </script>
+</MainLayout>
