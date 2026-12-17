@@ -73,8 +73,10 @@ export function stemmeBlok(hjerne, tekst) {
   if (holdninger.length) {
     dele.push(`OWNER'S STATED POSITIONS that concern this article's topic:\n${holdninger.join('\n')}`);
     // 25/10: beliefs.md blev heller aldrig brugt; erfaringer blev klippet ved 2.500 af 4.053 tegn.
+    // 17/12-2026 (Jacobs ja): 8.000 -> 12.000 tegn. Filen var vokset til 9.700, og de nyeste noter står nederst,
+    // så Blogger-historien (dikteret 17/12) blev skåret helt af.
     if (hjerne.beliefs) dele.push(`OWNER'S GENERAL POSITIONS (use only where one genuinely bears on this topic):\n${hjerne.beliefs.slice(0, 4000)}`);
-    if (hjerne.erfaringer) dele.push(`OWNER'S OWN EXPERIENCE (background - use only what is stated, never invent more):\n${hjerne.erfaringer.slice(0, 8000)}`);
+    if (hjerne.erfaringer) dele.push(`OWNER'S OWN EXPERIENCE (background - use only what is stated, never invent more):\n${hjerne.erfaringer.slice(0, 12000)}`);
     // 25/10 (Jacob): ejerens stemme får sit EGET faste afsnit sidst ("My take", minHoldningPrompt nedenfor).
     // Brødteksten bruger holdningerne til vinkel og eksempler, men skriver ikke i første person.
     dele.push(`Let the owner's positions and experience shape the article's angle, emphasis and examples where they genuinely fit. Do NOT write first-person content in the article body - the owner's own short section is added separately at the end. Never mention AdSense or the owner's private life.`);
