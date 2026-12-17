@@ -40,8 +40,8 @@ const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).red
     </form>
   </div>
   <div class="reol-krop">
-    <p class="reol-hint">Pick a topic · tap a book to open</p>
     <div class="reol">
+      <p class="reol-hint" aria-live="polite"><span>Pick a topic · tap a book to open</span></p>
       {hylder.map((h, hi) => (
         <div class="reol-hylde" style={`--andel:${((h.boeger.length / iRaekke[raekke(hi)]) * 100).toFixed(3)}%`}>
           <div class="reol-boeger">
@@ -229,20 +229,29 @@ const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).red
   }
   /* To hylder på telefonen (Jacob 17/12-2026): testpersoner opdagede ikke, at reolen kunne rulles sidelæns, og tre
      hylder blev for høje. Grupperne fylder to rækker (10 + 8 bøger), alle 18 ses på én gang, og reolen er næsten
-     lige så lav som den ene hylde før. Smalle bøger, tyndt bræt, plads over bøgerne til navnet og "Tap to open". */
+     lige så lav som den ene hylde før. Smalle bøger, tyndt bræt, ingen ekstra luft over bøgerne.
+     Skiltet (Jacob 17/12-2026): teksten står som et messingskilt øverst i skabet. Det svævende navn og den gule knap
+     over bogen er væk på telefonen; efter første tryk viser skiltet bogens navn og "Tap to open", og tryk på skiltet
+     eller bogen igen slår bogen op. Toppen med overskrift og søgning er strammet, så begge hylder ses med det samme. */
   .reol-hint { display: none; }
   @media (max-width: 640px) {
-    .reol-hint { display: block; margin: 0 0 -4px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.01em; color: rgba(255, 227, 161, 0.78); text-align: center; }
-    .reol { display: flex; flex-wrap: wrap; overflow: visible; padding: 18px 6px 0; background-image: radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); background-size: auto; background-position: 0 0; background-repeat: repeat; }
-    .reol-hylde { flex: 0 0 var(--andel); min-width: 0; padding-top: 50px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .reol-felt { margin-top: -15px; padding: 14px 16px 20px; gap: 10px; }
+    .reol-titel { font-size: 1.6rem; }
+    .reol-soeg { padding: 4px; }
+    .reol-soeg input { height: 42px; }
+    .reol-under { margin-top: 6px; font-size: 0.95rem; }
+    .reol-hint { display: block; flex: 0 0 100%; position: relative; z-index: 4; margin: 7px 0 0; text-align: center; }
+    .reol-hint span { display: inline-block; max-width: calc(100% - 20px); box-sizing: border-box; padding: 4px 12px 5px; border-radius: 4px; background: linear-gradient(#f6dc9c, #d9b25e) #d9b25e; color: #2b1a05; font-size: 12.5px; font-weight: 750; line-height: 1.2; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 3px rgba(40,10,0,0.65); }
+    .reol-hint.valgt span { cursor: pointer; background: #f5b83d; color: #1a1300; box-shadow: 0 3px 10px rgba(5, 8, 40, 0.45); animation: bog-puls 0.75s 0.1s ease-in-out 2; }
+    .bog-navn { display: none; }
+    .reol { display: flex; flex-wrap: wrap; justify-content: center; overflow: visible; padding: 0 6px; background-image: radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); background-size: auto; background-position: 0 0; background-repeat: repeat; }
+    .reol-hylde { flex: 0 0 var(--andel); min-width: 0; padding-top: 6px; display: flex; flex-direction: column; justify-content: flex-end; }
     .reol-hylde:nth-child(4) { box-shadow: none; }
     .reol-boeger { height: auto; gap: 2px; }
     .reol-boeger { padding: 0 1px; gap: 1px; }
-    .bog { height: auto; min-height: calc(var(--hoejde) * 0.54); width: auto; flex: 1 1 0; max-width: 34px; min-width: 0; padding: 8px 0 5px; }
-    .bog span { font-size: 11px; padding: 5px 0 6px; }
+    .bog { height: auto; min-height: calc(var(--hoejde) * 0.5); width: auto; flex: 1 1 0; max-width: 34px; min-width: 0; padding: 7px 0 4px; }
+    .bog span { font-size: 10px; padding: 3px 0 4px; }
     .bog em { padding-top: 5px; font-size: 11px; }
-    .bog-navn { font-size: 19px; }
-    .bog-navn::after { margin-top: 6px; padding: 5px 12px 6px; font-size: 13px; }
     .reol-braet { height: 28px; padding: 3px 2px 2px; background: url(/mahogni.webp) 0 100% / 1200px 28px repeat-x; }
     .reol-braet span { max-width: calc(100% - 6px); font-size: 9.5px; line-height: 1.05; padding: 2px 5px; letter-spacing: -0.01em; }
   }
@@ -268,6 +277,7 @@ const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).red
     const opslag = [...document.querySelectorAll('.opslag')];
     let venter;
     const reol = document.querySelector('.reol');
+    const skilt = document.querySelector('.reol-hint');
     // Skubber navnet ind, hvis det ellers ville blive skåret af ved reolens venstre eller højre kant.
     const placer = (bog) => {
       const r = reol.getBoundingClientRect(), b = bog.getBoundingClientRect(), navn = bog.querySelector('.bog-navn');
@@ -289,6 +299,8 @@ const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).red
       boeger.forEach((b) => b.classList.toggle('valgt', b === bog));
       placer(bog);
       opslag.forEach((o) => { o.hidden = o.dataset.opslag !== bog.dataset.bog; });
+      // Telefon: skiltet øverst i reolen viser den valgte bog (der er intet svævende navn på telefonen).
+      if (skilt && matchMedia('(max-width: 640px)').matches) { skilt.firstElementChild.textContent = bog.querySelector('span').textContent + ' · Tap to open \u203A'; skilt.classList.add('valgt'); }
     };
     // Telefon: ingen bog står trukket ud, før man selv trykker (Jacob 17/12-2026). Første tryk trækker ud, andet åbner.
     if (matchMedia('(hover: none)').matches) boeger[0].classList.remove('valgt'); else placer(boeger[0]);
@@ -341,6 +353,8 @@ const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).red
       dlg.querySelector('.aaben-luk').focus();
     };
     dlg.querySelector('.aaben-luk').addEventListener('click', () => dlg.close());
+    // Tryk på skiltet slår den valgte bog op.
+    skilt.addEventListener('click', () => { const v = boeger.find((b) => b.classList.contains('valgt')); if (v && skilt.classList.contains('valgt')) aabn(v); });
     // Klik uden for bogen lukker den.
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     boeger.forEach((bog) => {
