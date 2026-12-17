@@ -1,8 +1,12 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+// AI-ready (17/12-2026): billede-tokens efter Anthropics vision-side, grundpriser fra ai-priser.mjs.
+import { MODEL_PRICING } from '../../lib/ai-priser.mjs';
+const AI_MODELLER = MODEL_PRICING.filter((m) => m.provider === 'Anthropic');
+const VISION_KILDE = 'https://platform.claude.com/docs/en/build-with-claude/vision';
 
 const title = "Image Compressor, Resizer & Converter";
-const description = "Compress, resize and convert images to JPG, PNG or WebP in your browser. Free — no upload, your images never leave your device. Shrink files in seconds.";
+const description = "Compress, resize and convert images to JPG, PNG or WebP in your browser, and see how many AI tokens a screenshot costs before you send it to Claude. Free, no upload.";
 ---
 
 <MainLayout title={title} description={description}>
@@ -38,7 +42,29 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
     .im-info-section p { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 15px 0; }
     body.dark-mode .im-info-section p { color: #9ca3af; }
 
-    @media (max-width: 640px) { .im-wrapper { padding: 20px 15px; } .im-row, .im-preview { grid-template-columns: 1fr; } }
+    /* AI-ready: hurtigknapper og token-boksen */
+    .im-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .im-presets span { font-size: 0.82rem; font-weight: 600; margin-right: 4px; }
+    .im-preset { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
+    .im-preset.on { border-color: var(--teal-text); color: var(--teal-text); background: var(--hover-bg); }
+    .im-preset:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .im-ai { margin-top: 18px; border: 2px solid var(--teal-text); border-radius: 14px; padding: 16px 18px; background: var(--card-bg); }
+    .im-ai-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .im-ai-top strong { font-size: 1.05rem; }
+    .im-ai-valg { display: flex; gap: 8px; flex-wrap: wrap; }
+    .im-ai-valg select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.88rem; min-height: 44px; }
+    .im-ai-tal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .im-ai-tal > div { background: var(--hover-bg); border-radius: 10px; padding: 12px; text-align: center; }
+    .im-ai-tal b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .im-ai-tal small { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    body.dark-mode .im-ai-tal small { color: #9ca3af; }
+    .im-ai-bjaelke { height: 10px; border-radius: 5px; background: var(--border-color); overflow: hidden; margin: 12px 0 8px; }
+    .im-ai-bjaelke div { height: 100%; background: var(--teal-text); width: 100%; transition: width 0.3s; }
+    .im-ai-note { font-size: 0.85rem; color: #6b7280; margin: 6px 0 0; line-height: 1.5; }
+    body.dark-mode .im-ai-note { color: #9ca3af; }
+    .im-ai-note a, .im-info-section a { color: var(--teal-text); }
+
+    @media (max-width: 640px) { .im-wrapper { padding: 20px 15px; } .im-row, .im-preview { grid-template-columns: 1fr; } .im-ai-tal { grid-template-columns: 1fr; } }
   </style>
 
   <div class="im-wrapper">
@@ -50,11 +76,17 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
     <div class="im-drop" id="imDrop">
       <div style="font-size:2rem">🖼️</div>
       <p><b>Click to choose an image</b> or drag &amp; drop it here</p>
-      <p>PNG, JPG, or WebP</p>
+      <p>PNG, JPG, or WebP · or paste a screenshot with Ctrl+V</p>
       <input type="file" id="imFile" accept="image/*" hidden />
     </div>
 
     <div class="im-controls" id="imControls">
+      <div class="im-presets" role="group" aria-label="Size presets">
+        <span>Quick size:</span>
+        <button type="button" class="im-preset" data-preset="half">Half size for AI</button>
+        <button type="button" class="im-preset" data-preset="claude">Claude max size</button>
+        <button type="button" class="im-preset" data-preset="orig">Original size</button>
+      </div>
       <div class="im-row">
         <div class="im-field"><label>Max width (px)</label><input class="im-input" id="imWidth" type="number" min="16" value="1200" /></div>
         <div class="im-field"><label>Output format</label>
@@ -73,6 +105,29 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
           <a id="imSave" class="im-save" download="compressed">Download</a>
         </div>
       </div>
+
+      <section class="im-ai" aria-labelledby="imAiTitle">
+        <div class="im-ai-top">
+          <strong id="imAiTitle">🤖 AI token cost (Claude)</strong>
+          <div class="im-ai-valg">
+            <select id="imAiTier" aria-label="Claude image resolution tier">
+              <option value="high">High-res tier (newer models)</option>
+              <option value="std">Standard tier (older models)</option>
+            </select>
+            <select id="imAiModel" aria-label="Model for the price">
+              {AI_MODELLER.map((m) => <option value={m.input} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="im-ai-tal">
+          <div><b id="imAiFoer">-</b><small>Original</small></div>
+          <div><b id="imAiEfter">-</b><small>Result</small></div>
+          <div><b id="imAiSpar">-</b><small>Tokens saved</small></div>
+        </div>
+        <div class="im-ai-bjaelke" aria-hidden="true"><div id="imAiBar"></div></div>
+        <p class="im-ai-note" id="imAiTekst" role="status"></p>
+        <p class="im-ai-note">Claude counts an image in 28×28-pixel blocks, and scales down anything over its size limit before reading it. Input price only; checked December 17, 2026 in <a href={VISION_KILDE} target="_blank" rel="noopener">Anthropic's vision docs</a>.</p>
+      </section>
     </div>
 
     <div class="im-info-section">
@@ -81,6 +136,8 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
       <p>WebP typically produces smaller files than JPG at the same quality and is supported by all modern browsers, so it is a great default for the web. Use PNG only when you need transparency or pixel-perfect graphics. This tool does everything locally with the Canvas API, so your images stay private on your device.</p>
       <h2>What conversion quietly changes</h2>
       <p>Redrawing an image on a canvas strips its metadata: EXIF fields including camera model, timestamps, and - importantly - GPS location do not survive into the output. For a photo headed to the public web that is a privacy feature, and it is also why the output is often smaller than the pixels alone explain. The same stripping removes embedded copyright fields, so if you need those preserved, this is the wrong tool. One more conversion trap: JPG has no transparency, so a transparent PNG converted to JPG gets a solid background where the transparency was. Keep transparent graphics in PNG or WebP.</p>
+      <h2>Shrinking screenshots before you send them to AI</h2>
+      <p>Claude reads an image in blocks of 28×28 pixels, and each block is one token, so a 1920×1080 screenshot is about 2,700 tokens on the newer models. Halving the width halves the height too, which leaves a quarter of the pixels and roughly a quarter of the tokens. That matters when a tool or agent sends dozens of screenshots in one chat. "Claude max size" is the size Claude would scale the image to anyway: sending it bigger costs upload time but no extra tokens. Check the result before you send it: plain pages and charts survive half size well, while small code or a dense spreadsheet may need 75% to stay readable, and Anthropic notes that images under 200 pixels get unreliable. To price the text part of a prompt, use the <a href="/tools/ai-token-calculator">AI Token &amp; Cost Calculator</a>.</p>
       <h2>Limits</h2>
       <p>The tool only shrinks - a max width larger than the original leaves the dimensions untouched, because upscaling adds pixels without adding detail. The quality slider disappears for PNG since PNG compression is lossless and has no quality dial. And the preview is the actual output file, not a simulation: what you see at 80% is exactly what downloads.</p>
     </div>
@@ -101,6 +158,37 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
       const origMeta = document.getElementById('imOrigMeta') as HTMLElement;
       const outMeta = document.getElementById('imOutMeta') as HTMLElement;
       const save = document.getElementById('imSave') as HTMLAnchorElement;
+      const aiTier = document.getElementById('imAiTier') as HTMLSelectElement;
+      const aiModel = document.getElementById('imAiModel') as HTMLSelectElement;
+      const presets = Array.from(document.querySelectorAll<HTMLButtonElement>('.im-preset'));
+      const setTxt = (id: string, t: string) => { (document.getElementById(id) as HTMLElement).textContent = t; };
+
+      // Anthropic vision: tokens = ceil(w/28) × ceil(h/28); over grænsen skaleres billedet ned.
+      const GRAENSE = { high: { kant: 2576, tokens: 4784 }, std: { kant: 1568, tokens: 1568 } } as const;
+      const blokke = (w: number, h: number) => Math.ceil(w / 28) * Math.ceil(h / 28);
+      // Den størrelse Claude selv ville skalere til: største bredde under både kant- og token-grænsen.
+      const claudeStr = (w: number, h: number) => {
+        const g = GRAENSE[aiTier.value as 'high' | 'std'];
+        let nw = Math.min(w, Math.floor(w * Math.min(1, g.kant / Math.max(w, h))));
+        let nh = Math.round(h * nw / w);
+        while (nw > 16 && blokke(nw, nh) > g.tokens) { nw--; nh = Math.round(h * nw / w); }
+        return { w: nw, h: nh, tokens: blokke(nw, nh) };
+      };
+      const fmtTal = (n: number) => n.toLocaleString('en-US');
+      const fmtPris = (v: number) => v < 0.0001 ? '< $0.0001' : '$' + v.toFixed(v < 0.01 ? 5 : 4);
+      const aiOpdater = (w: number, h: number) => {
+        if (!img) return;
+        const foer = claudeStr(img.width, img.height), efter = claudeStr(w, h);
+        const spar = foer.tokens ? Math.round((1 - efter.tokens / foer.tokens) * 100) : 0;
+        const pris = Number(aiModel.value) / 1e6;
+        setTxt('imAiFoer', fmtTal(foer.tokens));
+        setTxt('imAiEfter', fmtTal(efter.tokens));
+        setTxt('imAiSpar', spar > 0 ? spar + '%' : '0%');
+        (document.getElementById('imAiBar') as HTMLElement).style.width = (foer.tokens ? Math.max(2, 100 - spar) : 100) + '%';
+        const skaleret = foer.w < img.width ? ` Claude would scale the original down to ${foer.w}×${foer.h} by itself.` : '';
+        setTxt('imAiTekst', `The original costs about ${fmtTal(foer.tokens)} tokens (${fmtPris(foer.tokens * pris)}), the result ${fmtTal(efter.tokens)} (${fmtPris(efter.tokens * pris)}) per image, every time it is sent.` + skaleret);
+      };
+      const markerPreset = (navn: string) => presets.forEach((b) => b.classList.toggle('on', b.dataset.preset === navn));
 
       let img: HTMLImageElement | null = null;
       let origSize = 0;
@@ -114,6 +202,7 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
         const maxW = Math.max(16, parseInt(widthI.value, 10) || img.width);
         const scale = Math.min(1, maxW / img.width);
         const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        aiOpdater(w, h);
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d')!;
@@ -156,6 +245,24 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
       drop.addEventListener('drop', (e) => { const f = (e as DragEvent).dataTransfer?.files?.[0]; if (f) load(f); });
 
       [widthI, formatS].forEach((el) => el.addEventListener('input', process));
+      widthI.addEventListener('input', () => markerPreset(''));
+      [aiTier, aiModel].forEach((el) => el.addEventListener('change', process));
+      presets.forEach((b) => b.addEventListener('click', () => {
+        if (!img) return;
+        const p = b.dataset.preset;
+        const nyW = p === 'half' ? Math.max(16, Math.round(img.width / 2)) : p === 'claude' ? claudeStr(img.width, img.height).w : img.width;
+        widthI.value = String(nyW);
+        markerPreset(p || '');
+        process();
+      }));
+      // Indsæt et skærmbillede direkte fra udklipsholderen.
+      document.addEventListener('paste', (e) => {
+        const items = (e as ClipboardEvent).clipboardData?.items;
+        if (!items) return;
+        for (const it of Array.from(items)) {
+          if (it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) { e.preventDefault(); load(f); } return; }
+        }
+      });
       formatS.addEventListener('change', process);
       quality.addEventListener('input', () => { qualityVal.textContent = quality.value + '%'; process(); });
     });

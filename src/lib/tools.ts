@@ -581,9 +581,10 @@ export const TOOLS: Tool[] = [
     title: 'Image Compressor & Converter',
     short: 'Image Compressor',
     description:
-      'Resize, compress, and convert images to JPG, PNG, or WebP — all in your browser, no upload.',
+      'Resize, compress, and convert images to JPG, PNG, or WebP — all in your browser, no upload. Shows the AI token cost of a screenshot.',
     category: 'media',
     featured: true,
+    updated: '2026-12-17',
   },
   {
     slug: 'image-to-base64',
