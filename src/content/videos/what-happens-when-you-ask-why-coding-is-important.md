@@ -1,91 +1,131 @@
 ---
-title: "What Happens When You Ask Why Coding Is Important?"
+title: "Coding Is Important, but What Happens When AI Writes It?"
 youtubeId: "T2JeRewNx_k"
 channelTitle: "Ask Leo!"
 channelId: "UCIcDD_2ewPpM6dk9rZlHEBA"
 publishedAt: "2026-09-26T15:00:01Z"
 date: "2026-09-27"
+updated: "2026-12-17"
 tags:
   - "Coding"
   - "AI & Tech"
-summary: "Coding remains vital because it cultivates systematic reasoning, architectural discipline, and structural problem-solving rather than rote syntax memorization. As natural language tools automate code generation, understanding programming fundamentals gives engineers the critical foundation required to audit, debug, and govern machine-generated software. Without deep domain knowledge of lower abstraction layers, operators cannot diagnose silent failures or manage enterprise software architectures."
-metaDescription: "Wondering why coding is important in the age of AI? Discover how foundational programming skills give developers the edge in debugging and architecture."
+summary: "Coding matters because it teaches people to solve problems in clear steps, and because software runs much of daily life. It also leads to well-paid work, and U.S. government figures show steady demand for developers. AI tools now write some code, but people still need to read, check and direct that code. This article explains the skills coding builds, where it is used, and whether learning it still makes sense."
+metaDescription: "Why is coding important? It builds problem-solving skills, opens well-paid jobs and still matters when AI writes code. See what the data says."
 targetQuestion: "why is coding important"
 duration: "7:57"
-viewCount: 11172
+viewCount: 11169
 viewsUpdated: "2026-12-16"
 thumbMax: true
 isShort: false
+recipe: 3
+rewrittenAt: "2026-12-17"
 faqs:
-  - question: "Why coding is important if AI can write software?"
-    answer: "Coding teaches computational logic, architectural design, and error correction that AI tools cannot execute autonomously. Developers who understand software fundamentals evaluate and fix machine-generated output far more reliably than non-programmers."
-  - question: "What is vibe-coding and how does it relate to traditional programming?"
-    answer: "Vibe-coding represents a higher layer of abstraction where operators direct artificial intelligence tools using natural English prompts. Because it sits on top of standard programming languages, engineers with traditional coding expertise build significantly more stable applications."
-  - question: "Why are companies rehiring laid-off software engineers after adopting AI?"
-    answer: "Organizations discovered that automated code generation introduces obscure bugs and structural flaws that non-technical workers cannot troubleshoot. Experienced engineers must step in to diagnose execution failures, optimize performance, and maintain system integrity."
+  - question: "What is coding, and what is its importance?"
+    answer: "Coding is writing instructions that a computer follows, and it matters because software runs phones, banks and hospitals. The U.S. Bureau of Labor Statistics' Occupational Employment and Wage Statistics survey puts the median software developer wage at $135,980 in May 2025."
+  - question: "What is the purpose of coding?"
+    answer: "The purpose of coding is to tell a computer exactly what to do, step by step, so people can build apps, websites and tools. A meta-analysis of 105 studies, cited on gwern.net, also found a moderate effect on other thinking skills, with a Hedges' g of 0.49."
+  - question: "How is coding important for students?"
+    answer: "Coding matters for students because more schools now teach it. Code.org's 2024 State of Computer Science Education report says 60% of U.S. public high schools offered foundational computer science courses in 2024, and 11 states require a computer science course to graduate."
+  - question: "What is the importance of coding in computers?"
+    answer: "Computers do only what their code tells them, so someone must write and check that code. Stack Overflow's 2025 Developer Survey found that 84% of surveyed developers use or plan to use AI tools, yet 46% distrust how accurate AI-generated code is."
+godkendt: "2026-12-17"
 ---
 
-Coding is important because it teaches you how to think clearly, solve problems, and break complex challenges into manageable steps. Coding is important because it gives developers the foundational understanding needed to build reliable software and verify automated systems.
+Coding matters because a meta-analysis of 105 studies led by Ronny Scherer found that learning to program has a moderate effect on other thinking skills. It also matters because phones, cars, banks, hospitals and shops all run on software. The U.S. Bureau of Labor Statistics reports a median software developer wage of $135,980 in May 2025 and projects 10% job growth from 2025 to 2035.
 
-Learning to code still helps you think clearly and solve problems, especially as automated systems take over repetitive tasks. While generative models produce syntax at unprecedented speeds, they do not replace the architectural judgment required to verify whether that syntax actually solves the real-world operational challenge at hand.
+AI now writes some code. In Stack Overflow's 2025 Developer Survey, 46% of developers said they distrusted the accuracy of AI-generated code, while 33% said they trusted it.
 
-## How software development evolved through layers of abstraction
+**My experience:** In my experience, coding with AI is easy, but you really have to follow what it writes and run many tests to see if it does what you asked. So you have to think about what you want to build.
 
-Anxiety surrounding tech displacement follows predictable cycles. Just over 20 years ago, corporate boardrooms fixated on global IT outsourcing, prompting widespread predictions that software engineering careers in Western economies would disappear entirely.
+## What thinking skills does learning to code build?
 
-Industry observers claimed that junior developers faced a dead end because remote service firms could handle programming tasks at fractional costs. That panic proved misplaced; modern enterprise software grew so complex that demand for skilled technical talent exploded rather than collapsed.
+Learning to code means splitting a big problem into small steps, testing ideas and fixing mistakes. A computer follows instructions exactly, so vague thinking shows up fast as a bug (an error in a program).
 
-Software development has advanced through successive waves of mechanical insulation. Early computer scientists worked directly with hardware and machine code. Understanding hardware and machine code makes you a better assembly-language programmer.
+A meta-analysis (a study that combines many earlier studies) of 105 studies, cited on gwern.net, found a moderate effect on other thinking skills. The gwern.net page puts the overall Hedges' g, a standard measure of effect size, at 0.49. The review found gains in these areas:
 
-Understanding assembly language makes you a better C or C++ programmer. Understanding C or C++ makes you a better [Python](https://www.python.org/) programmer, and so on. Each layer shielded the developer from physical silicon while demanding a firm grasp of the layer beneath it.
+- Creative thinking improved after people learned programming.
+- Math skills improved.
+- Metacognition (thinking about your own thinking) improved.
 
-When early educational initiatives expanded, programs like [accelerated software engineering bootcamps](/video/coding-bootcamps-offer-accelerated-software-engineering-paths) emerged to translate these layered concepts into practical skills. Today, the core debate centers on whether artificial intelligence breaks this generational chain or simply forms the next logical rung on the ladder.
+The same page says general school achievement and literacy benefited least.
 
-## Why vibe coding still requires fundamental programming skills
+Johns Hopkins University research, published at jhu.edu in October 2025, used brain scans to look at programmers. It found that learning to program reuses brain regions that already handle logical problem-solving, so coding does not demand a brand-new kind of thinking.
 
-Generative artificial intelligence has introduced natural language prompts as the newest interface for code production. Many industry observers call this practice vibe-coding, where users describe software behavior in English and let large language models generate the corresponding code blocks. This capability tempts non-engineers into believing that technical fundamentals no longer matter.
+## Coding skills lead to more jobs and higher pay
 
-That assumption collapses under operational scrutiny. As [Ask Leo!](https://askleo.com/does-all-this-talk-of-ai-mean-i-should-choose-a-different-career/) points out, vibe-coding is just a higher layer of abstraction. If you know how to code, you'll also be better at using AI tools.
+The U.S. Bureau of Labor Statistics' Occupational Employment and Wage Statistics survey found that software developers in the United States earned a median of $135,980 a year in May 2025. A median is the middle value, so half of developers earned more and half earned less. Pay also varies by country, level and the tools a person knows.
 
-Because natural language sits above modern high-level languages, traditional programming knowledge dictates how effectively an operator can use these automated systems. Coding is not learning a programming language. Syntax is merely the transient medium developers use to record decisions.
+Demand is rising too. The Bureau projects that jobs for software developers, quality assurance analysts and testers will grow 10% from 2025 to 2035. That is faster than the average for all U.S. jobs, though a projection is a forecast, so it can change.
 
-Instead, coding involves the ability to break down a problem into manageable chunks, understand when a problem is poorly or incompletely defined, devise multiple solutions to a problem, and weigh the pros and cons of those solutions. It requires describing a solution in discrete, clear, unambiguous steps, experimenting to discover which solutions work best, analyzing work objectively, and finding and correcting mistakes when software behaves unpredictably.
+Schools are catching up. According to Code.org's 2024 State of Computer Science Education report, 60% of U.S. public high schools offered foundational computer science courses in 2024, and 11 states require a computer science course to graduate.
 
-True development competency means knowing which parts of a technical solution carry greater weight regarding performance and functionality, alongside thinking sequentially and logically. A prompt engineer without these mental habits cannot detect when an AI hallucination introduces a subtle security vulnerability or creates memory leaks.
+Access is still uneven. The report shows that young women made up about one-third of high school foundational enrollments, and that Hispanic and Latino students enrolled at 1.7 times lower rates than white and Asian peers.
 
-People who understand how to code are better vibe-coders precisely because they can read the abstraction layer resting directly beneath the prompt. When an automated agent outputs flawed routines, classically trained engineers look directly at the underlying Python, C++, or database queries to locate the structural breakdown.
+## Where is coding used outside the tech industry?
 
-Analysis exploring the rapid transformation of coding by 2026 confirms that technical discernment, rather than raw typing speed, defines developer value.
+Coding is used in almost every industry. Banks use it to move money and spot fraud. Hospitals use it to store records and run scanners, and factories and farms use it to control machines.
 
-## Why automation amplifies technical expertise rather than replacing it
+When software sits behind money and medical records, small mistakes can grow into big ones. That is why I think the security side of tech deserves extra patience. In cybersecurity especially, certifications and thoroughness matter, because one error there can damage the whole job you are protecting.
 
-The rush to replace engineering personnel with generative models has already produced commercial friction. There's a reason many coders who were laid off because AI could do their jobs are being hired back.
+Many people who build software no longer work in a tech department. [Gartner](https://www.gartner.com/en/articles/ai-in-software-engineering), a technology research firm, projects that developers and business technologists outside formal IT departments will make up at least 80% of low-code tool users by 2026. Low-code tools let people build apps by connecting ready-made blocks instead of typing every line. A business technologist is an employee who builds tools for their own team without being a full-time programmer.
 
-Companies quickly realized that generating thousands of lines of boilerplate text differs vastly from maintaining an enterprise software estate. When production platforms encounter service disruptions, prompt-only users stand helpless before terminal logs. They lack the diagnostic frameworks needed to step through stack traces, profile database locks, or analyze memory management.
+A nurse, an accountant or a warehouse manager can now automate a boring task. That work still follows coding logic: define the steps, test them, fix what breaks.
 
-The same dynamic plays out across every creative and technical discipline touched by automation. Domain expertise always dictates output quality. A novice who prompts an image model to build a web interface typically produces generic, awkward layouts that resemble rigid engineer boxes.
+## AI and low-code tools change how people code
 
-If you actually have UI design skills, you have the opportunity to make a dramatic difference in the result because you understand negative space, hierarchy, and user empathy. Similarly, if you're a game designer, you design better games than those who are not, with or without AI. If you're a mathematician, you generate better mathematical tools with or without AI.
+AI and low-code tools let more people build software with less typing. For serious projects, they have not removed the need to understand how software works, although simple tasks may need less of that knowledge.
 
-Automation amplifies existing mastery rather than compensating for its absence. Teams relying purely on automated outputs face escalating technical debt, a dynamic documented in studies examining [AI coding tools in software architecture](/video/ai-coding-s-hidden-cost-why-vibe-coding-threatens-sustainable).
+Gartner projects that the worldwide low-code market will reach $58.2 billion by 2029, with a compound annual growth rate of 14.1% (growth that builds on itself each year). Stack Overflow's 2025 Developer Survey found that 84% of surveyed developers use or plan to use AI development tools.
 
-Without human architects who understand algorithmic efficiency, systems slowly degrade into unmaintainable patches of generated scripts. The shift forces organizations to value developers who master specification, verification, and systems integration, proving that foundational engineering remains indispensable.
+Gartner's software engineering research from December 2025 cites Google Cloud's DORA report (an annual study of how well software teams deliver their work). The DORA data showed a 1.5% drop in delivery throughput (how much finished software teams ship over a given time) for every 25% increase in AI adoption (how widely teams use AI tools). Gartner says this balances early assumptions that AI tools lift developer output by 55%.
 
-## Why future engineering careers require verification and systems design
+That result fits what I have found with AI tools. They are fantastic for coding, but only as good as the input you give them. It took me years to learn to build with AI, and the pitfalls are real, so I take my time and ask critical questions about whatever comes back.
 
-The software industry is entering an era of rigorous verification where raw output volume matters less than structural precision. Watching how developer tooling evolves reveals that uncontrolled natural language scripting is giving way to disciplined orchestration.
+Some tools now act on their own. [Coding agents](/video/how-coding-agents-work-and-why-developers-use-them) plan and write code with little human input. Someone still has to judge whether the result is correct and safe.
 
-Trends detailed in reports on [spec-driven development with AI coding agents](/video/how-coding-agents-work-and-why-developers-use-them/) show that enterprises now favor formal specifications, deterministic testing harnesses, and strict architectural contracts over loose conversational prompts.
+## Do you still need to learn coding with AI?
 
-Career durability will hinge on intellectual passion rather than superficial tool adoption. Twenty years ago, the advice to aspiring technologists stressed that long-term success comes down to authentic enthusiasm for the craft.
+For many people who want a tech career, yes, though how much coding is needed depends on the role, and some jobs involve less hands-on coding than others. AI tools are common among developers, yet the survey figures above show that many of them distrust how accurate AI-generated code is.
 
-Twenty years later, that principle holds true across the technology sector. Professionals who treat programming as deep computational inquiry will easily adapt as natural language tools mature. Those who merely memorize syntax without understanding systems design will struggle.
+Gartner's 80% low-code figure shows that many people now build tools without being full-time programmers. Not every student needs to become a software engineer.
 
-To build lasting software careers, engineers should focus on measurable indicators of technical health:
-- Master core data structures, network protocols, and execution runtimes rather than chasing transient prompt formats.
-- Practice reading, reviewing, and auditing generated code to spot security flaws and performance regressions quickly.
-- Strengthen domain-specific modeling skills to translate business logic into unambiguous system constraints.
+AI tools also depend on the instructions they receive. Clear, narrow requests often work better than long, vague ones, though some tasks do need more detail. A sensible habit is to ask one or two questions at a time and ask the tool to repeat the task back before it starts.
 
-The good news is that the death of coding has been severely overstated. Generative engines change how developers express instructions, but they do not eliminate the need for systematic thought, skepticism, and structural design.
+[Ask Leo!](https://askleo.com/does-all-this-talk-of-ai-mean-i-should-choose-a-different-career/) host Leo Notenboom argues that people who understand code make better vibe coders, because, in his view, someone who cannot read code must trust the tool. Testing can catch some mistakes, though it is harder without reading the code. Smaller teams may handle work that once needed more people, so steady learning matters more.
 
-Those who master traditional programming foundations will direct the next generation of automated tools, diagnose their inevitable breakdowns, and build resilient infrastructure. In software engineering, technical competence still separates sustainable systems from brittle illusions.
+## Ask Leo! explains why coding still matters in the age of AI
+
+Ask Leo! answers a viewer who asks whether AI means choosing a different career. Host Leo Notenboom says no, and points out that he wrote a very similar article on outsourcing just over 20 years ago.
+
+His main claim is that coding is not the same as learning a programming language. In his words, "what we call coding is more about thinking." He lists skills such as breaking a problem into chunks, weighing several solutions, finding mistakes and thinking in logical order. Languages come and go, he says, but these skills apply to all of them.
+
+He also describes layers. Understanding hardware helps with assembly language, which helps with C or C++, which helps with Python. Ask Leo! calls vibe coding (building software by describing what you want to an AI tool in plain language) "just a higher layer of abstraction," meaning another level that hides the technical details below it, where the programming language becomes English.
+
+He says many coders laid off because of AI are being hired back, but he gives no figures. His closing advice is to start with traditional coding fundamentals and to choose work you feel passionate about.
+
+## How to start learning to code
+
+Start small, pick one language, and build something you care about. The skills in this article carry across languages, so the first choice matters less than sticking with it.
+
+1. Pick one beginner-friendly language and learn its basics, such as variables, loops and functions.
+2. Build a small project you actually want, such as a simple website or a tool that saves you time.
+3. Practice reading code and fixing bugs, not only writing new code.
+4. Use AI tools as a helper, ask narrow questions, and check every answer yourself.
+
+[Coding bootcamps](/video/coding-bootcamps-offer-accelerated-software-engineering-paths) offer an accelerated path into software engineering, though they cost time and money. Free lessons and school courses work too, if you keep building small projects.
+
+## Sources
+
+- [Software Developer Cost 2026: What Hiring Costs | Ryz Labs](https://www.ryzlabs.com/rates/cost-to-hire-software-developer) — ryzlabs.com
+- [Software engineer salary statistics 2026: pay by country, level and stack Blog | RocketDevs](https://rocketdevs.com/blog/software-engineer-salary-statistics) — rocketdevs.com
+- [How much does a software developer make?](https://www.herzing.edu/faq/how-much-software-developer-makes) — herzing.edu
+- [2019 scherer (PDF)](https://gwern.net/doc/psychology/2019-scherer.pdf) — gwern.net
+- [How brains learn to code](https://hub.jhu.edu/2025/10/27/how-brains-learn-to-code/) — jhu.edu
+- [2024 State of Computer Science Education Highlights Growing Investment from Policymakers, Continued Gaps in Access](https://www.prnewswire.com/news-releases/2024-state-of-computer-science-education-highlights-growing-investment-from-policymakers-continued-gaps-in-access-302282502.html) — prnewswire.com
+- [One Change That Can Get More Girls, Students of Color Taking Computer Science](https://www.edweek.org/teaching-learning/one-change-that-can-get-more-girls-students-of-color-taking-computer-science/2024/10) — edweek.org
+- [The State of No-Code in 2026: Market Trends and What’s Next | Caspio](https://www.caspio.com/blog/state-of-no-code-2026/) — caspio.com
+- [gartner.com/en/documents/7146430](https://www.gartner.com/en/documents/7146430) — gartner.com
+- [Gartner Called It: Low-Code Is Eating Software Development. Here's What It Means for Your Business](https://ninox.com/en/resources/blog/gartner-called-it-low-code-is-eating-software-development) — ninox.com
+- [No-Code & Automation Statistics (2026) | tools8020](https://tools8020.com/blog/no-code-automation-statistics/) — tools8020.com
+- [Ai in software engineering](https://www.gartner.com/en/articles/ai-in-software-engineering) — gartner.com
+- [Low code statistics market ai trends 2026](https://blog.tooljet.com/low-code-statistics-market-ai-trends-2026/) — tooljet.com
