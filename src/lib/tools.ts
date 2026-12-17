@@ -651,6 +651,16 @@ export const TOOLS: Tool[] = [
     category: 'finance',
     updated: '2026-12-17',
   },
+  {
+    slug: 'prompt-cache-timer',
+    icon: '⏱️',
+    title: 'Claude Prompt Cache Timer & Cost Calculator',
+    short: 'Cache Timer',
+    description:
+      'See when your Claude chat cache goes cold, what the next message costs warm or cold, and when a keep-warm ping pays off.',
+    category: 'finance',
+    updated: '2026-12-17',
+  },
 
   // ---------- Nye 16/10-2026 (trin 4 del 2: egne værktøjer til sitets emner) ----------
   {

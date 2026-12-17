@@ -26,6 +26,25 @@ export const PRIS_KILDER = [
   { name: 'Google', url: 'https://ai.google.dev/gemini-api/docs/pricing' },
 ];
 
+// Prompt caching hos Anthropic (til /tools/prompt-cache-timer). Læst 17/12-2026 på
+// platform.claude.com/docs/en/build-with-claude/prompt-caching og .../about-claude/pricing.
+// Skrivning: 1,25× grundprisen (5 min) eller 2× (1 time), ens for alle modeller.
+// Læsning (cache hit): pr. model, se `hit`. Grundprisen står i MODEL_PRICING ovenfor.
+// `lang`: Haiku 5.5 koster mere over 100k tokens, og cache-tokens tæller med i længden.
+export const CACHE_SKRIV = { '5m': 1.25, '1h': 2 };
+export const CACHE_TTL_MIN = { '5m': 5, '1h': 60 };
+export const CACHE_MIN_TOKENS = 512;
+export const CACHE_MODELLER = [
+  { name: 'Claude Fable 5.2', hit: 0.025 },
+  { name: 'Claude Opus 5.5', hit: 0.05 },
+  { name: 'Claude Sonnet 5.5', hit: 0.05 },
+  { name: 'Claude Haiku 5.5', hit: 0.1, lang: { over: 100000, input: 0.5 } },
+];
+export const CACHE_KILDER = [
+  { name: 'Anthropic prompt caching docs', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
+  { name: 'Anthropic pricing', url: 'https://platform.claude.com/docs/en/about-claude/pricing' },
+];
+
 // Abonnementer (USD/måned, månedlig betaling). Læst på udbydernes egne sider 16/10-2026, uændret 17/12-2026.
 // ChatGPT Plus kom med 17/12-2026: chatgpt.com/pricing viste nu "$20 / month" som tekst
 // (16/10 viste siden ingen pris i teksten).
