@@ -20,6 +20,10 @@ const hylder = HYLDER.map((h) => ({
   }),
 }));
 const boeger = hylder.flatMap((h) => h.boeger);
+// Telefon (Jacob 17/12-2026): to hylder. De første 3 grupper står på øverste hylde, resten nederst; hver gruppe får
+// en bredde efter sit antal bøger, så bøgerne er lige brede på tværs af rækken.
+const raekke = (hi: number) => (hi < 3 ? 0 : 1);
+const iRaekke = [0, 1].map((r) => hylder.filter((_, hi) => raekke(hi) === r).reduce((s, h) => s + h.boeger.length, 0));
 ---
 
 <section class="reol-felt" aria-label="Browse by topic">
@@ -38,8 +42,8 @@ const boeger = hylder.flatMap((h) => h.boeger);
   <div class="reol-krop">
     <p class="reol-hint">Pick a topic · tap a book to open</p>
     <div class="reol">
-      {hylder.map((h) => (
-        <div class="reol-hylde">
+      {hylder.map((h, hi) => (
+        <div class="reol-hylde" style={`--andel:${((h.boeger.length / iRaekke[raekke(hi)]) * 100).toFixed(3)}%`}>
           <div class="reol-boeger">
             {h.boeger.map((b) => (
               <a href={`/tag/${tagSlug(b.emne)}`} class:list={['bog', { valgt: b.i === 0 }]} data-bog={b.i} aria-label={`${b.emne}, ${b.antal} articles`} style={`--ryg:${b.farve};--hoejde:${b.hoejde}px;--bredde:${b.bredde}px;--i:${b.i};--vent:${b.i * 55 + ((b.i * 7) % 5) * 25}ms`}>
@@ -223,24 +227,24 @@ const boeger = hylder.flatMap((h) => h.boeger);
     .opslag img { height: auto; }
     .opslag a { min-height: 58px; box-sizing: border-box; display: flex; align-items: center; font-size: 0.95rem; }
   }
-  /* Tre hylder på telefonen (Jacobs ja 17/12-2026): testpersoner opdagede ikke, at reolen kunne rulles sidelæns.
-     De 6 hylde-grupper står to og to, så alle 18 bøger ses på én gang. Bøgerne er ca. 20 % smallere og lavere,
-     hver række har sit eget bræt, og der er plads over bøgerne til navnet og "Tap to open". */
+  /* To hylder på telefonen (Jacob 17/12-2026): testpersoner opdagede ikke, at reolen kunne rulles sidelæns, og tre
+     hylder blev for høje. Grupperne fylder to rækker (10 + 8 bøger), alle 18 ses på én gang, og reolen er næsten
+     lige så lav som den ene hylde før. Smalle bøger, tyndt bræt, plads over bøgerne til navnet og "Tap to open". */
   .reol-hint { display: none; }
   @media (max-width: 640px) {
     .reol-hint { display: block; margin: 0 0 -4px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.01em; color: rgba(255, 227, 161, 0.78); text-align: center; }
-    .reol { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 18px 6px 0; background-image: radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); background-size: auto; background-position: 0 0; background-repeat: repeat; }
-    .reol-hylde { min-width: 0; padding-top: 58px; display: flex; flex-direction: column; justify-content: flex-end; }
-    .reol-hylde + .reol-hylde { box-shadow: none; }
-    .reol-hylde:nth-child(even) { box-shadow: inset 7px 0 9px -6px rgba(0, 0, 0, 0.75), inset 1px 0 0 rgba(255, 220, 160, 0.08); }
+    .reol { display: flex; flex-wrap: wrap; overflow: visible; padding: 18px 6px 0; background-image: radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); background-size: auto; background-position: 0 0; background-repeat: repeat; }
+    .reol-hylde { flex: 0 0 var(--andel); min-width: 0; padding-top: 50px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .reol-hylde:nth-child(4) { box-shadow: none; }
     .reol-boeger { height: auto; gap: 2px; }
-    .bog { height: auto; min-height: calc(var(--hoejde) * 0.56); width: calc(var(--bredde) * 0.8); min-width: 34px; padding: 9px 0 6px; }
+    .reol-boeger { padding: 0 1px; gap: 1px; }
+    .bog { height: auto; min-height: calc(var(--hoejde) * 0.54); width: auto; flex: 1 1 0; max-width: 34px; min-width: 0; padding: 8px 0 5px; }
     .bog span { font-size: 11px; padding: 5px 0 6px; }
     .bog em { padding-top: 5px; font-size: 11px; }
     .bog-navn { font-size: 19px; }
     .bog-navn::after { margin-top: 6px; padding: 5px 12px 6px; font-size: 13px; }
-    .reol-braet { height: 40px; padding: 6px 4px 3px; background: url(/mahogni.webp) 0 100% / 1200px 40px repeat-x; }
-    .reol-braet span { font-size: 11.5px; padding: 4px 6px; }
+    .reol-braet { height: 28px; padding: 3px 2px 2px; background: url(/mahogni.webp) 0 100% / 1200px 28px repeat-x; }
+    .reol-braet span { max-width: calc(100% - 6px); font-size: 9.5px; line-height: 1.05; padding: 2px 5px; letter-spacing: -0.01em; }
   }
   /* Bølgen (Jacobs idé 17/12-2026): bøgerne svinger kort fra side til side, hver for sig, som når man stryger
      en finger hen over ryggene. Kun ved 1. forsidebesøg og derefter hvert 5. (tælleren ligger i scriptet nedenfor). */
