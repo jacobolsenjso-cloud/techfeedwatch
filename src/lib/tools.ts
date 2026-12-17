@@ -396,6 +396,16 @@ export const TOOLS: Tool[] = [
     category: 'developer',
     updated: '2026-12-14',
   },
+  {
+    slug: 'handoff-prompt-generator',
+    icon: '🔁',
+    title: 'AI Chat Handoff Prompt Generator',
+    short: 'Handoff Prompt',
+    description:
+      'Fill in a short form and get a handoff prompt that lets a fresh Claude or ChatGPT chat carry on where a long one stopped.',
+    category: 'developer',
+    updated: '2026-12-17',
+  },
   // 10/12-2026 (Jacobs ja): fire værktøjer fra gennemgangen af 50 værktøjssider. Kører i browseren.
   {
     slug: 'regex-tester',

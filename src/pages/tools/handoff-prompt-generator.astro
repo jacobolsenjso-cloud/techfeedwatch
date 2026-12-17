@@ -1,0 +1,235 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolUpdated from '../../components/ToolUpdated.astro';
+
+// Skabelonen følger de overleveringer, der bruges på selve sitet (fx 17/12-2026):
+// mål, ønsker, status, regler, filer, løste fejl, næste skridt. Alt kører i browseren.
+const SKABELONER = {
+  code: {
+    navn: 'Code (Claude Code)',
+    felter: {
+      maal: ['Goal', 'Continue work in ~/my-app: a Next.js shop. Keep improving checkout, one approved step at a time.'],
+      oensker: ['What was asked, and what is done', '1. Fix the coupon bug: done (PR 14).\n2. Add Apple Pay: started, not finished.'],
+      status: ['Where things stand', 'Live on main: a1b2c3d. Tests pass. Apple Pay works locally, not tested on staging.'],
+      regler: ['Rules the user set', 'Ask before writing code. Never push to main. Never show the .env file.'],
+      filer: ['Files to open first', 'src/checkout/pay.ts\nsrc/checkout/coupon.ts\nREADME.md'],
+      fejl: ['Errors already solved', 'Coupon rounded down on 0.5: use Math.round on cents, not on dollars.'],
+      naeste: ['Next steps', '1. Test Apple Pay on staging.\n2. Ask the user before opening a PR.'],
+    },
+  },
+  writing: {
+    navn: 'Writing',
+    felter: {
+      maal: ['Goal', 'Finish a 2,000-word guide on home composting for a gardening blog.'],
+      oensker: ['What was asked, and what is done', '1. Outline: approved.\n2. Sections 1-3: written and approved.'],
+      status: ['Where things stand', 'Sections 4-5 are not written. The intro may need a shorter first line.'],
+      regler: ['Tone and rules', 'Plain English, short sentences, no jokes about smell. UK spelling.'],
+      filer: ['Text to paste in', 'Paste the approved sections or the outline below this prompt.'],
+      fejl: ['What did not work', 'A list-heavy draft felt like an ad. Keep it in paragraphs.'],
+      naeste: ['Next steps', '1. Write section 4 (winter composting).\n2. Show it before going on.'],
+    },
+  },
+  research: {
+    navn: 'Research',
+    felter: {
+      maal: ['Question', 'Which e-bike brands sold in Denmark offer at least a 5-year frame warranty?'],
+      oensker: ['What was asked, and what is done', '1. List brands: done, 14 brands.\n2. Check warranties: 9 of 14 checked.'],
+      status: ['Findings so far', 'Five brands confirmed with 5+ years. Sources are each brand\'s own warranty page.'],
+      regler: ['Source rules', 'Only the maker\'s own pages. No forums. Note the date each page was read.'],
+      filer: ['Sources already read', 'brand-a.com/warranty (read 17/12)\nbrand-b.dk/garanti (read 17/12)'],
+      fejl: ['Dead ends', 'Brand C has no warranty page; their support chat did not answer.'],
+      naeste: ['Next steps', '1. Check the last 5 brands.\n2. Put the result in one table.'],
+    },
+  },
+};
+const ORDEN = ['maal', 'oensker', 'status', 'regler', 'filer', 'fejl', 'naeste'];
+
+const title = "AI Chat Handoff Prompt Generator";
+const description = "Fill in a short form and get a handoff prompt that lets a fresh Claude or ChatGPT chat carry on where a long chat stopped. Runs in your browser.";
+---
+
+<MainLayout title={title} description={description}>
+  <style is:global>
+    .hp-wrapper { max-width: 1000px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
+    .hp-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
+    .hp-header p { color: #6b7280; margin: 0 0 24px 0; font-size: 1.05rem; max-width: 760px; }
+    body.dark-mode .hp-header p { color: #9ca3af; }
+
+    .hp-skabeloner { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hp-skabeloner label { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 999px; cursor: pointer; font-weight: 600; min-height: 44px; box-sizing: border-box; }
+    .hp-skabeloner label:has(input:checked) { border-color: var(--teal-text); background: var(--hover-bg); color: var(--teal-text); }
+
+    .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .hp-felt { margin-bottom: 14px; }
+    .hp-felt label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+    .hp-felt textarea { width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; font-family: inherit; resize: vertical; box-sizing: border-box; line-height: 1.45; }
+    .hp-felt textarea:focus { outline: none; border-color: var(--teal-text); }
+
+    .hp-ud { position: sticky; top: 90px; border: 2px solid var(--teal-text); border-radius: 16px; background: var(--card-bg); overflow: hidden; }
+    .hp-ud-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: var(--hover-bg); flex-wrap: wrap; }
+    .hp-ud-top strong { font-size: 1rem; }
+    .hp-tael { font-size: 0.82rem; color: #6b7280; }
+    body.dark-mode .hp-tael { color: #9ca3af; }
+    .hp-ud pre { margin: 0; padding: 14px; max-height: 520px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.86rem; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .hp-knapper { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--border-color); }
+    .hp-knap { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--teal-text); background: var(--teal-text); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
+    .hp-knap.hp-sekundaer { background: transparent; color: var(--text-color); border-color: var(--border-color); }
+    .hp-knap:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .hp-besked { font-size: 0.85rem; color: var(--teal-text); padding: 0 14px 12px; min-height: 1em; margin: 0; }
+
+    .hp-guide { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); max-width: 800px; }
+    .hp-guide h2 { font-size: 1.3rem; margin: 26px 0 10px 0; }
+    .hp-guide h2:first-child { margin-top: 0; }
+    .hp-guide p { font-size: 0.95rem; line-height: 1.65; color: #4b5563; margin: 0 0 14px 0; }
+    body.dark-mode .hp-guide p { color: #9ca3af; }
+    .hp-guide a { color: var(--teal-text); }
+
+    @media (max-width: 860px) {
+      .hp-wrapper { padding: 20px 15px; }
+      .hp-grid { grid-template-columns: 1fr; }
+      .hp-ud { position: static; }
+      .hp-ud pre { max-height: 360px; }
+    }
+  </style>
+
+  <div class="hp-wrapper">
+    <div class="hp-header">
+      <h1>🔁 AI Chat Handoff Prompt Generator</h1>
+      <ToolUpdated slug="handoff-prompt-generator" />
+      <p>Long chats get slow and expensive, and a fresh chat knows nothing. Fill in what the new chat needs to know, then copy the handoff prompt into a new Claude, ChatGPT or Gemini chat. Everything stays in your browser.</p>
+    </div>
+
+    <div class="hp-skabeloner" role="radiogroup" aria-label="Template">
+      {Object.entries(SKABELONER).map(([id, s], i) => (
+        <label><input type="radio" name="hpSkabelon" value={id} checked={i === 0} /> {s.navn}</label>
+      ))}
+    </div>
+
+    <div class="hp-grid">
+      <form class="hp-form" id="hpForm" onsubmit="return false">
+        {ORDEN.map((k) => (
+          <div class="hp-felt">
+            <label for={'hp-' + k} id={'hpL-' + k}>{SKABELONER.code.felter[k][0]}</label>
+            <textarea id={'hp-' + k} data-felt={k} placeholder={SKABELONER.code.felter[k][1]}></textarea>
+          </div>
+        ))}
+      </form>
+
+      <div class="hp-ud">
+        <div class="hp-ud-top">
+          <strong>Your handoff prompt</strong>
+          <span class="hp-tael" id="hpTael">0 words · ~0 tokens</span>
+        </div>
+        <pre id="hpUd" aria-live="off"></pre>
+        <div class="hp-knapper">
+          <button type="button" class="hp-knap" id="hpKopier">Copy prompt</button>
+          <button type="button" class="hp-knap hp-sekundaer" id="hpHent">Download .md</button>
+          <button type="button" class="hp-knap hp-sekundaer" id="hpEksempel">Fill in example</button>
+          <button type="button" class="hp-knap hp-sekundaer" id="hpRyd">Clear</button>
+        </div>
+        <p class="hp-besked" id="hpBesked" role="status"></p>
+      </div>
+    </div>
+
+    <div class="hp-guide">
+      <h2>What this tool does</h2>
+      <p>It turns a few short notes into one structured prompt: the goal, what was asked and done, where things stand, the rules, the files or sources to open first, the mistakes already solved and the next steps. Paste it as the first message of a new chat, and the new chat starts with the facts instead of the whole history. Empty fields are left out, and what you type is saved in this browser only, so a closed tab does not lose it.</p>
+      <h2>When to use it</h2>
+      <p>Use it when a chat gets long: answers slow down, the model starts to forget early rules, or each message re-reads a huge history. Every message in a chat sends the whole conversation again, so a 200,000-token chat costs far more per message than a fresh chat with a 1,000-token handoff. If you step away from a long chat, the <a href="/tools/prompt-cache-timer">Prompt Cache Timer</a> shows when it goes cold; the <a href="/tools/ai-token-calculator">AI Token &amp; Cost Calculator</a> prices the difference.</p>
+      <h2>How to read the result</h2>
+      <p>The box on the right updates as you type. The token count is an estimate (about four characters per token) and shows how small the handoff is next to the chat it replaces. Write rules as orders ("Never push to main"), give file paths in full, and number the next steps, so the new chat knows what to do first. Rules that hold for every chat belong in a project file such as CLAUDE.md instead; check that file with the <a href="/tools/claude-md-checker">CLAUDE.md Checker</a>.</p>
+      <h2>Limits</h2>
+      <p>The generator does not read your chat; it only arranges what you write, so the prompt is only as good as your notes. Leave out passwords, API keys and anything private, because the prompt is meant to be pasted into another chat. A new chat also loses things the handoff does not mention, such as files the model read earlier, so name the files it should open again.</p>
+    </div>
+  </div>
+
+  <script define:vars={{ SKABELONER, ORDEN }}>
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+      const GEM = 'tfw-handoff-v1';
+      const felt = (k) => $('hp-' + k);
+      const skabelon = () => document.querySelector('input[name="hpSkabelon"]:checked').value;
+
+      function saetSkabelon(id) {
+        const s = SKABELONER[id];
+        ORDEN.forEach((k) => {
+          $('hpL-' + k).textContent = s.felter[k][0];
+          felt(k).placeholder = s.felter[k][1];
+        });
+      }
+
+      function byg() {
+        const s = SKABELONER[skabelon()];
+        const dele = ['# Handoff: continue this work in a new chat', ''];
+        ORDEN.forEach((k) => {
+          const v = felt(k).value.trim();
+          if (!v) return;
+          dele.push('## ' + s.felter[k][0], v, '');
+        });
+        const harNoget = dele.length > 2;
+        if (harNoget) dele.push('Read this first. Then tell me in two lines what you understood, and ask before you start on the next step.');
+        const tekst = harNoget ? dele.join('\n').trim() : '';
+        $('hpUd').textContent = tekst || 'Start typing in the form, or press "Fill in example".';
+        const ord = tekst ? tekst.split(/\s+/).length : 0;
+        $('hpTael').textContent = `${ord.toLocaleString('en-US')} words · ~${Math.round(tekst.length / 4).toLocaleString('en-US')} tokens`;
+        return tekst;
+      }
+
+      function gem() {
+        try {
+          const data = { skabelon: skabelon() };
+          ORDEN.forEach((k) => { data[k] = felt(k).value; });
+          localStorage.setItem(GEM, JSON.stringify(data));
+        } catch (e) { /* privat tilstand: ingen lagring */ }
+      }
+
+      function hent() {
+        try {
+          const data = JSON.parse(localStorage.getItem(GEM) || 'null');
+          if (!data) return;
+          const r = document.querySelector(`input[name="hpSkabelon"][value="${data.skabelon}"]`);
+          if (r) r.checked = true;
+          ORDEN.forEach((k) => { felt(k).value = data[k] || ''; });
+        } catch (e) { /* ignorer */ }
+      }
+
+      const besked = (t) => { $('hpBesked').textContent = t; setTimeout(() => { if ($('hpBesked').textContent === t) $('hpBesked').textContent = ''; }, 2500); };
+
+      ORDEN.forEach((k) => felt(k).addEventListener('input', () => { byg(); gem(); }));
+      document.querySelectorAll('input[name="hpSkabelon"]').forEach((r) => r.addEventListener('change', () => { saetSkabelon(skabelon()); byg(); gem(); }));
+
+      $('hpKopier').addEventListener('click', async () => {
+        const t = byg();
+        if (!t) return besked('Nothing to copy yet.');
+        try { await navigator.clipboard.writeText(t); besked('Copied. Paste it as the first message of a new chat.'); }
+        catch (e) {
+          const r = document.createRange(); r.selectNodeContents($('hpUd'));
+          const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          besked('Selected. Press Ctrl+C (or Cmd+C) to copy.');
+        }
+      });
+      $('hpHent').addEventListener('click', () => {
+        const t = byg();
+        if (!t) return besked('Nothing to download yet.');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([t + '\n'], { type: 'text/markdown' }));
+        a.download = 'handoff.md';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('hpEksempel').addEventListener('click', () => {
+        const s = SKABELONER[skabelon()];
+        ORDEN.forEach((k) => { felt(k).value = s.felter[k][1]; });
+        byg(); gem(); besked('Example filled in. Replace it with your own notes.');
+      });
+      $('hpRyd').addEventListener('click', () => {
+        ORDEN.forEach((k) => { felt(k).value = ''; });
+        byg(); gem(); besked('Cleared.');
+      });
+
+      hent();
+      saetSkabelon(skabelon());
+      byg();
+    });
+  </script>
+</MainLayout>
