@@ -132,6 +132,19 @@
   // Markér de afsnit, robotten ændrede efter Jacobs note (gult)
   // Kontrollanten (20/11-2026): en linje med hvad der er tjekket, og rettelserne foldet ud nedenunder
   const TYPE_DK = { IKKE_SLAAET_OP: 'tvivlsom, ikke slået op', WRONG_SOURCE: 'forkert kilde', NOT_IN_SOURCE: 'står ikke i kilden', PARTLY: 'kun delvis i kilden', MISCONCEPTION: 'faktuel fejl', CONTRADICTION: 'selvmodsigelse', OVERCLAIM: 'overdrevet', UNNAMED: 'kilden ikke navngivet', UNSUPPORTED: 'uden belæg', META: 'meta-beskrivelse', WRONG_FACT: 'forkert fakta', WRONG_ATTRIBUTION: 'kilden siger det ikke', GENTAGELSE: 'gentog resuméet' };
+  // Forskningstjekket (14/12-2026): studierne, artiklen henviser til, slået op i OpenAlex
+  function forskningBoks(fo) {
+    const b = lav('div', 'kontrol');
+    b.append(lav('div', '', `Forskning: ${fo.studier.length} studie${fo.studier.length === 1 ? '' : 'r'} slået op i OpenAlex.`));
+    for (const s of fo.studier) {
+      const r = lav('div', 'rettelse'); const a = lav('a', '', s.titel); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; r.append(a);
+      r.append(lav('div', s.trukket ? 'fejlbesked' : 'meta', [s.trukket ? 'TRUKKET TILBAGE' : '', s.aar || '', `citeret ${s.citeret} gange`, s.preprint ? 'ikke fagfællebedømt endnu (preprint)' : ''].filter(Boolean).join(' · ')));
+      b.append(r);
+    }
+    if (fo.ukendte) b.append(lav('div', 'meta', `${fo.ukendte} findes ikke i OpenAlex. Det er ikke i sig selv en fejl.`));
+    if (fo.ikkeTjekket) b.append(lav('div', 'meta', `${fo.ikkeTjekket} kunne ikke slås op denne gang.`));
+    return b;
+  }
   function kontrolBoks(kt) {
     const b = lav('div', 'kontrol');
     const r = kt.rettelser || [];
@@ -273,6 +286,7 @@
     const dl = lav('dl', 'felter');
     for (const [navn, tekst] of [['Søgning', v.targetQuestion], ['Adresse', `/video/${k.slug}/`], ['Skrevet', `${tidTekst(k.skrevet)} · ${v.ord} ord`], ['Læsbarhed', v.laes ? v.laes.tekst : ''], ['Din note', k.note]]) if (tekst) dl.append(lav('dt', '', navn), lav('dd', '', tekst));
     d.append(dl); if (k.kontrol) d.append(kontrolBoks(k.kontrol));
+    if (k.forskning) d.append(forskningBoks(k.forskning));
     const nl = lav('label', '', 'Egen note til robotten'); nl.htmlFor = 'egennote'; const nt = lav('textarea'); nt.id = 'egennote'; nt.maxLength = 2000;
     const send = lav('button', 'omskriv', 'Send min note'); send.onclick = () => { if (nt.value.trim().length < 5) { nt.focus(); return; } gem(k, 'omskriv', nt.value.trim(), kort); };
     d.append(nl, nt, lav('div', 'knapper')); d.lastChild.append(send); kort.append(d);
