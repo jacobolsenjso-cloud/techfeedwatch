@@ -22,6 +22,7 @@ import { hentTal, ordn, normaliser, talTekst, logLinje } from './src/lib/datafor
 // 19/11-2026 (Jacob): omskrivningen rører ALDRIG den levende artikel - add-video --erstat gemmer en krypteret
 // kladde, som Jacob godkender på /godkend. Først da erstattes den levende artikel (kladder.mjs).
 import { koeFuld, antalVenter, KLADDE_LOFT, optagetAfKladder } from './src/lib/kladder.mjs';
+import { faktaDato, erForaeldet, udvaelg, MAKS_BRAIN, BRAIN_MAANEDER } from './src/lib/brain-check.mjs';
 // Lykkedes omskrivningen? add-video skriver "KLADDE: {...}" med artiklens navn, når kladden er gemt.
 const kladdeGemt = (ud, slug) => [...String(ud).matchAll(/^KLADDE: (\{.*\})/gm)].some((m) => { try { return JSON.parse(m[1]).slug === slug; } catch { return false; } });
 
@@ -56,7 +57,8 @@ const prio = prioFil ? new Set(prioFil.slugs) : null;
 // indekseret"), står allerforrest - Google har set dem og sagt nej, så en bedre udgave er den hurtigste vej ind.
 // Målt 13/11: 11 artikler i rækken, heraf var 8 allerede omskrevet (de står ikke i køen); de 3 gamle står i "afvist".
 const afvist = new Set(prioFil?.afvist || []);
-const gruppeFor = (a) => (afvist.has(a.slug) ? 0 : prio && prio.has(a.slug) ? 1 : 2);
+// 17/12-2026 (Jacobs ja): Brain-check - fakta ældre end ca. 6 mdr. (src/lib/brain-check.mjs) står lige efter de Google-afviste.
+const gruppeFor = (a) => (afvist.has(a.slug) ? 0 : a.brain ? 1 : prio && prio.has(a.slug) ? 2 : 3);
 
 const alle = fs.readdirSync('./src/content/videos').filter((f) => f.endsWith('.md')).map((f) => {
   const raw = fs.readFileSync(`./src/content/videos/${f}`, 'utf8').replace(/\r/g, '');
@@ -65,6 +67,8 @@ const alle = fs.readdirSync('./src/content/videos').filter((f) => f.endsWith('.m
     dato: raw.match(/^date:\s*"(.*)"/m)?.[1] || '',
     spm: raw.match(/^targetQuestion:\s*"(.*)"/m)?.[1] || '',
     ny: /^recipe:\s*3\b/m.test(raw),
+    fakta: faktaDato(raw),
+    brain: erForaeldet(faktaDato(raw)),
     short: /^isShort:\s*true/m.test(raw),
   };
 });
@@ -73,8 +77,8 @@ const alle = fs.readdirSync('./src/content/videos').filter((f) => f.endsWith('.m
 // den nye opskrift ikke skrive den). Ellers: den normale kø af gamle artikler.
 const gamle = kun
   ? alle.filter((a) => kun.split(',').includes(a.slug) && a.spm) // 25/10: flere slugs med komma
-  : alle.filter((a) => !a.ny && !a.short && a.spm && !opgivet(fejl[a.slug]) && !iKoeen.has(a.slug))
-    .sort((a, b) => gruppeFor(a) - gruppeFor(b) || b.dato.localeCompare(a.dato));
+  : alle.filter((a) => (!a.ny || a.brain) && !a.short && a.spm && !opgivet(fejl[a.slug]) && !iKoeen.has(a.slug))
+    .sort((a, b) => gruppeFor(a) - gruppeFor(b) || (gruppeFor(a) === 1 ? a.fakta.localeCompare(b.fakta) : b.dato.localeCompare(a.dato)));
 if (kun && !gamle.length) { console.log(`Fejl: --kun=${kun} findes ikke (eller mangler targetQuestion).`); process.exit(1); }
 
 // Søgetal (DataForSEO, Jacob 10/11-2026: "samme setup som Tech Media Archive"): køen tager de artikler, folk
@@ -89,17 +93,18 @@ if (!kun) {
   const talFor = (a) => dfs.tal.get(normaliser(a.spm));
   dfsLinje = logLinje(dfs.log, gamle, talFor);
   // Tre grupper i fast rækkefølge (afvist af Google → vist af Google → resten); søgetal ordner inden for hver
-  const ordnet = [0, 1, 2].flatMap((g) => ordn(gamle.filter((a) => gruppeFor(a) === g), talFor));
+  // Brain-check-gruppen (1) holder sin rækkefølge: ældste fakta først, ikke søgetal
+  const ordnet = [0, 1, 2, 3].flatMap((g) => (g === 1 ? gamle.filter((a) => gruppeFor(a) === 1) : ordn(gamle.filter((a) => gruppeFor(a) === g), talFor)));
   gamle.splice(0, gamle.length, ...ordnet);
   for (const a of gamle) a.tal = talFor(a);
 }
 
 console.log(kun
   ? `Målrettet omskrivning af "${kun}"${nyVideo ? ' med ny video' : ''}`
-  : `${gamle.length} gamle artikler kan skrives om — tager ${Math.min(antal, gamle.length)} nu (Google-afviste først, så Google-viste, så flest søgninger, så nyeste)`);
+  : `${gamle.length} gamle artikler kan skrives om — tager ${Math.min(antal, gamle.length)} nu (Google-afviste først, så Brain-check: ${gamle.filter((a) => a.brain).length} med fakta over ${BRAIN_MAANEDER} mdr., højst ${MAKS_BRAIN} pr. kørsel, så Google-viste, så flest søgninger, så nyeste)`);
 if (dfsLinje) console.log(dfsLinje);
 // --vis: vis kun, hvilke artikler der står for tur — intet skrives (søgetal koster første gang ca. $0,06, derefter intet)
-if (process.argv.includes('--vis')) { for (const a of gamle.slice(0, antal)) console.log(`  ${a.dato}  ${a.slug}  (${talTekst(a.tal)})`); process.exit(0); }
+if (process.argv.includes('--vis')) { for (const a of udvaelg(gamle, antal)) console.log(`  ${a.dato}  ${a.slug}  (${a.brain ? `Brain-check, fakta ${a.fakta.slice(0, 10)}` : talTekst(a.tal)})`); process.exit(0); }
 // 25/10: uden Jacobs hjerne startes ingen omskrivning (ellers betales research for intet - add-video stopper alligevel).
 // Kø-loft (19/11-2026): venter KLADDE_LOFT kladder på Jacob, betales der ikke for flere
 if (koeFuld()) { console.log(`Køen er fuld: ${antalVenter()}/${KLADDE_LOFT} kladder venter på Jacobs Godkend - ingen omskrivning i dag.`); console.log(`\nOMSKRIV: ${JSON.stringify({ omskrevet: 0, stoppet: 0, usd: 0, tilbage: gamle.length, koeFuld: true })}`); process.exit(0); }
@@ -176,7 +181,7 @@ const koersel1 = async (a) => {
 };
 let iTraek = 0, stop = false;
 // Aldrig flere end der er plads til i køen (omskrivningerne kører parallelt og ville ellers kunne gå over loftet)
-const valgte = gamle.slice(0, Math.min(antal, KLADDE_LOFT - antalVenter()));
+const valgte = kun ? gamle.slice(0, Math.min(antal, KLADDE_LOFT - antalVenter())) : udvaelg(gamle, Math.min(antal, KLADDE_LOFT - antalVenter()));
 for (let i = 0; i < valgte.length && !stop; i += PARALLELT) {
   if (i > 0 && jobMin() > SENEST_NY_START_MIN) { console.log(`\nIngen ny runde: jobbet har kørt ${Math.round(jobMin())} min (grænse ${SENEST_NY_START_MIN}).`); break; }
   const runde = await Promise.all(valgte.slice(i, i + PARALLELT).map(koersel1));
