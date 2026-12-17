@@ -1,6 +1,7 @@
 // Brain-check (Jacobs ja 17/12-2026): artikler, hvis fakta er ældre end ca. 6 måneder, kommer forrest i
 // omskrivningskøen - også de nye (recipe: 3), som ellers aldrig kommer i køen. Fakta-alderen er den seneste af
-// publishedAt, rewrittenAt og factChecked. En omskrivning sætter rewrittenAt (add-video.mjs), så artiklen
+// date (artiklens egen dato), rewrittenAt og factChecked. IKKE publishedAt: det er videoens dato på YouTube
+// (rettet 17/12-2026 - første udgave brugte publishedAt og ramte 5 artikler, der var skrevet i okt.-nov.). En omskrivning sætter rewrittenAt (add-video.mjs), så artiklen
 // falder ud af Brain-check af sig selv, når Jacob har godkendt den nye udgave.
 // Loft: højst MAKS_BRAIN pr. kørsel, så Brain-check ikke skubber oprydningen af de gamle artikler ud af køen,
 // når mange nye artikler bliver 6 måneder gamle på samme tid. Koster intet ekstra: bruger onsdagens pladser.
@@ -11,7 +12,7 @@ const felt = (raw, navn) => raw.match(new RegExp(`^${navn}:\\s*"?([^"\\r\\n]*)`,
 
 // Seneste dato, artiklens fakta blev skrevet eller tjekket. '' = ingen dato (tæller ikke som forældet).
 export function faktaDato(raw) {
-  return ['publishedAt', 'rewrittenAt', 'factChecked'].map((n) => felt(raw, n)).filter((d) => !Number.isNaN(Date.parse(d))).sort().at(-1) || '';
+  return ['date', 'rewrittenAt', 'factChecked'].map((n) => felt(raw, n)).filter((d) => !Number.isNaN(Date.parse(d))).sort().at(-1) || '';
 }
 
 export function graense(nu = new Date(), maaneder = BRAIN_MAANEDER) {

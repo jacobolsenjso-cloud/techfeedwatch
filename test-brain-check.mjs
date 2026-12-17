@@ -6,11 +6,11 @@ const t = (navn, ok) => { antal++; if (!ok) fejl++; console.log((ok ? 'OK   ' : 
 const nu = new Date('2026-12-17T12:00:00Z');
 
 const fm = (linjer) => `---\r\n${linjer.join('\r\n')}\r\n---\r\nTekst`;
-t('seneste af de tre datoer vælges', faktaDato(fm(['publishedAt: "2026-05-01T10:00:00Z"', 'rewrittenAt: "2026-08-02T10:00:00Z"', 'factChecked: "2026-07-01"'])) === '2026-08-02T10:00:00Z');
-t('kun publishedAt', faktaDato(fm(['publishedAt: "2026-06-01T05:47:15Z"'])) === '2026-06-01T05:47:15Z');
+t('seneste af de tre datoer vælges', faktaDato(fm(['date: "2026-05-01"', 'rewrittenAt: "2026-08-02T10:00:00Z"', 'factChecked: "2026-07-01"'])) === '2026-08-02T10:00:00Z');
+t('kun date', faktaDato(fm(['date: "2026-06-01"'])) === '2026-06-01');
+t('publishedAt (videoens dato) tæller ikke', faktaDato(fm(['publishedAt: "2026-01-01T00:00:00Z"', 'date: "2026-11-20"'])) === '2026-11-20');
 t('ingen dato giver tom', faktaDato(fm(['title: "x"'])) === '');
-t('ugyldig dato springes over', faktaDato(fm(['publishedAt: "snart"', 'rewrittenAt: "2026-09-01"'])) === '2026-09-01');
-t('date: tæller ikke (kun de tre felter)', faktaDato(fm(['date: "2026-12-01"', 'publishedAt: "2026-01-01"'])) === '2026-01-01');
+t('ugyldig dato springes over', faktaDato(fm(['date: "snart"', 'rewrittenAt: "2026-09-01"'])) === '2026-09-01');
 
 t('grænsen er 6 mdr. før', graense(nu).startsWith('2026-06-17'));
 t('1/6 er forældet', erForaeldet('2026-06-01T05:47:15Z', nu));
