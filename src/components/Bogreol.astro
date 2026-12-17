@@ -36,12 +36,13 @@ const boeger = hylder.flatMap((h) => h.boeger);
     </form>
   </div>
   <div class="reol-krop">
+    <p class="reol-hint">Pick a topic · tap a book to open</p>
     <div class="reol">
       {hylder.map((h) => (
         <div class="reol-hylde">
           <div class="reol-boeger">
             {h.boeger.map((b) => (
-              <a href={`/tag/${tagSlug(b.emne)}`} class:list={['bog', { valgt: b.i === 0 }]} data-bog={b.i} aria-label={`${b.emne}, ${b.antal} articles`} style={`--ryg:${b.farve};--hoejde:${b.hoejde}px;--bredde:${b.bredde}px`}>
+              <a href={`/tag/${tagSlug(b.emne)}`} class:list={['bog', { valgt: b.i === 0 }]} data-bog={b.i} aria-label={`${b.emne}, ${b.antal} articles`} style={`--ryg:${b.farve};--hoejde:${b.hoejde}px;--bredde:${b.bredde}px;--i:${b.i};--vent:${b.i * 55 + ((b.i * 7) % 5) * 25}ms`}>
                 <i></i><span>{b.emne}</span><i></i><em>{b.antal}</em><s class="bog-top" aria-hidden="true"></s><b class="bog-navn" data-navn={b.emne} aria-hidden="true"></b>
               </a>
             ))}
@@ -222,7 +223,31 @@ const boeger = hylder.flatMap((h) => h.boeger);
     .opslag img { height: auto; }
     .opslag a { min-height: 58px; box-sizing: border-box; display: flex; align-items: center; font-size: 0.95rem; }
   }
+  /* Tre hylder på telefonen (Jacobs ja 17/12-2026): testpersoner opdagede ikke, at reolen kunne rulles sidelæns.
+     De 6 hylde-grupper står to og to, så alle 18 bøger ses på én gang. Bøgerne er ca. 20 % smallere og lavere,
+     hver række har sit eget bræt, og der er plads over bøgerne til navnet og "Tap to open". */
+  .reol-hint { display: none; }
+  @media (max-width: 640px) {
+    .reol-hint { display: block; margin: 0 0 -4px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.01em; color: rgba(255, 227, 161, 0.78); text-align: center; }
+    .reol { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 18px 6px 0; background-image: radial-gradient(70% 90% at 18% 0%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.28)), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px); background-size: auto; background-position: 0 0; background-repeat: repeat; }
+    .reol-hylde { min-width: 0; padding-top: 58px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .reol-hylde + .reol-hylde { box-shadow: none; }
+    .reol-hylde:nth-child(even) { box-shadow: inset 7px 0 9px -6px rgba(0, 0, 0, 0.75), inset 1px 0 0 rgba(255, 220, 160, 0.08); }
+    .reol-boeger { height: auto; gap: 2px; }
+    .bog { height: auto; min-height: calc(var(--hoejde) * 0.56); width: calc(var(--bredde) * 0.8); min-width: 34px; padding: 9px 0 6px; }
+    .bog span { font-size: 11px; padding: 5px 0 6px; }
+    .bog em { padding-top: 5px; font-size: 11px; }
+    .bog-navn { font-size: 19px; }
+    .bog-navn::after { margin-top: 6px; padding: 5px 12px 6px; font-size: 13px; }
+    .reol-braet { height: 40px; padding: 6px 4px 3px; background: url(/mahogni.webp) 0 100% / 1200px 40px repeat-x; }
+    .reol-braet span { font-size: 11.5px; padding: 4px 6px; }
+  }
+  /* Bølgen (Jacobs idé 17/12-2026): bøgerne svinger kort fra side til side, hver for sig, som når man stryger
+     en finger hen over ryggene. Kun ved 1. forsidebesøg og derefter hvert 5. (tælleren ligger i scriptet nedenfor). */
+  .reol.boelge .bog:not(.valgt) { animation: bog-boelge 0.95s var(--vent, 0ms) cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+  @keyframes bog-boelge { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-4deg); } 48% { transform: rotate(3deg); } 72% { transform: rotate(-1.4deg); } 88% { transform: rotate(0.5deg); } }
   @media (prefers-reduced-motion: reduce) {
+    .reol.boelge .bog { animation: none !important; }
     .bog, .bog > span, .bog .bog-navn { transition: none !important; }
     .bog .bog-navn::after { animation: none !important; }
     .bog:hover, .bog.valgt { transform: translateY(-10px); }
@@ -250,7 +275,7 @@ const boeger = hylder.flatMap((h) => h.boeger);
       let hoejst = bog.offsetHeight;
       for (const b2 of bog.parentNode.parentNode.parentNode.querySelectorAll('.bog')) {
         const k = b2.getBoundingClientRect();
-        if (k.right > fra && k.left < til) hoejst = Math.max(hoejst, b2.offsetHeight);
+        if (k.right > fra && k.left < til && Math.abs(k.bottom - b.bottom) < 8) hoejst = Math.max(hoejst, b2.offsetHeight);
       }
       navn.style.setProperty('--navn-bund', (hoejst + 6) + 'px');
     };
@@ -261,7 +286,14 @@ const boeger = hylder.flatMap((h) => h.boeger);
       placer(bog);
       opslag.forEach((o) => { o.hidden = o.dataset.opslag !== bog.dataset.bog; });
     };
-    placer(boeger[0]);
+    // Telefon: ingen bog står trukket ud, før man selv trykker (Jacob 17/12-2026). Første tryk trækker ud, andet åbner.
+    if (matchMedia('(hover: none)').matches) boeger[0].classList.remove('valgt'); else placer(boeger[0]);
+    // Bølgen: 1. forsidebesøg og derefter hvert 5. Tælleren ligger kun i browseren (localStorage), intet sendes nogen steder.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let n = 1;
+      try { n = (parseInt(localStorage.getItem('tfw-forside-besoeg'), 10) || 0) + 1; localStorage.setItem('tfw-forside-besoeg', String(n)); } catch {}
+      if ((n - 1) % 5 === 0) { reol.classList.add('boelge'); setTimeout(() => reol.classList.remove('boelge'), 2600); }
+    }
     // B: perspektivet følger musen en smule, så skabet har dybde. Kun med mus og uden "mindre bevægelse".
     const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!rolig && matchMedia('(hover: hover) and (pointer: fine)').matches) {
