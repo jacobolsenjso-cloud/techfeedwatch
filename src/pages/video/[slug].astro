@@ -182,6 +182,13 @@ const kildeLi = kildeHtmlRaa.match(/<li>[\s\S]*?<\/li>/g) || [];
 const kildeHtml = kildeLi.some((li) => !/href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//.test(li))
   ? kildeHtmlRaa.replace(/\s*<li>(?:(?!<\/li>)[\s\S])*?href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\/[\s\S]*?<\/li>/g, '')
   : kildeHtmlRaa;
+// 17/12-2026 (Jacobs ja, trin 5): én linje under "Sources" med datoen, kilderne blev læst. Robotten gemmer ingen
+// dato pr. kilde; alle kilder læses den dag, artiklen skrives (date) eller omskrives (rewrittenAt). Kun med webkilder.
+const kildeDato = omskrevet && dag(omskrevet) !== dag(date) ? omskrevet : date;
+const kildeDatoLinje = kildeHtml && antalWebKilder > 0 && kildeDato
+  ? `<p class="kilde-dato">Sources read on <time datetime="${dag(kildeDato)}">${datoKort(kildeDato)}</time>, when this article was ${kildeDato === omskrevet ? 'rewritten' : 'written'}.</p>`
+  : '';
+const kildeHtmlMedDato = kildeDatoLinje ? kildeHtml.replace(/(<h2 id="sources"[^>]*>[\s\S]*?<\/h2>)/, `$1\n${kildeDatoLinje}`) : kildeHtml;
 
 // Videoens egen udgivelsesdato (ikke artiklens). Bruges i VideoObject-schema.
 const sourcePublishedAt: string | null = video.frontmatter.publishedAt || null;
@@ -497,6 +504,8 @@ const metaDesc = rawMeta.length > 157
     /* Overskrifterne i artiklen (Jacob 16/12-2026). Avis-princippet fra Wirecutter/NYT: én kraftig streg i bogens farve
        på tværs af spalten lige over overskriften, fed og stramt sat, og god luft op til afsnittet over. Ingen kasser, numre eller pynt. */
     .video-page-layout .video-content:not(.kilde-sektion) h2 { margin-top: 2.4em; padding-top: 0.55em; border-top: 4px solid var(--emne); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .kilde-sektion .kilde-dato { margin: -0.3em 0 1em; font-size: 0.92em; color: #5b6474; }
+    body.dark-mode .kilde-sektion .kilde-dato { color: #a3acb9; }
     body.dark-mode .video-page-layout .video-content:not(.kilde-sektion) h2 { border-top-color: color-mix(in srgb, var(--emne) 55%, #fff); }
     /* Åbn-knappen ved Verification record (Jacob 16/12-2026: pilen var for lille). En rund knap med tekst, så man kan se,
        at linjen kan foldes ud. Teksten skifter mellem Details og Hide. */
@@ -1759,7 +1768,7 @@ const metaDesc = rawMeta.length > 157
         {faqs.length > 0 && <FAQ faqs={faqs} />}
 
         {/* Kildelisten sidst (13/10) — samme udseende som artikelteksten */}
-        {kildeHtml && <section class="video-content kilde-sektion" set:html={kildeHtml}></section>}
+        {kildeHtml && <section class="video-content kilde-sektion" set:html={kildeHtmlMedDato}></section>}
 
 
         {/* 19/11-2026: Share-boksen her er fjernet - Share står nu i "Was this article helpful?"-boksen ovenfor. */}
