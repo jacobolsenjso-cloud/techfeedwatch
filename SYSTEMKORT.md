@@ -20,14 +20,14 @@ Robotten skriver **kladder** → Jacob trykker **Godkend / Omskriv / Afvis** på
 4. **`src/lib/kladder.mjs` gemmer det hele krypteret** (`src/lib/kryptering.mjs`, nøgle `KLADDE_NOEGLE`): `public/_kladder/<id>.kladde` + `liste.json` (kun id). Billederne holdes tilbage i kladden. Kø-loft 6.
 5. Jacob læser på `techfeedwatch.com/godkend` (Cloudflare Access). Beslutningen gemmes i KV `b:<id>` af `functions/api/godkend.js`.
 6. `kladder.mjs` (kørslen "Kladder") henter beslutningerne fra `/api/kladde-beslutninger` og: **Godkend** → `src/content/videos/<slug>.md` + billeder i `public/billeder|kort|og` + byg-tjek → main · **Omskriv** → Gemini retter efter noten, ny version; mislykkes det, kommer artiklen tilbage på /godkend med fejlbeskeden (`gaeldendeBeslutning`, 1/12-2026) · **Afvis** → `kladder-afviste/` (krypteret, slettes aldrig).
-Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`) og faktatjek (`faktatjek-gamle.mjs`) går samme vej: kladde først, live efter Godkend.
+Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`) og faktatjek (`faktatjek-gamle.mjs`) går samme vej: kladde først, live efter Godkend. Køens rækkefølge: Google-afviste → **Brain-check** (17/12-2026, `src/lib/brain-check.mjs`: fakta ældre end 6 mdr. = seneste af `publishedAt`/`rewrittenAt`/`factChecked`, ældste først, også nye artikler med `recipe: 3`; højst 1 pr. kørsel) → Google-viste → flest søgninger → nyeste. `node omskriv-gamle.mjs --vis` viser køen uden at skrive.
 
 ## Kørslerne (`.github/workflows/`)
 | Fil | Hvornår (UTC) | Hvad |
 |---|---|---|
 | `daily-update.yml` | starter xx:17 hver time; skriver kun man og fre, 1 ny (30/11-2026) | robotten: selvtest (`test-skriveregler`, `test-noindex-gamle`, `test-kladder`) → `auto-youtube.mjs` → log, linktekster, tjek, byg |
 | `kladder.yml` | starter xx:37 hver time | udfører Jacobs beslutninger (`kladder.mjs`); 15 sek. når intet venter |
-| `omskriv-gamle.yml` | starter 06:37, kun ons | op til 2 omskrivninger + faktatjek → kladder; kun når under 2 kladder venter (`KLADDE_LOFT`). Stikprøven er slukket 30/11-2026 |
+| `omskriv-gamle.yml` | starter 06:37, kun ons | selvtest (`test-brain-check`) → op til 2 omskrivninger + faktatjek → kladder; kun når under 2 kladder venter (`KLADDE_LOFT`). Stikprøven er slukket 30/11-2026 |
 | `daglig-rapport.yml` | starter 07:37 | morgenrapport (`daglig-rapport.mjs`) |
 | `hent-kurser.yml` | starter den 1. kl. 03:37 | kryptokurser til DCA-værktøjet |
 | `indexnow.yml` | egen tidsplan 02:41, 08:41, 14:41, 20:41 | melder nye/ændrede adresser til Bing |
