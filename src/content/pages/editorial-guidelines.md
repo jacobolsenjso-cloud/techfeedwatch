@@ -67,7 +67,7 @@ Every article credits the creator by name and channel and embeds the video, so y
 
 ## How much is published
 
-The system writes drafts on Mondays, Wednesdays and Fridays: up to two new articles and up to three rewrites of older ones, and none on a day when nothing passes the checks. It stops when six drafts are waiting for me. Nothing goes live until I have approved it, so some weeks fewer articles are published than written. Publishing less is always preferred to publishing something that fails.
+The system writes one new article on Mondays and one on Fridays, and rewrites up to two older ones on Wednesdays. On a day when nothing passes the checks, it writes none. It stops when two drafts are waiting for me. Nothing goes live until I have approved it, so some weeks fewer articles are published than written. Publishing less is always preferred to publishing something that fails.
 
 ## Verification record
 
@@ -95,7 +95,7 @@ Mistakes are handled as described in the [corrections policy](/corrections). If 
 
 ## What this site is not
 
-It is not a news agency. It does not do original reporting or interviews, and its articles do not replace the source video. Where the site publishes its own numbers, such as on [Trends](/trends), the method and its limits are on the same page.
+It is not a news agency. It does not do original reporting or interviews, and its articles do not replace the sources they are built on. Where the site publishes its own numbers, such as on [Trends](/trends), the method and its limits are on the same page.
 
 ---
 

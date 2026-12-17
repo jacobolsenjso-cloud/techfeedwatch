@@ -21,7 +21,7 @@ Use it like a reference book: look the thing up, get the straight answer, and go
 
 ## What is here
 
-**[Latest](/latest)** — the newest articles. New ones on Mondays, Wednesdays and Fridays, one or two at a time.
+**[Latest](/latest)** — the newest articles. New ones on Mondays and Fridays, one at a time.
 
 **[Best of each topic](/popular)** — up to five articles to start with in each subject, ordered by how well each article's related video did against its own channel's average. Browse it if you want a place to start rather than the newest articles.
 
