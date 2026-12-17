@@ -4,7 +4,13 @@ import ToolUpdated from '../../components/ToolUpdated.astro';
 import { findTool } from '../../lib/tools';
 
 // Priserne står i src/lib/ai-priser.mjs (16/10-2026), så "AI Subscription vs API" bruger de samme tal.
-import { MODEL_PRICING, PRIS_KILDER } from '../../lib/ai-priser.mjs';
+import { MODEL_PRICING, PRIS_KILDER, CACHE_SKRIV, CACHE_MODELLER } from '../../lib/ai-priser.mjs';
+
+// Fanen "Where can I save?" (17/12-2026): kun Claude-modeller, fordi cache- og billedreglerne er Anthropics.
+const SPAR_MODELLER = CACHE_MODELLER.map((c) => {
+  const p = MODEL_PRICING.find((m) => m.name === c.name);
+  return { name: c.name, input: p ? p.input : 0, hit: c.hit };
+}).filter((m) => m.input > 0);
 
 const tool = findTool('ai-token-calculator');
 const tjekket = tool?.updated
@@ -12,7 +18,7 @@ const tjekket = tool?.updated
   : '';
 
 const title = "AI Token & Cost Calculator";
-const description = "Estimate tokens and API cost, input and output, for GPT-6, Claude, and Gemini, with prices checked against each provider's own pricing page.";
+const description = "Estimate tokens and API cost, input and output, for GPT-6, Claude, and Gemini, and see where you can save tokens. Prices checked against each provider's own pricing page.";
 ---
 
 <MainLayout title={title} description={description}>
@@ -53,6 +59,30 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
     .calc-guide h2:first-child { margin-top: 0; }
     .calc-guide p { font-size: 0.95rem; line-height: 1.65; color: #4b5563; margin: 0 0 14px 0; }
     body.dark-mode .calc-guide p { color: #9ca3af; }
+    /* Faner og spare-fanen */
+    .calc-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-color); margin: 0 0 22px 0; }
+    .calc-tab { padding: 12px 16px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--text-color); font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; margin-bottom: -1px; }
+    .calc-tab[aria-selected="true"] { border-bottom-color: var(--teal-text); color: var(--teal-text); }
+    .calc-tab:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .spar-felter { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+    .spar-felt label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    .spar-felt input, .spar-felt select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
+    .spar-felt input:focus, .spar-felt select:focus { outline: none; border-color: var(--teal-text); }
+    .spar-total { padding: 18px 20px; border-radius: 14px; background: var(--hover-bg); border-left: 5px solid var(--teal-text); font-size: 1.05rem; line-height: 1.55; margin-bottom: 16px; }
+    .spar-total strong { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .spar-kort { border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; background: var(--card-bg); }
+    .spar-kort.is-top { border: 2px solid var(--teal-text); }
+    .spar-kort-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .spar-kort h3 { margin: 0; font-size: 1.08rem; }
+    .spar-tal { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teal-text); }
+    .spar-kort p { margin: 8px 0 0 0; font-size: 0.93rem; line-height: 1.55; }
+    .spar-regel { font-size: 0.82rem !important; color: #6b7280; }
+    body.dark-mode .spar-regel { color: #9ca3af; }
+    .spar-kort a { color: var(--teal-text); font-weight: 600; }
+    @media (max-width: 768px) {
+      .spar-felter { grid-template-columns: 1fr; }
+      .calc-tab { flex: 1; padding: 12px 8px; }
+    }
     @media (max-width: 768px) {
       .calc-wrapper { padding: 20px 15px; }
       .calc-stats { grid-template-columns: 1fr; }
@@ -69,6 +99,12 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
       <p>Paste your text below to estimate the token count and what a request costs across current AI models - your text as input plus the answer length you expect. Everything runs locally in your browser - nothing is sent anywhere.</p>
     </div>
 
+    <div class="calc-tabs" role="tablist" aria-label="Calculator mode">
+      <button type="button" class="calc-tab" role="tab" id="tabCost" aria-controls="paneCost" aria-selected="true">Cost</button>
+      <button type="button" class="calc-tab" role="tab" id="tabSave" aria-controls="paneSave" aria-selected="false">Where can I save?</button>
+    </div>
+
+    <div id="paneCost" role="tabpanel" aria-labelledby="tabCost">
     <textarea id="calcInput" class="calc-textarea" placeholder="Paste or type your text here..."></textarea>
 
     <div class="calc-stats">
@@ -106,6 +142,25 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
       </table>
     </div>
     <p class="calc-note calc-sources">Standard list prices in USD per 1M tokens, checked on {tjekket} against each provider's own pricing page: {PRIS_KILDER.map((k, i) => (<>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>))}. Estimated cost = your text as input + the answer length above as output. Batch, cached and discounted rates are lower.</p>
+    </div>
+
+    <div id="paneSave" role="tabpanel" aria-labelledby="tabSave" hidden>
+      <p class="calc-note" style="margin-top:0">Describe a normal working day with Claude. The cards show where your input tokens go and what each habit could save, using Anthropic's own caching and image rules. Nothing is sent anywhere.</p>
+      <div class="spar-felter">
+        <div class="spar-felt"><label for="sparModel">Model</label>
+          <select id="sparModel">{SPAR_MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}</select></div>
+        <div class="spar-felt"><label for="sparLaengde">Typical chat length (tokens)</label><input type="number" id="sparLaengde" value="150000" min="0" step="10000" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparBeskeder">Messages a day</label><input type="number" id="sparBeskeder" value="60" min="0" step="5" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparPauser">Breaks over 5 minutes a day</label><input type="number" id="sparPauser" value="8" min="0" step="1" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparFrisk">Chat length after a fresh start (tokens)</label><input type="number" id="sparFrisk" value="20000" min="0" step="1000" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparBilleder">Screenshots a day</label><input type="number" id="sparBilleder" value="30" min="0" step="5" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparBredde">Screenshot width (px)</label><input type="number" id="sparBredde" value="1920" min="16" step="10" inputmode="numeric" /></div>
+        <div class="spar-felt"><label for="sparHoejde">Screenshot height (px)</label><input type="number" id="sparHoejde" value="1080" min="16" step="10" inputmode="numeric" /></div>
+      </div>
+      <div class="spar-total" id="sparTotal" role="status"></div>
+      <div id="sparKort"></div>
+      <p class="calc-note calc-sources">A month = 21 working days. Input cost only, at the standard API rates above; output costs the same either way. On a Claude Pro or Max subscription you pay a flat fee, so a saving shows up as more work within your usage limits rather than as money. Rules from <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">prompt caching</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/vision" target="_blank" rel="noopener">vision</a> docs, checked December 17, 2026.</p>
+    </div>
 
     <div class="calc-guide">
       <h2>What this tool does</h2>
@@ -114,6 +169,8 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
       <p>Before pasting a long document into an API call, to see whether it fits a context window. When budgeting a batch job - a thousand articles at 1,200 tokens each is a number you want before running it, not after. When trimming a prompt, to see how much a cut actually saves.</p>
       <h2>How to read the result</h2>
       <p>Treat the token count as an order of magnitude, not an invoice. Real tokenizers differ per model, and code, URLs and non-English text tokenize heavier than prose - a text full of JSON can come out 30-50% above this estimate. Output tokens are usually billed at four to six times the input rate, so the answer length you set often matters more than the length of your text - try 500 against 5,000 and watch the total move.</p>
+      <h2>Where can I save?</h2>
+      <p>The second tab turns three habits into numbers. A cold cache: after a break of more than five minutes, Claude writes the whole chat to its cache again at 1.25 times the input price, where a warm chat reads it back at 0.025 to 0.1 times. A long chat: every message re-reads everything before it, so starting fresh with a short handoff makes each later message cheaper. Screenshots: Claude counts images in 28×28-pixel blocks, so a half-size screenshot costs about a quarter of the tokens. The biggest card is your best first change; each links to a tool that helps with it.</p>
       <h2>Limits</h2>
       <p>The prices are copied by hand from the providers' pricing pages and dated above; model names and rates change often, so follow the links and check before relying on a figure for a budget. The tool has no per-model tokenizer, and the answer length is your guess, not a measurement. It answers one question well: roughly what does it cost to send this text in.</p>
     </div>
@@ -195,6 +252,108 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
       input.addEventListener('input', update);
       outputInput.addEventListener('input', update);
       update();
+    });
+  </script>
+
+  <script define:vars={{ SPAR_MODELLER, CACHE_SKRIV }}>
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+
+      // Faner, med #save som egen adresse.
+      const faner = { cost: [$('tabCost'), $('paneCost')], save: [$('tabSave'), $('paneSave')] };
+      const vis = (navn, skrivAdresse) => {
+        Object.entries(faner).forEach(([k, [tab, pane]]) => {
+          const aktiv = k === navn;
+          tab.setAttribute('aria-selected', String(aktiv));
+          tab.tabIndex = aktiv ? 0 : -1;
+          pane.hidden = !aktiv;
+        });
+        if (skrivAdresse) history.replaceState(null, '', navn === 'save' ? '#save' : location.pathname + location.search);
+      };
+      $('tabCost').addEventListener('click', () => vis('cost', true));
+      $('tabSave').addEventListener('click', () => vis('save', true));
+      document.querySelector('.calc-tabs').addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const ny = $('tabCost').getAttribute('aria-selected') === 'true' ? 'save' : 'cost';
+        vis(ny, true); faner[ny][0].focus();
+      });
+      if (location.hash === '#save') vis('save', false);
+
+      // Beregningen
+      const tal = (id) => Math.max(0, Number($(id).value) || 0);
+      const MD = 21;
+      const fmtTok = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
+      const kr = (v) => v <= 0 ? '$0' : v < 0.01 ? '< $0.01' : '$' + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
+      // Anthropic vision, høj-opløsnings-niveau: ceil(w/28) × ceil(h/28), skaleret ned over 2576 px / 4784 tokens.
+      const blokke = (w, h) => Math.ceil(w / 28) * Math.ceil(h / 28);
+      const billedTokens = (w, h) => {
+        let nw = Math.min(w, Math.floor(w * Math.min(1, 2576 / Math.max(w, h))));
+        let nh = Math.round(h * nw / w);
+        while (nw > 16 && blokke(nw, nh) > 4784) { nw--; nh = Math.round(h * nw / w); }
+        return blokke(nw, nh);
+      };
+
+      function beregn() {
+        const m = SPAR_MODELLER[Number($('sparModel').value)] || SPAR_MODELLER[0];
+        const p = m.input / 1e6, skriv = CACHE_SKRIV['5m'];
+        const L = tal('sparLaengde'), M = tal('sparBeskeder'), P = Math.min(tal('sparPauser'), M);
+        const F = tal('sparFrisk'), S = tal('sparBilleder');
+        const W = Math.max(16, tal('sparBredde')), H = Math.max(16, tal('sparHoejde'));
+
+        // 1) Kolde genstarter: hver pause skriver hele chatten igen i stedet for at læse den.
+        const koldTok = P * L;
+        const koldSpar = P * L * (skriv - m.hit) * p;
+        // 2) Ny chat med overlevering: hver besked læser F i stedet for L (varm cache), minus én skrivning af F om dagen.
+        const friskTok = L > F ? M * (L - F) : 0;
+        const friskSpar = L > F ? Math.max(0, M * (L - F) * m.hit * p - F * skriv * p) : 0;
+        // 3) Halve skærmbilleder.
+        const fuld = billedTokens(W, H), halv = billedTokens(Math.round(W / 2), Math.round(H / 2));
+        const billTok = S * (fuld - halv);
+        const billSpar = billTok * p;
+
+        return [
+          { navn: 'Keep the cache warm', tok: koldTok, spar: koldSpar, link: '/tools/prompt-cache-timer', linkTekst: 'Prompt Cache Timer',
+            tekst: `${P} breaks a day each make Claude write your ${fmtTok(L)}-token chat to the cache again instead of reading it.`,
+            regel: `Cold restart = chat × ${skriv} × input price; warm read = chat × ${m.hit} × input price. Upper bound: keeping the cache warm costs a little too.` },
+          { navn: 'Start fresh with a handoff', tok: friskTok, spar: friskSpar, link: '/tools/handoff-prompt-generator', linkTekst: 'Handoff Prompt Generator',
+            tekst: L > F ? `Each of your ${M} messages re-reads ${fmtTok(L)} tokens. After a fresh start with a handoff it would read about ${fmtTok(F)}.` : 'Your chats are already short, so a fresh start saves little here.',
+            regel: `Saved = messages × (chat length − fresh length) × ${m.hit} × input price, minus one cache write of the fresh chat a day.` },
+          { navn: 'Send screenshots at half size', tok: billTok, spar: billSpar, link: '/tools/image-compressor', linkTekst: 'Image Compressor',
+            tekst: `A ${W}×${H} screenshot costs about ${fullTal(fuld)} tokens; at half size about ${fullTal(halv)}.`,
+            regel: 'Tokens = ⌈width ÷ 28⌉ × ⌈height ÷ 28⌉, with Claude\'s own downscaling above 2,576 px.' },
+        ].sort((a, b) => b.spar - a.spar);
+      }
+      const fullTal = (n) => n.toLocaleString('en-US');
+
+      function opdater() {
+        const kort = beregn();
+        const totTok = kort.reduce((a, k) => a + k.tok, 0), totSpar = kort.reduce((a, k) => a + k.spar, 0);
+        const top = kort[0];
+        $('sparTotal').innerHTML = '';
+        const st = document.createElement('strong');
+        st.textContent = `${kr(totSpar * MD)} a month`;
+        $('sparTotal').append(st, document.createTextNode(totSpar > 0 ? `could be saved with three habits, about ${fmtTok(totTok * MD)} input tokens. Biggest win: ${top.navn.toLowerCase()}.` : 'With these numbers there is little to save.'));
+        const boks = $('sparKort');
+        boks.innerHTML = '';
+        kort.forEach((k, i) => {
+          const d = document.createElement('div');
+          d.className = 'spar-kort' + (i === 0 && k.spar > 0 ? ' is-top' : '');
+          const t = document.createElement('div'); t.className = 'spar-kort-top';
+          const h = document.createElement('h3'); h.textContent = (i + 1) + '. ' + k.navn;
+          const n = document.createElement('span'); n.className = 'spar-tal';
+          n.textContent = `${kr(k.spar)} / day · ${kr(k.spar * MD)} / month`;
+          t.append(h, n);
+          const p1 = document.createElement('p');
+          p1.append(document.createTextNode(k.tekst + ` That is ${fmtTok(k.tok)} tokens a day. Tool: `));
+          const a = document.createElement('a'); a.href = k.link; a.textContent = k.linkTekst; p1.append(a, document.createTextNode('.'));
+          const p2 = document.createElement('p'); p2.className = 'spar-regel'; p2.textContent = k.regel;
+          d.append(t, p1, p2);
+          boks.append(d);
+        });
+      }
+      ['sparModel', 'sparLaengde', 'sparBeskeder', 'sparPauser', 'sparFrisk', 'sparBilleder', 'sparBredde', 'sparHoejde']
+        .forEach((id) => $(id).addEventListener('input', opdater));
+      opdater();
     });
   </script>
 </MainLayout>
