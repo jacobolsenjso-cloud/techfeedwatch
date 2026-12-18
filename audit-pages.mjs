@@ -119,7 +119,8 @@ for (const [vpName, w, h] of VIEWPORTS) {
             const cs = getComputedStyle(el);
             if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') return;
             let p = el.parentElement, inScroll = false;
-            while (p) { const pc = getComputedStyle(p); if (pc.overflowX === 'auto' || pc.overflowX === 'scroll') { inScroll = true; break; } p = p.parentElement; }
+            while (p) { const pc = getComputedStyle(p); // 18/12-2026: 'hidden'/'clip' klipper også - en pynt-cirkel inde i en boks med overflow: hidden gav falsk alarm.
+            if (['auto', 'scroll', 'hidden', 'clip'].includes(pc.overflowX)) { inScroll = true; break; } p = p.parentElement; }
             if (!inScroll) over.push(el.tagName.toLowerCase() + '.' + (el.className || '').toString().split(' ')[0]);
           }
         });

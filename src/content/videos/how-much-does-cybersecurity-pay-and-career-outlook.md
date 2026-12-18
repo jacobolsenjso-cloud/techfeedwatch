@@ -5,7 +5,7 @@ channelTitle: "NGT Academy"
 channelId: "UCmBklh7CzEaz4Z4pFXpBv3g"
 publishedAt: "2026-03-27T17:13:39Z"
 date: "2026-09-12"
-updated: "2026-11-11"
+updated: "2026-12-18"
 tags:
   - "Cybersecurity"
 summary: "Average cybersecurity pay in the United States reaches $132,962 per year, though earnings vary widely across distinct job titles, experience tiers, and certifications. Entry-level analysts often start between $65,000 and $75,000, while experienced engineers and managers regularly exceed $130,000. Credentials like the CISSP can lift median earnings to $150,000 in North America. This guide analyzes verified compensation data to show what professionals earn at every career phase."
@@ -29,9 +29,9 @@ keyFacts:
   - text: "The average annual salary for a cybersecurity professional in the United States is $132,962 as of November 2026, with the middle 50 percent of salaries falling between $111,000 and $150,000."
     source: "ZipRecruiter"
     url: "https://www.ziprecruiter.com/Salaries/Cyber-Security-Salary"
-  - text: "The average annual base salary for a cybersecurity engineer in the United States is $108,295 as of October 2026, with total compensation typically spanning from $73,000 to $151,000."
+  - text: "The average annual base salary for a cybersecurity engineer in the United States is $107,523 (Payscale, May 2026), with total compensation typically spanning from $74,000 to $151,000."
     source: "Payscale"
-    url: "https://www.payscale.com/research/US/Job=Cyber_Security_Engineer/Salary"
+    url: "https://web.archive.org/web/20260516012029/https://www.payscale.com/research/US/Job=Cyber_Security_Engineer/Salary"
   - text: "Credential holders of the Certified Information Systems Security Professional (CISSP) designation earn a median annual salary of $150,000 in North America and $127,000 globally."
     source: "ISC2's Cybersecurity Workforce Study"
     url: "https://www.isc2.org/certifications/cissp/cissp-salary"
@@ -53,7 +53,7 @@ Long-term career paths offer steady financial growth as defense skills accumulat
 Pay progression generally follows distinct operational milestones across a worker's professional career:
 - According to ZipRecruiter, entry-level cybersecurity roles start with lower-tier postings dipping to $42,500 and reach $75,000 at the 25th percentile, earned while learning core network defense protocols (standard safety rules).
 - Cybersecurity analysts earn an average annual salary near $99,400 according to ZipRecruiter.
-- Cybersecurity engineers average $108,295 in base salary according to Payscale while overseeing complex defensive infrastructure (hardware and network systems).
+- Cybersecurity engineers average $107,523 in base salary according to Payscale (May 2026) while overseeing complex defensive infrastructure (hardware and network systems).
 - Security managers average $139,010 according to Payscale by directing governance (security policies), budgets, and team operations.
 
 ## Cybersecurity pay varies widely across specific technical roles
@@ -63,7 +63,7 @@ Overall compensation in digital defense is healthy, but daily job duties dictate
 
 ZipRecruiter reports that a cybersecurity analyst earns an average annual salary of $99,400 as of November 2026. That analyst role features base compensation spanning from $43,000 to $149,500 according to ZipRecruiter. Meanwhile, dedicated [cybersecurity engineers](/video/cybersecurity-engineers-what-they-actually-do) build and maintain defensive architectures (security system layouts) for higher base compensation.
 
-According to Payscale, the average annual base salary for a cybersecurity engineer in the United States is $108,295 as of October 2026. Payscale notes that total compensation for these engineers typically spans from $73,000 to $151,000.
+According to Payscale, the average annual base salary for a cybersecurity engineer in the United States was $107,523 in May 2026, the last version of the page before Payscale removed it. Payscale noted that total compensation for these engineers typically spans from $74,000 to $151,000.
 
 Moving into leadership increases compensation further. Payscale reports that cybersecurity managers earn an average annual salary of $139,010 as of September 2026.
 
@@ -72,7 +72,7 @@ The following table compares baseline compensation figures across core defensive
 | Role Title | Average Annual Pay | Typical Reported Range | Primary Source |
 | :--- | :--- | :--- | :--- |
 | Cybersecurity Analyst | $99,400 | $43,000 - $149,500 | ZipRecruiter (Nov 2026) |
-| Cybersecurity Engineer | $108,295 | $73,000 - $151,000 | Payscale (Oct 2026) |
+| Cybersecurity Engineer | $107,523 | $74,000 - $151,000 | Payscale (May 2026) |
 | Cybersecurity Manager | $139,010 | Varies by company | Payscale (Sep 2026) |
 | All Cybersecurity Roles | $132,962 | $111,000 - $150,000 | ZipRecruiter (Nov 2026) |
 
@@ -135,9 +135,9 @@ To secure higher compensation during reviews or job offers, focus on these actio
 - [Cyber Security Salary](https://www.ziprecruiter.com/Salaries/Cyber-Security-Salary) — ziprecruiter.com
 - [Cyber Security Analyst Salary](https://www.ziprecruiter.com/Salaries/Cyber-Security-Analyst-Salary) — ziprecruiter.com
 - [Entry Level Cybersecurity Salary](https://www.ziprecruiter.com/Salaries/Entry-Level-Cybersecurity-Salary) — ziprecruiter.com
-- [Cyber Security Engineer Salary in 2026 | PayScale](https://www.payscale.com/research/US/Job=Cyber_Security_Engineer/Salary) — payscale.com
-- [Cyber Security Salary | PayScale](https://www.payscale.com/research/US/Skill=Cyber_Security/Salary) — payscale.com
-- [Cyber Security Manager Salary in 2026 | PayScale](https://www.payscale.com/research/US/Job=Cyber_Security_Manager/Salary) — payscale.com
+- [Cyber Security Engineer Salary in 2026 | PayScale](https://web.archive.org/web/20260516012029/https://www.payscale.com/research/US/Job=Cyber_Security_Engineer/Salary) — payscale.com (archived copy, May 2026; the page has since been removed)
+- [Cyber Security Salary | PayScale](https://web.archive.org/web/20260516083002/https://www.payscale.com/research/US/Skill=Cyber_Security/Salary) — payscale.com (archived copy, May 2026; the page has since been removed)
+- [Cyber Security Manager Salary | PayScale](https://web.archive.org/web/20240708013237/https://www.payscale.com/research/US/Job=Cyber_Security_Manager/Salary) — payscale.com (archived copy, July 2024; the page has since been removed)
 - [How Much do CISSP Holders Get Paid, Earn, Salary?](https://www.isc2.org/certifications/cissp/cissp-salary) — isc2.org
 - [SSCP Salary Guide: Average Pay by Role & Region | ISC2](https://www.isc2.org/certifications/sscp/sscp-salary) — isc2.org
 - [Software Engineering vs Cybersecurity (Which Pays More?)](https://www.youtube.com/watch?v=HkRdMuppwOo) — NGT Academy on YouTube

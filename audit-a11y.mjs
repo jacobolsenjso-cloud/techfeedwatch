@@ -120,6 +120,10 @@ function auditInPage() {
 
   document.querySelectorAll('body *').forEach((el) => {
     if (!egenTekst(el) || !synlig(el)) return;
+    // 18/12-2026: Indhold i en lukket <details> kan læseren ikke se, og Chrome genberegner ikke
+    // dets stil, når mørk tilstand slås til. getComputedStyle gav derfor den lyse linkfarve på mørk
+    // baggrund: 314 falske kontrastfejl (1,29:1) på /trends. Åbnes boksen, er farven rigtig.
+    if (el.closest('details:not([open])') && !el.closest('summary')) return;
     // WCAG undtager inaktive kontroller fra kontrastkravet. En slukket
     // "forrige side"-knap SKAL se slukket ud, og at gøre den mørkere ville
     // fjerne den eneste besked om at den ikke kan klikkes.
