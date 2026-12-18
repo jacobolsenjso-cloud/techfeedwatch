@@ -56,8 +56,12 @@ if (!kat) throw new Error(`ToolTop: ukendt kategori "${tool.category}" for "${sl
        højre kant med den lille plet ved siden af (som på PC), og prikkerne står midt i højre side, så det ikke er symmetrisk. */
     .tool-top::before { right: -62px; top: -34px; width: 150px; height: 150px; border-width: 20px; opacity: 0.1; box-shadow: -58px 78px 0 -52px rgba(37, 99, 235, 0.55); }
     body.dark-mode .tool-top::before { opacity: 0.14; }
-    .tool-top::after { right: 14px; top: calc(60% + 8px); bottom: auto; width: 84px; height: 30px; background-size: 12px 12px; opacity: 0.32; }
-    body.dark-mode .tool-top::after { opacity: 0.22; }
+    /* Prikkerne står som en firkant (5 x 4) i højre side, under første række af tillidslinjen
+       ("Nothing is uploaded"), så de aldrig ligger bag den tekst og holder sig fri af ringens blå plet. */
+    .tool-top::after { display: none; }
+    .tool-top-linje { position: relative; }
+    .tool-top-linje::after { content: ''; position: absolute; z-index: -1; right: 0; top: 24px; width: 60px; height: 48px; background-image: radial-gradient(#2563eb 1.6px, transparent 1.8px); background-size: 12px 12px; opacity: 0.32; pointer-events: none; }
+    body.dark-mode .tool-top-linje::after { background-image: radial-gradient(#93c5fd 1.6px, transparent 1.8px); opacity: 0.22; }
     .tool-top h1 { font-size: 1.6rem; }
     .tool-top-beskrivelse { font-size: 0.98rem; }
   }
