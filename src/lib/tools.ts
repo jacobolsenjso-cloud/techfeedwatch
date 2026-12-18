@@ -504,6 +504,7 @@ export const TOOLS: Tool[] = [
     description:
       'Count words, characters, sentences, and paragraphs with live reading-time estimates.',
     category: 'content',
+    updated: '2026-12-18',
   },
 
   // ---------- Developer ----------

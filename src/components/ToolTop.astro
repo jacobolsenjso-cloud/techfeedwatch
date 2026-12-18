@@ -1,0 +1,47 @@
+---
+// Fælles top på værktøjssider (designpilot 18/12-2026).
+// Genbruger ListeTop, så værktøjerne får samme farvede felt som emne- og listesiderne:
+// brødkrummer, lille "Free tool"-linje, h1 med ikon, beskrivelse og tre tillids-mærker.
+// Titel, ikon og kategori kommer fra src/lib/tools.ts, så de står ét sted.
+import ListeTop from './ListeTop.astro';
+import ToolUpdated from './ToolUpdated.astro';
+import { findTool, TOOL_CATEGORIES } from '../lib/tools';
+
+interface Props {
+  slug: string;
+  /** Kort tekst under overskriften */
+  beskrivelse: string;
+}
+const { slug, beskrivelse } = Astro.props;
+const tool = findTool(slug);
+if (!tool) throw new Error(`ToolTop: ukendt værktøj "${slug}" - findes det i src/lib/tools.ts?`);
+const kat = TOOL_CATEGORIES.find((k) => k.id === tool.category);
+if (!kat) throw new Error(`ToolTop: ukendt kategori "${tool.category}" for "${slug}"`);
+---
+<div class="tool-top">
+<ListeTop
+  eyebrow={`Free tool · ${kat.name}`}
+  krummer={[{ tekst: 'Tools', href: '/tools/' }, { tekst: kat.name, href: `/tools/${kat.slug}/` }, { tekst: tool.short ?? tool.title }]}
+  beskrivelse={beskrivelse}
+>
+  <h1 slot="titel"><span class="tool-top-ikon" aria-hidden="true">{tool.icon}</span> {tool.title}</h1>
+  <ul class="tool-top-maerker" aria-label="About this tool">
+    <li>🔒 Runs in your browser</li>
+    <li>☁️ Nothing is uploaded</li>
+    <li>✨ No sign-up</li>
+  </ul>
+  <ToolUpdated slug={slug} />
+</ListeTop>
+</div>
+
+<style is:global>
+  .tool-top-ikon { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 4px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--border-color); font-size: 0.8em; vertical-align: 0.12em; }
+  .tool-top-maerker { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 2px 0 10px; padding: 0; }
+  .tool-top-maerker li { padding: 5px 11px; border-radius: 999px; background: var(--card-bg); border: 1px solid var(--border-color); font-size: 0.82rem; font-weight: 600; color: #374151; }
+  body.dark-mode .tool-top-maerker li { color: #c4c9d2; }
+  /* Samme brødkrumme-links som emne- og arkivsiderne; uden dem viste browseren standard-blå (#0000ee) på mørk baggrund. */
+  .tool-top .liste-top-krummer a { color: var(--teal-text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
+  body.dark-mode .tool-top .liste-top-krummer a { color: #22d3ee; }
+  .liste-top .tool-updated { margin: 0; color: #4b5563; }
+  body.dark-mode .liste-top .tool-updated { color: #b6bcc7; }
+</style>
