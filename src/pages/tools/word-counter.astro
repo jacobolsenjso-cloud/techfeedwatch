@@ -12,7 +12,9 @@ const description = "Count words, characters, sentences, and paragraphs in your 
 
     /* Version 2 (18/12-2026, skitse A+B): skrivefelt og farvet tal-panel i én flade, ringe for grænserne. */
     .wc-flade { display: grid; grid-template-columns: 1fr 290px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
-    .wc-textarea { width: 100%; min-height: 320px; padding: 22px 24px; border: 0; background: transparent; color: var(--text-color); font-size: 1rem; box-sizing: border-box; resize: vertical; line-height: 1.6; font-family: inherit; }
+    /* Version 3 (18/12-2026): tekstboksen starter lille og vokser med teksten op til en grænse, derefter ruller den indeni. */
+    .wc-venstre { min-width: 0; display: flex; flex-direction: column; }
+    .wc-textarea { width: 100%; min-height: 180px; max-height: 55vh; overflow-y: auto; padding: 22px 24px; border: 0; background: transparent; color: var(--text-color); font-size: 1rem; box-sizing: border-box; resize: none; line-height: 1.6; font-family: inherit; }
     .wc-textarea:focus { outline: none; }
     .wc-flade:focus-within { border-color: var(--teal-text); }
     /* background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted for den hvide tekst. */
@@ -30,7 +32,7 @@ const description = "Count words, characters, sentences, and paragraphs in your 
     .wc-btn-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
     .wc-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
 
-    .wc-graenser { margin-top: 22px; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--card-bg); }
+    .wc-graenser { margin-top: auto; padding: 18px 22px 20px; border-top: 1px solid var(--border-color); }
     .wc-graenser h2 { margin: 0 0 4px; font-size: 1.15rem; }
     .wc-graenser > p { margin: 0 0 16px; font-size: 0.9rem; color: #4b5563; }
     body.dark-mode .wc-graenser > p { color: #9ca3af; }
@@ -51,10 +53,16 @@ const description = "Count words, characters, sentences, and paragraphs in your 
     body.dark-mode .wc-ring-navn small { color: #9ca3af; }
     @media (prefers-reduced-motion: reduce) { .wc-ring-for { transition: none; } }
 
+    .wc-pille { position: fixed; right: 16px; bottom: 76px; z-index: 499; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: 600 0.95rem/1 inherit; font-family: inherit; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35); cursor: pointer; }
+    .wc-pille b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .wc-pille[hidden] { display: none; }
+    @media (min-width: 761px) { .wc-pille { display: none !important; } }
+
     @media (max-width: 760px) {
       .wc-wrapper { padding: 16px 15px 30px; }
       .wc-flade { grid-template-columns: 1fr; }
-      .wc-textarea { min-height: 200px; padding: 16px; }
+      .wc-textarea { min-height: 120px; padding: 16px; }
+      .wc-graenser { padding: 14px 16px 16px; }
       .wc-panel { padding: 16px; gap: 12px; }
       .wc-hoved { font-size: 2.6rem; }
       .wc-raekke { grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
@@ -78,7 +86,27 @@ const description = "Count words, characters, sentences, and paragraphs in your 
     <ToolTop slug="word-counter" beskrivelse="Paste or type your text to see live counts, reading time and how it fits common character limits." />
 
     <div class="wc-flade">
-      <textarea id="wcInput" class="wc-textarea" aria-label="Your text" placeholder="Start typing or paste your text here..."></textarea>
+      <div class="wc-venstre">
+        <textarea id="wcInput" class="wc-textarea" rows="4" aria-label="Your text" placeholder="Start typing or paste your text here..."></textarea>
+        <section class="wc-graenser" aria-labelledby="wcGraenserTitel">
+          <h2 id="wcGraenserTitel">Does it fit?</h2>
+          <p>Characters on one line, as Google and X count them. Green fits, orange is close, red is over.</p>
+          <div class="wc-ringe">
+            <div class="wc-graense" data-max="60">
+              <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 60</small></div></div>
+              <div class="wc-ring-navn">Title tag<small>Google shows about 60</small></div>
+            </div>
+            <div class="wc-graense" data-max="160">
+              <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 160</small></div></div>
+              <div class="wc-ring-navn">Meta description<small>about 155-160</small></div>
+            </div>
+            <div class="wc-graense" data-max="280">
+              <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 280</small></div></div>
+              <div class="wc-ring-navn">Post on X<small>free account</small></div>
+            </div>
+          </div>
+        </section>
+      </div>
       <aside class="wc-panel" aria-label="Live counts">
         <div><span class="wc-hoved" id="wcWords">0</span><span class="wc-hoved-label">Words</span></div>
         <dl class="wc-raekke">
@@ -95,24 +123,8 @@ const description = "Count words, characters, sentences, and paragraphs in your 
       </aside>
     </div>
 
-    <section class="wc-graenser" aria-labelledby="wcGraenserTitel">
-      <h2 id="wcGraenserTitel">Does it fit?</h2>
-      <p>Characters on one line, as Google and X count them. Green fits, orange is close, red is over.</p>
-      <div class="wc-ringe">
-        <div class="wc-graense" data-max="60">
-          <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 60</small></div></div>
-          <div class="wc-ring-navn">Title tag<small>Google shows about 60</small></div>
-        </div>
-        <div class="wc-graense" data-max="160">
-          <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 160</small></div></div>
-          <div class="wc-ring-navn">Meta description<small>about 155-160</small></div>
-        </div>
-        <div class="wc-graense" data-max="280">
-          <div class="wc-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle class="wc-ring-bag" cx="52" cy="52" r="44" stroke-width="11" fill="none"/><circle class="wc-ring-for" cx="52" cy="52" r="44" stroke-width="11" fill="none"/></svg><div class="wc-ring-tal"><span class="wc-ring-nu">0</span><small>of 280</small></div></div>
-          <div class="wc-ring-navn">Post on X<small>free account</small></div>
-        </div>
-      </div>
-    </section>
+    <!-- Mobil: svævende ordtal i højre side (Googles cookie-knap sidder til venstre). Tryk ruller ned til Copy text. -->
+    <button type="button" id="wcPille" class="wc-pille" hidden aria-label="Show counts and Copy text"><b id="wcPilleTal">0</b> words <span aria-hidden="true">↓ Copy</span></button>
 
     <div class="wc-info-section">
       <h2>Why word and character counts matter</h2>
@@ -170,8 +182,16 @@ const description = "Count words, characters, sentences, and paragraphs in your 
         });
       };
 
-      input.addEventListener('input', update);
-      document.getElementById('wcClear')!.addEventListener('click', () => { input.value = ''; update(); input.focus(); });
+      const voks = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 2 + 'px'; };
+      const pille = document.getElementById('wcPille') as HTMLButtonElement;
+      const pilleTal = document.getElementById('wcPilleTal') as HTMLElement;
+      const panel = document.querySelector('.wc-panel') as HTMLElement;
+      let panelSynligt = false;
+      const visPille = () => { pille.hidden = panelSynligt || input.value.trim() === ''; };
+      new IntersectionObserver(([e]) => { panelSynligt = e.isIntersecting; visPille(); }).observe(document.getElementById('wcCopy')!);
+      pille.addEventListener('click', () => panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }));
+      input.addEventListener('input', () => { voks(); update(); pilleTal.textContent = elWords.textContent; visPille(); });
+      document.getElementById('wcClear')!.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
       document.getElementById('wcCopy')!.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(input.value);
