@@ -68,6 +68,8 @@
   .st-info-section p, .st-info-section li { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 15px 0; }
   .st-info-section li { margin-bottom: 6px; }
   body.dark-mode .st-info-section p, body.dark-mode .st-info-section li { color: #9ca3af; }
+  /* 19/12-2026: links i infoteksten fik browserens standardblå, 2:1 på mørk baggrund (audit-a11y). */
+  .st-info-section a { color: var(--teal-text); }
 
   @media (max-width: 640px) {
     .st-wrapper { padding: 20px 15px; }

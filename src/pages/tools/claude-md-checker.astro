@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
-import ToolUpdated from '../../components/ToolUpdated.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import { KILDER, TJEKKET, GRAENSER } from '../../lib/claude-md-tjek.mjs';
 
 // Jacobs ja 10/12-2026. Reglerne bor i src/lib/claude-md-tjek.mjs (test-claude-md-tjek.mjs) og er læst
@@ -34,31 +34,86 @@ const eksempel = `# Project rules
     .cm-list { grid-template-columns: minmax(0, 1fr); }
     .cm-list .st-msg { margin: 0; overflow-wrap: anywhere; }
     .cm-msg-info { border-left: 4px solid #2563eb; background: rgba(37, 99, 235, 0.07); }
+
+    /* Hold 2 (19/12-2026): samme mønster som Word Counter. Filfeltet og et farvet panel med antal problemer i én flade.
+       Panelet bliver rødt ved problemer og ravfarvet ved kun advarsler. background-color = forløbets lyseste hjørne,
+       så kontrastmålingen måler det sværeste sted for den hvide tekst. */
+    .st-wrapper.cm-wrapper { max-width: 1000px; padding-top: 30px; }
+    .cm-flade { display: grid; grid-template-columns: 1fr 300px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .cm-flade:focus-within { border-color: var(--teal-text); }
+    .cm-venstre { min-width: 0; padding: 20px 24px 22px; }
+    .cm-venstre .st-field:last-child { margin-bottom: 0; }
+    .cm-venstre .st-area { min-height: 300px; }
+    .cm-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .cm-panel.is-adv { background-color: #b45309; background-image: linear-gradient(160deg, #b45309, #9a3412); }
+    .cm-panel.is-fejl { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+    .cm-hoved { display: block; font-size: 4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cm-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .cm-dom { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+    .cm-raekke { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .cm-raekke div { margin: 0; min-width: 0; }
+    .cm-raekke dd { margin: 0; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .cm-raekke dt { font-size: 0.8rem; }
+    .cm-raekke dd#cmLaest { font-size: 1.05rem; line-height: 1.55; }
+    .cm-knapper { display: flex; gap: 8px; margin-top: auto; }
+    .cm-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .cm-btn-primaer { flex: 1; border: 0; background: #fff; color: #1d4ed8; }
+    .cm-panel.is-adv .cm-btn-primaer { color: #9a3412; }
+    .cm-panel.is-fejl .cm-btn-primaer { color: #991b1b; }
+    .cm-btn-primaer:hover { background: #e0e7ff; }
+    .cm-btn-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .cm-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .cm-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .cm-resultat-titel { margin: 28px 0 0; font-size: 1.2rem; }
+    @media (max-width: 760px) {
+      .st-wrapper.cm-wrapper { padding-top: 16px; }
+      .cm-flade { grid-template-columns: 1fr; }
+      .cm-venstre { padding: 16px; }
+      .cm-venstre .st-area { min-height: 160px; height: 220px; }
+      .cm-panel { padding: 16px; gap: 12px; }
+      .cm-hoved { font-size: 2.8rem; }
+      .cm-raekke { grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+      .cm-raekke dd { font-size: 1.1rem; }
+    }
   </style>
-  <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🧠 CLAUDE.md &amp; SKILL.md Checker</h1>
-      <ToolUpdated slug="claude-md-checker" />
-      <p>Paste the instruction file you give Claude Code - a CLAUDE.md, a skill's SKILL.md or the auto-memory MEMORY.md - and see what Claude Code actually does with it: what loads, what gets cut off or ignored, and what breaks the limits in Anthropic's own documentation. Everything runs in your browser; nothing is sent anywhere.</p>
+  <div class="st-wrapper cm-wrapper">
+    <ToolTop slug="claude-md-checker" beskrivelse="Paste a CLAUDE.md, SKILL.md or MEMORY.md and see what Claude Code does with it: what loads, what gets cut off, and what breaks the limits in Anthropic's docs." />
+
+    <div class="cm-flade">
+      <div class="cm-venstre">
+        <div class="st-field">
+          <label for="cmType">File type</label>
+          <select id="cmType" class="st-select st-input">
+            <option value="auto">Detect automatically</option>
+            <option value="claude">CLAUDE.md (or CLAUDE.local.md)</option>
+            <option value="skill">SKILL.md</option>
+            <option value="memory">MEMORY.md (auto memory)</option>
+          </select>
+          <p class="st-hint">Automatic: a file that starts with <span class="st-code">---</span> and a field is read as a SKILL.md, anything else as a CLAUDE.md. Choose MEMORY.md yourself.</p>
+        </div>
+
+        <div class="st-field">
+          <label for="cmText">File content</label>
+          <textarea id="cmText" class="st-area" spellcheck="false" rows="14">{eksempel}</textarea>
+        </div>
+      </div>
+      <aside class="cm-panel" id="cmPanel" aria-label="Check result">
+        <div><span class="cm-hoved" id="cmFejl">0</span><span class="cm-hoved-label" id="cmFejlLabel">Problems</span></div>
+        <p class="cm-dom" id="cmDom"></p>
+        <dl class="cm-raekke">
+          <div><dd id="cmAdv">0</dd><dt>Warnings</dt></div>
+          <div><dd id="cmLinjer">0</dd><dt>Lines</dt></div>
+          <div><dd id="cmStr">0 KB</dd><dt>Size</dt></div>
+          <div><dd id="cmLaest">-</dd><dt>Read as</dt></div>
+        </dl>
+        <div class="cm-knapper">
+          <button type="button" id="cmSe" class="cm-btn cm-btn-primaer">See all checks ↓</button>
+          <button type="button" id="cmRyd" class="cm-btn cm-btn-sekundaer">Clear</button>
+        </div>
+      </aside>
     </div>
 
-    <div class="st-field">
-      <label for="cmType">File type</label>
-      <select id="cmType" class="st-select st-input">
-        <option value="auto">Detect automatically</option>
-        <option value="claude">CLAUDE.md (or CLAUDE.local.md)</option>
-        <option value="skill">SKILL.md</option>
-        <option value="memory">MEMORY.md (auto memory)</option>
-      </select>
-      <p class="st-hint">Automatic: a file that starts with <span class="st-code">---</span> and a field is read as a SKILL.md, anything else as a CLAUDE.md. Choose MEMORY.md yourself.</p>
-    </div>
-
-    <div class="st-field">
-      <label for="cmText">File content</label>
-      <textarea id="cmText" class="st-area" spellcheck="false" rows="14">{eksempel}</textarea>
-    </div>
-
-    <div id="cmStats" class="st-stats"></div>
+    <h2 class="cm-resultat-titel" id="cmResultatTitel" tabindex="-1">All checks</h2>
     <div id="cmResult" class="cm-list" aria-live="polite"></div>
 
     <div class="st-info-section">
@@ -87,14 +142,29 @@ const eksempel = `# Project rules
     const IKON: Record<string, string> = { error: '⛔', warn: '⚠️', ok: '✅', info: 'ℹ️' };
     const ORDEN: Record<string, number> = { error: 0, warn: 1, info: 2, ok: 3 };
 
+    // Panelet: antal problemer som det store tal; rødt ved problemer, ravfarvet ved kun advarsler.
+    type Tal = { fejl: number; adv: number; linjer: number; bytes: number; type: string };
+    const visPanel = (p: Tal | null) => {
+      const panel = $('cmPanel');
+      panel.classList.toggle('is-fejl', !!p && p.fejl > 0);
+      panel.classList.toggle('is-adv', !!p && p.fejl === 0 && p.adv > 0);
+      $('cmFejl').textContent = p ? String(p.fejl) : '–';
+      $('cmFejlLabel').textContent = p && p.fejl === 1 ? 'Problem' : 'Problems';
+      $('cmAdv').textContent = p ? String(p.adv) : '-';
+      $('cmLinjer').textContent = p ? p.linjer.toLocaleString('en-US') : '-';
+      $('cmStr').textContent = p ? `${(p.bytes / 1024).toFixed(1)} KB` : '-';
+      $('cmLaest').textContent = p ? p.type : '-';
+      $('cmDom').textContent = !p ? 'Paste a file to check it.'
+        : p.fejl ? 'Fix the problems listed below before you rely on this file.'
+        : p.adv ? 'No problems, but read the warnings below.'
+        : 'Nothing breaks the limits in Anthropic\'s docs.';
+    };
+
     const run = () => {
-      if (!tekst.value.trim()) { $('cmStats').innerHTML = ''; $('cmResult').innerHTML = '<p class="st-muted">Paste a file to check it.</p>'; return; }
+      if (!tekst.value.trim()) { visPanel(null); $('cmResult').innerHTML = '<p class="st-muted">Paste a file to check it.</p>'; return; }
       const r: any = tjek(tekst.value, type.value);
       const n = (lv: string) => r.resultater.filter((x: any) => x.niveau === lv).length;
-      $('cmStats').innerHTML = [
-        ['Read as', NAVN[r.type]], ['Lines', r.linjer.toLocaleString('en-US')], ['Size', `${(r.bytes / 1024).toFixed(1)} KB`],
-        ['Problems', String(n('error'))], ['Warnings', String(n('warn'))],
-      ].map(([k, v]) => `<div class="st-stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+      visPanel({ fejl: n('error'), adv: n('warn'), linjer: r.linjer, bytes: r.bytes, type: NAVN[r.type] });
       const liste = [...r.resultater].sort((a: any, b: any) => ORDEN[a.niveau] - ORDEN[b.niveau]);
       $('cmResult').innerHTML = liste.map((x: any) => {
         const k = x.kilde ? (KILDER as any)[x.kilde] : null;
@@ -103,6 +173,11 @@ const eksempel = `# Project rules
     };
     tekst.addEventListener('input', run);
     type.addEventListener('change', run);
+    $('cmRyd').addEventListener('click', () => { tekst.value = ''; run(); tekst.focus(); });
+    $('cmSe').addEventListener('click', () => {
+      $('cmResultatTitel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('cmResultatTitel').focus({ preventScroll: true });
+    });
     run();
   </script>
 </MainLayout>

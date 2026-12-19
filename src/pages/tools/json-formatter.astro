@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "JSON Formatter & Validator";
 const description = "Format, minify, and validate JSON online. Paste your JSON and instantly get pretty-printed output, a minified version, or a clear error message if it's invalid.";
@@ -7,37 +8,39 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
 
 <MainLayout title={title} description={description}>
   <style is:global>
-    .jf-wrapper { max-width: 900px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
-    .jf-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
-    .jf-header p { color: #6b7280; margin: 0 0 30px 0; font-size: 1.05rem; }
-    body.dark-mode .jf-header p { color: #9ca3af; }
+    .jf-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; width: 100%; box-sizing: border-box; }
 
-    .jf-field { margin-bottom: 16px; }
-    .jf-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
-    .jf-textarea { width: 100%; min-height: 220px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.9rem; font-family: 'Courier New', Consolas, monospace; box-sizing: border-box; resize: vertical; line-height: 1.5; }
-    .jf-textarea:focus { outline: none; border-color: var(--teal-text); }
+    /* Hold 2 (19/12-2026): samme mønster som Word Counter. JSON-feltet og et farvet panel med svaret (gyldig/ugyldig)
+       i én flade. Panelet bliver rødt ved ugyldig JSON. background-color = forløbets lyseste hjørne, så
+       kontrastmålingen måler det sværeste sted for den hvide tekst. */
+    .jf-flade { display: grid; grid-template-columns: 1fr 290px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .jf-flade:focus-within { border-color: var(--teal-text); }
+    .jf-textarea { width: 100%; min-width: 0; min-height: 300px; padding: 20px 22px; border: 0; background: transparent; color: var(--text-color); font-size: 0.9rem; line-height: 1.55; font-family: 'Courier New', Consolas, monospace; box-sizing: border-box; resize: vertical; }
+    .jf-textarea:focus { outline: none; }
 
-    .jf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .jf-btn { padding: 12px 20px; border-radius: 8px; border: none; background: var(--btn); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-    .jf-btn:hover { background: var(--btn-hover); }
-    .jf-btn-secondary { background: var(--hover-bg); color: var(--text-color); border: 1px solid var(--border-color); }
-    .jf-btn-secondary:hover { background: #e5e7eb; border-color: #9ca3af; }
-    body.dark-mode .jf-btn-secondary:hover { background: #334155; }
+    .jf-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .jf-panel.is-fejl { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+    .jf-hoved { display: block; font-size: 3.2rem; font-weight: 800; line-height: 1; }
+    .jf-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .jf-fejl { margin: 0; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .jf-fejl:empty { display: none; }
+    .jf-raekke { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .jf-raekke div { margin: 0; min-width: 0; }
+    .jf-raekke dd { margin: 0; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .jf-raekke dt { font-size: 0.8rem; }
+    .jf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .jf-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .jf-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .jf-btn.jf-btn-primaer { flex: 1 1 100%; border: 0; background: #fff; color: #1d4ed8; }
+    .jf-panel.is-fejl .jf-btn.jf-btn-primaer { color: #991b1b; }
+    .jf-btn.jf-btn-primaer:hover { background: #e0e7ff; }
+    .jf-btn:not(.jf-btn-primaer) { flex: 1; }
+    .jf-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-    .jf-status { display: none; margin-bottom: 16px; padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
-    .jf-status-valid { background: #f0fdf4; border: 1px solid #bbf7d0; color: #16a34a; }
-    body.dark-mode .jf-status-valid { background: #14291d; border-color: #14532d; color: #4ade80; }
-    .jf-status-error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
-    body.dark-mode .jf-status-error { background: #3f1d1d; border-color: #7f1d1d; color: #fca5a5; }
-
-    .jf-stats { display: none; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; font-size: 0.85rem; color: #6b7280; }
-    body.dark-mode .jf-stats { color: #9ca3af; }
-    .jf-stats span strong { color: var(--text-color); }
-
-    .jf-code-wrapper { margin-top: 4px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; display: none; }
-    .jf-code-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1e293b; color: #d1d5db; font-size: 0.85rem; font-weight: 600; }
-    .jf-copy-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #d1d5db; cursor: pointer; font-size: 0.8rem; }
-    .jf-copy-btn:hover { border-color: var(--teal-text); }
+    .jf-code-wrapper { margin-top: 22px; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; display: none; }
+    .jf-code-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #1e293b; color: #d1d5db; font-size: 0.85rem; font-weight: 600; }
+    .jf-copy-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #fff; color: #1d4ed8; cursor: pointer; font-size: 0.9rem; font-weight: 700; font-family: inherit; }
+    .jf-copy-btn:hover { background: #e0e7ff; }
     .jf-code { margin: 0; padding: 14px; overflow-x: auto; background: #0f172a; font-size: 0.85rem; max-height: 420px; }
     .jf-code code { color: #e2e8f0; white-space: pre; }
 
@@ -47,34 +50,34 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
     body.dark-mode .jf-info-section p { color: #9ca3af; }
 
     @media (max-width: 768px) {
-      .jf-wrapper { padding: 20px 15px; }
-      .jf-btn { flex: 1; text-align: center; }
+      .jf-wrapper { padding: 16px 15px 30px; }
+      .jf-flade { grid-template-columns: 1fr; }
+      .jf-textarea { min-height: 180px; padding: 16px; }
+      .jf-panel { padding: 16px; gap: 12px; }
+      .jf-hoved { font-size: 2.6rem; }
+      .jf-raekke dd { font-size: 1.1rem; }
     }
   </style>
 
   <div class="jf-wrapper">
-    <div class="jf-header">
-      <h1>🧾 JSON Formatter & Validator</h1>
-      <p>Paste your JSON below to instantly format it, minify it, or validate it. Everything runs locally in your browser - nothing is sent anywhere.</p>
-    </div>
+    <ToolTop slug="json-formatter" beskrivelse="Paste your JSON to check it as you type, then format it for reading or minify it for sending. Nothing leaves your browser." />
 
-    <div class="jf-field">
-      <label for="jfInput">JSON input</label>
-      <textarea id="jfInput" class="jf-textarea" placeholder='{"example": "Paste your JSON here"}'></textarea>
-    </div>
-
-    <div class="jf-actions">
-      <button type="button" id="jfFormatBtn" class="jf-btn">Format</button>
-      <button type="button" id="jfMinifyBtn" class="jf-btn jf-btn-secondary">Minify</button>
-      <button type="button" id="jfClearBtn" class="jf-btn jf-btn-secondary">Clear</button>
-    </div>
-
-    <div class="jf-status" id="jfStatus"></div>
-
-    <div class="jf-stats" id="jfStats">
-      <span>Lines: <strong id="jfStatLines">0</strong></span>
-      <span>Characters: <strong id="jfStatChars">0</strong></span>
-      <span>Keys: <strong id="jfStatKeys">0</strong></span>
+    <div class="jf-flade">
+      <textarea id="jfInput" class="jf-textarea" aria-label="JSON input" spellcheck="false" placeholder='{"example": "Paste your JSON here"}'></textarea>
+      <aside class="jf-panel" id="jfPanel" aria-label="Result">
+        <div><span class="jf-hoved" id="jfHoved">–</span><span class="jf-hoved-label">JSON</span></div>
+        <p class="jf-fejl" id="jfFejl" role="status">Paste JSON to check it.</p>
+        <dl class="jf-raekke">
+          <div><dd id="jfStatLines">-</dd><dt>Lines</dt></div>
+          <div><dd id="jfStatChars">-</dd><dt>Characters</dt></div>
+          <div><dd id="jfStatKeys">-</dd><dt>Keys</dt></div>
+        </dl>
+        <div class="jf-actions">
+          <button type="button" id="jfFormatBtn" class="jf-btn jf-btn-primaer">Format</button>
+          <button type="button" id="jfMinifyBtn" class="jf-btn">Minify</button>
+          <button type="button" id="jfClearBtn" class="jf-btn">Clear</button>
+        </div>
+      </aside>
     </div>
 
     <div class="jf-code-wrapper" id="jfCodeWrapper">
@@ -104,8 +107,9 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
       const minifyBtn = document.getElementById('jfMinifyBtn') as HTMLButtonElement;
       const clearBtn = document.getElementById('jfClearBtn') as HTMLButtonElement;
 
-      const statusBox = document.getElementById('jfStatus') as HTMLDivElement;
-      const stats = document.getElementById('jfStats') as HTMLDivElement;
+      const panel = document.getElementById('jfPanel') as HTMLElement;
+      const hoved = document.getElementById('jfHoved') as HTMLElement;
+      const besked = document.getElementById('jfFejl') as HTMLElement;
       const statLines = document.getElementById('jfStatLines') as HTMLElement;
       const statChars = document.getElementById('jfStatChars') as HTMLElement;
       const statKeys = document.getElementById('jfStatKeys') as HTMLElement;
@@ -123,55 +127,71 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
         }
         return 0;
       };
+      const tal = (n: number) => n.toLocaleString('en-US');
+
+      // Panelet (19/12-2026): gyldig/ugyldig er det store ord og opdateres, mens man skriver.
+      const nulstil = (tekst: string) => {
+        panel.classList.remove('is-fejl');
+        hoved.textContent = '–';
+        besked.textContent = tekst;
+        statLines.textContent = statChars.textContent = statKeys.textContent = '-';
+      };
 
       const showError = (message: string) => {
-        statusBox.textContent = `Invalid JSON: ${message}`;
-        statusBox.className = 'jf-status jf-status-error';
-        statusBox.style.display = 'block';
-        stats.style.display = 'none';
+        panel.classList.add('is-fejl');
+        hoved.textContent = 'Invalid';
+        besked.textContent = message;
+        statLines.textContent = '-';
+        statChars.textContent = tal(input.value.length);
+        statKeys.textContent = '-';
         codeWrapper.style.display = 'none';
       };
 
-      const showValid = (parsed: any, output: string) => {
-        statusBox.textContent = '✓ Valid JSON';
-        statusBox.className = 'jf-status jf-status-valid';
-        statusBox.style.display = 'block';
+      const showValid = (parsed: any) => {
+        panel.classList.remove('is-fejl');
+        hoved.textContent = 'Valid';
+        besked.textContent = '';
+        statLines.textContent = tal(JSON.stringify(parsed, null, 2).split('\n').length);
+        statChars.textContent = tal(input.value.length);
+        statKeys.textContent = tal(countKeys(parsed));
+      };
 
-        statLines.textContent = String(output.split('\n').length);
-        statChars.textContent = String(input.value.length);
-        statKeys.textContent = String(countKeys(parsed));
-        stats.style.display = 'flex';
-
-        codeOutput.textContent = output;
-        codeWrapper.style.display = 'block';
+      // Tjek uden at vise output: bruges, mens man skriver.
+      const check = () => {
+        const raw = input.value.trim();
+        codeWrapper.style.display = 'none';
+        if (!raw) { nulstil('Paste JSON to check it.'); return null; }
+        try {
+          const parsed = JSON.parse(raw);
+          showValid(parsed);
+          return { parsed };
+        } catch (e) {
+          showError(e instanceof Error ? e.message : 'Unknown parsing error.');
+          return null;
+        }
       };
 
       const process = (mode: 'format' | 'minify') => {
-        const raw = input.value.trim();
-
-        if (!raw) {
-          showError('Please paste some JSON first.');
-          return;
-        }
-
-        try {
-          const parsed = JSON.parse(raw);
-          const output = mode === 'format' ? JSON.stringify(parsed, null, 2) : JSON.stringify(parsed);
-          showValid(parsed, output);
-        } catch (e) {
-          showError(e instanceof Error ? e.message : 'Unknown parsing error.');
-        }
+        if (!input.value.trim()) { nulstil('Please paste some JSON first.'); return; }
+        const r = check();
+        if (!r) return;
+        const output = mode === 'format' ? JSON.stringify(r.parsed, null, 2) : JSON.stringify(r.parsed);
+        codeOutput.textContent = output;
+        codeWrapper.style.display = 'block';
+        if (window.matchMedia('(max-width: 768px)').matches) codeWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
 
+      let ventetid: ReturnType<typeof setTimeout> | undefined;
+      input.addEventListener('input', () => { clearTimeout(ventetid); ventetid = setTimeout(check, 250); });
       formatBtn.addEventListener('click', () => process('format'));
       minifyBtn.addEventListener('click', () => process('minify'));
 
       clearBtn.addEventListener('click', () => {
         input.value = '';
-        statusBox.style.display = 'none';
-        stats.style.display = 'none';
+        nulstil('Paste JSON to check it.');
         codeWrapper.style.display = 'none';
         codeOutput.textContent = '';
+        input.focus();
       });
 
       copyBtn.addEventListener('click', async () => {
