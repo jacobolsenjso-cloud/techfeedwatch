@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import ToolUpdated from '../../components/ToolUpdated.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 // Skabelonen følger de overleveringer, der bruges på selve sitet (fx 17/12-2026):
 // mål, ønsker, status, regler, filer, løste fejl, næste skridt. Alt kører i browseren.
@@ -50,32 +50,42 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
 
 <MainLayout title={title} description={description}>
   <style is:global>
-    .hp-wrapper { max-width: 1000px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
-    .hp-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
-    .hp-header p { color: #6b7280; margin: 0 0 24px 0; font-size: 1.05rem; max-width: 760px; }
-    body.dark-mode .hp-header p { color: #9ca3af; }
+    .hp-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; width: 100%; box-sizing: border-box; }
 
+    /* Hold 1 (19/12-2026): samme mønster som Word Counter. Formularen og et farvet panel med den færdige prompt i én flade.
+       Panelets indhold er "sticky" på PC, så prompten og Copy står fast, mens man skriver længere nede i formularen. */
+    .hp-flade { display: grid; grid-template-columns: 1fr 400px; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .hp-form { min-width: 0; padding: 20px 24px 10px; }
     .hp-skabeloner { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .hp-skabeloner label { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 999px; cursor: pointer; font-weight: 600; min-height: 44px; box-sizing: border-box; }
-    .hp-skabeloner label:has(input:checked) { border-color: var(--teal-text); background: var(--hover-bg); color: var(--teal-text); }
-
-    .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .hp-skabeloner label:has(input:checked) { border-color: #2563eb; background: color-mix(in srgb, #2563eb 8%, var(--card-bg)); color: #1d4ed8; }
+    body.dark-mode .hp-skabeloner label:has(input:checked) { border-color: #93c5fd; color: #bfdbfe; }
     .hp-felt { margin-bottom: 14px; }
     .hp-felt label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
-    .hp-felt textarea { width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; font-family: inherit; resize: vertical; box-sizing: border-box; line-height: 1.45; }
-    .hp-felt textarea:focus { outline: none; border-color: var(--teal-text); }
+    .hp-felt textarea { width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; font-family: inherit; resize: vertical; box-sizing: border-box; line-height: 1.45; }
+    .hp-felt textarea:focus { outline: none; border-color: #2563eb; }
 
-    .hp-ud { position: sticky; top: 90px; border: 2px solid var(--teal-text); border-radius: 16px; background: var(--card-bg); overflow: hidden; }
-    .hp-ud-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: var(--hover-bg); flex-wrap: wrap; }
-    .hp-ud-top strong { font-size: 1rem; }
-    .hp-tael { font-size: 0.82rem; color: #6b7280; }
-    body.dark-mode .hp-tael { color: #9ca3af; }
-    .hp-ud pre { margin: 0; padding: 14px; max-height: 520px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.86rem; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .hp-knapper { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--border-color); }
-    .hp-knap { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--teal-text); background: var(--teal-text); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
-    .hp-knap.hp-sekundaer { background: transparent; color: var(--text-color); border-color: var(--border-color); }
-    .hp-knap:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .hp-besked { font-size: 0.85rem; color: var(--teal-text); padding: 0 14px 12px; min-height: 1em; margin: 0; }
+    /* Panelet: background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted for den hvide tekst. */
+    .hp-ud { border-radius: 0 19px 19px 0; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .hp-ud-indhold { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+    .hp-ud-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hp-hoved { display: block; font-size: 2.8rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .hp-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hp-ord { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hp-ud pre { margin: 0; padding: 14px; max-height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-word; border-radius: 12px; background: #fff; color: #1f2937; font-size: 0.86rem; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    body.dark-mode .hp-ud pre { background: #111827; color: #e5e7eb; }
+    .hp-knapper { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hp-knap { min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 700; cursor: pointer; font-family: inherit; border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .hp-knap:hover { background: rgba(255, 255, 255, 0.12); }
+    .hp-knap.hp-primaer { flex: 1 1 100%; border: 0; background: #fff; color: #1d4ed8; font-size: 0.98rem; }
+    .hp-knap.hp-primaer:hover { background: #e0e7ff; }
+    .hp-knap:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .hp-besked { font-size: 0.88rem; color: #fff; margin: 0; min-height: 1.3em; }
+
+    .hp-pille { position: fixed; right: 16px; bottom: 76px; z-index: 499; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font-size: 0.95rem; font-weight: 600; font-family: inherit; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35); cursor: pointer; }
+    .hp-pille b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+    .hp-pille[hidden] { display: none; }
+    @media (min-width: 861px) { .hp-pille { display: none !important; } }
 
     .hp-guide { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); max-width: 800px; }
     .hp-guide h2 { font-size: 1.3rem; margin: 26px 0 10px 0; }
@@ -85,28 +95,26 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
     .hp-guide a { color: var(--teal-text); }
 
     @media (max-width: 860px) {
-      .hp-wrapper { padding: 20px 15px; }
-      .hp-grid { grid-template-columns: 1fr; }
-      .hp-ud { position: static; }
+      .hp-wrapper { padding: 16px 15px 30px; }
+      .hp-flade { grid-template-columns: 1fr; }
+      .hp-form { padding: 16px 16px 4px; }
+      .hp-ud { border-radius: 0 0 19px 19px; }
+      .hp-ud-indhold { position: static; padding: 16px; gap: 12px; }
+      .hp-hoved { font-size: 2.3rem; }
       .hp-ud pre { max-height: 360px; }
     }
   </style>
 
   <div class="hp-wrapper">
-    <div class="hp-header">
-      <h1>🔁 AI Chat Handoff Prompt Generator</h1>
-      <ToolUpdated slug="handoff-prompt-generator" />
-      <p>Long chats get slow and expensive, and a fresh chat knows nothing. Fill in what the new chat needs to know, then copy the handoff prompt into a new Claude, ChatGPT or Gemini chat. Everything stays in your browser.</p>
-    </div>
+    <ToolTop slug="handoff-prompt-generator" beskrivelse="Fill in what a fresh chat needs to know, then copy the handoff prompt into a new Claude, ChatGPT or Gemini chat." />
 
-    <div class="hp-skabeloner" role="radiogroup" aria-label="Template">
-      {Object.entries(SKABELONER).map(([id, s], i) => (
-        <label><input type="radio" name="hpSkabelon" value={id} checked={i === 0} /> {s.navn}</label>
-      ))}
-    </div>
-
-    <div class="hp-grid">
+    <div class="hp-flade">
       <form class="hp-form" id="hpForm" onsubmit="return false">
+        <div class="hp-skabeloner" role="radiogroup" aria-label="Template">
+          {Object.entries(SKABELONER).map(([id, s], i) => (
+            <label><input type="radio" name="hpSkabelon" value={id} checked={i === 0} /> {s.navn}</label>
+          ))}
+        </div>
         {ORDEN.map((k) => (
           <div class="hp-felt">
             <label for={'hp-' + k} id={'hpL-' + k}>{SKABELONER.code.felter[k][0]}</label>
@@ -115,21 +123,26 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
         ))}
       </form>
 
-      <div class="hp-ud">
-        <div class="hp-ud-top">
-          <strong>Your handoff prompt</strong>
-          <span class="hp-tael" id="hpTael">0 words · ~0 tokens</span>
+      <aside class="hp-ud" aria-label="Your handoff prompt">
+        <div class="hp-ud-indhold">
+          <div class="hp-ud-top">
+            <div><span class="hp-hoved" id="hpTokens">~0</span><span class="hp-hoved-label">Tokens in your handoff</span></div>
+            <span class="hp-ord" id="hpOrd">0 words</span>
+          </div>
+          <pre id="hpUd" aria-live="off"></pre>
+          <div class="hp-knapper">
+            <button type="button" class="hp-knap hp-primaer" id="hpKopier">Copy prompt</button>
+            <button type="button" class="hp-knap" id="hpHent">Download .md</button>
+            <button type="button" class="hp-knap" id="hpEksempel">Fill in example</button>
+            <button type="button" class="hp-knap" id="hpRyd">Clear</button>
+          </div>
+          <p class="hp-besked" id="hpBesked" role="status"></p>
         </div>
-        <pre id="hpUd" aria-live="off"></pre>
-        <div class="hp-knapper">
-          <button type="button" class="hp-knap" id="hpKopier">Copy prompt</button>
-          <button type="button" class="hp-knap hp-sekundaer" id="hpHent">Download .md</button>
-          <button type="button" class="hp-knap hp-sekundaer" id="hpEksempel">Fill in example</button>
-          <button type="button" class="hp-knap hp-sekundaer" id="hpRyd">Clear</button>
-        </div>
-        <p class="hp-besked" id="hpBesked" role="status"></p>
-      </div>
+      </aside>
     </div>
+
+    <!-- Mobil: svævende token-tal i højre side (Googles cookie-knap sidder til venstre). Tryk ruller ned til Copy prompt. -->
+    <button type="button" id="hpPille" class="hp-pille" hidden aria-label="Show the handoff prompt and Copy"><b id="hpPilleTal">~0</b> tokens <span aria-hidden="true">↓ Copy</span></button>
 
     <div class="hp-guide">
       <h2>What this tool does</h2>
@@ -149,6 +162,9 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
       const GEM = 'tfw-handoff-v1';
       const felt = (k) => $('hp-' + k);
       const skabelon = () => document.querySelector('input[name="hpSkabelon"]:checked').value;
+      // Mobil-pillen: vises, når der er en prompt, og Copy-knappen ikke er på skærmen.
+      let panelSynlig = false, harPrompt = false;
+      const visPille = () => { $('hpPille').hidden = panelSynlig || !harPrompt; };
 
       function saetSkabelon(id) {
         const s = SKABELONER[id];
@@ -171,7 +187,11 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
         const tekst = harNoget ? dele.join('\n').trim() : '';
         $('hpUd').textContent = tekst || 'Start typing in the form, or press "Fill in example".';
         const ord = tekst ? tekst.split(/\s+/).length : 0;
-        $('hpTael').textContent = `${ord.toLocaleString('en-US')} words · ~${Math.round(tekst.length / 4).toLocaleString('en-US')} tokens`;
+        const tokens = '~' + Math.round(tekst.length / 4).toLocaleString('en-US');
+        $('hpTokens').textContent = tokens;
+        $('hpOrd').textContent = `${ord.toLocaleString('en-US')} words`;
+        $('hpPilleTal').textContent = tokens;
+        harPrompt = Boolean(tekst); visPille();
         return tekst;
       }
 
@@ -227,6 +247,8 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
         byg(); gem(); besked('Cleared.');
       });
 
+      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { panelSynlig = e.isIntersecting; visPille(); }).observe($('hpKopier'));
+      $('hpPille').addEventListener('click', () => $('hpKopier').scrollIntoView({ behavior: 'smooth', block: 'center' }));
       hent();
       saetSkabelon(skabelon());
       byg();
