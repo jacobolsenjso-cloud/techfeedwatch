@@ -12,8 +12,8 @@ summary: "A gaming PC uses modular parts and an open operating system, while a P
 metaDescription: "Wondering about the difference between a gaming PC and PlayStation? Compare hardware, prices, game libraries, and performance before you buy."
 targetQuestion: "difference between gaming pc and playstation"
 duration: "10:54"
-viewCount: 439550
-viewsUpdated: "2026-12-16"
+viewCount: 439984
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 recipe: 3

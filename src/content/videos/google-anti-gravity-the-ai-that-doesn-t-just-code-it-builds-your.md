@@ -13,8 +13,8 @@ summary: "Google Antigravity is a full agentic AI development platform that lets
 metaDescription: "Is Google Antigravity agentic AI? Learn how Google Antigravity uses autonomous agents to write and test code across editors, terminals, and browsers."
 targetQuestion: "is google antigravity agentic ai"
 duration: "22:17"
-viewCount: 137603
-viewsUpdated: "2026-12-16"
+viewCount: 138000
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 recipe: 3

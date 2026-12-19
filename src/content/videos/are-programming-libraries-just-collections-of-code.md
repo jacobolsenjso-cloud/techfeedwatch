@@ -12,8 +12,8 @@ summary: "Programming libraries provide pre-written code collections that allow 
 metaDescription: "Learn what programming libraries are, how static and dynamic linking work, and why modern software teams must manage open-source dependencies carefully."
 targetQuestion: "what are programming libraries"
 duration: "38:53"
-viewCount: 25
-viewsUpdated: "2026-11-04"
+viewCount: 26
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 recipe: 3

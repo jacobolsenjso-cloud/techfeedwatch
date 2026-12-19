@@ -12,8 +12,8 @@ summary: "OpenAI's Astra is a forthcoming model family that represents a signifi
 metaDescription: "Discover OpenAI Astra, its breakthroughs in mathematics, and what this next-generation AI model means for autonomous scientific discovery."
 targetQuestion: "what is openai astra"
 duration: "1:10:03"
-viewCount: 70787
-viewsUpdated: "2026-12-16"
+viewCount: 70790
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

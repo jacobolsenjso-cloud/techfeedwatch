@@ -14,8 +14,8 @@ summary: "'Vibe coding' represents an intuitive, often unstructured approach to 
 metaDescription: "Vibe coding, popular with new developers, bypasses fundamental skills and blocks long-term career progression, demanding disciplined learning."
 targetQuestion: "why vibe coding is bad"
 duration: "6:02"
-viewCount: 523191
-viewsUpdated: "2026-12-16"
+viewCount: 525507
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 faqs:

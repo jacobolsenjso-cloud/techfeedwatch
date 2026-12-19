@@ -14,8 +14,8 @@ summary: "Google's NotebookLM has evolved beyond a simple research assistant, no
 metaDescription: "NotebookLM, a free Google AI, provides an integrated content creation workflow, replacing multiple paid subscriptions and challenging agency models."
 targetQuestion: "how to use notebooklm to create youtube videos"
 duration: "8:40"
-viewCount: 38755
-viewsUpdated: "2026-12-16"
+viewCount: 38802
+viewsUpdated: "2026-12-19"
 thumbMax: true
 isShort: false
 revised: true
