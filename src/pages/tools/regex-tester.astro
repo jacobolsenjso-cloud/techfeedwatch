@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
-import ToolUpdated from '../../components/ToolUpdated.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import { GRAENSER } from '../../lib/regex-tester.mjs';
 
 // Jacobs ja 10/12-2026. Logikken bor i src/lib/regex-tester.mjs (test-regex-tester.mjs) og kører i en
@@ -15,49 +15,99 @@ Invalid date 2026-13-45 and no email here`;
 
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
-  <style>
+  {/* is:global: markeringerne laves i browseren og får ikke Astros scope-mærke. Alle klasser har rx-forstavelse. */}
+  <style is:global>
     .rx-row { display: flex; gap: 8px; align-items: center; }
-    .rx-slash { font-family: 'Courier New', Consolas, monospace; font-size: 1.2rem; color: #6b7280; }
+    .rx-slash { font-family: 'Courier New', Consolas, monospace; font-size: 1.2rem; color: #4b5563; }
+    body.dark-mode .rx-slash { color: #9ca3af; }
     .rx-row .st-input { flex: 1; min-width: 0; font-family: 'Courier New', Consolas, monospace; }
-    .rx-flags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.88rem; }
-    .rx-flags label { display: inline-flex; gap: 5px; align-items: center; font-weight: 500; cursor: pointer; }
+    .rx-flags { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; font-size: 0.88rem; }
+    .rx-flags label { display: inline-flex; gap: 5px; align-items: center; min-height: 36px; font-weight: 500; cursor: pointer; }
     .rx-flags code { font-weight: 700; }
     .rx-view { font-family: 'Courier New', Consolas, monospace; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.7; }
-    .rx-m1 { background: rgba(13, 148, 136, 0.28); border-radius: 3px; }
-    .rx-m2 { background: rgba(217, 119, 6, 0.28); border-radius: 3px; }
+    .rx-m1 { background: rgba(37, 99, 235, 0.22); border-radius: 3px; color: inherit; }
+    .rx-m2 { background: rgba(109, 40, 217, 0.22); border-radius: 3px; color: inherit; }
+    body.dark-mode .rx-m1 { background: rgba(96, 165, 250, 0.35); }
+    body.dark-mode .rx-m2 { background: rgba(167, 139, 250, 0.35); }
     .rx-table td { font-family: 'Courier New', Consolas, monospace; font-size: 0.85rem; word-break: break-all; }
+
+    /* Hold 2 (19/12-2026): samme mønster som Word Counter. Mønster, tekst og et farvet panel med antal match i én flade.
+       Rødt panel ved et ugyldigt mønster, ravfarvet når et mønster blev stoppet. background-color = forløbets lyseste
+       hjørne, så kontrastmålingen måler det sværeste sted for den hvide tekst. */
+    .st-wrapper.rx-wrapper { max-width: 1000px; padding-top: 30px; }
+    .rx-flade { display: grid; grid-template-columns: 1fr 290px; margin-bottom: 24px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .rx-flade:focus-within { border-color: var(--teal-text); }
+    .rx-venstre { min-width: 0; padding: 20px 24px 22px; }
+    .rx-venstre .st-field:last-of-type { margin-bottom: 0; }
+    .rx-venstre .st-msg { margin: 14px 0 0; }
+    .rx-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .rx-panel.is-adv { background-color: #b45309; background-image: linear-gradient(160deg, #b45309, #9a3412); }
+    .rx-panel.is-fejl { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+    .rx-hoved { display: block; font-size: 4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .rx-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .rx-raekke { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .rx-raekke div { margin: 0; min-width: 0; }
+    .rx-raekke dd { margin: 0; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rx-raekke dt { font-size: 0.8rem; }
+    .rx-knapper { display: flex; gap: 8px; margin-top: auto; }
+    .rx-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .rx-btn-primaer { flex: 1; border: 0; background: #fff; color: #1d4ed8; }
+    .rx-panel.is-adv .rx-btn-primaer { color: #9a3412; }
+    .rx-panel.is-fejl .rx-btn-primaer { color: #991b1b; }
+    .rx-btn-primaer:hover { background: #e0e7ff; }
+    .rx-btn-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .rx-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .rx-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    @media (max-width: 760px) {
+      .st-wrapper.rx-wrapper { padding-top: 16px; }
+      .rx-flade { grid-template-columns: 1fr; }
+      .rx-venstre { padding: 16px; }
+      .rx-panel { padding: 16px; gap: 12px; }
+      .rx-hoved { font-size: 2.8rem; }
+      .rx-raekke dd { font-size: 1.1rem; }
+    }
   </style>
-  <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🔎 Regex Tester</h1>
-      <ToolUpdated slug="regex-tester" />
-      <p>Type a regular expression and see every match highlighted in your text as you write, with capture groups, named groups and a replace preview. It uses your browser's own JavaScript regex engine, so what you see is exactly what <span class="st-code">String.match</span> and <span class="st-code">replace</span> will do in your code. Nothing is uploaded.</p>
-    </div>
+  <div class="st-wrapper rx-wrapper">
+    <ToolTop slug="regex-tester" beskrivelse="Type a regular expression and see every match highlighted as you write, with capture groups, named groups and a replace preview, in your browser's own JavaScript engine." />
 
-    <div class="st-field">
-      <label for="rxPattern">Regular expression</label>
-      <div class="rx-row">
-        <span class="rx-slash" aria-hidden="true">/</span>
-        <input id="rxPattern" class="st-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})" />
-        <span class="rx-slash" aria-hidden="true">/</span>
+    <div class="rx-flade">
+      <div class="rx-venstre">
+        <div class="st-field">
+          <label for="rxPattern">Regular expression</label>
+          <div class="rx-row">
+            <span class="rx-slash" aria-hidden="true">/</span>
+            <input id="rxPattern" class="st-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})" />
+            <span class="rx-slash" aria-hidden="true">/</span>
+          </div>
+          <div class="rx-flags" role="group" aria-label="Flags">
+            <label><input type="checkbox" value="g" checked /> <code>g</code> all matches</label>
+            <label><input type="checkbox" value="i" /> <code>i</code> ignore case</label>
+            <label><input type="checkbox" value="m" /> <code>m</code> ^ and $ per line</label>
+            <label><input type="checkbox" value="s" /> <code>s</code> . matches newline</label>
+            <label><input type="checkbox" value="u" /> <code>u</code> unicode</label>
+            <label><input type="checkbox" value="y" /> <code>y</code> sticky</label>
+          </div>
+        </div>
+
+        <div class="st-field">
+          <label for="rxText">Test text</label>
+          <textarea id="rxText" class="st-area" spellcheck="false" rows="7">{eksempelTekst}</textarea>
+        </div>
+
+        <div id="rxStatus" class="st-msg" aria-live="polite" hidden></div>
       </div>
-      <div class="rx-flags" role="group" aria-label="Flags">
-        <label><input type="checkbox" value="g" checked /> <code>g</code> all matches</label>
-        <label><input type="checkbox" value="i" /> <code>i</code> ignore case</label>
-        <label><input type="checkbox" value="m" /> <code>m</code> ^ and $ per line</label>
-        <label><input type="checkbox" value="s" /> <code>s</code> . matches newline</label>
-        <label><input type="checkbox" value="u" /> <code>u</code> unicode</label>
-        <label><input type="checkbox" value="y" /> <code>y</code> sticky</label>
-      </div>
+      <aside class="rx-panel" id="rxPanel" aria-label="Result">
+        <div><span class="rx-hoved" id="rxAntal">0</span><span class="rx-hoved-label" id="rxAntalLabel">Matches</span></div>
+        <dl class="rx-raekke">
+          <div><dd id="rxGrupper">0</dd><dt>Groups</dt></div>
+          <div><dd id="rxMode">-</dd><dt>Mode</dt></div>
+        </dl>
+        <div class="rx-knapper">
+          <button type="button" id="rxKopier" class="rx-btn rx-btn-primaer">Copy regex</button>
+          <button type="button" id="rxRyd" class="rx-btn rx-btn-sekundaer">Clear text</button>
+        </div>
+      </aside>
     </div>
-
-    <div class="st-field">
-      <label for="rxText">Test text</label>
-      <textarea id="rxText" class="st-area" spellcheck="false" rows="7">{eksempelTekst}</textarea>
-    </div>
-
-    <div id="rxStatus" class="st-msg" aria-live="polite" hidden></div>
-    <div id="rxStats" class="st-stats"></div>
 
     <div class="st-field">
       <span class="st-label">Matches in your text</span>
@@ -108,21 +158,28 @@ Invalid date 2026-13-45 and no email here`;
     let vagt: ReturnType<typeof setTimeout> | undefined;
     let optaget = false;
 
+    // Panelet: antal match er det store tal. Rødt ved et ugyldigt mønster, ravfarvet når et mønster blev stoppet.
+    const visTal = (v: { antal: string; grupper: string; mode: string; en: boolean } | null, label = '', tilstand = '') => {
+      const panel = $('rxPanel');
+      panel.classList.toggle('is-fejl', tilstand === 'is-fejl');
+      panel.classList.toggle('is-adv', tilstand === 'is-adv');
+      $('rxAntal').textContent = v ? v.antal : '–';
+      $('rxAntalLabel').textContent = v ? (v.en ? 'Match' : 'Matches') : label;
+      $('rxGrupper').textContent = v ? v.grupper : '-';
+      $('rxMode').textContent = v ? v.mode : '-';
+    };
+
     const visStatus = (klasse: string, html: string) => { status.className = `st-msg ${klasse}`; status.innerHTML = html; status.hidden = false; };
 
     const vis = (r: any, t: string) => {
       if (r.fejl) {
         visStatus('st-err', `⛔ ${esc(r.fejl)}`);
-        $('rxStats').innerHTML = ''; $('rxView').textContent = t; $('rxList').innerHTML = ''; ($('rxReplaced')).hidden = true;
+        visTal(null, 'Invalid pattern', 'is-fejl'); $('rxView').textContent = t; $('rxList').innerHTML = ''; ($('rxReplaced')).hidden = true;
         return;
       }
       status.hidden = true;
       const grupper = r.match[0] ? r.match[0].grupper.length : 0;
-      $('rxStats').innerHTML = [
-        ['Matches', r.afkortet ? `${r.antal}+` : String(r.antal)],
-        ['Groups', String(grupper)],
-        ['Mode', r.global ? 'All (g)' : 'First only'],
-      ].map(([k, v]) => `<div class="st-stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+      visTal({ antal: r.afkortet ? `${r.antal}+` : String(r.antal), grupper: String(grupper), mode: r.global ? 'All (g)' : 'First only', en: r.antal === 1 && !r.afkortet });
       $('rxView').innerHTML = stykker(t.slice(0, GRAENSER.tekstTegn), r.match)
         .map((s: any) => (s.nr ? `<mark class="rx-m${s.nr % 2 ? 1 : 2}" title="Match ${s.nr}">${esc(s.tekst)}</mark>` : esc(s.tekst))).join('') || '<span class="st-muted">Type some text to test.</span>';
       $('rxList').innerHTML = r.match.slice(0, 200).map((m: any, i: number) => {
@@ -149,6 +206,7 @@ Invalid date 2026-13-45 and no email here`;
       };
       vagt = setTimeout(() => {
         worker.terminate(); worker = nyWorker(); optaget = false;
+        visTal(null, 'Stopped', 'is-adv');
         visStatus('st-warn', `⚠️ Stopped after ${GRAENSER.tidMs / 1000} second. The pattern is probably backtracking catastrophically - look for nested quantifiers such as <span class="st-code">(a+)+</span> or <span class="st-code">(.*)*</span>.`);
       }, GRAENSER.tidMs);
       worker.postMessage({ id, monster: monster.value, flag, tekst: t, erstatning: erstatning.value === '' ? null : erstatning.value });
@@ -158,6 +216,16 @@ Invalid date 2026-13-45 and no email here`;
     const planlaeg = () => { clearTimeout(ventetid); ventetid = setTimeout(run, 120); };
     [monster, tekst, erstatning].forEach((el) => el.addEventListener('input', planlaeg));
     flagBokse.forEach((b) => b.addEventListener('change', run));
+    $('rxRyd').addEventListener('click', () => { tekst.value = ''; run(); tekst.focus(); });
+    const kopier = $('rxKopier');
+    kopier.addEventListener('click', async () => {
+      const flag = flagBokse.filter((b) => b.checked).map((b) => b.value).join('');
+      try {
+        await navigator.clipboard.writeText(`/${monster.value}/${flag}`);
+        kopier.textContent = 'Copied!';
+        setTimeout(() => { kopier.textContent = 'Copy regex'; }, 2000);
+      } catch (e) { monster.select(); }
+    });
     run();
   </script>
 </MainLayout>
