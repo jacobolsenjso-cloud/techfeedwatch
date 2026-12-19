@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import ToolUpdated from '../../components/ToolUpdated.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import { findTool } from '../../lib/tools';
 
 // Priserne står i src/lib/ai-priser.mjs (16/10-2026), så "AI Subscription vs API" bruger de samme tal.
@@ -23,35 +23,57 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
 
 <MainLayout title={title} description={description}>
   <style is:global>
-    .calc-wrapper { max-width: 800px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
-    .calc-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
-    .calc-header p { color: #6b7280; margin: 0 0 30px 0; font-size: 1.05rem; }
-    body.dark-mode .calc-header p { color: #9ca3af; }
+    .calc-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; width: 100%; box-sizing: border-box; }
 
-    .calc-textarea { width: 100%; min-height: 220px; padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; resize: vertical; box-sizing: border-box; }
-    .calc-textarea:focus { outline: none; border-color: var(--teal-text); }
+    /* Hold 1 (19/12-2026): samme mønster som Word Counter. Tekstfelt og et farvet panel med prisen i én flade. */
+    /* Mobil: tekstfelt, så panelet med prisen, så svar-længden. PC: panelet står til højre for begge. */
+    .calc-flade { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: 1fr auto; grid-template-areas: "tekst panel" "fod panel"; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .calc-flade:focus-within { border-color: var(--teal-text); }
+    .calc-flade-spar { grid-template-rows: auto; grid-template-areas: "tekst panel"; }
+    .calc-textarea { grid-area: tekst; width: 100%; min-width: 0; min-height: 220px; padding: 22px 24px; border: 0; background: transparent; color: var(--text-color); font-size: 1rem; font-family: inherit; resize: vertical; box-sizing: border-box; line-height: 1.6; }
+    .calc-textarea:focus { outline: none; }
+    .calc-fod { grid-area: fod; min-width: 0; padding: 16px 22px 18px; border-top: 1px solid var(--border-color); }
+    .calc-output-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px 0; }
+    .calc-output-row label { font-weight: 600; font-size: 0.95rem; }
+    .calc-output-row input { width: 140px; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; box-sizing: border-box; font-family: inherit; }
+    .calc-output-row input:focus { outline: none; border-color: #2563eb; }
 
-    .calc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
-    .calc-stat { background: var(--hover-bg); border-radius: 10px; padding: 16px; text-align: center; }
-    .calc-stat-value { font-size: 1.6rem; font-weight: 700; display: block; }
-    .calc-stat-label { font-size: 0.8rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
-    body.dark-mode .calc-stat-label { color: #9ca3af; }
+    /* Panelet: background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted for den hvide tekst. */
+    .calc-panel { grid-area: panel; display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .calc-panel-model { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .calc-panel-model select { display: block; width: 100%; margin-top: 6px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: #fff; color: #1f2937; font-size: 0.95rem; font-weight: 600; font-family: inherit; text-transform: none; letter-spacing: 0; }
+    .calc-panel-model select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .calc-hoved { display: block; font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .calc-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .calc-raekke { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .calc-raekke div { margin: 0; }
+    .calc-raekke dd { margin: 0; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .calc-raekke dt { font-size: 0.8rem; }
+    .calc-panel-knapper { display: flex; gap: 8px; margin-top: auto; }
+    .calc-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .calc-btn-primaer { flex: 1; border: 0; background: #fff; color: #1d4ed8; }
+    .calc-btn-primaer:hover { background: #e0e7ff; }
+    .calc-btn-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .calc-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .calc-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-    .calc-note { font-size: 0.85rem; color: #6b7280; margin: 8px 0 30px 0; }
+    .calc-note { font-size: 0.85rem; color: #4b5563; margin: 8px 0 0 0; line-height: 1.5; }
     body.dark-mode .calc-note { color: #9ca3af; }
+    .calc-tabel-titel { margin: 30px 0 4px 0; font-size: 1.2rem; }
+    .calc-tabel-under { margin: 0 0 12px 0; font-size: 0.9rem; color: #4b5563; }
+    body.dark-mode .calc-tabel-under { color: #9ca3af; }
 
-    .calc-table-wrapper { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; }
+    .calc-table-wrapper { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 14px; }
     .calc-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
     .calc-table th, .calc-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
     .calc-table th { background: var(--hover-bg); font-weight: 700; }
     .calc-table tr:last-child td { border-bottom: none; }
     .calc-table td.calc-cost { font-weight: 600; white-space: nowrap; }
-    .calc-model-note { display: block; font-size: 0.78rem; color: #6b7280; margin-top: 2px; }
+    .calc-table tr.is-valgt td { background: color-mix(in srgb, #2563eb 8%, var(--card-bg)); }
+    .calc-table tr.is-valgt td:first-child { box-shadow: inset 4px 0 0 #2563eb; font-weight: 700; }
+    body.dark-mode .calc-table tr.is-valgt td:first-child { box-shadow: inset 4px 0 0 #93c5fd; }
+    .calc-model-note { display: block; font-size: 0.78rem; color: #4b5563; margin-top: 2px; font-weight: 400; }
     body.dark-mode .calc-model-note { color: #9ca3af; }
-    .calc-output-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px 0; }
-    .calc-output-row label { font-weight: 600; font-size: 0.95rem; }
-    .calc-output-row input { width: 140px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; box-sizing: border-box; }
-    .calc-output-row input:focus { outline: none; border-color: var(--teal-text); }
     .calc-sources a { color: var(--teal-text); }
 
     .calc-guide { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); }
@@ -59,33 +81,51 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
     .calc-guide h2:first-child { margin-top: 0; }
     .calc-guide p { font-size: 0.95rem; line-height: 1.65; color: #4b5563; margin: 0 0 14px 0; }
     body.dark-mode .calc-guide p { color: #9ca3af; }
-    /* Faner og spare-fanen */
-    .calc-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-color); margin: 0 0 22px 0; }
-    .calc-tab { padding: 12px 16px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--text-color); font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; margin-bottom: -1px; }
-    .calc-tab[aria-selected="true"] { border-bottom-color: var(--teal-text); color: var(--teal-text); }
+
+    /* Faner som to knapper i én ramme over fladen */
+    .calc-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 14px 0; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
+    .calc-tab { padding: 0 18px; border: none; border-radius: 10px; background: none; color: var(--text-color); font-size: 0.98rem; font-weight: 700; cursor: pointer; font-family: inherit; min-height: 44px; }
+    .calc-tab:hover { background: var(--hover-bg); }
+    .calc-tab[aria-selected="true"] { color: #fff; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); }
     .calc-tab:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .spar-felter { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+
+    /* Spare-fanen: felterne til venstre, månedsbeløbet i panelet */
+    .spar-venstre { grid-area: tekst; min-width: 0; padding: 20px 24px 22px; }
+    .spar-venstre > .calc-note { margin: 0 0 16px 0; font-size: 0.92rem; }
+    .spar-felter { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .spar-felt label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-    .spar-felt input, .spar-felt select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
-    .spar-felt input:focus, .spar-felt select:focus { outline: none; border-color: var(--teal-text); }
-    .spar-total { padding: 18px 20px; border-radius: 14px; background: var(--hover-bg); border-left: 5px solid var(--teal-text); font-size: 1.05rem; line-height: 1.55; margin-bottom: 16px; }
-    .spar-total strong { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .spar-felt input, .spar-felt select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
+    .spar-felt input:focus, .spar-felt select:focus { outline: none; border-color: #2563eb; }
+    .spar-panel-label { display: block; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .spar-total { font-size: 0.98rem; line-height: 1.55; }
+    .spar-total strong { display: block; margin-bottom: 10px; font-size: 2.6rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    #sparKort { margin-top: 22px; }
     .spar-kort { border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; background: var(--card-bg); }
-    .spar-kort.is-top { border: 2px solid var(--teal-text); }
+    .spar-kort.is-top { border: 2px solid #2563eb; }
+    body.dark-mode .spar-kort.is-top { border-color: #93c5fd; }
     .spar-kort-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .spar-kort h3 { margin: 0; font-size: 1.08rem; }
     .spar-tal { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teal-text); }
     .spar-kort p { margin: 8px 0 0 0; font-size: 0.93rem; line-height: 1.55; }
-    .spar-regel { font-size: 0.82rem !important; color: #6b7280; }
+    .spar-regel { font-size: 0.82rem !important; color: #4b5563; }
     body.dark-mode .spar-regel { color: #9ca3af; }
     .spar-kort a { color: var(--teal-text); font-weight: 600; }
+
     @media (max-width: 768px) {
+      .calc-wrapper { padding: 16px 15px 30px; }
+      .calc-flade { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "tekst" "panel" "fod"; }
+      .calc-flade-spar { grid-template-areas: "tekst" "panel"; }
+      .calc-textarea { min-height: 150px; padding: 16px; }
+      .calc-fod { padding: 14px 16px 16px; }
+      .calc-panel { padding: 16px; gap: 12px; }
+      .calc-hoved { font-size: 2.4rem; }
+      .calc-raekke { grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+      .calc-raekke dd { font-size: 1.1rem; }
+      .calc-tabs { display: flex; }
+      .calc-tab { flex: 1; padding: 0 8px; }
+      .spar-venstre { padding: 16px; }
       .spar-felter { grid-template-columns: 1fr; }
-      .calc-tab { flex: 1; padding: 12px 8px; }
-    }
-    @media (max-width: 768px) {
-      .calc-wrapper { padding: 20px 15px; }
-      .calc-stats { grid-template-columns: 1fr; }
+      .spar-total strong { font-size: 2.1rem; }
       /* Fire kolonner på 390 px: mindre luft, så modelnavnene ikke knækker ord for ord. */
       .calc-table { font-size: 0.88rem; }
       .calc-table th, .calc-table td { padding: 10px 8px; }
@@ -93,11 +133,7 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
   </style>
 
   <div class="calc-wrapper">
-    <div class="calc-header">
-      <h1>🧮 AI Token & Cost Calculator</h1>
-      <ToolUpdated slug="ai-token-calculator" />
-      <p>Paste your text below to estimate the token count and what a request costs across current AI models - your text as input plus the answer length you expect. Everything runs locally in your browser - nothing is sent anywhere.</p>
-    </div>
+    <ToolTop slug="ai-token-calculator" beskrivelse="Paste your text to estimate its tokens and what one request costs, your text as input plus the answer you expect, across current AI models." />
 
     <div class="calc-tabs" role="tablist" aria-label="Calculator mode">
       <button type="button" class="calc-tab" role="tab" id="tabCost" aria-controls="paneCost" aria-selected="true">Cost</button>
@@ -105,59 +141,74 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
     </div>
 
     <div id="paneCost" role="tabpanel" aria-labelledby="tabCost">
-    <textarea id="calcInput" class="calc-textarea" placeholder="Paste or type your text here..."></textarea>
-
-    <div class="calc-stats">
-      <div class="calc-stat">
-        <span class="calc-stat-value" id="statChars">0</span>
-        <span class="calc-stat-label">Characters</span>
+      <div class="calc-flade">
+        <textarea id="calcInput" class="calc-textarea" aria-label="Your text" placeholder="Paste or type your text here..."></textarea>
+        <div class="calc-fod">
+          <div class="calc-output-row">
+            <label for="calcOutput">Expected answer length (output tokens)</label>
+            <input type="number" id="calcOutput" min="0" step="100" value="500" inputmode="numeric" />
+          </div>
+          <p class="calc-note">⚠️ Token count is an ESTIMATE (average of characters÷4 and words×1.33). Actual tokenization varies by model.</p>
+        </div>
+        <aside class="calc-panel" aria-label="Estimate">
+          <label class="calc-panel-model">Model
+            <select id="calcModel">
+              {MODEL_PRICING.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+            </select>
+          </label>
+          <div><span class="calc-hoved" id="calcPris">$0.00</span><span class="calc-hoved-label">Cost per request</span></div>
+          <dl class="calc-raekke">
+            <div><dd id="statTokens">0</dd><dt>Input tokens</dt></div>
+            <div><dd id="statOut">500</dd><dt>Output tokens</dt></div>
+            <div><dd id="statWords">0</dd><dt>Words</dt></div>
+            <div><dd id="statChars">0</dd><dt>Characters</dt></div>
+          </dl>
+          <div class="calc-panel-knapper">
+            <button type="button" id="calcSammenlign" class="calc-btn calc-btn-primaer">Compare models ↓</button>
+            <button type="button" id="calcRyd" class="calc-btn calc-btn-sekundaer">Clear</button>
+          </div>
+        </aside>
       </div>
-      <div class="calc-stat">
-        <span class="calc-stat-value" id="statWords">0</span>
-        <span class="calc-stat-label">Words</span>
-      </div>
-      <div class="calc-stat">
-        <span class="calc-stat-value" id="statTokens">0</span>
-        <span class="calc-stat-label">Estimated Tokens</span>
-      </div>
-    </div>
-    <p class="calc-note">⚠️ Token count is an ESTIMATE (average of characters÷4 and words×1.33). Actual tokenization varies by model.</p>
 
-    <div class="calc-output-row">
-      <label for="calcOutput">Expected answer length (output tokens)</label>
-      <input type="number" id="calcOutput" min="0" step="100" value="500" inputmode="numeric" />
-    </div>
-
-    <div class="calc-table-wrapper">
-      <table class="calc-table">
-        <thead>
-          <tr>
-            <th>Model</th>
-            <th>Input / 1M</th>
-            <th>Output / 1M</th>
-            <th>Estimated cost</th>
-          </tr>
-        </thead>
-        <tbody id="calcTableBody"></tbody>
-      </table>
-    </div>
-    <p class="calc-note calc-sources">Standard list prices in USD per 1M tokens, checked on {tjekket} against each provider's own pricing page: {PRIS_KILDER.map((k, i) => (<>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>))}. Estimated cost = your text as input + the answer length above as output. Batch, cached and discounted rates are lower.</p>
+      <h2 class="calc-tabel-titel" id="calcTabelTitel" tabindex="-1">All models</h2>
+      <p class="calc-tabel-under">The same text and answer length, priced on every model. Your chosen model is highlighted.</p>
+      <div class="calc-table-wrapper">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Input / 1M</th>
+              <th>Output / 1M</th>
+              <th>Estimated cost</th>
+            </tr>
+          </thead>
+          <tbody id="calcTableBody"></tbody>
+        </table>
+      </div>
+      <p class="calc-note calc-sources">Standard list prices in USD per 1M tokens, checked on {tjekket} against each provider's own pricing page: {PRIS_KILDER.map((k, i) => (<>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>))}. Estimated cost = your text as input + the answer length above as output. Batch, cached and discounted rates are lower.</p>
     </div>
 
     <div id="paneSave" role="tabpanel" aria-labelledby="tabSave" hidden>
-      <p class="calc-note" style="margin-top:0">Describe a normal working day with Claude. The cards show where your input tokens go and what each habit could save, using Anthropic's own caching and image rules. Nothing is sent anywhere.</p>
-      <div class="spar-felter">
-        <div class="spar-felt"><label for="sparModel">Model</label>
-          <select id="sparModel">{SPAR_MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}</select></div>
-        <div class="spar-felt"><label for="sparLaengde">Typical chat length (tokens)</label><input type="number" id="sparLaengde" value="150000" min="0" step="10000" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparBeskeder">Messages a day</label><input type="number" id="sparBeskeder" value="60" min="0" step="5" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparPauser">Breaks over 5 minutes a day</label><input type="number" id="sparPauser" value="8" min="0" step="1" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparFrisk">Chat length after a fresh start (tokens)</label><input type="number" id="sparFrisk" value="20000" min="0" step="1000" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparBilleder">Screenshots a day</label><input type="number" id="sparBilleder" value="30" min="0" step="5" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparBredde">Screenshot width (px)</label><input type="number" id="sparBredde" value="1920" min="16" step="10" inputmode="numeric" /></div>
-        <div class="spar-felt"><label for="sparHoejde">Screenshot height (px)</label><input type="number" id="sparHoejde" value="1080" min="16" step="10" inputmode="numeric" /></div>
+      <div class="calc-flade calc-flade-spar">
+        <div class="spar-venstre">
+          <p class="calc-note">Describe a normal working day with Claude. The cards show where your input tokens go and what each habit could save, using Anthropic's own caching and image rules. Nothing is sent anywhere.</p>
+          <div class="spar-felter">
+            <div class="spar-felt"><label for="sparModel">Model</label>
+              <select id="sparModel">{SPAR_MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}</select></div>
+            <div class="spar-felt"><label for="sparLaengde">Typical chat length (tokens)</label><input type="number" id="sparLaengde" value="150000" min="0" step="10000" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparBeskeder">Messages a day</label><input type="number" id="sparBeskeder" value="60" min="0" step="5" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparPauser">Breaks over 5 minutes a day</label><input type="number" id="sparPauser" value="8" min="0" step="1" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparFrisk">Chat length after a fresh start (tokens)</label><input type="number" id="sparFrisk" value="20000" min="0" step="1000" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparBilleder">Screenshots a day</label><input type="number" id="sparBilleder" value="30" min="0" step="5" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparBredde">Screenshot width (px)</label><input type="number" id="sparBredde" value="1920" min="16" step="10" inputmode="numeric" /></div>
+            <div class="spar-felt"><label for="sparHoejde">Screenshot height (px)</label><input type="number" id="sparHoejde" value="1080" min="16" step="10" inputmode="numeric" /></div>
+          </div>
+        </div>
+        <aside class="calc-panel" aria-label="Possible saving">
+          <span class="spar-panel-label">Possible saving</span>
+          <div class="spar-total" id="sparTotal" role="status"></div>
+        </aside>
       </div>
-      <div class="spar-total" id="sparTotal" role="status"></div>
       <div id="sparKort"></div>
       <p class="calc-note calc-sources">A month = 21 working days. Input cost only, at the standard API rates above; output costs the same either way. On a Claude Pro or Max subscription you pay a flat fee, so a saving shows up as more work within your usage limits rather than as money. Rules from <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">prompt caching</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/vision" target="_blank" rel="noopener">vision</a> docs, checked December 17, 2026.</p>
     </div>
@@ -184,6 +235,9 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
       const statWords = document.getElementById('statWords');
       const statTokens = document.getElementById('statTokens');
       const tableBody = document.getElementById('calcTableBody');
+      const modelSel = document.getElementById('calcModel');
+      const statOut = document.getElementById('statOut');
+      const calcPris = document.getElementById('calcPris');
 
       const formatNumber = (n) => n.toLocaleString('en-US');
 
@@ -220,9 +274,10 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
         statChars.textContent = formatNumber(chars);
         statWords.textContent = formatNumber(words);
         statTokens.textContent = formatNumber(estimatedTokens);
+        statOut.textContent = formatNumber(outputTokens);
 
         tableBody.innerHTML = '';
-        MODEL_PRICING.map(gaeldende).forEach((model) => {
+        MODEL_PRICING.map(gaeldende).forEach((model, i) => {
           const cost = (estimatedTokens / 1000000) * model.input + (outputTokens / 1000000) * model.output;
           const row = document.createElement('tr');
 
@@ -245,12 +300,21 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
           costCell.textContent = formatCost(cost);
 
           row.append(nameCell, inCell, outCell, costCell);
+          // Den valgte model fremhæves i tabellen, og dens pris er panelets store tal.
+          if (String(i) === modelSel.value) { row.classList.add('is-valgt'); calcPris.textContent = formatCost(cost); }
           tableBody.appendChild(row);
         });
       };
 
       input.addEventListener('input', update);
       outputInput.addEventListener('input', update);
+      modelSel.addEventListener('change', update);
+      document.getElementById('calcRyd').addEventListener('click', () => { input.value = ''; update(); input.focus(); });
+      document.getElementById('calcSammenlign').addEventListener('click', () => {
+        const titel = document.getElementById('calcTabelTitel');
+        titel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        titel.focus({ preventScroll: true });
+      });
       update();
     });
   </script>

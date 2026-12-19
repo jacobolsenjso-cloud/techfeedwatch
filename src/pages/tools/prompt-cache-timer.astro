@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import ToolUpdated from '../../components/ToolUpdated.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import { findTool } from '../../lib/tools';
 
 // Grundpriser fra MODEL_PRICING, cache-gangetal fra CACHE_* (begge i ai-priser.mjs), så siden
@@ -23,54 +23,70 @@ const description = "See when your Claude chat cache goes cold, what the next me
 
 <MainLayout title={title} description={description}>
   <style is:global>
-    .ct-wrapper { max-width: 800px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
-    .ct-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
-    .ct-header p { color: #6b7280; margin: 0 0 26px 0; font-size: 1.05rem; }
-    body.dark-mode .ct-header p { color: #9ca3af; }
+    .ct-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; width: 100%; box-sizing: border-box; }
 
-    /* Uret: det store kort øverst, farven skifter med tilstanden. */
-    .ct-clock { --ct-farve: #0d9488; display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: center; padding: 22px; border-radius: 16px; border: 2px solid var(--ct-farve); background: var(--card-bg); margin-bottom: 26px; }
-    .ct-clock.is-warn { --ct-farve: #d97706; }
-    .ct-clock.is-cold { --ct-farve: #6b7280; }
-    .ct-ring { position: relative; width: 170px; height: 170px; }
+    /* Hold 1 (19/12-2026): samme mønster som Word Counter. Regneren og et farvet ur-panel står i én flade.
+       På PC står uret til højre, på mobil øverst, så nedtællingen er det første, man ser. */
+    .ct-flade { display: grid; grid-template-columns: 1fr 300px; grid-template-areas: "regn ur"; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .ct-regn { grid-area: regn; min-width: 0; padding: 22px 24px 20px; }
+    .ct-regn > h2 { margin: 0 0 4px 0; font-size: 1.15rem; }
+    .ct-regn > .ct-under { margin: 0 0 16px 0; font-size: 0.9rem; color: #4b5563; line-height: 1.5; }
+    body.dark-mode .ct-regn > .ct-under { color: #9ca3af; }
+
+    /* Uret: panelet skifter farve med tilstanden. background-color = forløbets lyseste hjørne, så kontrastmålingen
+       måler det sværeste sted for den hvide tekst (blå 5,2:1, rav 5,0:1, grå 7,5:1). */
+    .ct-clock { grid-area: ur; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; color: #fff; text-align: center; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .ct-clock.is-warn { background-color: #b45309; background-image: linear-gradient(160deg, #b45309, #9a3412); }
+    .ct-clock.is-cold { background-color: #475569; background-image: linear-gradient(160deg, #475569, #334155); }
+    .ct-clock h2 { margin: 0; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+    .ct-ring { position: relative; width: 180px; height: 180px; }
     .ct-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .ct-ring circle { fill: none; stroke-width: 12; }
-    .ct-ring .ct-spor { stroke: var(--border-color); }
-    .ct-ring .ct-bue { stroke: var(--ct-farve); stroke-linecap: round; transition: stroke-dashoffset 0.4s linear, stroke 0.3s; }
+    .ct-ring circle { fill: none; stroke-width: 10; }
+    .ct-ring .ct-spor { stroke: rgba(255, 255, 255, 0.25); }
+    .ct-ring .ct-bue { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset 0.4s linear; }
     .ct-tid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .ct-tid strong { font-size: 2.1rem; font-variant-numeric: tabular-nums; }
-    .ct-tid span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ct-farve); font-weight: 700; }
-    .ct-clock-tekst h2 { margin: 0 0 6px 0; font-size: 1.25rem; }
-    .ct-clock-tekst p { margin: 0 0 14px 0; font-size: 0.95rem; color: #4b5563; line-height: 1.5; }
-    body.dark-mode .ct-clock-tekst p { color: #9ca3af; }
-    .ct-knapper { display: flex; gap: 10px; flex-wrap: wrap; }
-    .ct-knap { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--ct-farve); background: var(--ct-farve); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
-    .ct-knap.ct-sekundaer { background: transparent; color: var(--text-color); border-color: var(--border-color); }
-    .ct-knap:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .ct-lyd { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.88rem; }
+    .ct-tid strong { font-size: 3.2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .ct-tid span { margin-top: 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .ct-clock-hint { margin: 0; font-size: 0.88rem; line-height: 1.45; }
+    .ct-knapper { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .ct-knap { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #fff; color: #1d4ed8; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .ct-knap:hover { background: #e0e7ff; }
+    .ct-clock.is-warn .ct-knap { color: #9a3412; }
+    .ct-clock.is-cold .ct-knap { color: #334155; }
+    .ct-knap.ct-sekundaer, .ct-clock.is-warn .ct-knap.ct-sekundaer, .ct-clock.is-cold .ct-knap.ct-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .ct-knap.ct-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .ct-knap:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .ct-lyd { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 0.88rem; cursor: pointer; }
+    .ct-lyd input { width: 18px; height: 18px; accent-color: #fff; }
+    .ct-clock .ct-note { margin: 0; color: #fff; }
+    .ct-clock .ct-note:empty { display: none; }
 
     .ct-felter { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
     .ct-felt label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
-    .ct-felt select, .ct-felt input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
-    .ct-felt select:focus, .ct-felt input:focus { outline: none; border-color: var(--teal-text); }
+    .ct-felt-navn { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+    .ct-felt select, .ct-felt input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; min-height: 44px; }
+    .ct-felt select:focus, .ct-felt input:focus { outline: none; border-color: #2563eb; }
     .ct-ttl { display: flex; gap: 8px; }
-    .ct-ttl label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; font-weight: 600; min-height: 44px; box-sizing: border-box; margin: 0; }
-    .ct-ttl label:has(input:checked) { border-color: var(--teal-text); background: var(--hover-bg); }
+    .ct-ttl label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; font-weight: 600; min-height: 44px; box-sizing: border-box; margin: 0; }
+    .ct-ttl label:has(input:checked) { border-color: #2563eb; background: color-mix(in srgb, #2563eb 8%, var(--card-bg)); }
+    body.dark-mode .ct-ttl label:has(input:checked) { border-color: #93c5fd; }
 
-    .ct-skyder { margin: 6px 0 22px 0; }
+    .ct-skyder { margin: 6px 0 20px 0; }
     .ct-skyder label { font-weight: 600; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 10px; }
-    .ct-skyder input { width: 100%; margin-top: 10px; accent-color: var(--teal-text); }
+    .ct-skyder input { width: 100%; height: 28px; margin-top: 6px; accent-color: #2563eb; }
     .ct-tidslinje { position: relative; height: 10px; border-radius: 5px; background: var(--border-color); overflow: hidden; margin-top: 6px; }
-    .ct-tidslinje-varm { position: absolute; left: 0; top: 0; bottom: 0; background: #0d9488; }
+    .ct-tidslinje-varm { position: absolute; left: 0; top: 0; bottom: 0; background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb, #6d28d9); }
 
     .ct-kort { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-    .ct-kort > div { background: var(--hover-bg); border-radius: 12px; padding: 16px; text-align: center; border: 2px solid transparent; }
-    .ct-kort > div.is-aktiv { border-color: var(--teal-text); }
-    .ct-kort strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-    .ct-kort span { font-size: 0.78rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ct-kort > div { background: var(--hover-bg); border-radius: 14px; padding: 16px 12px; text-align: center; border: 2px solid transparent; }
+    .ct-kort > div.is-aktiv { border-color: #2563eb; background: color-mix(in srgb, #2563eb 8%, var(--card-bg)); }
+    body.dark-mode .ct-kort > div.is-aktiv { border-color: #93c5fd; }
+    .ct-kort strong { display: block; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .ct-kort span { font-size: 0.78rem; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; }
     body.dark-mode .ct-kort span { color: #9ca3af; }
-    .ct-dom { padding: 16px 18px; border-radius: 12px; background: var(--hover-bg); border-left: 4px solid var(--teal-text); font-size: 0.98rem; line-height: 1.55; margin-bottom: 10px; }
-    .ct-note { font-size: 0.85rem; color: #6b7280; margin: 8px 0 0 0; }
+    .ct-dom { padding: 14px 16px; border-radius: 12px; background: var(--hover-bg); border-left: 4px solid #2563eb; font-size: 0.98rem; line-height: 1.55; margin-bottom: 10px; }
+    body.dark-mode .ct-dom { border-left-color: #93c5fd; }
+    .ct-note { font-size: 0.85rem; color: #4b5563; margin: 8px 0 0 0; line-height: 1.5; }
     body.dark-mode .ct-note { color: #9ca3af; }
     .ct-note a { color: var(--teal-text); }
 
@@ -82,82 +98,88 @@ const description = "See when your Claude chat cache goes cold, what the next me
     .ct-guide a { color: var(--teal-text); }
 
     @media (max-width: 768px) {
-      .ct-wrapper { padding: 20px 15px; }
-      .ct-clock { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px; }
+      .ct-wrapper { padding: 16px 15px 30px; }
+      .ct-flade { grid-template-columns: 1fr; grid-template-areas: "ur" "regn"; }
+      .ct-clock { padding: 18px 16px; gap: 10px; }
       .ct-ring { width: 150px; height: 150px; }
-      .ct-knapper, .ct-lyd { justify-content: center; }
+      .ct-tid strong { font-size: 2.6rem; }
+      .ct-knapper { flex-direction: row; }
+      .ct-knapper .ct-knap:first-child { flex: 1; }
+      .ct-regn { padding: 16px; }
       .ct-felter { grid-template-columns: 1fr; }
       .ct-kort { grid-template-columns: 1fr; }
+      .ct-kort > div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; }
+      .ct-kort strong { font-size: 1.25rem; }
     }
   </style>
 
   <div class="ct-wrapper">
-    <div class="ct-header">
-      <h1>⏱️ Claude Prompt Cache Timer</h1>
-      <ToolUpdated slug="prompt-cache-timer" />
-      <p>Claude keeps the start of your chat in a short-lived cache. Reply in time and that part is billed at a fraction of the price; wait too long and the whole chat is billed again at full price. Start the timer when you send a message, or use the calculator below. Everything runs in your browser.</p>
-    </div>
+    <ToolTop slug="prompt-cache-timer" beskrivelse="Start the timer when you send a message to Claude, and see what your next message costs while the cache is warm and after it goes cold." />
 
-    <section class="ct-clock" id="ctClock" aria-labelledby="ctClockTitle">
-      <div class="ct-ring">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="ct-spor" cx="60" cy="60" r="52"></circle>
-          <circle class="ct-bue" id="ctBue" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="ct-tid">
-          <strong id="ctTid" aria-live="off">5:00</strong>
-          <span id="ctStatus">Ready</span>
-        </div>
-      </div>
-      <div class="ct-clock-tekst">
+    <div class="ct-flade">
+      <section class="ct-clock" id="ctClock" aria-labelledby="ctClockTitle">
         <h2 id="ctClockTitle">Cache countdown</h2>
-        <p id="ctClockHint">Press start right after you send a message to Claude. The ring shows how long the cache stays warm.</p>
+        <div class="ct-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ct-spor" cx="60" cy="60" r="52"></circle>
+            <circle class="ct-bue" id="ctBue" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ct-tid">
+            <strong id="ctTid" aria-live="off">5:00</strong>
+            <span id="ctStatus">Ready</span>
+          </div>
+        </div>
+        <p class="ct-clock-hint" id="ctClockHint">Press start right after you send a message to Claude. The ring shows how long the cache stays warm.</p>
         <div class="ct-knapper">
           <button type="button" class="ct-knap" id="ctStart">I just sent a message</button>
           <button type="button" class="ct-knap ct-sekundaer" id="ctStop">Reset</button>
         </div>
         <label class="ct-lyd"><input type="checkbox" id="ctLyd" checked /> Beep when 1 minute is left</label>
         <p class="ct-note" id="ctLive" role="status"></p>
-      </div>
-    </section>
+      </section>
 
-    <div class="ct-felter">
-      <div class="ct-felt">
-        <label for="ctModel">Model</label>
-        <select id="ctModel">
-          {MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
-        </select>
-      </div>
-      <div class="ct-felt">
-        <label for="ctKontekst">Chat length so far (tokens)</label>
-        <input type="number" id="ctKontekst" value="50000" min="0" step="1000" inputmode="numeric" />
-      </div>
-      <div class="ct-felt">
-        <span style="display:block;font-weight:600;font-size:0.92rem;margin-bottom:6px;">Cache lifetime</span>
-        <div class="ct-ttl" role="radiogroup" aria-label="Cache lifetime">
-          <label><input type="radio" name="ctTtl" value="5m" checked /> 5 minutes</label>
-          <label><input type="radio" name="ctTtl" value="1h" /> 1 hour</label>
+      <div class="ct-regn">
+        <h2>What your next message costs</h2>
+        <p class="ct-under">Pick your model and chat length, then slide to how long you were away.</p>
+        <div class="ct-felter">
+          <div class="ct-felt">
+            <label for="ctModel">Model</label>
+            <select id="ctModel">
+              {MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+            </select>
+          </div>
+          <div class="ct-felt">
+            <label for="ctKontekst">Chat length so far (tokens)</label>
+            <input type="number" id="ctKontekst" value="50000" min="0" step="1000" inputmode="numeric" />
+          </div>
+          <div class="ct-felt">
+            <span class="ct-felt-navn">Cache lifetime</span>
+            <div class="ct-ttl" role="radiogroup" aria-label="Cache lifetime">
+              <label><input type="radio" name="ctTtl" value="5m" checked /> 5 minutes</label>
+              <label><input type="radio" name="ctTtl" value="1h" /> 1 hour</label>
+            </div>
+          </div>
+          <div class="ct-felt">
+            <label for="ctNy">Your next message (tokens)</label>
+            <input type="number" id="ctNy" value="500" min="0" step="100" inputmode="numeric" />
+          </div>
         </div>
-      </div>
-      <div class="ct-felt">
-        <label for="ctNy">Your next message (tokens)</label>
-        <input type="number" id="ctNy" value="500" min="0" step="100" inputmode="numeric" />
-      </div>
-    </div>
 
-    <div class="ct-skyder">
-      <label for="ctMinutter"><span>Minutes since your last message</span><span id="ctMinutterVis">3 min</span></label>
-      <input type="range" id="ctMinutter" min="0" max="90" step="1" value="3" />
-      <div class="ct-tidslinje" aria-hidden="true"><div class="ct-tidslinje-varm" id="ctVarmZone"></div></div>
-    </div>
+        <div class="ct-skyder">
+          <label for="ctMinutter"><span>Minutes since your last message</span><span id="ctMinutterVis">3 min</span></label>
+          <input type="range" id="ctMinutter" min="0" max="90" step="1" value="3" />
+          <div class="ct-tidslinje" aria-hidden="true"><div class="ct-tidslinje-varm" id="ctVarmZone"></div></div>
+        </div>
 
-    <div class="ct-kort">
-      <div id="ctKortVarm"><strong id="ctVarm">-</strong><span>Next message, warm cache</span></div>
-      <div id="ctKortKold"><strong id="ctKold">-</strong><span>Next message, cold cache</span></div>
-      <div><strong id="ctPing">-</strong><span>One keep-warm ping</span></div>
+        <div class="ct-kort">
+          <div id="ctKortVarm"><strong id="ctVarm">-</strong><span>Next message, warm cache</span></div>
+          <div id="ctKortKold"><strong id="ctKold">-</strong><span>Next message, cold cache</span></div>
+          <div><strong id="ctPing">-</strong><span>One keep-warm ping</span></div>
+        </div>
+        <div class="ct-dom" id="ctDom" role="status"></div>
+        <p class="ct-note">Input cost only; the answer costs the same either way. Rates are Anthropic's standard API prices (no batch discount), checked {tjekket}: {CACHE_KILDER.map((k, i) => <>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>)}.</p>
+      </div>
     </div>
-    <div class="ct-dom" id="ctDom" role="status"></div>
-    <p class="ct-note">Input cost only; the answer costs the same either way. Rates are Anthropic's standard API prices (no batch discount), checked {tjekket}: {CACHE_KILDER.map((k, i) => <>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>)}.</p>
 
     <div class="ct-guide">
       <h2>What this tool does</h2>

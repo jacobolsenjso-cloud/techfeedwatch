@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 // AI-ready (17/12-2026): billede-tokens efter Anthropics vision-side, grundpriser fra ai-priser.mjs.
 import { MODEL_PRICING } from '../../lib/ai-priser.mjs';
 const AI_MODELLER = MODEL_PRICING.filter((m) => m.provider === 'Anthropic');
@@ -11,31 +12,62 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
 
 <MainLayout title={title} description={description}>
   <style is:global>
-    .im-wrapper { max-width: 860px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
-    .im-header h1 { margin: 0 0 8px 0; font-size: 2rem; }
-    .im-header p { color: #6b7280; margin: 0 0 24px 0; font-size: 1.05rem; }
-    body.dark-mode .im-header p { color: #9ca3af; }
+    .im-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; width: 100%; box-sizing: border-box; }
 
-    .im-drop { border: 2px dashed var(--border-color); border-radius: 14px; padding: 34px 20px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-    .im-drop.drag { border-color: var(--teal-text); background: rgba(37, 99, 235,0.06); }
-    .im-drop p { margin: 6px 0 0; color: #6b7280; font-size: 0.9rem; }
+    /* Hold 1 (19/12-2026): samme mønster som Word Counter. Billedfelt, indstillinger og et farvet resultat-panel i én flade.
+       PC: panelet står til højre for billedfelt og indstillinger, forhåndsvisningen fylder hele bredden nedenunder.
+       Mobil: billedfelt, indstillinger, panel (med Download), forhåndsvisning. */
+    .im-flade { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: 1fr auto auto; grid-template-areas: "drop tal" "set tal" "prev prev"; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .im-flade:not(.on) .im-set, .im-flade:not(.on) .im-prev { display: none; }
+    .im-drop-felt { grid-area: drop; min-width: 0; padding: 22px 24px; display: flex; }
+    .im-drop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--border-color); border-radius: 14px; padding: 34px 20px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .im-drop:hover, .im-drop:focus-visible, .im-drop.drag { border-color: #2563eb; background: color-mix(in srgb, #2563eb 6%, var(--card-bg)); }
+    .im-drop:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .im-drop-ikon { font-size: 2.2rem; }
+    .im-drop p { margin: 6px 0 0; color: #4b5563; font-size: 0.9rem; }
     body.dark-mode .im-drop p { color: #9ca3af; }
     .im-drop b { color: var(--teal-text); }
+    .im-flade.on .im-drop { padding: 16px; flex-direction: row; gap: 12px; }
+    .im-flade.on .im-drop-ikon { font-size: 1.5rem; }
+    .im-flade.on .im-drop p { margin: 0; }
+    .im-flade.on .im-drop p + p { display: none; }
 
-    .im-controls { display: none; margin-top: 22px; }
-    .im-controls.on { display: block; }
+    .im-set { grid-area: set; min-width: 0; padding: 0 24px 22px; }
     .im-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .im-field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
-    .im-field input[type=range] { width: 100%; }
-    .im-input, .im-select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; box-sizing: border-box; }
+    .im-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .im-field input[type=range] { width: 100%; height: 28px; accent-color: #2563eb; }
+    .im-input, .im-select { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; box-sizing: border-box; font-family: inherit; }
+    .im-input:focus, .im-select:focus { outline: none; border-color: #2563eb; }
 
-    .im-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
-    .im-panel { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; text-align: center; }
+    /* Resultat-panelet: background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted. */
+    .im-tal { grid-area: tal; display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .im-hoved { display: block; font-size: 3.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .im-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .im-raekke { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .im-raekke div { margin: 0; min-width: 0; }
+    .im-raekke dd { margin: 0; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .im-raekke dt { font-size: 0.8rem; }
+    .im-tal-hint { margin: 0; font-size: 0.88rem; line-height: 1.45; }
+    .im-flade.on .im-tal-hint { display: none; }
+    /* Før et billede er valgt: ingen tal og ingen Download, kun "Choose an image" som hovedknap. */
+    .im-flade:not(.on) .im-raekke, .im-flade:not(.on) #imSave { display: none; }
+    .im-flade:not(.on) #imNy { flex: 1; border: 0; background: #fff; color: #1d4ed8; }
+    .im-flade:not(.on) #imNy:hover { background: #e0e7ff; }
+    .im-panel-knapper { display: flex; gap: 8px; margin-top: auto; }
+    .im-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; box-sizing: border-box; }
+    .im-btn-primaer { flex: 1; border: 0; background: #fff; color: #1d4ed8; }
+    .im-btn-primaer:hover { background: #e0e7ff; }
+    .im-btn-sekundaer { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .im-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .im-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+    .im-prev { grid-area: prev; min-width: 0; padding: 20px 24px 22px; border-top: 1px solid var(--border-color); }
+    .im-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .im-panel { border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; text-align: center; }
+    .im-panel-navn { font-weight: 700; margin-bottom: 8px; }
     .im-panel img { max-width: 100%; max-height: 220px; border-radius: 8px; }
-    .im-panel .im-meta { font-size: 0.85rem; color: #6b7280; margin-top: 8px; }
+    .im-panel .im-meta { font-size: 0.85rem; color: #4b5563; margin-top: 8px; }
     body.dark-mode .im-panel .im-meta { color: #9ca3af; }
-    .im-save { display: inline-block; margin-top: 12px; padding: 11px 22px; border-radius: 8px; background: var(--btn); color: #fff; font-weight: 700; text-decoration: none; }
-    .im-save:hover { background: var(--btn-hover); }
 
     .im-info-section { margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--border-color); }
     .im-info-section h2 { font-size: 1.3rem; margin: 0 0 10px 0; }
@@ -44,90 +76,119 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
 
     /* AI-ready: hurtigknapper og token-boksen */
     .im-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
-    .im-presets span { font-size: 0.82rem; font-weight: 600; margin-right: 4px; }
+    .im-presets span { font-size: 0.85rem; font-weight: 600; margin-right: 4px; }
     .im-preset { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; min-height: 44px; }
-    .im-preset.on { border-color: var(--teal-text); color: var(--teal-text); background: var(--hover-bg); }
+    .im-preset.on { border-color: #2563eb; color: #1d4ed8; background: color-mix(in srgb, #2563eb 8%, var(--card-bg)); }
+    body.dark-mode .im-preset.on { border-color: #93c5fd; color: #bfdbfe; }
     .im-preset:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .im-ai { margin-top: 18px; border: 2px solid var(--teal-text); border-radius: 14px; padding: 16px 18px; background: var(--card-bg); }
+    .im-ai { margin-top: 18px; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; background: var(--card-bg); }
     .im-ai-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .im-ai-top strong { font-size: 1.05rem; }
     .im-ai-valg { display: flex; gap: 8px; flex-wrap: wrap; }
-    .im-ai-valg select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.88rem; min-height: 44px; }
+    .im-ai-valg select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.88rem; min-height: 44px; font-family: inherit; }
     .im-ai-tal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .im-ai-tal > div { background: var(--hover-bg); border-radius: 10px; padding: 12px; text-align: center; }
+    .im-ai-tal > div { background: var(--hover-bg); border-radius: 12px; padding: 12px; text-align: center; }
     .im-ai-tal b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-    .im-ai-tal small { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    .im-ai-tal small { font-size: 0.75rem; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; }
     body.dark-mode .im-ai-tal small { color: #9ca3af; }
     .im-ai-bjaelke { height: 10px; border-radius: 5px; background: var(--border-color); overflow: hidden; margin: 12px 0 8px; }
-    .im-ai-bjaelke div { height: 100%; background: var(--teal-text); width: 100%; transition: width 0.3s; }
-    .im-ai-note { font-size: 0.85rem; color: #6b7280; margin: 6px 0 0; line-height: 1.5; }
+    .im-ai-bjaelke div { height: 100%; width: 100%; background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb, #6d28d9); transition: width 0.3s; }
+    .im-ai-note { font-size: 0.85rem; color: #4b5563; margin: 6px 0 0; line-height: 1.5; }
     body.dark-mode .im-ai-note { color: #9ca3af; }
     .im-ai-note a, .im-info-section a { color: var(--teal-text); }
 
-    @media (max-width: 640px) { .im-wrapper { padding: 20px 15px; } .im-row, .im-preview { grid-template-columns: 1fr; } .im-ai-tal { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .im-wrapper { padding: 16px 15px 30px; }
+      .im-flade { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "drop" "set" "tal" "prev"; }
+      .im-drop-felt { padding: 16px; }
+      .im-drop { padding: 26px 16px; }
+      .im-set { padding: 0 16px 16px; }
+      .im-tal { padding: 16px; gap: 12px; }
+      .im-hoved { font-size: 2.6rem; }
+      .im-raekke { grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+      .im-raekke dd { font-size: 1.1rem; }
+      .im-prev { padding: 16px; }
+    }
+    @media (max-width: 640px) { .im-row, .im-preview { grid-template-columns: 1fr; } .im-ai-tal { grid-template-columns: 1fr; } }
   </style>
 
   <div class="im-wrapper">
-    <div class="im-header">
-      <h1>🗜️ Image Compressor &amp; Converter</h1>
-      <p>Resize, compress, and convert images to JPG, PNG, or WebP. Everything happens in your browser — your images are never uploaded anywhere.</p>
-    </div>
+    <ToolTop slug="image-compressor" beskrivelse="Resize, compress and convert images to JPG, PNG or WebP, and see how many AI tokens a screenshot costs before you send it to Claude." />
 
-    <div class="im-drop" id="imDrop">
-      <div style="font-size:2rem">🖼️</div>
-      <p><b>Click to choose an image</b> or drag &amp; drop it here</p>
-      <p>PNG, JPG, or WebP · or paste a screenshot with Ctrl+V</p>
-      <input type="file" id="imFile" accept="image/*" hidden />
-    </div>
-
-    <div class="im-controls" id="imControls">
-      <div class="im-presets" role="group" aria-label="Size presets">
-        <span>Quick size:</span>
-        <button type="button" class="im-preset" data-preset="half">Half size for AI</button>
-        <button type="button" class="im-preset" data-preset="claude">Claude max size</button>
-        <button type="button" class="im-preset" data-preset="orig">Original size</button>
-      </div>
-      <div class="im-row">
-        <div class="im-field"><label>Max width (px)</label><input class="im-input" id="imWidth" type="number" min="16" value="1200" /></div>
-        <div class="im-field"><label>Output format</label>
-          <select class="im-select" id="imFormat">
-            <option value="image/jpeg">JPG</option>
-            <option value="image/webp">WebP</option>
-            <option value="image/png">PNG</option>
-          </select>
-        </div>
-      </div>
-      <div class="im-field" id="imQualityWrap"><label>Quality: <span id="imQualityVal">80%</span></label><input type="range" id="imQuality" min="10" max="100" value="80" /></div>
-
-      <div class="im-preview">
-        <div class="im-panel"><div style="font-weight:600;margin-bottom:8px">Original</div><img id="imOrigImg" alt="original" /><div class="im-meta" id="imOrigMeta"></div></div>
-        <div class="im-panel"><div style="font-weight:600;margin-bottom:8px">Result</div><img id="imOutImg" alt="result" /><div class="im-meta" id="imOutMeta"></div>
-          <a id="imSave" class="im-save" download="compressed">Download</a>
+    <div class="im-flade" id="imControls">
+      <div class="im-drop-felt">
+        <div class="im-drop" id="imDrop" role="button" tabindex="0" aria-label="Choose an image">
+          <div class="im-drop-ikon" aria-hidden="true">🖼️</div>
+          <p><b>Click to choose an image</b> or drag &amp; drop it here</p>
+          <p>PNG, JPG, or WebP · or paste a screenshot with Ctrl+V</p>
+          <input type="file" id="imFile" accept="image/*" hidden />
         </div>
       </div>
 
-      <section class="im-ai" aria-labelledby="imAiTitle">
-        <div class="im-ai-top">
-          <strong id="imAiTitle">🤖 AI token cost (Claude)</strong>
-          <div class="im-ai-valg">
-            <select id="imAiTier" aria-label="Claude image resolution tier">
-              <option value="high">High-res tier (newer models)</option>
-              <option value="std">Standard tier (older models)</option>
-            </select>
-            <select id="imAiModel" aria-label="Model for the price">
-              {AI_MODELLER.map((m) => <option value={m.input} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+      <div class="im-set">
+        <div class="im-presets" role="group" aria-label="Size presets">
+          <span>Quick size:</span>
+          <button type="button" class="im-preset" data-preset="half">Half size for AI</button>
+          <button type="button" class="im-preset" data-preset="claude">Claude max size</button>
+          <button type="button" class="im-preset" data-preset="orig">Original size</button>
+        </div>
+        <div class="im-row">
+          <div class="im-field"><label for="imWidth">Max width (px)</label><input class="im-input" id="imWidth" type="number" min="16" value="1200" /></div>
+          <div class="im-field"><label for="imFormat">Output format</label>
+            <select class="im-select" id="imFormat">
+              <option value="image/jpeg">JPG</option>
+              <option value="image/webp">WebP</option>
+              <option value="image/png">PNG</option>
             </select>
           </div>
         </div>
-        <div class="im-ai-tal">
-          <div><b id="imAiFoer">-</b><small>Original</small></div>
-          <div><b id="imAiEfter">-</b><small>Result</small></div>
-          <div><b id="imAiSpar">-</b><small>Tokens saved</small></div>
+        <div class="im-field" id="imQualityWrap"><label for="imQuality">Quality: <span id="imQualityVal">80%</span></label><input type="range" id="imQuality" min="10" max="100" value="80" /></div>
+      </div>
+
+      <aside class="im-tal" aria-label="Result">
+        <div><span class="im-hoved" id="imPct">–</span><span class="im-hoved-label" id="imPctLabel">Smaller file</span></div>
+        <p class="im-tal-hint">Choose an image to see how much smaller it gets.</p>
+        <dl class="im-raekke">
+          <div><dd id="imFoerKB">-</dd><dt>Original</dt></div>
+          <div><dd id="imEfterKB">-</dd><dt>Result</dt></div>
+          <div><dd id="imDim">-</dd><dt>Size (px)</dt></div>
+          <div><dd id="imTokEfter">-</dd><dt>AI tokens</dt></div>
+        </dl>
+        <div class="im-panel-knapper">
+          <a id="imSave" class="im-btn im-btn-primaer" download="compressed">Download</a>
+          <button type="button" id="imNy" class="im-btn im-btn-sekundaer">Choose an image</button>
         </div>
-        <div class="im-ai-bjaelke" aria-hidden="true"><div id="imAiBar"></div></div>
-        <p class="im-ai-note" id="imAiTekst" role="status"></p>
-        <p class="im-ai-note">Claude counts an image in 28×28-pixel blocks, and scales down anything over its size limit before reading it. Input price only; checked December 17, 2026 in <a href={VISION_KILDE} target="_blank" rel="noopener">Anthropic's vision docs</a>.</p>
-      </section>
+      </aside>
+
+      <div class="im-prev">
+        <div class="im-preview">
+          <div class="im-panel"><div class="im-panel-navn">Original</div><img id="imOrigImg" alt="Original image" /><div class="im-meta" id="imOrigMeta"></div></div>
+          <div class="im-panel"><div class="im-panel-navn">Result</div><img id="imOutImg" alt="Compressed result" /><div class="im-meta" id="imOutMeta"></div></div>
+        </div>
+
+        <section class="im-ai" aria-labelledby="imAiTitle">
+          <div class="im-ai-top">
+            <strong id="imAiTitle">🤖 AI token cost (Claude)</strong>
+            <div class="im-ai-valg">
+              <select id="imAiTier" aria-label="Claude image resolution tier">
+                <option value="high">High-res tier (newer models)</option>
+                <option value="std">Standard tier (older models)</option>
+              </select>
+              <select id="imAiModel" aria-label="Model for the price">
+                {AI_MODELLER.map((m) => <option value={m.input} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <div class="im-ai-tal">
+            <div><b id="imAiFoer">-</b><small>Original</small></div>
+            <div><b id="imAiEfter">-</b><small>Result</small></div>
+            <div><b id="imAiSpar">-</b><small>Tokens saved</small></div>
+          </div>
+          <div class="im-ai-bjaelke" aria-hidden="true"><div id="imAiBar"></div></div>
+          <p class="im-ai-note" id="imAiTekst" role="status"></p>
+          <p class="im-ai-note">Claude counts an image in 28×28-pixel blocks, and scales down anything over its size limit before reading it. Input price only; checked December 17, 2026 in <a href={VISION_KILDE} target="_blank" rel="noopener">Anthropic's vision docs</a>.</p>
+        </section>
+      </div>
     </div>
 
     <div class="im-info-section">
@@ -203,6 +264,7 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
         const scale = Math.min(1, maxW / img.width);
         const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
         aiOpdater(w, h);
+        setTxt('imTokEfter', (document.getElementById('imAiEfter') as HTMLElement).textContent || '-');
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d')!;
@@ -219,6 +281,13 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
           const pct = origSize ? Math.round((1 - blob.size / origSize) * 100) : 0;
           outMeta.textContent = `${w}×${h} · ${fmtBytes(blob.size)}` + (pct > 0 ? ` · ${pct}% smaller` : '');
           save.href = url; save.download = 'compressed.' + ext;
+          // Panelet: det store tal er hvor meget mindre filen blev (eller større, fx PNG fra et lille JPG).
+          setTxt('imPct', pct >= 0 ? pct + '%' : '+' + (-pct) + '%');
+          setTxt('imPctLabel', pct >= 0 ? 'Smaller file' : 'Larger file');
+          setTxt('imFoerKB', fmtBytes(origSize));
+          setTxt('imEfterKB', fmtBytes(blob.size));
+          setTxt('imDim', `${w}×${h}`);
+          setTxt('imNy', 'New image');
         }, type, isPng ? undefined : q);
       };
 
@@ -239,6 +308,8 @@ const description = "Compress, resize and convert images to JPG, PNG or WebP in 
       };
 
       drop.addEventListener('click', () => file.click());
+      drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+      (document.getElementById('imNy') as HTMLElement).addEventListener('click', () => file.click());
       file.addEventListener('change', () => { if (file.files && file.files[0]) load(file.files[0]); });
       ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
       ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
