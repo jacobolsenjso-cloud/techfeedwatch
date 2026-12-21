@@ -68,7 +68,20 @@ for (const [slug, input] of TOOLS) {
     await new Promise((x) => setTimeout(x, 1200));
 
     // Mål udgangspunktet, så vi kan se om noget ændrer sig
-    const before = await page.evaluate(() => document.body.innerText.length);
+    const beforeTxt = await page.evaluate(() => document.body.innerText);
+    const before = beforeTxt.length;
+
+    // 21/12-2026: Image Compressor virker kun med et billede. Scriptet laver et i browseren og lægger det i
+    // filfeltet - uden det meldte værktøjet altid fejl, selv om det virkede.
+    await page.evaluate(async () => {
+      const fil = document.querySelector('input[type="file"]#imFile');
+      if (!fil) return;
+      const c = document.createElement('canvas'); c.width = 800; c.height = 600;
+      const g = c.getContext('2d'); g.fillStyle = '#2563eb'; g.fillRect(0, 0, 800, 600); g.fillStyle = '#fff'; g.fillRect(100, 100, 300, 200);
+      const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+      const dt = new DataTransfer(); dt.items.add(new File([blob], 'test.png', { type: 'image/png' }));
+      fil.files = dt.files; fil.dispatchEvent(new Event('change', { bubbles: true }));
+    });
 
     r = await page.evaluate(async (testInput) => {
       const setVal = (el, v) => {
@@ -87,7 +100,10 @@ for (const [slug, input] of TOOLS) {
         if (el.tagName === 'SELECT') continue;
         if (el.type === 'checkbox' || el.type === 'radio') continue;
         if (el.type === 'number' || el.type === 'range') {
-          if (!el.value) { setVal(el, el.min || '10'); filled++; }
+          // 21/12-2026: et felt med en værdi skubbes ét op, så værktøjer der regner med det samme (fx
+          // compound-calculator, uden knap) regner igen, og ændringen kan ses.
+          if (!el.value) setVal(el, el.min || '10'); else setVal(el, String(Number(el.value) + 1));
+          filled++;
           continue;
         }
         if (el.type === 'color') continue;
@@ -112,11 +128,13 @@ for (const [slug, input] of TOOLS) {
       const outputs = [...document.querySelectorAll('textarea, pre, code, output, [id*="out" i], [id*="result" i], [class*="result" i], [class*="output" i]')]
         .map((el) => (el.value !== undefined && el.value !== '' ? el.value : el.innerText || ''))
         .filter((v) => v && v.trim().length > 2);
-      return { len: txt.length, outputs: outputs.length, sample: (outputs[0] || '').trim().slice(0, 70) };
+      return { txt, len: txt.length, outputs: outputs.length, sample: (outputs[0] || '').trim().slice(0, 70) };
     });
 
     const grew = after.len > before + 15;
-    r.ok = (after.outputs > 0 || grew) && jsErrors.length === 0;
+    // Ny tekst tæller også: keyword-idea-generator skifter idéerne ud, uden at siden bliver længere.
+    const changed = (r.filled > 0 || r.buttons > 0) && after.txt !== beforeTxt;
+    r.ok = (after.outputs > 0 || grew || changed) && jsErrors.length === 0;
     r.note = `felter ${r.fields}, udfyldt ${r.filled}, knapper ${r.buttons} -> output ${after.outputs}${after.sample ? ` ("${after.sample.replace(/\n/g, ' ')}")` : ''}`;
     if (jsErrors.length) r.note += `  ⚠ ${jsErrors.slice(0, 2).join(' | ')}`;
   } catch (e) {

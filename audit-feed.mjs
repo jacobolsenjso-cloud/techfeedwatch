@@ -66,7 +66,8 @@ const ok = (s) => console.log('✅ ' + s);
       let parsed;
       try { parsed = JSON.parse(raw); }
       catch (e) { invalid++; if (badFiles.length < 5) badFiles.push(f + ': ' + e.message.slice(0, 60)); continue; }
-      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      // 21/12-2026: en blok med @graph har sin @type på hvert objekt i grafen, ikke øverst (gyldig JSON-LD).
+      const arr = (Array.isArray(parsed) ? parsed : [parsed]).flatMap((o) => (o && Array.isArray(o['@graph']) ? o['@graph'] : [o]));
       for (const o of arr) {
         if (!o['@type']) { missingType++; continue; }
         typeCount[o['@type']] = (typeCount[o['@type']] || 0) + 1;
@@ -80,7 +81,8 @@ const ok = (s) => console.log('✅ ' + s);
   if (missingType) note(`${missingType} objekter uden @type`); else ok('alle objekter har @type');
   console.log('   typer: ' + Object.entries(typeCount).map(([k, v]) => `${k} ${v}`).join(', '));
 
-  // Artikelsider skal have både VideoObject og Article.
+  // Artikelsider skal have Article og BreadcrumbList. VideoObject blev fjernet med vilje (arbejdsplanen 9/12-2026,
+  // trin 1: videoen er sekundær), så den må IKKE kræves - og må heller ikke komme tilbage.
   // Matchet skal være på MAPPEN /video/, ikke bare på ordet "video" et sted i
   // stien: ellers rammer den tools/video-schema/index.html, som er et værktøj
   // og aldrig har haft en VideoObject — og så meldes en fejl der ikke findes.
@@ -88,10 +90,11 @@ const ok = (s) => console.log('✅ ' + s);
   if (sample) {
     const html = fs.readFileSync(sample, 'utf-8');
     const types = [...html.matchAll(/"@type"\s*:\s*"(\w+)"/g)].map((m) => m[1]);
-    const need = ['VideoObject', 'Article', 'BreadcrumbList'];
+    const need = ['Article', 'BreadcrumbList'];
     const miss = need.filter((t) => !types.includes(t));
     if (miss.length) note(`artikelside mangler schema: ${miss.join(', ')}`);
-    else ok('artikelside har VideoObject, Article og BreadcrumbList');
+    else ok('artikelside har Article og BreadcrumbList');
+    if (types.includes('VideoObject')) note('artikelside har VideoObject igen - den blev fjernet med vilje 9/12-2026');
   }
 }
 

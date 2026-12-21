@@ -18,7 +18,8 @@ const description = "Convert subtitle files between SRT and WebVTT (.vtt) in you
     .st-file { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--hover-bg); color: var(--text-color); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
 
     .st-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .st-col label { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .st-col label, .st-col-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .st-col-top label { margin-bottom: 0; }
     .st-area { width: 100%; min-height: 260px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-family: 'Courier New', Consolas, monospace; font-size: 0.85rem; line-height: 1.5; box-sizing: border-box; resize: vertical; }
     .st-area:focus { outline: none; border-color: var(--teal-text); }
     .st-btn { padding: 6px 13px; border-radius: 7px; border: none; background: var(--btn); color: #fff; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
@@ -50,7 +51,7 @@ const description = "Convert subtitle files between SRT and WebVTT (.vtt) in you
 
     <div class="st-cols">
       <div class="st-col">
-        <label>Input</label>
+        <label for="stIn">Input</label>
         <textarea class="st-area" id="stIn">1
 00:00:01,000 --> 00:00:04,000
 Welcome to TechFeedWatch.
@@ -60,7 +61,7 @@ Welcome to TechFeedWatch.
 The best tech, explained.</textarea>
       </div>
       <div class="st-col">
-        <label><span>Output</span><span><button type="button" class="st-btn ghost" id="stCopy">Copy</button> <button type="button" class="st-btn" id="stDownload">Download</button></span></label>
+        <div class="st-col-top"><label for="stOut">Output</label><span><button type="button" class="st-btn ghost" id="stCopy">Copy</button> <button type="button" class="st-btn" id="stDownload">Download</button></span></div>
         <textarea class="st-area" id="stOut" readonly></textarea>
       </div>
     </div>

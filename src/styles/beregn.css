@@ -18,9 +18,13 @@ body.dark-mode .bt-hint { color: #9ca3af; }
 .bt-label { font-size: 0.8rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
 body.dark-mode .bt-label { color: #9ca3af; }
 .bt-value { font-size: 1.6rem; font-weight: 800; overflow-wrap: anywhere; }
-.bt-pos { color: #16a34a; }
+/* 21/12-2026: mørkere grøn/orange i lys tilstand (4,5:1 på hvid), lysere i mørk (audit-a11y). */
+.bt-pos { color: #15803d; }
 .bt-neg { color: #dc2626; }
-.bt-warn { color: #d97706; }
+.bt-warn { color: #b45309; }
+body.dark-mode .bt-pos { color: #4ade80; }
+body.dark-mode .bt-neg { color: #f87171; }
+body.dark-mode .bt-warn { color: #fbbf24; }
 .bt-verdict { font-size: 1.05rem; line-height: 1.55; font-weight: 600; }
 .bt-btn { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--teal-text); background: transparent; color: var(--teal-text); font-weight: 700; cursor: pointer; font-size: 0.95rem; }
 .bt-btn:hover { background: var(--teal-text); color: #fff; }

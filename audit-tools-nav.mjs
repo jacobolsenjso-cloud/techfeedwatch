@@ -41,7 +41,7 @@ if (slugs.length === EXPECTED_TOOLS) ok(`${EXPECTED_TOOLS} værktøjer`); else b
 console.log('\n== 3. Hvert værktøj er linket fra sin kategoriside ==');
 for (const c of CATS) {
   const html = read(`tools/${c}/index.html`);
-  const linked = [...html.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]);
+  const linked = [...html.matchAll(/href="\/tools\/([a-z0-9-]+)\/?"/g)].map((m) => m[1]);
   const own = linked.filter((s) => slugs.includes(s));
   console.log(`  /tools/${c}: ${own.length} værktøjslinks`);
   if (own.length === 0) bad(`/tools/${c} linker ikke til nogen værktøjer`);
@@ -49,7 +49,7 @@ for (const c of CATS) {
 
 console.log('\n== 4. Alle 27 nås fra /tools ==');
 const idx = read('tools/index.html');
-const idxLinks = new Set([...idx.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]));
+const idxLinks = new Set([...idx.matchAll(/href="\/tools\/([a-z0-9-]+)\/?"/g)].map((m) => m[1]));
 const missing = slugs.filter((s) => !idxLinks.has(s));
 missing.length ? bad(`ikke linket fra /tools: ${missing.join(', ')}`) : ok('alle 27 linket fra /tools');
 const catLinks = CATS.filter((c) => idxLinks.has(c));
@@ -57,8 +57,8 @@ catLinks.length === 5 ? ok('alle 5 kategorier linket fra /tools') : bad(`kun ${c
 
 console.log('\n== 5. Forsidens værktøjssektion ==');
 const home = read('index.html');
-const homeToolLinks = [...home.matchAll(/class="home-tool"[^>]*|href="\/tools\/([a-z0-9-]+)" class="home-tool"/g)];
-const featured = [...home.matchAll(/href="\/tools\/([a-z0-9-]+)"\s+class="home-tool"/g)].map((m) => m[1]);
+const homeToolLinks = [...home.matchAll(/class="home-tool"[^>]*|href="\/tools\/([a-z0-9-]+)\/?" class="home-tool"/g)];
+const featured = [...home.matchAll(/href="\/tools\/([a-z0-9-]+)\/?"\s+class="home-tool"/g)].map((m) => m[1]);
 console.log(`  ${featured.length} værktøjer i sektionen: ${featured.join(', ')}`);
 featured.length === EXPECTED_FEATURED ? ok(`${EXPECTED_FEATURED} udvalgte værktøjer`) : bad(`forventede ${EXPECTED_FEATURED}, fandt ${featured.length}`);
 const badFeatured = featured.filter((s) => !slugs.includes(s));
