@@ -28,7 +28,8 @@ const eksempel = `# Project rules
   <SeoToolStyles />
   {/* is:global: resultaterne laves i browseren og får ikke Astros scope-mærke. */}
   <style is:global>
-    .cm-src { font-size: 0.78rem; margin-top: 4px; }
+    .cm-src { font-size: 0.78rem; margin-top: 4px; color: #4b5563; }
+    body.dark-mode .cm-src { color: #b0b8c4; }
     .cm-src a { color: inherit; }
     .cm-list { display: grid; gap: 8px; margin: 12px 0 0; }
     .cm-list { grid-template-columns: minmax(0, 1fr); }

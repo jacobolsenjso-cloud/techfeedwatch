@@ -27,6 +27,7 @@ const description = "Paste any text or article and instantly see the most-used w
     .kd-table { width: 100%; border-collapse: collapse; }
     .kd-table th, .kd-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
     .kd-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; }
+    body.dark-mode .kd-table th, body.dark-mode .kd-tom { color: #9ca3af !important; }
     .kd-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
     .kd-bar-cell { width: 34%; }
     .kd-bar { height: 8px; border-radius: 4px; background: #2563eb; }
@@ -133,7 +134,7 @@ const description = "Paste any text or article and instantly see the most-used w
           const w = Math.round((c / maxCount) * 100);
           return '<tr><td>' + term.replace(/</g, '&lt;') + '</td><td class="num">' + c + '</td><td class="num">' + density + '%</td>' +
             '<td class="kd-bar-cell"><div class="kd-bar" style="width:' + w + '%"></div></td></tr>';
-        }).join('') : '<tr><td colspan="4" style="color:#6b7280;padding:18px 12px;">Paste some text to see keyword density.</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="kd-tom" style="color:#6b7280;padding:18px 12px;">Paste some text to see keyword density.</td></tr>';
       };
 
       [text, nSel, stop, minSel].forEach((el) => el.addEventListener('input', analyze));
