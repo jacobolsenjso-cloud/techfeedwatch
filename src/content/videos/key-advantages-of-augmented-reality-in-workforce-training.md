@@ -35,7 +35,7 @@ Modern industrial workplaces face an accelerating skills deficit that traditiona
 
 International watchdogs, including the World Bank and the International Labour Organization, emphasize that standard technical curricula overlook the applied digital and cognitive capabilities modern employers require. Conventional training manuals yield poor learning results, with individuals remembering only roughly 10% of written material and 50% of information they both observe and hear.
 
-Interactive simulation changes that equation entirely, pushing retention rates to 90% by engaging physical muscle memory and contextual reasoning. Recognizing this performance advantage, 26% of organizations have already integrated AR and VR tools into their operational programs, fueling an immersive tech market projected to exceed $157 billion by 2025.
+Interactive simulation changes that equation entirely, pushing retention rates to 90% by engaging physical muscle memory and contextual reasoning. Recognizing this performance advantage, 26% of organizations have already integrated AR and VR tools into their operational programs.
 
 Analyzing the differences between AR and VR shows that mixed reality interfaces allow workers to interact with physical plant machinery while reviewing digital overlays, avoiding downtime on live assembly lines.
 
