@@ -135,4 +135,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Quantum computing reality check what business needs to know now](https://physics.mit.edu/news/quantum-computing-reality-check-what-business-needs-to-know-now/) — mit.edu
 - [IBM-Developed Algorithms Announced as NIST's First Published Post-Quantum Cryptography Standards](https://newsroom.ibm.com/2024-08-13-ibm-developed-algorithms-announced-as-worlds-first-post-quantum-cryptography-standards) — ibm.com
 - [Nist ratifies quantum safe algorithms co developed by ibm research](https://www.forbes.com/sites/karlfreund/2024/08/21/nist-ratifies-quantum-safe-algorithms-co-developed-by-ibm-research/) — forbes.com
-- [Time to believe the quantum computing hype? | The Vergecast](https://www.youtube.com/watch?v=SnIEu8OSXDs) — The Verge on YouTube

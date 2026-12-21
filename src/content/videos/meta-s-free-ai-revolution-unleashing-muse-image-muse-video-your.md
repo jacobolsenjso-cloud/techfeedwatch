@@ -138,4 +138,3 @@ Seeing that waxy, artificial look on digital faces is exactly why I stay skeptic
 - [Everyday Uses for AI Glasses | Meta Store](https://www.meta.com/ai-glasses/learn/everyday-use-cases/) — meta.com
 - [meta.com/help/ai-glasses/1809764829519902](https://www.meta.com/help/ai-glasses/1809764829519902/) — meta.com
 - [Meta’s new smart glasses bring an AI agent, and fresh privacy fears - Los Angeles Times](https://www.latimes.com/business/story/2026-09-23/metas-new-wearables-bring-ai-agent-cameras-fresh-privacy-concerns) — latimes.com
-- [Meta's FREE "Banana Killer" & My AI Video Tool (Also Free!)](https://www.youtube.com/watch?v=epJiVrv4KVQ) — Theoretically Media on YouTube

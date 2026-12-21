@@ -142,4 +142,3 @@ Attackers know human distraction is far easier to exploit than hardened operatin
 - [Pegasus Spyware Infection of Serbian Pro-Democracy Student Activist - The Citizen Lab](https://citizenlab.ca/research/pegasus-spyware-infection-of-serbian-activist/) — citizenlab.ca
 - [support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web) — apple.com
 - [‘Unprecedented’ Number of Apple Users Received Recent Spyware Alert - The Citizen Lab](https://citizenlab.ca/unprecedented-number-of-apple-users-received-recent-spyware-alert/) — citizenlab.ca
-- [Can Macs & iPhones Get Viruses? The Myth DEBUNKED](https://www.youtube.com/watch?v=7V0zmFgcRpA) — Olseatech Solutions on YouTube

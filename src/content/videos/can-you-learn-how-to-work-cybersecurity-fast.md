@@ -111,4 +111,3 @@ Building virtual environments, analyzing real packet data, and publishing lab fi
 - [IJISRT26JUL886 (PDF)](https://www.ijisrt.com/assets/upload/files/IJISRT26JUL886.pdf) — ijisrt.com
 - [Latest ISC2 Study Finds that AI Viewed as Catalyst for Career Growth, Stronger Security Despite Slowing Growth in Cybersecurity Workforce](https://www.isc2.org/Insights/2024/10/ISC2-Workforce-Study-AI-Growth-Opportunity) — isc2.org
 - [NICE Workforce Framework for Cybersecurity (NICE Framework) | NICCS](https://niccs.cisa.gov/tools/nice-framework) — cisa.gov
-- [How to Get a Cybersecurity Job in 2026 (the SHORTCUT)](https://www.youtube.com/watch?v=E96KhK40ZqM) — NGT Academy on YouTube

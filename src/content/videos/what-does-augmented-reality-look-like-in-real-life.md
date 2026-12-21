@@ -106,4 +106,3 @@ Cas noted that separating compute hardware allows glasses to deliver wider visua
 - [Apple Vision Pro - Tech Specs - Apple Support](https://support.apple.com/en-us/117810) — apple.com
 - [Passthrough vs. See-through: Impacts of Display Technology on Peripheral Vision - AREA](https://thearea.org/area-research-agenda/passthrough-vs-see-through-impacts-of-display-technology-on-peripheral-vision/) — thearea.org
 - [Augmented Reality: What is AR? | Dassault Systèmes](https://www.3ds.com/technologies/augmented-reality) — 3ds.com
-- [I TRIED The Future Of VR/AR & It's WILD (AWE 2026)](https://www.youtube.com/watch?v=Qypcz-i5seE) — Cas and Chary XR on YouTube

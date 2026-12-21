@@ -112,4 +112,3 @@ Seeing a solo creator build an entire world from scratch earns my genuine respec
 - [Gorilla Tag Has 1 Million Daily & 3 Million Monthly Active Players, $100 Million Revenue](https://www.uploadvr.com/gorilla-tag-daily-monthly-users/) — uploadvr.com
 - [Resident Evil 4 VR Review - IGN](https://www.ign.com/articles/resident-evil-4-vr-review) — ign.com
 - [Gran Turismo 7 VR Review - IGN](https://www.ign.com/articles/gran-turismo-7-vr-review) — ign.com
-- [The Absolute BEST VR Games of 2026...So Far](https://www.youtube.com/watch?v=VgiHGZMZmIw) — Naysy on YouTube

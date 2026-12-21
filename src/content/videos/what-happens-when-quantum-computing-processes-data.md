@@ -115,4 +115,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [IBM lays out clear path to fault-tolerant quantum computing | IBM Quantum Computing Blog](https://www.ibm.com/quantum/blog/large-scale-ftqc) — ibm.com
 - [IBM Quantum Computing | Hardware and roadmap](https://www.ibm.com/quantum/hardware) — ibm.com
 - [IBM Offers Roadmap Toward Large-Scale, Fault-Tolerant Quantum Computer at New IBM Quantum Data Center | National Security Initiatives](https://nationalsecurity.arizona.edu/news/ibm-offers-roadmap-toward-large-scale-fault-tolerant-quantum-computer-new-ibm-quantum-data) — arizona.edu
-- [How do quantum computers work?](https://www.youtube.com/watch?v=olQWPmBZ24s) — nature video on YouTube

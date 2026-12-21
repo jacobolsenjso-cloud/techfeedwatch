@@ -113,4 +113,3 @@ AI Master also tested document reading by uploading a rental contract. By asking
 - [Guides to common use cases - Claude Platform Docs](https://platform.claude.com/docs/en/about-claude/use-case-guides/overview) — claude.com
 - [Working with AI \ Anthropic](https://www.anthropic.com/research/working-with-ai) — anthropic.com
 - [arxiv.org/pdf/2509.21361](https://arxiv.org/pdf/2509.21361?) — arxiv.org
-- [ULTIMATE Claude Tutorial: How to Use Claude AI for Beginners in 2026](https://www.youtube.com/watch?v=lTXeZSgOJLY) — AI Master on YouTube

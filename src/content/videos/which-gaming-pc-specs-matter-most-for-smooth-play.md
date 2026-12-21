@@ -140,4 +140,3 @@ The machine hits 300 FPS in Apex Legends at 1440p with visual settings maxed. In
 - [Steam Hardware & Software Survey](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam?platform=pc) — steampowered.com
 - [How to Choose a Gaming CPU - Intel](https://www.intel.com/content/www/us/en/gaming/resources/gaming-cpu.html) — intel.com
 - [How to Buy a PC Monitor: A 2022 Guide | Tom's Hardware](https://www.tomshardware.com/reviews/monitor-buying-guide,5699.html) — tomshardware.com
-- [How to Build the Perfect High-End Gaming PC - Best Value](https://www.youtube.com/watch?v=qib9GKoXZB0) — Toasty Bros on YouTube

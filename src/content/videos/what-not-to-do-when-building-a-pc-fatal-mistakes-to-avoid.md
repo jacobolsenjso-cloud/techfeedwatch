@@ -109,4 +109,3 @@ TMT also warns against poor electrical wiring outside the chassis, stating: "Do 
 - [Nvidia on Melting 16-Pin Adapter: Connectors Weren’t Plugged in Correctly | Tom's Hardware](https://www.tomshardware.com/news/nvidia-issues-statement-on-melting-12vhpwr-power-adapters) — tomshardware.com
 - [NVIDIA Officially Responds to 12VHPWR Situation with Power Connector Update - PC Perspective](https://pcper.com/2022/11/nvidia-officially-responds-to-12vhpwr-situation-with-power-connector-update/) — pcper.com
 - [EOS/ESD Fundamentals Part 5 | EOS/ESD Association, Inc.](https://www.esda.org/esd-overview/esd-fundamentals/part-5-device-sensitivity-and-testing/) — esda.org
-- [25 Things Nobody Warns You About Building a PC!](https://www.youtube.com/watch?v=k26rMQsZzhU) — TMT on YouTube

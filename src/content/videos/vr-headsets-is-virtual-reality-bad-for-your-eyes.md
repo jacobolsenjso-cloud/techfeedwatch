@@ -118,4 +118,3 @@ Doctor Eye Health observed that the main issue encountered was eye dryness from 
 - [Effect of a vergence-accommodation conflict induced during a 30-minute Virtual Reality game on vergence-accommodation parameters and related symptoms - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC11585873/) — nih.gov
 - [Exploration of virtual reality applications in myopia: A systematic review - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC12657726/) — nih.gov
 - [Ocular injury after the use of a virtual reality headset - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC11804587/) — nih.gov
-- [Viture Pro 2: Do XR Glasses Damage Your Eyes?](https://www.youtube.com/watch?v=uLNpznBtjiE) — Doctor Eye Health on YouTube

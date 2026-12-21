@@ -132,4 +132,3 @@ Biometrics help defend consumers as criminals deploy voice cloning and deepfakes
 - [Fintechs next chapter may 2025 (PDF)](https://web-assets.bcg.com/e8/4d/5eeb786b4aefbf6c7270ed4d0afe/fintechs-next-chapter-may-2025.pdf) — bcg.com
 - [Pulse of Fintech H1 2026 — Global insights](https://kpmg.com/xx/en/what-we-do/industries/financial-services/pulse-of-fintech.html) — kpmg.com
 - [BIS Innovation Hub publications | Bank for International Settlements](https://www.bis.org/about/innovation-hub/publications) — bis.org
-- [10 Fintech Trends to Watch in 2026!](https://www.youtube.com/watch?v=ucUdfiq2KiY) — The wealth matrix on YouTube

@@ -100,4 +100,3 @@ Headsets can help people tackle anxiety by creating a whole new view of reality,
 - [IDC - Augmented and Virtual Reality Headsets Market Insights: Q2 2026](https://www.idc.com/promo/arvr/) — idc.com
 - [gartner.com/en/documents/5179263](https://www.gartner.com/en/documents/5179263) — gartner.com
 - [gartner.com/en/documents/5616991](https://www.gartner.com/en/documents/5616991) — gartner.com
-- [Augmented Reality: The Future of Technology Explained](https://www.youtube.com/watch?v=K4DyEae_D0g) — Kimwell Teofilo on YouTube

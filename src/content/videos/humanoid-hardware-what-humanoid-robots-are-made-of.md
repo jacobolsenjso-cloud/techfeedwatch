@@ -124,4 +124,3 @@ The visual breakdown demonstrates that building reliable humanoid hardware requi
 - [Material Effect for Robotics | Covestro](https://solutions.covestro.com/en/highlights/articles/stories/2026/humanoid-robotics-material-solutions) — covestro.com
 - [Best Materials for Humanoid Locomotion in Extreme Heat](https://eureka.patsnap.com/report-best-materials-for-humanoid-locomotion-in-extreme-heat) — patsnap.com
 - [Disassembling the "Physical Body" of Demolition Robots: Mass Production and Supply Chain - After a Somersault, Still Learning to Catch a Falling Leaf](https://eu.36kr.com/en/p/3835876543806340) — 36kr.com
-- [The Extreme Engineering Building Humanoid Robots](https://www.youtube.com/watch?v=clW6KEVetWk) — TheFactoryFiles on YouTube

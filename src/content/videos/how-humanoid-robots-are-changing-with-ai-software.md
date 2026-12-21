@@ -144,4 +144,3 @@ Controlled indoor trials are a helpful starting point, but I once drove past a r
 - [NVIDIA Announces Project GR00T Foundation Model for Humanoid Robots and Major Isaac Robotics Platform Update | NVIDIA Newsroom](https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform) — nvidia.com
 - [10 things you need to know about humanoid robots | Barclays IB](https://www.ib.barclays/our-insights/10-things-you-need-to-know-about-humanoid-robots.html) — ib.barclays
 - [Humanoid Robots and Humanoid AI: Review, Perspectives and Directions](https://arxiv.org/html/2405.15775v2) — arxiv.org
-- [Figure AI Just Revealed Its Most Advanced Robot](https://www.youtube.com/watch?v=JH8o8BV8Vds) — NextGen Humanoids on YouTube

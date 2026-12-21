@@ -136,4 +136,3 @@ Creators do not have to configure external API connectors. Malva AI noted that t
 - [Creating AI Videos in Synthesia | Synthesia Docs](https://docs.synthesia.io/docs/video-creation) — synthesia.io
 - [Guardians of Forensic Evidence | NIST](https://www.nist.gov/programs-projects/guardians-forensic-evidence) — nist.gov
 - [Sora 2 video generation overview (preview) - Microsoft Foundry | Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/video-generation) — microsoft.com
-- [I Found the BEST FREE & UNLIMITED AI Video Generator](https://www.youtube.com/watch?v=Tm4EqRaBh7w) — Malva AI on YouTube

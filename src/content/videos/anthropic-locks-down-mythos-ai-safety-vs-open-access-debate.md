@@ -5,7 +5,7 @@ channelTitle: "Fireship"
 channelId: "UCsBjURrPoezykLs9EqgamOA"
 publishedAt: "2026-04-10T19:29:35Z"
 date: "2026-08-06"
-updated: "2026-10-13"
+updated: "2026-12-21"
 tags:
   - "Cybersecurity"
   - "AI & Tech"
@@ -73,19 +73,17 @@ Enterprise defense teams maintain practical advantages by enforcing core baselin
 
 When networks enforce strict access limits, autonomous agent chains break down. Models like Mythos excel at breaking isolated software components, but structured security environments still constrain their execution.
 
-## Fireship Explains Anthropic's Decision to Withhold Claude Mythos
+## What Anthropic's Own Test Results Show
 
-In an analysis published on April 10th, 2026 on The Code Report, [Fireship](https://fireship.dev/) reviewed Anthropic's decision to restrict Claude Mythos. Fireship highlighted Dario Amodei and the Anthropic leadership team's announcement, noting that while internal testing discovered severe vulnerabilities, the model's real-world conditions require critical context.
+[Anthropic's Frontier Red Team](https://www.anthropic.com/research/mythos-preview) published the technical details behind the decision on April 7, 2026. Among the flaws Claude Mythos Preview found on its own:
+- A 16-year-old bug in FFmpeg's H.264 decoder that lets a crafted video frame write data outside its memory buffer
+- A 27-year-old bug in OpenBSD's TCP handling that let an attacker crash any machine responding over TCP
+- A browser exploit that chained four vulnerabilities to escape both the renderer and the operating-system sandbox
+- A chain of Linux kernel vulnerabilities that took an ordinary user to full root access
 
-Fireship detailed several specific internal test results published by Anthropic, including:
-- A 16-year-old vulnerability in FFmpeg where memory corruption could crash programs through malformed video inputs
-- A 27-year-old bug in OpenBSD enabling null pointer writes over TCP
-- Multiple browser sandbox escape bugs impacting major JavaScript engines
-- A Linux kernel bug where a bit flip in memory rendered the password executable writable, yielding root access
+Finding these flaws was cheap. The OpenBSD bug surfaced after about a thousand runs of Anthropic's testing setup; the whole campaign cost under $20,000 and turned up several dozen further findings, and the run that found the bug cost under $50.
 
-However, Fireship questioned the panic surrounding these demonstrations. Fireship noted that uncovering the OpenBSD vulnerability required 1000 parallel agent runs across the target codebase at a compute cost near $20,000.
-
-Fireship also pointed out that while Mythos scored an 84% exploit success rate against Firefox—compared to 15% for Claude Opus 4.6—the test ran inside an isolated SpiderMonkey shell with sandbox mitigations disabled. While Anthropic demonstrated a powerful model, commercial production protections continue to limit real-world attack utility.
+The red team also gave context that tempers the headline numbers. In its Firefox test, Mythos Preview built working exploits 181 times, where Claude Opus 4.6 managed two in several hundred attempts. That test, described in Anthropic's [report on its work with Mozilla](https://www.anthropic.com/news/mozilla-firefox-security), ran in a stripped-down JavaScript shell with the browser's sandbox removed on purpose. Anthropic also rates the FFmpeg bug as not critical. Real browsers and hardened production systems add layers of protection that these tests left out.
 
 ## Sources
 
@@ -95,4 +93,5 @@ Fireship also pointed out that while Mythos scored an 84% exploit success rate a
 - [Claude mythos and the acceleration of cyber risks](https://www.pwc.nl/en/insights-and-publications/themes/digitalization/claude-mythos-and-the-acceleration-of-cyber-risks.html) — pwc.nl
 - [Claude Mythos and the AI Cybersecurity Wake-Up Call | Bain & Company](https://www.bain.com/insights/claude-mythos-and-ai-cybersecurity-wake-up-call/) — bain.com
 - [www-cdn.anthropic.com/d00db56fa754a1b115b6dd7cb2e3c342ee809620.pdf](https://www-cdn.anthropic.com/d00db56fa754a1b115b6dd7cb2e3c342ee809620.pdf) — anthropic.com
-- [Claude Mythos is too dangerous for public consumption...](https://www.youtube.com/watch?v=d3Qq-rkp_to) — Fireship on YouTube
+- [Assessing Claude Mythos Preview's cybersecurity capabilities](https://www.anthropic.com/research/mythos-preview) — anthropic.com
+- [Partnering with Mozilla to improve Firefox's security](https://www.anthropic.com/news/mozilla-firefox-security) — anthropic.com

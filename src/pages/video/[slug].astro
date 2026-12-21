@@ -176,7 +176,8 @@ const artikelRestenMedKilder = videoEfter > 4 ? fuldHtml.slice(videoEfter) : ful
 const kildePos = artikelRestenMedKilder.indexOf('<h2 id="sources"');
 const artikelResten = kildePos >= 0 ? artikelRestenMedKilder.slice(0, kildePos) : artikelRestenMedKilder;
 // 9/12-2026 (trin 1): har listen webkilder, tages YouTube-linjen ud ved visningen - videoen er et tilvalg,
-// ikke en kilde. Den krediteres i "Verification record" og står i artiklen. Artikelfilerne er urørte.
+// ikke en kilde. Den krediteres i "Verification record" og står i artiklen. 21/12-2026: linjen er også fjernet
+// fra de 118 artikelfiler, der havde den; filteret bliver stående som værn.
 const kildeHtmlRaa = kildePos >= 0 ? artikelRestenMedKilder.slice(kildePos) : '';
 const kildeLi = kildeHtmlRaa.match(/<li>[\s\S]*?<\/li>/g) || [];
 const kildeHtml = kildeLi.some((li) => !/href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//.test(li))

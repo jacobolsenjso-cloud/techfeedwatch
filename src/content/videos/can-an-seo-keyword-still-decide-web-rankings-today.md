@@ -143,4 +143,3 @@ The test shows how generative tools sort ideas into levels. Even so, creators mu
 - [About keywords in Search Network campaigns - Google Ads Help](https://support.google.com/google-ads/answer/1704371?hl=en) — google.com
 - [GEO: Generative Engine Optimization](https://arxiv.org/html/2311.09735v2) — arxiv.org
 - [GEO: Generative Engine Optimization](https://arxiv.org/html/2311.09735v3) — arxiv.org
-- [This ChatGPT Prompt Finds Every SEO Keyword You Need](https://www.youtube.com/watch?v=GyhWMdy2RDI) — Umair Ahmed seo on YouTube

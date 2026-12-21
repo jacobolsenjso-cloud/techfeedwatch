@@ -129,4 +129,3 @@ Ai Lockup uses it to compose background music, warning: "You can nail every fram
 - [AI Script to Video | Turn Your Script into Video in Minutes](https://filmora.wondershare.com/ai-script-to-video.html) — wondershare.com
 - [Instructions on AI credits rules](https://filmora.wondershare.com/filmora-ai-credits-rule.html) — wondershare.com
 - [upgrade filmora14](https://filmora.wondershare.com/client/upgrade-credits.html) — wondershare.com
-- [This AI Video Generator Turns ONE Prompt Into a Full Movie | Filmora 16](https://www.youtube.com/watch?v=qXMOAG71Nys) — Ai Lockup on YouTube

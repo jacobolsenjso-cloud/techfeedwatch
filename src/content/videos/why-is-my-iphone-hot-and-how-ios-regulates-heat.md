@@ -114,4 +114,3 @@ Daniel Gaiya concluded that the iPhone 15 Pro overheats sometimes, but not alway
 - [If a Charging On Hold notification appears on your iPhone or iPad - Apple Support](https://support.apple.com/en-us/104949) — apple.com
 - [Batteries - Maximizing Performance - Apple](https://www.apple.com/batteries/maximizing-performance/) — apple.com
 - [Apple iphone overheating fix released e06c75f5e67ea4332af5f0bd3ca259f2](https://apnews.com/article/apple-iphone-overheating-fix-released-e06c75f5e67ea4332af5f0bd3ca259f2) — apnews.com
-- [Does the iPhone 15 Pro Still Overheat?](https://www.youtube.com/watch?v=5S51HdlBs4o) — Daniel Gaiya on YouTube

@@ -145,4 +145,3 @@ Software company Simtryx demonstrated how current Meta Quest 3 headsets allow up
 - [mdpi.com/2077-0383/14/6/1783](https://www.mdpi.com/2077-0383/14/6/1783) — mdpi.com
 - [jmir.org/2025/1/e73142](https://www.jmir.org/2025/1/e73142) — jmir.org
 - [mental.jmir.org/2023/1/e43240](https://mental.jmir.org/2023/1/e43240/) — jmir.org
-- [Learn About 4 Different XR Nurse Training Platforms in 1 Hour](https://www.youtube.com/watch?v=y8DhlA6dZBI) — Knoxlabs on YouTube

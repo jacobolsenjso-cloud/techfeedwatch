@@ -132,4 +132,3 @@ However, pivoting after two to three years into cloud engineering or penetration
 - [Cybersecurity analyst](https://www.comptia.org/en-us/explore-careers/job-roles/cybersecurity-analyst/) — comptia.org
 - [ISC2 Study: Budget Constraints Remain, Skill Needs Grow](https://www.isc2.org/Insights/2025/12/ISC2-Publishes-2025-Cybersecurity-Workforce-Study) — isc2.org
 - [Cybersecurity Talent Shortage: How Universities Can Close the Skills Gap | National University](https://www.nu.edu/blog/cybersecurity-talent-shortage/) — nu.edu
-- [A Day in the Life of a Cybersecurity Analyst (2026)](https://www.youtube.com/watch?v=j5o-rJus9E0) — IT Career Guide on YouTube

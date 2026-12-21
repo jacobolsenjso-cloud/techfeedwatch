@@ -142,4 +142,3 @@ Letting software act on its own always demands caution. An assistant only works 
 - [How to Use NotebookLM - Computing Services - Office of the CIO - Carnegie Mellon University](https://www.cmu.edu/computing/services/ai/tools/google-ai-tools/notebook-lm-how-to.html) — cmu.edu
 - [Privacy and Terms of Use in Gemini Notebook - Gemini Notebook Help](https://support.google.com/gemininotebook/answer/17004255?hl=en) — google.com
 - [Generative AI in Google Workspace Privacy Hub &nbsp;|&nbsp; Google Workspace Help](https://knowledge.workspace.google.com/admin/generative-ai/generative-ai-in-google-workspace-privacy-hub) — google.com
-- [NotebookLM Just Changed AI Forever 🤯 | Gemini 3.5 Research Agent, AI Videos & Deep Research (2026)](https://www.youtube.com/watch?v=UHAuc6Lh234) — Ai Podcast on YouTube

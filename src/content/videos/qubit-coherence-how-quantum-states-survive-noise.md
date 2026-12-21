@@ -122,4 +122,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Qubits in an ion chain behave like twins](https://www.aqt.eu/solution/quantum-memory-lifetime/) — aqt.eu
 - [What Is Quantum Computing? | IBM](https://www.ibm.com/think/topics/quantum-computing) — ibm.com
 - [Overcoming the coherence time barrier in quantum machine learning on temporal data for Nature Communications - IBM Research](https://research.ibm.com/publications/overcoming-the-coherence-time-barrier-in-quantum-machine-learning-on-temporal-data) — ibm.com
-- [Superconducting Qubit Revolution: Tantalum and Silicon Extend Coherence Times](https://www.youtube.com/watch?v=ZMgAUjjMUjo) — Isaac Sterling on YouTube

@@ -112,4 +112,3 @@ To build genuine barriers to competition, management teams should focus on pract
 - [Hai ai index report 2025 (PDF)](https://hai-production.s3.amazonaws.com/files/hai_ai_index_report_2025.pdf) — amazonaws.com
 - [How AI Is Reshaping the Future of Work | Stanford Graduate School of Business](https://www.gsb.stanford.edu/exec-ed/difference/how-ai-reshaping-future-work) — stanford.edu
 - [Why artificial intelligence creating fundamental challenges competition policy](https://www.bruegel.org/policy-brief/why-artificial-intelligence-creating-fundamental-challenges-competition-policy) — bruegel.org
-- [AI Isn’t Just Job Cuts — It’s Reshaping the Entire Economy](https://www.youtube.com/watch?v=kw8rQV3UQDk) — Where AI Preparation Meets Opportunity on YouTube

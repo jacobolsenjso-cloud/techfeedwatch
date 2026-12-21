@@ -137,4 +137,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Google and NASA Achieve Quantum Supremacy - NASA](https://www.nasa.gov/technology/computing/google-and-nasa-achieve-quantum-supremacy/) — nasa.gov
 - [2005.06787 Classical Simulation of Quantum Supremacy Circuits](https://arxiv.org/abs/2005.06787) — arxiv.org
 - [IBM scientists claim they've achieved 'quantum advantage' &mdash; and they've dared others to prove them wrong | Live Science](https://www.livescience.com/technology/quantum/ibm-scientists-claim-theyve-achieved-quantum-advantage-and-theyve-dared-others-to-prove-them-wrong) — livescience.com
-- [Google’s Quantum Computer Just Achieved the “IMPOSSIBLE”](https://www.youtube.com/watch?v=XfsNNtolfQo) — Cosmora SPACE on YouTube

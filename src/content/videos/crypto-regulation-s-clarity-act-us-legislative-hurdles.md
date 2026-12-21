@@ -155,4 +155,3 @@ Bloomberg Television reported the group's warning about interest-bearing stablec
 - [Financial Innovation and Technology for the 21st Century Act - Wikipedia](https://en.wikipedia.org/wiki/Financial_Innovation_and_Technology_for_the_21st_Century_Act) — wikipedia.org
 - [Virtual Currency Business Licensing | Department of Financial Services](https://www.dfs.ny.gov/apps_and_licensing/virtual_currency_businesses) — ny.gov
 - [50 state review cryptocurrency blockchain regulation](https://finance-pillar.wharton.upenn.edu/digital-assets-at-wharton/50-state-review-cryptocurrency-blockchain-regulation/) — upenn.edu
-- [Trump’s Crypto Bonanza Is Biggest Clarity Act Hurdle | Bloomberg Crypto 7/28/2026](https://www.youtube.com/watch?v=Kz2siKZjNQA) — Bloomberg Television on YouTube

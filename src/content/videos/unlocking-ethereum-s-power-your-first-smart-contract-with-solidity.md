@@ -147,4 +147,3 @@ Running trial runs in a sandbox is simply good sense. It gives you room to spot 
 - [Smart contract security | ethereum.org](https://ethereum.org/developers/docs/smart-contracts/security/) — ethereum.org
 - [2025 Crypto Theft Reaches $3.4 Billion](https://www.chainalysis.com/blog/crypto-hacking-stolen-funds-2026/) — chainalysis.com
 - [EIP-1470: Smart Contract Weakness Classification (SWC)](https://eips.ethereum.org/EIPS/eip-1470) — ethereum.org
-- [Smart Contracts 101 - Create a Simple Ethereum Smart Contract with Solidity](https://www.youtube.com/watch?v=bNXJNeaYl8Q) — Block Explorer on YouTube

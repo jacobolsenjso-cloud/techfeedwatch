@@ -146,4 +146,3 @@ I use a crypto card for daily purchases myself, so I completely understand why r
 - [Crypto-assets and Global Stablecoins - Financial Stability Board](https://www.fsb.org/work-of-the-fsb/financial-innovation-and-structural-change/crypto-assets-and-global-stablecoins/) — fsb.org
 - [fsb.org/uploads/P121026-2.pdf](https://www.fsb.org/uploads/P121026-2.pdf) — fsb.org
 - [Speech by Governor Barr on stablecoins - Federal Reserve Board](https://www.federalreserve.gov/newsevents/speech/barr20251016a.htm) — federalreserve.gov
-- [How Stablecoins Could Help Small Businesses Slash Credit Card Fees](https://www.youtube.com/watch?v=s5u7uf0L-L8) — CNBC on YouTube

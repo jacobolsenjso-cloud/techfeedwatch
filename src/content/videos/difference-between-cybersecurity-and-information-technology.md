@@ -139,4 +139,3 @@ Separating these duties makes total sense to me because modern online adversarie
 - [It jobs information technology degree](https://www.keiseruniversity.edu/articles/it-jobs-information-technology-degree/) — keiseruniversity.edu
 - [Computer and Information Technology Occupations : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics](https://www.bls.gov/ooh/computer-and-information-technology/) — bls.gov
 - [Median Wages | School of Computing | SIU](https://soc.siu.edu/resources/median-wages.php) — siu.edu
-- [IT vs Cybersecurity: Why You Need Both](https://www.youtube.com/watch?v=6EXEx8c3tnU) — EndsightIT on YouTube

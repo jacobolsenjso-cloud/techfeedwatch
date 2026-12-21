@@ -139,4 +139,3 @@ Timeline estimates for human-level intelligence vary widely. Optimistic forecast
 - [The 2025 AI Index Report | Stanford HAI](https://hai.stanford.edu/ai-index/2025-ai-index-report) — stanford.edu
 - [Mitigating AI/ML Bias in Context: Establishing Practices for Testing, Evaluation, Verification, and Validation of AI Systems | CSRC](https://csrc.nist.gov/pubs/pd/2022/11/09/mitigating-ai-ml-bias-in-context/final) — nist.gov
 - [There’s More to AI Bias Than Biased Data, NIST Report Highlights | NIST](https://www.nist.gov/news-events/news/2022/03/theres-more-ai-bias-biased-data-nist-report-highlights) — nist.gov
-- [SIMPLEST Explanation of How Artificial Intelligence Works? No Jargon | What is AI? How AI works?](https://www.youtube.com/watch?v=m8o2GrbR3d8) — Science Simplified 4 All on YouTube

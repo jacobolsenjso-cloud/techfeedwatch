@@ -130,4 +130,3 @@ Linus Tech Tips noted that connecting front panel leads is "one of the trickiest
 - [Homebuilt computer - Wikipedia](https://en.wikipedia.org/wiki/Homebuilt_computer) — wikipedia.org
 - [2025 YesWeBuild Ebook (PDF)](https://download-2.msi.com/archive/mnu_exe/pdf/2025/2025_YesWeBuild_Ebook.pdf) — msi.com
 - [Overheating Symptoms and Troubleshooting for Intel® Boxed Processors](https://www.intel.com/content/www/us/en/support/articles/000005791.html) — intel.com
-- [True 4k Gaming PC (2026) - Classic LTT Build Guide](https://www.youtube.com/watch?v=zIgmgMLZrrc) — Linus Tech Tips on YouTube

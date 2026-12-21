@@ -146,4 +146,3 @@ I once passed a robot being tested right out on an open street, where researcher
 - [Humanoid robots crossing the chasm from concept to commercial reality](https://www.mckinsey.com/industries/industrials/our-insights/humanoid-robots-crossing-the-chasm-from-concept-to-commercial-reality) — mckinsey.com
 - [Agents robots and us skill partnerships in the age of ai](https://www.mckinsey.com/mgi/our-research/agents-robots-and-us-skill-partnerships-in-the-age-of-ai) — mckinsey.com
 - [Turning humanoid supply chain constraints into billion dollar wins](https://www.mckinsey.com/industries/industrials/our-insights/turning-humanoid-supply-chain-constraints-into-billion-dollar-wins) — mckinsey.com
-- [Humanoid Robots Are Going to Work — What Happens Next?](https://www.youtube.com/watch?v=qSiN6QYFsfc) — Architect of Machines on YouTube

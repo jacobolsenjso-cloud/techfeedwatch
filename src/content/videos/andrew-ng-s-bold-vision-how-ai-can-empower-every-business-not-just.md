@@ -132,4 +132,3 @@ Testing pre-built tools on basic processes keeps financial risk low and reveals 
 - [How small business owners are using ai to help propel growth](https://www.goldmansachs.com/insights/articles/how-small-business-owners-are-using-ai-to-help-propel-growth) — goldmansachs.com
 - [Small businesses should be a much bigger part of the ai transformation conversation](https://www.fastcompany.com/91541922/small-businesses-should-be-a-much-bigger-part-of-the-ai-transformation-conversation) — fastcompany.com
 - [AI and Automation in US Census Data - Stanford Digital Economy Lab](https://digitaleconomy.stanford.edu/project/ai-adoption-in-us-census-data/) — stanford.edu
-- [How AI Could Empower Any Business | Andrew Ng | TED](https://www.youtube.com/watch?v=reUZRyXxUs4) — TED on YouTube

@@ -111,4 +111,3 @@ The outlet emphasizes that Google's Gemini models run training and inference on 
 - [TPU architecture &nbsp;|&nbsp; Google Cloud Documentation](https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm) — google.com
 - [TPU 8t and TPU 8i technical deep dive | Google Cloud Blog](https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive) — google.com
 - [Introducing TorchTPU - PyTorch](https://pytorch.org/blog/introducing-torchtpu/) — pytorch.org
-- [Google to Release New Inference-Focused Chips](https://www.youtube.com/watch?v=NP2Hv7v0KHQ) — Bloomberg Tech on YouTube

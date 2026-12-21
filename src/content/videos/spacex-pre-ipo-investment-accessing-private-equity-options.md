@@ -121,4 +121,3 @@ University of Florida professor Jay Ritter warns through Yahoo Finance that extr
 - [Want to Invest in SpaceX Before Its IPO? Here's How. | The Motley Fool](https://www.fool.com/investing/2026/03/20/want-to-invest-in-spacex-before-its-ipo-heres-how/) — fool.com
 - [Dxyz098 424b3](https://www.sec.gov/Archives/edgar/data/1843974/000157587226000284/dxyz098_424b3.htm) — sec.gov
 - [How to invest in spacex before the ipo how to buy spacex stock](https://www.forbes.com/sites/joelshulman/2026/05/22/how-to-invest-in-spacex-before-the-ipo-how-to-buy-spacex-stock/) — forbes.com
-- [How to Own SpaceX Before the $2 Trillion IPO](https://www.youtube.com/watch?v=EGF6sNfOTwk) — Yahoo Finance on YouTube

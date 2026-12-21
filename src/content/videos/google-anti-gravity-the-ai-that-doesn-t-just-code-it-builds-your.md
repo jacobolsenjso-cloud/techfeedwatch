@@ -129,4 +129,3 @@ Mikey Website shows this by installing sequential thinking from the MCP store. M
 - [Agent Capabilities Overview | Google Antigravity Docs](https://antigravity.google/docs/agent/) — antigravity.google
 - [Getting Started with Google Antigravity &nbsp;|&nbsp; Google Codelabs](https://codelabs.developers.google.com/getting-started-google-antigravity) — google.com
 - [Details](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity&hl=en_US) — google.com
-- [How to Use Google Anti Gravity Better than 99% of People](https://www.youtube.com/watch?v=ff9BXfTlAqo) — Mikey Website on YouTube

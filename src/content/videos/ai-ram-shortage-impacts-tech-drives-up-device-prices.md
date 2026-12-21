@@ -107,4 +107,3 @@ ColdFusion quoted an observation from the CEO of fabless designer Phison, who st
 - [Micron says the silicon gap between hbm and ddr5 is widening with every generation](https://www.tomshardware.com/tech-industry/semiconductors/micron-says-the-silicon-gap-between-hbm-and-ddr5-is-widening-with-every-generation) — tomshardware.com
 - [News Samsung Sees HBM Taking Nearly 30% of Industry DRAM Capacity in 2027, Up From 20% Currently](https://www.trendforce.com/news/2026/09/29/news-samsung-sees-hbm-taking-nearly-30-of-industry-dram-capacity-in-2027-up-from-20-currently/) — trendforce.com
 - [Global Long - Standing Suffering from DRAM Shortage](https://eu.36kr.com/en/p/3882143452098819) — 36kr.com
-- [The RAM Crisis Keeps Getting Worse](https://www.youtube.com/watch?v=-YNk9_e4pg4) — ColdFusion on YouTube

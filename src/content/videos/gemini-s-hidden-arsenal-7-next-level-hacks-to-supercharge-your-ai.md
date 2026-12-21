@@ -127,4 +127,3 @@ I rely on automated routines myself for recurring web searches and drafting foll
 - [Skill registry](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/skill-registry) — google.com
 - [Evaluate agent skills before they bloat your context window | Google Cloud Blog](https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window) — google.com
 - [Coding agent setup & developer resources - Gemini API | Google AI Studio](https://aistudio.google.com/docs/coding-agents) — google.com
-- [7 Google Gemini Hacks You NEED to Know in 2026 (Gemini Tutorial For Beginners)](https://www.youtube.com/watch?v=sZwN_u9DMnU) — Rob The AI Guy on YouTube

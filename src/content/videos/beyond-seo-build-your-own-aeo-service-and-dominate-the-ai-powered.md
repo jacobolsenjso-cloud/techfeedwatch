@@ -186,4 +186,3 @@ I completely agree with the skepticism around push-button software that promises
 - [1757027 integrate aeo and seo improve online search and answer engine visibility](https://www.gartner.com/en/webinar/775391/1757027-integrate-aeo-and-seo-improve-online-search-and-answer-engine-visibility) — gartner.com
 - [2606.20065 Generative Engine Optimization at Scale: Measuring Brand Visibility Across AI Search Engines](https://arxiv.org/abs/2606.20065) — arxiv.org
 - [arxiv.org/pdf/2609.34951](https://arxiv.org/pdf/2609.34951) — arxiv.org
-- [Build Your Own Answer Engine Optimization Services AEO - Build a Answer Engine Optimization Services](https://www.youtube.com/watch?v=LxGyfu8A10M) — Dedi Styawan on YouTube

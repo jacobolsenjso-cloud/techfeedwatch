@@ -153,4 +153,3 @@ Nic Conley explains that choosing between a hundred different fonts determines w
 - [skills/skills/frontend-design/SKILL.md at main · anthropics/skills · GitHub](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) — github.com
 - [Extend Claude with skills - Claude Code Docs](https://docs.anthropic.com/en/docs/claude-code/skills) — anthropic.com
 - [Connect Claude Code to tools via MCP - Claude Code Docs](https://docs.anthropic.com/en/docs/claude-code/mcp) — anthropic.com
-- [How to Build Beautiful Websites with Claude (That Don't Look AI-Generated)](https://www.youtube.com/watch?v=hrPKtWVE_bo) — Nic Conley on YouTube

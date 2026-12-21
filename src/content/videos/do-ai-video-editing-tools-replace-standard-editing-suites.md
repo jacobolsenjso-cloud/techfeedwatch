@@ -156,4 +156,3 @@ Using software to adjust text placement or reformat video dimensions saves hours
 - [Edit like a doc - Descript Help Center](https://help.descript.com/getting-started/edit-like-a-doc) — descript.com
 - [CSDL | IEEE Computer Society](https://www.computer.org/csdl/proceedings-article/assic/2025/11158596/2a5e9GSNaVO) — computer.org
 - [NewsNet Issue 1060 | U.S. Copyright Office](https://www.copyright.gov/newsnet/2025/1060.html) — copyright.gov
-- [AI Video Editing Tool (Morphic Review 2026)](https://www.youtube.com/watch?v=BMKYhki0E7s) — Review Insider on YouTube

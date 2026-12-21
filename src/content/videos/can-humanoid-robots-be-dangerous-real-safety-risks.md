@@ -134,4 +134,3 @@ Security researchers also uncovered a severe vulnerability in Unitree G1 and H1 
 - [Humanoid robots are leaving safety cages proving actual safety is harder](https://www.forbes.com/sites/johnkoetsier/2026/10/02/humanoid-robots-are-leaving-safety-cages-proving-actual-safety-is-harder/) — forbes.com
 - [The Robot That Could Crush a Human Skull](https://futurism.com/robots-and-machines/whistleblower-fired-warning-robot-crush-skull) — futurism.com
 - [Safety Assessment for Humanoid Robots | Certification & Testing](https://sgs-tuev-saar.com/en/functional-safety/functional-safety-expertise/humanoid-robots) — sgs-tuev-saar.com
-- [When Dangerous AI Gets a Powerful Humanoid Body](https://www.youtube.com/watch?v=ZnLVhwSoGRY) — WhatTheStartup on YouTube

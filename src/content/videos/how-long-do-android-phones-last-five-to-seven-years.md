@@ -128,4 +128,3 @@ American Electronics reports that the Google Pixel 7 Pro maintains published sof
 - [Samsung galaxy s24 series is now available worldwide](https://news.samsung.com/sg/samsung-galaxy-s24-series-is-now-available-worldwide) — samsung.com
 - [New EU rules for durable, energy-efficient and repairable smartphones and tablets start applying - Internal Market, Industry, Entrepreneurship and SMEs](https://single-market-economy.ec.europa.eu/news/new-eu-rules-durable-energy-efficient-and-repairable-smartphones-and-tablets-start-applying-2025-06-20_en) — europa.eu
 - [Tired of Expensive Phone Upgrades? Your Existing Phone Can Last Longer Than You Think | PCMag](https://www.pcmag.com/explainers/tired-of-expensive-phone-upgrades-your-existing-phone-can-last-longer) — pcmag.com
-- [12 Mobile Phones That Will Lose Updates in 2027 (Sell Them QUICKLY NOW)](https://www.youtube.com/watch?v=QgY7vpWbEAw) — American Electronics on YouTube

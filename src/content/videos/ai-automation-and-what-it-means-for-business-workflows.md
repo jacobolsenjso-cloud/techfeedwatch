@@ -118,4 +118,3 @@ That practical distinction matches how automation works best in ordinary daily l
 - [What is Intelligent Automation? | IBM](https://www.ibm.com/think/topics/intelligent-automation) — ibm.com
 - [Gartner survey finds only 22 percent of organizations have successfully scaled ai across multiple business units](https://www.gartner.com/en/newsroom/press-releases/gartner-survey-finds-only-22-percent-of-organizations-have-successfully-scaled-ai-across-multiple-business-units) — gartner.com
 - [Ai productivity gains financial value](https://www.gartner.com/en/articles/ai-productivity-gains-financial-value) — gartner.com
-- [What Is AI Automation? Explained in Plain English](https://www.youtube.com/watch?v=9qvGewY-L2A) — Ambitrick on YouTube

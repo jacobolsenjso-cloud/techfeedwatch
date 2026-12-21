@@ -142,4 +142,3 @@ Educational robots work best as tools to teach programming, foster teamwork, and
 - [Going to School on a Robot: Robot and User Interface Design Features That Matter - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6830520/) — nih.gov
 - [Telepresence resources](https://education.nsw.gov.au/teaching-and-learning/technology-for-learning/resources/professional-learning-resources/telepresence-in-nsw-public-schools) — nsw.gov.au
 - [FANDOSROIG2026OPP](https://library.iated.org/download/FANDOSROIG2026OPP) — iated.org
-- [Teaching the Teacher: How to Teach TF2 Tools in ROS 2](https://www.youtube.com/watch?v=GJkf_fWjRmQ) — The Construct Robotics Institute on YouTube

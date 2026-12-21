@@ -113,4 +113,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [How quantum computing will upend cybersecurity](https://www.bcg.com/publications/2025/how-quantum-computing-will-upend-cybersecurity) — bcg.com
 - [What is Quantum Computing? - Quantum Computing Explained - AWS](https://aws.amazon.com/what-is/quantum-computing/) — amazon.com
 - [Quantum computing: What leaders need to know now | MIT Sloan](https://mitsloan.mit.edu/ideas-made-to-matter/quantum-computing-what-leaders-need-to-know-now) — mit.edu
-- [A Quantum Computer Doesn't Just Run Faster. Here Is the Different Thing It Actually Does](https://www.youtube.com/watch?v=gsnQAVkzMts) — Late Science on YouTube

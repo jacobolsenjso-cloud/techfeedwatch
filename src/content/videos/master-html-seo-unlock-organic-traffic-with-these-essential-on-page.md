@@ -136,4 +136,3 @@ When I build my sites using AI assistance, I ask the tools for simple, well-orga
 - [Califica vínculos de salida para SEO | Central de la Búsqueda de Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links) — google.com
 - [Pagination and incremental page loading](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) — google.com
 - [Robots Meta Tags Specifications | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) — google.com
-- [HTML SEO Basics: Beginner's Guide to Optimize Your Website](https://www.youtube.com/watch?v=R4EYtFoiSrg) — CodeLucky on YouTube

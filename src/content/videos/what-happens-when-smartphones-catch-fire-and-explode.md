@@ -135,4 +135,3 @@ Phones should stay away from metal objects during charging. The creator also adv
 - [High Energy Density Batteries Status Report 2 12 18 (PDF)](https://www.cpsc.gov/s3fs-public/High_Energy_Density_Batteries_Status_Report_2_12_18.pdf) — cpsc.gov
 - [When Lithium-Ion Batteries Fail: Understanding Thermal Runaway and Safety Risks | UL Solutions](https://www.ul.com/news/when-lithium-ion-batteries-fail-understanding-thermal-runaway-and-safety-risks) — ul.com
 - [I Have a Pixel Phone at Risk of Catching Fire: Here's Why Phones Explode and the Warnings Signs to Watch Out for](https://uk.pcmag.com/mobile-phones/135383/why-phones-explode-and-how-to-prevent-it-from-happening-to-you) — pcmag.com
-- [Why Phone Batteries Explode & How to Prevent It | Operion Knowledge Day](https://www.youtube.com/watch?v=_HL-yUf6IuM) — OPERiON Ecommerce & Software Sdn Bhd on YouTube

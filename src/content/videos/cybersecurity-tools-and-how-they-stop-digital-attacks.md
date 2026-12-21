@@ -152,4 +152,3 @@ Losing my Facebook profile after an intrusion was an unpleasant mess that could 
 - [Pov consolidate cybersecurity vendors for detection response (PDF)](https://www.fortinet.com/content/dam/fortinet/assets/white-papers/pov-consolidate-cybersecurity-vendors-for-detection-response.pdf) — fortinet.com
 - [Gartner survey shows 75 of organizations are pursuing security vendor consolidation in 2022](https://www.darkreading.com/cyber-risk/gartner-survey-shows-75-of-organizations-are-pursuing-security-vendor-consolidation-in-2022) — darkreading.com
 - [CDM Program Approved Products List (APL) | CISA](https://www.cisa.gov/resources-tools/programs/continuous-diagnostics-and-mitigation-cdm-program/program-approved-products-list-apl) — cisa.gov
-- [Every Major Cybersecurity Tool Explained in 8 Minutes](https://www.youtube.com/watch?v=3H-80MMxrLs) — Total Tech on YouTube

@@ -128,4 +128,3 @@ FUTORYN explains that the field made big progress in the 20th century as compute
 - [World Robotics 2025 report – INDUSTRIAL ROBOTS – released by IFR - International Federation of Robotics](https://ifr.org/ifr-press-releases/news/global-robot-demand-in-factories-doubles-over-10-years) — ifr.org
 - [What Is Robotics? - NASA](https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-robotics/) — nasa.gov
 - [Robotics and the Future of Production and Work | Reports & Briefings | Oct 15, 2019 | ITIF](https://itif.org/publications/2019/10/15/robotics-and-future-production-and-work/) — itif.org
-- [What Is Robotics and How Do Robots Actually Work?](https://www.youtube.com/watch?v=TFlBSz3iPuo) — FUTORYN on YouTube

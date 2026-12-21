@@ -137,4 +137,3 @@ Regulators and researchers still debate whether crypto volatility will diminish 
 - [Crypto-assets and money | Bank for International Settlements](https://www.bis.org/speeches/20181004-crypto-assets-and-money) — bis.org
 - [Paper 138 financial stability risks cryptoassets emerging market economies (PDF)](https://www.bis.org/publications/paper-138-financial-stability-risks-cryptoassets-emerging-market-economies.pdf) — bis.org
 - [mdpi.com/2227-7072/13/1/24](https://www.mdpi.com/2227-7072/13/1/24) — mdpi.com
-- [Crypto Trading Guide: Step-by-Step For Complete Beginners](https://www.youtube.com/watch?v=14HIIUjOLGY) — Coin Bureau on YouTube

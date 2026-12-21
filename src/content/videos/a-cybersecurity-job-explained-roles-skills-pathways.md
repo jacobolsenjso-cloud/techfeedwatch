@@ -103,4 +103,3 @@ Other paths include cloud security engineers configuring permissions across AWS 
 - [The State of the Cybersecurity Workforce](https://www.isc2.org/Insights/2024/10/Cybersecurity-Workforce-INSIGHTS-October-2024) — isc2.org
 - [Ncses cwdi supply demand report (PDF)](https://ncses.nsf.gov/760/assets/0/files/ncses-cwdi-supply-demand-report.pdf) — nsf.gov
 - [ISC2 Certified in Cybersecurity and CompTIA Security+](https://www.isc2.org/Insights/2022/09/entry-level-cc-versus-security-plus) — isc2.org
-- [Which Cyber Security Job Is Right for You? (Full Career Path Breakdown)](https://www.youtube.com/watch?v=Gfy8Ng1-ccI) — Cyber with Ben on YouTube

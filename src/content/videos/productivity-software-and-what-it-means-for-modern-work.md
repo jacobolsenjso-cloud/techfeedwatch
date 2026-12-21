@@ -121,4 +121,3 @@ The review also tests Claude AI for writing and document analysis, plus Perplexi
 - [Asana](https://resources.asana.com/Dagens-Industri-AoW.html) — asana.com
 - [AI Productivity Paradox: Why Engineering Performance Stalled](https://www.faros.ai/research/ai-productivity-paradox) — faros.ai
 - [New Research from Harvard & Jellyfish: AI Is Making Developers Faster. So Where&#039;s the Business Impact? - Jellyfish](https://jellyfish.co/blog/harvard-jellyfish-ai-is-making-developers-faster/) — jellyfish.co
-- [10 AI Productivity Tools That Will Save You Hours in 2026 🚀](https://www.youtube.com/watch?v=55bzTZvZ3VQ) — AI unlocked on YouTube

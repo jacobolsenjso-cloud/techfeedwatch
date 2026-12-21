@@ -155,4 +155,3 @@ I have tested a bit of automation myself for drafting text and repetitive search
 - [Boost productivity with 5 new agentic AI capabilities | Google Workspace Blog](https://workspace.google.com/blog/product-announcements/less-switching-more-flow-5-new-agentic-capabilities-across-google-workspace-apps) — google.com
 - [Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-8-live-gemini-3-8-live-extended-thinking/) — blog.google
 - [What is Gemini and how it works](https://gemini.google/overview/) — gemini.google
-- [Google Gemini Can Now Automate Almost Anything](https://www.youtube.com/watch?v=ldVPIMmTkpo) — Next Level AI on YouTube

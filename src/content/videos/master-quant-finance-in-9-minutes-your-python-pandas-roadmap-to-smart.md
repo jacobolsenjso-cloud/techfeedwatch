@@ -114,4 +114,3 @@ Vincent Codes Finance also shows how to inspect mutual funds and ETFs using the 
 - [yfinance documentation &#8212; yfinance](https://ranaroussi.github.io/yfinance/) — github.io
 - [yfinance · PyPI](https://pypi.org/project/yfinance/) — pypi.org
 - [GitHub - ranaroussi/yfinance: Download market data from Yahoo! Finance's API · GitHub](https://github.com/ranaroussi/yfinance) — github.com
-- [Scrape Financial Data from Yahoo! Finance with Python](https://www.youtube.com/watch?v=oWmWFGP9lOg) — Vincent Codes Finance on YouTube

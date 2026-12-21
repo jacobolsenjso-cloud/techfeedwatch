@@ -106,4 +106,3 @@ PC Builder noted that budget setups featuring an Intel Arc B580 12 GB graphics c
 - [A Plug-Loads Game Changer: Computer Gaming Energy Efficiency without Performance Compromise | California Energy Commission](https://www.energy.ca.gov/publications/2019/plug-loads-game-changer-computer-gaming-energy-efficiency-without-performance) — ca.gov
 - [ENERGY STAR Computers Version 8.0 Discussion Guide (PDF)](https://www.energystar.gov/sites/default/files/ENERGY%20STAR%20Computers%20Version%208.0%20Discussion%20Guide.pdf?ref=blog.thetatoken.org) — energystar.gov
 - [Worldwide Quarterly Gaming Tracker](https://my.idc.com/getdoc.jsp?containerId=IDC_P37079) — idc.com
-- [Best Prebuilt Gaming PC 2026 | 1440p, 4k, & Budget | Best Gaming PC 2026](https://www.youtube.com/watch?v=h65kHUx1WUk) — PC Builder on YouTube
