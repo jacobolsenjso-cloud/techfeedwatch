@@ -3,6 +3,7 @@
 // kommer fra kilderne nederst på siden (fundet i robottens søgning "difference between gpu temp
 // and hotspot", 15-16/10).
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'GPU Temperature & Hotspot Checker';
 const description = 'Is the gap between your GPU temperature and hotspot normal? Enter both readings under load for a verdict based on published limits from Nvidia and AMD.';
@@ -16,22 +17,23 @@ const KILDER = [
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>🌡️ GPU Temperature & Hotspot Checker</h1>
-      <p>Your GPU temperature is an average across the chip; the hotspot is its single warmest point. Read both under load (a game or benchmark for ten minutes) in a tool such as GPU-Z or HWiNFO and enter them here.</p>
-    </div>
+    <ToolTop slug="gpu-hotspot-checker" beskrivelse="Your GPU temperature is an average across the chip; the hotspot is its single warmest point. Read both under load (a game or benchmark for ten minutes) in a tool such as GPU-Z or HWiNFO and enter them here." />
 
-    <div class="bt-grid">
-      <div class="bt-field"><label for="gpMake">Graphics card maker</label>
-        <select id="gpMake" class="bt-input"><option value="nvidia">Nvidia (GeForce)</option><option value="amd">AMD (Radeon)</option><option value="other">Other / not sure</option></select></div>
-      <div class="bt-field"><label for="gpGpu">GPU temperature under load (°C)</label><input type="number" id="gpGpu" class="bt-input" value="68" step="any" /><span class="bt-hint">Called "edge" temperature on AMD.</span></div>
-      <div class="bt-field"><label for="gpHot">Hotspot temperature under load (°C)</label><input type="number" id="gpHot" class="bt-input" value="84" step="any" /><span class="bt-hint">Called "junction" temperature on AMD.</span></div>
-    </div>
+    <div class="bt-flade">
+      <div class="bt-venstre">
 
-    <div class="bt-results">
+      <div class="bt-grid">
+        <div class="bt-field"><label for="gpMake">Graphics card maker</label>
+          <select id="gpMake" class="bt-input"><option value="nvidia">Nvidia (GeForce)</option><option value="amd">AMD (Radeon)</option><option value="other">Other / not sure</option></select></div>
+        <div class="bt-field"><label for="gpGpu">GPU temperature under load (°C)</label><input type="number" id="gpGpu" class="bt-input" value="68" step="any" /><span class="bt-hint">Called "edge" temperature on AMD.</span></div>
+        <div class="bt-field"><label for="gpHot">Hotspot temperature under load (°C)</label><input type="number" id="gpHot" class="bt-input" value="84" step="any" /><span class="bt-hint">Called "junction" temperature on AMD.</span></div>
+      </div>
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">Verdict</div><div class="bt-verdict" id="gpVerdict">-</div></div>
       <div class="bt-card"><div class="bt-label">Gap (hotspot minus GPU)</div><div class="bt-value" id="gpDelta">-</div></div>
       <div class="bt-card"><div class="bt-label">Hotspot vs. maker's limit</div><div class="bt-value" id="gpLimit">-</div></div>
+    </aside>
     </div>
 
     <div class="bt-info">

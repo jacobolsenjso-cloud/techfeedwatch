@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Color Contrast Checker";
 const description = "Check color contrast against WCAG standards. Enter a text and background color to see the ratio and AA/AAA pass or fail. Free and browser-based.";
@@ -40,36 +41,35 @@ const description = "Check color contrast against WCAG standards. Enter a text a
   </style>
 
   <div class="con-wrapper">
-    <div class="con-header">
-      <h1>🎨 Color Contrast Checker</h1>
-      <p>Check whether your text and background colors meet WCAG accessibility standards. Good contrast also helps readability and SEO. Runs entirely in your browser.</p>
-    </div>
+    <ToolTop slug="contrast-checker" beskrivelse="Check whether your text and background colors meet WCAG accessibility standards. Good contrast also helps readability and SEO." />
 
-    <div class="con-controls">
-      <div class="con-field">
-        <label for="conFgHex">Text color</label>
-        <div class="con-row">
-          <input type="color" id="conFg" class="con-swatch" value="#111111" aria-label="Pick text color" />
-          <input type="text" id="conFgHex" class="con-hex" value="#111111" />
+    <div class="tf-flade">
+      <div class="con-controls">
+        <div class="con-field">
+          <label for="conFgHex">Text color</label>
+          <div class="con-row">
+            <input type="color" id="conFg" class="con-swatch" value="#111111" aria-label="Pick text color" />
+            <input type="text" id="conFgHex" class="con-hex" value="#111111" />
+          </div>
+        </div>
+        <div class="con-field">
+          <label for="conBgHex">Background color</label>
+          <div class="con-row">
+            <input type="color" id="conBg" class="con-swatch" value="#ffffff" aria-label="Pick background color" />
+            <input type="text" id="conBgHex" class="con-hex" value="#ffffff" />
+          </div>
         </div>
       </div>
-      <div class="con-field">
-        <label for="conBgHex">Background color</label>
-        <div class="con-row">
-          <input type="color" id="conBg" class="con-swatch" value="#ffffff" aria-label="Pick background color" />
-          <input type="text" id="conBgHex" class="con-hex" value="#ffffff" />
-        </div>
+
+      <div class="con-preview" id="conPreview">
+        <div class="big">Large text preview</div>
+        <div class="small">Normal body text preview — the quick brown fox jumps over the lazy dog.</div>
       </div>
-    </div>
 
-    <div class="con-preview" id="conPreview">
-      <div class="big">Large text preview</div>
-      <div class="small">Normal body text preview — the quick brown fox jumps over the lazy dog.</div>
-    </div>
-
-    <div class="con-result">
-      <span class="con-ratio" id="conRatio">21.00</span>
-      <div class="con-badges" id="conBadges"></div>
+      <div class="con-result">
+        <span class="con-ratio" id="conRatio">21.00</span>
+        <div class="con-badges" id="conBadges"></div>
+      </div>
     </div>
 
     <div class="con-info-section">

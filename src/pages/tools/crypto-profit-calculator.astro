@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Crypto Profit & ROI Calculator";
 const description = "Calculate your crypto profit, loss, and ROI from buy and sell price, including trading fees. Free and runs entirely in your browser.";
@@ -40,50 +41,49 @@ const description = "Calculate your crypto profit, loss, and ROI from buy and se
   </style>
 
   <div class="cp-wrapper">
-    <div class="cp-header">
-      <h1>💰 Crypto Profit & ROI Calculator</h1>
-      <p>Enter your investment, buy price, and sell price to see your net profit, ROI, and exit value - including trading fees. Nothing leaves your browser.</p>
-    </div>
+    <ToolTop slug="crypto-profit-calculator" beskrivelse="Enter your investment, buy price, and sell price to see your net profit, ROI, and exit value - including trading fees." />
 
-    <div class="cp-grid">
-      <div class="cp-field">
-        <label for="cpInvest">Investment amount ($)</label>
-        <input type="number" id="cpInvest" class="cp-input" value="1000" min="0" step="any" />
+    <div class="tf-flade">
+      <div class="cp-grid">
+        <div class="cp-field">
+          <label for="cpInvest">Investment amount ($)</label>
+          <input type="number" id="cpInvest" class="cp-input" value="1000" min="0" step="any" />
+        </div>
+        <div class="cp-field">
+          <label for="cpFee">Trading fee (%) per side</label>
+          <input type="number" id="cpFee" class="cp-input" value="0.1" min="0" step="any" />
+        </div>
+        <div class="cp-field">
+          <label for="cpBuy">Buy price ($)</label>
+          <input type="number" id="cpBuy" class="cp-input" value="30000" min="0" step="any" />
+        </div>
+        <div class="cp-field">
+          <label for="cpSell">Sell price ($)</label>
+          <input type="number" id="cpSell" class="cp-input" value="45000" min="0" step="any" />
+        </div>
       </div>
-      <div class="cp-field">
-        <label for="cpFee">Trading fee (%) per side</label>
-        <input type="number" id="cpFee" class="cp-input" value="0.1" min="0" step="any" />
-      </div>
-      <div class="cp-field">
-        <label for="cpBuy">Buy price ($)</label>
-        <input type="number" id="cpBuy" class="cp-input" value="30000" min="0" step="any" />
-      </div>
-      <div class="cp-field">
-        <label for="cpSell">Sell price ($)</label>
-        <input type="number" id="cpSell" class="cp-input" value="45000" min="0" step="any" />
-      </div>
-    </div>
 
-    <div class="cp-results">
-      <div class="cp-result-card full">
-        <div class="cp-result-label">Net profit / loss</div>
-        <div class="cp-result-value" id="cpProfit">$0.00</div>
-      </div>
-      <div class="cp-result-card">
-        <div class="cp-result-label">Return on investment</div>
-        <div class="cp-result-value" id="cpRoi">0%</div>
-      </div>
-      <div class="cp-result-card">
-        <div class="cp-result-label">Exit value (after fees)</div>
-        <div class="cp-result-value" id="cpExit">$0.00</div>
-      </div>
-      <div class="cp-result-card">
-        <div class="cp-result-label">Quantity bought</div>
-        <div class="cp-result-value" id="cpQty">0</div>
-      </div>
-      <div class="cp-result-card">
-        <div class="cp-result-label">Total fees paid</div>
-        <div class="cp-result-value" id="cpFees">$0.00</div>
+      <div class="cp-results">
+        <div class="cp-result-card full">
+          <div class="cp-result-label">Net profit / loss</div>
+          <div class="cp-result-value" id="cpProfit">$0.00</div>
+        </div>
+        <div class="cp-result-card">
+          <div class="cp-result-label">Return on investment</div>
+          <div class="cp-result-value" id="cpRoi">0%</div>
+        </div>
+        <div class="cp-result-card">
+          <div class="cp-result-label">Exit value (after fees)</div>
+          <div class="cp-result-value" id="cpExit">$0.00</div>
+        </div>
+        <div class="cp-result-card">
+          <div class="cp-result-label">Quantity bought</div>
+          <div class="cp-result-value" id="cpQty">0</div>
+        </div>
+        <div class="cp-result-card">
+          <div class="cp-result-label">Total fees paid</div>
+          <div class="cp-result-value" id="cpFees">$0.00</div>
+        </div>
       </div>
     </div>
 

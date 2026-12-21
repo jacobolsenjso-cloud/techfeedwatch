@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Keyword Idea Generator";
 const description = "Turn one seed keyword into hundreds of long-tail keyword ideas using questions, prepositions, comparisons, and intent modifiers. Free, browser-based, no login.";
@@ -45,22 +46,21 @@ const description = "Turn one seed keyword into hundreds of long-tail keyword id
   </style>
 
   <div class="kw-wrapper">
-    <div class="kw-header">
-      <h1>🌱 Keyword Idea Generator</h1>
-      <p>Type one seed keyword and get hundreds of long-tail ideas — grouped by questions, prepositions, comparisons, and intent modifiers. Click any idea to copy it.</p>
-    </div>
+    <ToolTop slug="keyword-idea-generator" beskrivelse="Type one seed keyword and get hundreds of long-tail ideas — grouped by questions, prepositions, comparisons, and intent modifiers. Click any idea to copy it." />
 
-    <div class="kw-bar">
-      <input type="text" id="kwInput" class="kw-input" placeholder="e.g. open banking" value="open banking" />
-      <button type="button" id="kwGo" class="kw-go">Generate</button>
-    </div>
+    <div class="tf-flade">
+      <div class="kw-bar">
+        <input type="text" id="kwInput" class="kw-input" placeholder="e.g. open banking" value="open banking" />
+        <button type="button" id="kwGo" class="kw-go">Generate</button>
+      </div>
 
-    <div class="kw-meta">
-      <span class="kw-count" id="kwCount"></span>
-      <button type="button" id="kwCopyAll" class="kw-copyall">Copy all</button>
-    </div>
+      <div class="kw-meta">
+        <span class="kw-count" id="kwCount"></span>
+        <button type="button" id="kwCopyAll" class="kw-copyall">Copy all</button>
+      </div>
 
-    <div class="kw-groups" id="kwGroups"></div>
+      <div class="kw-groups" id="kwGroups"></div>
+    </div>
 
     <div class="kw-info-section">
       <h2>How to use these keyword ideas</h2>

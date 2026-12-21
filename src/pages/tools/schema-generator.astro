@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Schema Markup Generator (JSON-LD)";
 const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD for your pages. Free schema markup generator that runs in your browser — fill in and copy.";
@@ -46,47 +47,46 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
   </style>
 
   <div class="sc-wrapper">
-    <div class="sc-header">
-      <h1>🧩 Schema Markup Generator</h1>
-      <p>Create valid JSON-LD structured data for your pages. Pick a type, fill in the fields, then paste the output into your page's &lt;head&gt;. Everything runs in your browser.</p>
-    </div>
+    <ToolTop slug="schema-generator" beskrivelse="Create valid JSON-LD structured data for your pages. Pick a type, fill in the fields, then paste the output into your page's &lt;head&gt;." />
 
-    <div class="sc-types">
-      <button type="button" class="sc-type active" data-type="Article">Article</button>
-      <button type="button" class="sc-type" data-type="FAQPage">FAQ</button>
-      <button type="button" class="sc-type" data-type="BreadcrumbList">Breadcrumb</button>
-    </div>
-
-    <div class="sc-panel active" data-panel="Article">
-      <div class="sc-field"><label for="a_headline">Headline / title</label><input class="sc-input" id="a_headline" value="How Open Banking Is Changing Finance" /></div>
-      <div class="sc-field"><label for="a_desc">Description</label><textarea class="sc-area" id="a_desc">A clear explanation of open banking and what it means for consumers and businesses.</textarea></div>
-      <div class="sc-grid">
-        <div class="sc-field"><label for="a_author">Author name</label><input class="sc-input" id="a_author" value="Jacob Olsen" /></div>
-        <div class="sc-field"><label for="a_date">Date published</label><input class="sc-input" id="a_date" type="date" /></div>
+    <div class="tf-flade">
+      <div class="sc-types">
+        <button type="button" class="sc-type active" data-type="Article">Article</button>
+        <button type="button" class="sc-type" data-type="FAQPage">FAQ</button>
+        <button type="button" class="sc-type" data-type="BreadcrumbList">Breadcrumb</button>
       </div>
-      <div class="sc-field"><label for="a_url">Page URL</label><input class="sc-input" id="a_url" value="https://techfeedwatch.com/video/example" /></div>
-      <div class="sc-field"><label for="a_image">Image URL</label><input class="sc-input" id="a_image" value="https://techfeedwatch.com/og-default-v3.png" /></div>
-      <div class="sc-grid">
-        <div class="sc-field"><label for="a_pub">Publisher name</label><input class="sc-input" id="a_pub" value="TechFeedWatch" /></div>
-        <div class="sc-field"><label for="a_logo">Publisher logo URL</label><input class="sc-input" id="a_logo" value="https://techfeedwatch.com/icon-512.png" /></div>
+
+      <div class="sc-panel active" data-panel="Article">
+        <div class="sc-field"><label for="a_headline">Headline / title</label><input class="sc-input" id="a_headline" value="How Open Banking Is Changing Finance" /></div>
+        <div class="sc-field"><label for="a_desc">Description</label><textarea class="sc-area" id="a_desc">A clear explanation of open banking and what it means for consumers and businesses.</textarea></div>
+        <div class="sc-grid">
+          <div class="sc-field"><label for="a_author">Author name</label><input class="sc-input" id="a_author" value="Jacob Olsen" /></div>
+          <div class="sc-field"><label for="a_date">Date published</label><input class="sc-input" id="a_date" type="date" /></div>
+        </div>
+        <div class="sc-field"><label for="a_url">Page URL</label><input class="sc-input" id="a_url" value="https://techfeedwatch.com/video/example" /></div>
+        <div class="sc-field"><label for="a_image">Image URL</label><input class="sc-input" id="a_image" value="https://techfeedwatch.com/og-default-v3.png" /></div>
+        <div class="sc-grid">
+          <div class="sc-field"><label for="a_pub">Publisher name</label><input class="sc-input" id="a_pub" value="TechFeedWatch" /></div>
+          <div class="sc-field"><label for="a_logo">Publisher logo URL</label><input class="sc-input" id="a_logo" value="https://techfeedwatch.com/icon-512.png" /></div>
+        </div>
       </div>
-    </div>
 
-    <div class="sc-panel" data-panel="FAQPage">
-      <div id="faqRows"></div>
-      <button type="button" class="sc-add" id="faqAdd">+ Add question</button>
-    </div>
+      <div class="sc-panel" data-panel="FAQPage">
+        <div id="faqRows"></div>
+        <button type="button" class="sc-add" id="faqAdd">+ Add question</button>
+      </div>
 
-    <div class="sc-panel" data-panel="BreadcrumbList">
-      <div id="bcRows"></div>
-      <button type="button" class="sc-add" id="bcAdd">+ Add breadcrumb</button>
-    </div>
+      <div class="sc-panel" data-panel="BreadcrumbList">
+        <div id="bcRows"></div>
+        <button type="button" class="sc-add" id="bcAdd">+ Add breadcrumb</button>
+      </div>
 
-    <div class="sc-out-head">
-      <h2>Generated JSON-LD</h2>
-      <button type="button" class="sc-copy" id="scCopy">Copy</button>
+      <div class="sc-out-head">
+        <h2>Generated JSON-LD</h2>
+        <button type="button" class="sc-copy" id="scCopy">Copy</button>
+      </div>
+      <pre class="sc-output" id="scOut"></pre>
     </div>
-    <pre class="sc-output" id="scOut"></pre>
 
     <div class="sc-info-section">
       <h2>What is schema markup and where does it go?</h2>

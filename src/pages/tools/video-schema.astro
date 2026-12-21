@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 
 const title = "Video Schema Generator";
@@ -60,35 +61,33 @@ const description = "Generate valid VideoObject JSON-LD schema markup for any Yo
   </style>
 
   <div class="vsg-wrapper">
-    <div class="vsg-header">
-      <h1>🎬 Video Schema Generator</h1>
-      <ToolUpdated slug="video-schema" />
-      <p>Paste a YouTube link and instantly generate valid VideoObject JSON-LD schema markup to help search engines understand and showcase your video.</p>
-    </div>
+    <ToolTop slug="video-schema" tillid="A video ID you enter is looked up on our server via YouTube · No sign-up" beskrivelse="Paste a YouTube link and instantly generate valid VideoObject JSON-LD schema markup to help search engines understand and showcase your video." />
 
-    <div class="vsg-field">
-      <label for="vsgInput">YouTube video URL</label>
-      <input type="text" id="vsgInput" placeholder="https://www.youtube.com/watch?v=..." />
-    </div>
-
-    <button type="button" id="vsgGenerateBtn" class="vsg-generate-btn">Generate Video Schema</button>
-
-    <div class="vsg-error" id="vsgError"></div>
-
-    <div class="vsg-preview" id="vsgPreview">
-      <img class="vsg-preview-thumb" id="vsgPreviewThumb" src="" alt="" />
-      <div class="vsg-preview-meta">
-        <h2 id="vsgPreviewTitle"></h2>
-        <p id="vsgPreviewMeta"></p>
+    <div class="tf-flade">
+      <div class="vsg-field">
+        <label for="vsgInput">YouTube video URL</label>
+        <input type="text" id="vsgInput" placeholder="https://www.youtube.com/watch?v=..." />
       </div>
-    </div>
 
-    <div class="vsg-code-wrapper" id="vsgCodeWrapper">
-      <div class="vsg-code-header">
-        <span>JSON-LD</span>
-        <button type="button" id="vsgCopyBtn" class="vsg-copy-btn">Copy</button>
+      <button type="button" id="vsgGenerateBtn" class="vsg-generate-btn">Generate Video Schema</button>
+
+      <div class="vsg-error" id="vsgError"></div>
+
+      <div class="vsg-preview" id="vsgPreview">
+        <img class="vsg-preview-thumb" id="vsgPreviewThumb" src="" alt="" />
+        <div class="vsg-preview-meta">
+          <h2 id="vsgPreviewTitle"></h2>
+          <p id="vsgPreviewMeta"></p>
+        </div>
       </div>
-      <pre class="vsg-code"><code id="vsgCodeOutput"></code></pre>
+
+      <div class="vsg-code-wrapper" id="vsgCodeWrapper">
+        <div class="vsg-code-header">
+          <span>JSON-LD</span>
+          <button type="button" id="vsgCopyBtn" class="vsg-copy-btn">Copy</button>
+        </div>
+        <pre class="vsg-code"><code id="vsgCodeOutput"></code></pre>
+      </div>
     </div>
 
     <div class="vsg-info-section">

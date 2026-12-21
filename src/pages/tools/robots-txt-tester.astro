@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "robots.txt Tester & Validator";
@@ -18,34 +19,33 @@ Sitemap: https://example.com/sitemap.xml`;
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🚦 robots.txt Tester</h1>
-      <p>Paste a robots.txt file, choose a crawler and a URL, and see whether that crawler may fetch it - plus the exact line that decides. The matching follows Google's documented rules, and everything runs in your browser.</p>
-    </div>
+    <ToolTop slug="robots-txt-tester" beskrivelse="Paste a robots.txt file, choose a crawler and a URL, and see whether that crawler may fetch it - plus the exact line that decides." />
 
-    <div class="st-field">
-      <label for="rtRobots">robots.txt content</label>
-      <textarea id="rtRobots" class="st-area" spellcheck="false">{eksempel}</textarea>
-      <p class="st-hint">Get yours by opening <span class="st-code">yourdomain.com/robots.txt</span> and copying everything. <a id="rtOpen" href="#" target="_blank" rel="noopener" hidden>Open robots.txt for that domain ↗</a></p>
-    </div>
-
-    <div class="st-grid">
+    <div class="tf-flade">
       <div class="st-field">
-        <label for="rtUrl">URL or path to test</label>
-        <input id="rtUrl" class="st-input" value="/admin/settings" spellcheck="false" />
+        <label for="rtRobots">robots.txt content</label>
+        <textarea id="rtRobots" class="st-area" spellcheck="false">{eksempel}</textarea>
+        <p class="st-hint">Get yours by opening <span class="st-code">yourdomain.com/robots.txt</span> and copying everything. <a id="rtOpen" href="#" target="_blank" rel="noopener" hidden>Open robots.txt for that domain ↗</a></p>
       </div>
-      <div class="st-field">
-        <label for="rtBot">Crawler (user-agent token)</label>
-        <input id="rtBot" class="st-input" value="Googlebot" list="rtBots" spellcheck="false" />
-        <datalist id="rtBots">
-          <option value="Googlebot" /><option value="Googlebot-Image" /><option value="Bingbot" /><option value="GPTBot" /><option value="ClaudeBot" /><option value="PerplexityBot" /><option value="Google-Extended" /><option value="CCBot" />
-        </datalist>
-      </div>
-    </div>
 
-    <div id="rtResult"></div>
-    <div id="rtGroup"></div>
-    <div id="rtWarnings"></div>
+      <div class="st-grid">
+        <div class="st-field">
+          <label for="rtUrl">URL or path to test</label>
+          <input id="rtUrl" class="st-input" value="/admin/settings" spellcheck="false" />
+        </div>
+        <div class="st-field">
+          <label for="rtBot">Crawler (user-agent token)</label>
+          <input id="rtBot" class="st-input" value="Googlebot" list="rtBots" spellcheck="false" />
+          <datalist id="rtBots">
+            <option value="Googlebot" /><option value="Googlebot-Image" /><option value="Bingbot" /><option value="GPTBot" /><option value="ClaudeBot" /><option value="PerplexityBot" /><option value="Google-Extended" /><option value="CCBot" />
+          </datalist>
+        </div>
+      </div>
+
+      <div id="rtResult"></div>
+      <div id="rtGroup"></div>
+      <div id="rtWarnings"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>How a crawler decides</h2>

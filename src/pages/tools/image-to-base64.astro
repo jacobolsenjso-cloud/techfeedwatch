@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Image to Base64 Converter";
 const description = "Convert any image to a Base64 data URI for inline use in HTML or CSS. Free and browser-based — your image never leaves your device. Copy URL, tag or CSS.";
@@ -44,28 +45,27 @@ const description = "Convert any image to a Base64 data URI for inline use in HT
   </style>
 
   <div class="b6-wrapper">
-    <div class="b6-header">
-      <h1>🧬 Image to Base64 Converter</h1>
-      <p>Turn an image into a Base64 data URI you can paste directly into HTML or CSS — no extra file request needed. Everything runs locally in your browser.</p>
-    </div>
+    <ToolTop slug="image-to-base64" beskrivelse="Turn an image into a Base64 data URI you can paste directly into HTML or CSS — no extra file request needed." />
 
-    <div class="b6-drop" id="b6Drop">
-      <div style="font-size:2rem">🖼️</div>
-      <p><b>Click to choose an image</b> or drag &amp; drop it here</p>
-      <p>PNG, JPG, WebP, GIF, or SVG</p>
-      <input type="file" id="b6File" accept="image/*" hidden />
-    </div>
-
-    <div class="b6-result" id="b6Result">
-      <div class="b6-preview"><img id="b6Img" alt="preview" /><div class="b6-meta" id="b6Meta"></div></div>
-      <div class="b6-tabs">
-        <button type="button" class="b6-tab active" data-fmt="raw">Data URI</button>
-        <button type="button" class="b6-tab" data-fmt="img">&lt;img&gt; tag</button>
-        <button type="button" class="b6-tab" data-fmt="css">CSS background</button>
+    <div class="tf-flade">
+      <div class="b6-drop" id="b6Drop">
+        <div style="font-size:2rem">🖼️</div>
+        <p><b>Click to choose an image</b> or drag &amp; drop it here</p>
+        <p>PNG, JPG, WebP, GIF, or SVG</p>
+        <input type="file" id="b6File" accept="image/*" hidden />
       </div>
-      <div class="b6-out-head"><span class="b6-meta" id="b6OutLabel">Data URI</span><button type="button" class="b6-copy" id="b6Copy">Copy</button></div>
-      <textarea class="b6-output" id="b6Out" readonly></textarea>
-      <p class="b6-warn" id="b6Warn">⚠️ This image is over 100 KB. Base64 embedding is best for small images (icons, logos); large ones bloat your HTML and are better served as normal files.</p>
+
+      <div class="b6-result" id="b6Result">
+        <div class="b6-preview"><img id="b6Img" alt="preview" /><div class="b6-meta" id="b6Meta"></div></div>
+        <div class="b6-tabs">
+          <button type="button" class="b6-tab active" data-fmt="raw">Data URI</button>
+          <button type="button" class="b6-tab" data-fmt="img">&lt;img&gt; tag</button>
+          <button type="button" class="b6-tab" data-fmt="css">CSS background</button>
+        </div>
+        <div class="b6-out-head"><span class="b6-meta" id="b6OutLabel">Data URI</span><button type="button" class="b6-copy" id="b6Copy">Copy</button></div>
+        <textarea class="b6-output" id="b6Out" readonly></textarea>
+        <p class="b6-warn" id="b6Warn">⚠️ This image is over 100 KB. Base64 embedding is best for small images (icons, logos); large ones bloat your HTML and are better served as normal files.</p>
+      </div>
     </div>
 
     <div class="b6-info-section">

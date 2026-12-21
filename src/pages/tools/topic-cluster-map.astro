@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "Topic Cluster Map from Search Console";
@@ -9,19 +10,18 @@ const description = "Group your Search Console searches into topic clusters, spo
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🧭 Topic Cluster Map</h1>
-      <p>Turn the searches Google already shows you for into topics. Each topic shows how often you appear, how well you rank and what to do next - so you can see where one good article would cover twenty searches at once.</p>
-    </div>
+    <ToolTop slug="topic-cluster-map" beskrivelse="Turn the searches Google already shows you for into topics. Each topic shows how often you appear, how well you rank and what to do next - so you can see where one good article would cover twenty searches at once." />
 
-    <div class="st-card">
-      <h3>1. Add your searches</h3>
-      <p class="st-muted" style="margin:0 0 10px">Upload a Search Console export (Performance → Export → Download CSV - the ZIP or Queries.csv), or paste a plain list of keywords below, one per line.</p>
-      <div class="st-actions" style="margin:0 0 10px"><input type="file" id="tcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="tcSample">Try with sample data</button></div>
-      <textarea id="tcList" class="st-area" style="min-height:110px" placeholder="…or paste keywords, one per line" spellcheck="false"></textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-card">
+        <h3>1. Add your searches</h3>
+        <p class="st-muted" style="margin:0 0 10px">Upload a Search Console export (Performance → Export → Download CSV - the ZIP or Queries.csv), or paste a plain list of keywords below, one per line.</p>
+        <div class="st-actions" style="margin:0 0 10px"><input type="file" id="tcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="tcSample">Try with sample data</button></div>
+        <textarea id="tcList" class="st-area" style="min-height:110px" placeholder="…or paste keywords, one per line" spellcheck="false"></textarea>
+      </div>
 
-    <div id="tcOut"></div>
+      <div id="tcOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>How the topics are found</h2>

@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { GRAENSER } from '../../lib/css-formater.mjs';
@@ -20,40 +21,38 @@ const eksempel = `/* Card */ .card,.card--wide{padding:16px;border:1px solid #dd
     .fc-out { white-space: pre; overflow-wrap: normal; overflow-x: auto; min-height: 260px; }
   </style>
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🎨 CSS Formatter & Minifier</h1>
-      <ToolUpdated slug="css-formatter" />
-      <p>Paste CSS to make it readable again, or minify it to save bytes. A missing or extra brace is pointed out by line and column. Everything runs in your browser, so your CSS is never uploaded.</p>
-    </div>
+    <ToolTop slug="css-formatter" beskrivelse="Paste CSS to make it readable again, or minify it to save bytes. A missing or extra brace is pointed out by line and column." />
 
-    <div class="st-field">
-      <label for="fcIn">CSS</label>
-      <textarea id="fcIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="fcIn">CSS</label>
+        <textarea id="fcIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+      </div>
 
-    <div class="fc-opts">
-      <label>Indent
-        <select id="fcIndent" class="st-select st-input">
-          <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
-        </select>
-      </label>
-    </div>
+      <div class="fc-opts">
+        <label>Indent
+          <select id="fcIndent" class="st-select st-input">
+            <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
+          </select>
+        </label>
+      </div>
 
-    <div class="st-actions">
-      <button type="button" id="fcFormat" class="st-btn st-btn-primary">Format</button>
-      <button type="button" id="fcMinify" class="st-btn">Minify</button>
-      <button type="button" id="fcCopy" class="st-btn">Copy result</button>
-      <button type="button" id="fcClear" class="st-btn">Clear</button>
-    </div>
+      <div class="st-actions">
+        <button type="button" id="fcFormat" class="st-btn st-btn-primary">Format</button>
+        <button type="button" id="fcMinify" class="st-btn">Minify</button>
+        <button type="button" id="fcCopy" class="st-btn">Copy result</button>
+        <button type="button" id="fcClear" class="st-btn">Clear</button>
+      </div>
 
-    <div id="fcMsg" aria-live="polite"></div>
-    <div id="fcStats" class="st-stats" hidden>
-      <div class="st-stat"><b id="fcRules">0</b><span>Rules</span></div>
-      <div class="st-stat"><b id="fcDecls">0</b><span>Declarations</span></div>
-      <div class="st-stat"><b id="fcSize">0</b><span>Size in → out</span></div>
+      <div id="fcMsg" aria-live="polite"></div>
+      <div id="fcStats" class="st-stats" hidden>
+        <div class="st-stat"><b id="fcRules">0</b><span>Rules</span></div>
+        <div class="st-stat"><b id="fcDecls">0</b><span>Declarations</span></div>
+        <div class="st-stat"><b id="fcSize">0</b><span>Size in → out</span></div>
+      </div>
+      <label for="fcOut" class="st-label">Result</label>
+      <textarea id="fcOut" class="st-output fc-out" readonly spellcheck="false" wrap="off"></textarea>
     </div>
-    <label for="fcOut" class="st-label">Result</label>
-    <textarea id="fcOut" class="st-output fc-out" readonly spellcheck="false" wrap="off"></textarea>
 
     <div class="st-info-section">
       <h2>What formatting does</h2>

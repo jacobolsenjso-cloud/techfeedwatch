@@ -1,6 +1,7 @@
 ---
 // Sammenlæg PDF'er (16/10-2026). pdf-lib i browseren - filerne uploades ikke. Logik: src/lib/pdf-vaerktoej.mjs.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Merge PDF Files';
 const description = 'Combine several PDF files into one, in the order you choose. Runs entirely in your browser, so your documents are never uploaded.';
@@ -8,20 +9,19 @@ const description = 'Combine several PDF files into one, in the order you choose
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>📑 Merge PDF Files</h1>
-      <p>Pick two or more PDF files, put them in the right order and download one combined PDF. Everything happens on your own device; nothing is uploaded.</p>
-    </div>
+    <ToolTop slug="merge-pdf" beskrivelse="Pick two or more PDF files, put them in the right order and download one combined PDF." />
 
-    <div class="bt-field full">
-      <label for="mpFiles">PDF files</label>
-      <input type="file" id="mpFiles" class="bt-input" accept="application/pdf,.pdf" multiple />
-      <span class="bt-hint">You can add more files later; they are added to the end of the list.</span>
-    </div>
+    <div class="tf-flade">
+      <div class="bt-field full">
+        <label for="mpFiles">PDF files</label>
+        <input type="file" id="mpFiles" class="bt-input" accept="application/pdf,.pdf" multiple />
+        <span class="bt-hint">You can add more files later; they are added to the end of the list.</span>
+      </div>
 
-    <div class="bt-rows" id="mpList" style="margin-top:16px"></div>
-    <p style="margin-top:16px"><button type="button" class="bt-btn" id="mpGo" disabled>Merge PDFs</button></p>
-    <div class="bt-card full" id="mpOut" hidden><div class="bt-label">Result</div><div class="bt-verdict" id="mpMsg"></div><p id="mpLinkWrap" style="margin:10px 0 0"></p></div>
+      <div class="bt-rows" id="mpList" style="margin-top:16px"></div>
+      <p style="margin-top:16px"><button type="button" class="bt-btn" id="mpGo" disabled>Merge PDFs</button></p>
+      <div class="bt-card full" id="mpOut" hidden><div class="bt-label">Result</div><div class="bt-verdict" id="mpMsg"></div><p id="mpLinkWrap" style="margin:10px 0 0"></p></div>
+    </div>
 
     <div class="bt-info">
       <h2>Is it safe?</h2>

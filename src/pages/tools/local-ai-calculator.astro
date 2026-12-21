@@ -2,6 +2,7 @@
 // "Kan min computer køre en AI-model lokalt?" (16/10-2026). Tommelfingerregel: vægte = milliarder
 // parametre x bits/8 GB, plus ca. 20 % til kontekst og drift. Regnestykket: src/lib/beregn.mjs (lokalAI).
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Can My Computer Run This AI Model?';
 const description = 'Check whether a local AI model fits in your graphics card or system memory, based on its number of parameters and quantization. Free, runs in your browser.';
@@ -9,23 +10,24 @@ const description = 'Check whether a local AI model fits in your graphics card o
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>🖥️ Can My Computer Run This AI Model?</h1>
-      <p>Open models are listed by size (for example "8B" = 8 billion parameters) and by quantization (how many bits each parameter is stored in). Enter both and your memory to see if the model fits.</p>
-    </div>
+    <ToolTop slug="local-ai-calculator" beskrivelse={"Open models are listed by size (for example \"8B\" = 8 billion parameters) and by quantization (how many bits each parameter is stored in). Enter both and your memory to see if the model fits."} />
 
-    <div class="bt-grid">
-      <div class="bt-field"><label for="laParams">Model size (billions of parameters)</label><input type="number" id="laParams" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">The "8B", "14B" or "70B" in the model name.</span></div>
-      <div class="bt-field"><label for="laBits">Quantization</label>
-        <select id="laBits" class="bt-input"><option value="16">16-bit (full, FP16)</option><option value="8">8-bit (Q8)</option><option value="5">5-bit (Q5)</option><option value="4" selected>4-bit (Q4, most common)</option><option value="3">3-bit (Q3)</option></select></div>
-      <div class="bt-field"><label for="laVram">Graphics card memory, VRAM (GB)</label><input type="number" id="laVram" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">0 if you have no separate graphics card.</span></div>
-      <div class="bt-field"><label for="laRam">System memory, RAM (GB)</label><input type="number" id="laRam" class="bt-input" value="16" min="0" step="any" /></div>
-    </div>
+    <div class="bt-flade">
+      <div class="bt-venstre">
 
-    <div class="bt-results">
+      <div class="bt-grid">
+        <div class="bt-field"><label for="laParams">Model size (billions of parameters)</label><input type="number" id="laParams" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">The "8B", "14B" or "70B" in the model name.</span></div>
+        <div class="bt-field"><label for="laBits">Quantization</label>
+          <select id="laBits" class="bt-input"><option value="16">16-bit (full, FP16)</option><option value="8">8-bit (Q8)</option><option value="5">5-bit (Q5)</option><option value="4" selected>4-bit (Q4, most common)</option><option value="3">3-bit (Q3)</option></select></div>
+        <div class="bt-field"><label for="laVram">Graphics card memory, VRAM (GB)</label><input type="number" id="laVram" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">0 if you have no separate graphics card.</span></div>
+        <div class="bt-field"><label for="laRam">System memory, RAM (GB)</label><input type="number" id="laRam" class="bt-input" value="16" min="0" step="any" /></div>
+      </div>
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">Verdict</div><div class="bt-verdict" id="laVerdict">-</div></div>
       <div class="bt-card"><div class="bt-label">Model weights</div><div class="bt-value" id="laWeights">-</div></div>
       <div class="bt-card"><div class="bt-label">Memory needed (estimate)</div><div class="bt-value" id="laNeed">-</div></div>
+    </aside>
     </div>
 
     <div class="bt-info">

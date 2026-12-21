@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "robots.txt Generator";
 const description = "Create a valid robots.txt file in seconds. Choose a preset or add custom Allow/Disallow rules and sitemaps, then copy the result. Free, browser-based, no login.";
@@ -36,52 +37,51 @@ const description = "Create a valid robots.txt file in seconds. Choose a preset 
   </style>
 
   <div class="rb-wrapper">
-    <div class="rb-header">
-      <h1>🤖 robots.txt Generator</h1>
-      <p>Build a valid robots.txt file to control how search engines crawl your site. Pick a preset or add custom rules, then copy the output to your site root.</p>
-    </div>
+    <ToolTop slug="robots-txt-generator" beskrivelse="Build a valid robots.txt file to control how search engines crawl your site. Pick a preset or add custom rules, then copy the output to your site root." />
 
-    <div class="rb-field">
-      <label for="rbPreset">Preset</label>
-      <select id="rbPreset" class="rb-select">
-        <option value="allow">Allow all crawlers (recommended)</option>
-        <option value="block">Block all crawlers</option>
-        <option value="custom">Custom rules</option>
-      </select>
-    </div>
-
-    <div class="rb-grid">
+    <div class="tf-flade">
       <div class="rb-field">
-        <label for="rbUa">User-agent</label>
-        <input id="rbUa" class="rb-input" value="*" />
-        <p class="rb-hint">Use * for all crawlers, or e.g. Googlebot.</p>
+        <label for="rbPreset">Preset</label>
+        <select id="rbPreset" class="rb-select">
+          <option value="allow">Allow all crawlers (recommended)</option>
+          <option value="block">Block all crawlers</option>
+          <option value="custom">Custom rules</option>
+        </select>
       </div>
+
+      <div class="rb-grid">
+        <div class="rb-field">
+          <label for="rbUa">User-agent</label>
+          <input id="rbUa" class="rb-input" value="*" />
+          <p class="rb-hint">Use * for all crawlers, or e.g. Googlebot.</p>
+        </div>
+        <div class="rb-field">
+          <label for="rbDelay">Crawl-delay (optional)</label>
+          <input id="rbDelay" class="rb-input" type="number" min="0" placeholder="e.g. 10" />
+        </div>
+      </div>
+
       <div class="rb-field">
-        <label for="rbDelay">Crawl-delay (optional)</label>
-        <input id="rbDelay" class="rb-input" type="number" min="0" placeholder="e.g. 10" />
+        <label for="rbDisallow">Disallow paths (one per line)</label>
+        <textarea id="rbDisallow" class="rb-area" placeholder="/admin/&#10;/cart/&#10;/*?"></textarea>
       </div>
-    </div>
 
-    <div class="rb-field">
-      <label for="rbDisallow">Disallow paths (one per line)</label>
-      <textarea id="rbDisallow" class="rb-area" placeholder="/admin/&#10;/cart/&#10;/*?"></textarea>
-    </div>
+      <div class="rb-field">
+        <label for="rbAllow">Allow paths (optional, one per line)</label>
+        <textarea id="rbAllow" class="rb-area" placeholder="/public/"></textarea>
+      </div>
 
-    <div class="rb-field">
-      <label for="rbAllow">Allow paths (optional, one per line)</label>
-      <textarea id="rbAllow" class="rb-area" placeholder="/public/"></textarea>
-    </div>
+      <div class="rb-field">
+        <label for="rbSitemap">Sitemap URLs (one per line)</label>
+        <textarea id="rbSitemap" class="rb-area">https://techfeedwatch.com/sitemap-index.xml</textarea>
+      </div>
 
-    <div class="rb-field">
-      <label for="rbSitemap">Sitemap URLs (one per line)</label>
-      <textarea id="rbSitemap" class="rb-area">https://techfeedwatch.com/sitemap-index.xml</textarea>
+      <div class="rb-out-head">
+        <h2>Generated robots.txt</h2>
+        <button type="button" class="rb-copy" id="rbCopy">Copy</button>
+      </div>
+      <pre class="rb-output" id="rbOut"></pre>
     </div>
-
-    <div class="rb-out-head">
-      <h2>Generated robots.txt</h2>
-      <button type="button" class="rb-copy" id="rbCopy">Copy</button>
-    </div>
-    <pre class="rb-output" id="rbOut"></pre>
 
     <div class="rb-info-section">
       <h2>How to use your robots.txt file</h2>

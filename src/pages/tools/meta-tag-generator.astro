@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "HTML Meta Tags Generator";
 const description = "Generate a complete set of HTML head meta tags — title, description, canonical, robots, viewport, charset, author, theme-color. Free and browser-based.";
@@ -37,37 +38,36 @@ const description = "Generate a complete set of HTML head meta tags — title, d
   </style>
 
   <div class="mt-wrapper">
-    <div class="mt-header">
-      <h1>🏷️ HTML Meta Tags Generator</h1>
-      <p>Build a clean, complete set of &lt;head&gt; meta tags for any page. Fill in the fields and copy — with live length hints for title and description.</p>
-    </div>
+    <ToolTop slug="meta-tag-generator" beskrivelse="Build a clean, complete set of &lt;head&gt; meta tags for any page. Fill in the fields and copy — with live length hints for title and description." />
 
-    <div class="mt-field"><label for="mtTitle">Page title</label><input class="mt-input" id="mtTitle" value="How Open Banking Is Changing Finance" />
-      <div class="mt-len" id="mtTitleLen"></div></div>
-    <div class="mt-field"><label for="mtDesc">Meta description</label><textarea class="mt-area" id="mtDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea>
-      <div class="mt-len" id="mtDescLen"></div></div>
-    <div class="mt-field"><label for="mtCanon">Canonical URL</label><input class="mt-input" id="mtCanon" value="https://techfeedwatch.com/page" /></div>
-    <div class="mt-grid">
-      <div class="mt-field"><label for="mtAuthor">Author</label><input class="mt-input" id="mtAuthor" value="Jacob Olsen" /></div>
-      <div class="mt-field"><label for="mtLang">Language (lang attr)</label><input class="mt-input" id="mtLang" value="en" /></div>
-    </div>
-    <div class="mt-grid">
-      <div class="mt-field"><label for="mtRobots">Robots</label>
-        <select class="mt-select" id="mtRobots">
-          <option value="index, follow">index, follow (default)</option>
-          <option value="noindex, follow">noindex, follow</option>
-          <option value="index, nofollow">index, nofollow</option>
-          <option value="noindex, nofollow">noindex, nofollow</option>
-        </select>
+    <div class="tf-flade">
+      <div class="mt-field"><label for="mtTitle">Page title</label><input class="mt-input" id="mtTitle" value="How Open Banking Is Changing Finance" />
+        <div class="mt-len" id="mtTitleLen"></div></div>
+      <div class="mt-field"><label for="mtDesc">Meta description</label><textarea class="mt-area" id="mtDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea>
+        <div class="mt-len" id="mtDescLen"></div></div>
+      <div class="mt-field"><label for="mtCanon">Canonical URL</label><input class="mt-input" id="mtCanon" value="https://techfeedwatch.com/page" /></div>
+      <div class="mt-grid">
+        <div class="mt-field"><label for="mtAuthor">Author</label><input class="mt-input" id="mtAuthor" value="Jacob Olsen" /></div>
+        <div class="mt-field"><label for="mtLang">Language (lang attr)</label><input class="mt-input" id="mtLang" value="en" /></div>
       </div>
-      <div class="mt-field"><label for="mtTheme">Theme color</label><input class="mt-input" id="mtTheme" value="#2563eb" /></div>
-    </div>
+      <div class="mt-grid">
+        <div class="mt-field"><label for="mtRobots">Robots</label>
+          <select class="mt-select" id="mtRobots">
+            <option value="index, follow">index, follow (default)</option>
+            <option value="noindex, follow">noindex, follow</option>
+            <option value="index, nofollow">index, nofollow</option>
+            <option value="noindex, nofollow">noindex, nofollow</option>
+          </select>
+        </div>
+        <div class="mt-field"><label for="mtTheme">Theme color</label><input class="mt-input" id="mtTheme" value="#2563eb" /></div>
+      </div>
 
-    <div class="mt-out-head">
-      <h2>Generated meta tags</h2>
-      <button type="button" class="mt-copy" id="mtCopy">Copy</button>
+      <div class="mt-out-head">
+        <h2>Generated meta tags</h2>
+        <button type="button" class="mt-copy" id="mtCopy">Copy</button>
+      </div>
+      <pre class="mt-output" id="mtOut"></pre>
     </div>
-    <pre class="mt-output" id="mtOut"></pre>
 
     <div class="mt-info-section">
       <h2>Which meta tags actually matter?</h2>

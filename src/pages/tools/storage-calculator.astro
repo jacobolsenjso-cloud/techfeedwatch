@@ -3,6 +3,7 @@
 // som videoberegneren), ikke gættet; fotoets størrelse er et eksempel, brugeren kan rette.
 // Logik: src/lib/beregn.mjs (lagerplads), selvtestet.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Storage Space Calculator';
 const description = 'How many photos, videos or songs fit on a drive, phone or memory card? And why a 1 TB drive shows less in Windows.';
@@ -17,20 +18,22 @@ const TYPER = [
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>💾 Storage Space Calculator</h1>
-      <p>Pick the size of the drive or card and the kind of file. The tool shows how many fit, and what the drive will show as its size in Windows.</p>
-    </div>
-    <div class="bt-grid">
-      <div class="bt-field"><label for="scDisk">Drive size</label><input type="number" id="scDisk" class="bt-input" value="1" min="0" step="any" /></div>
-      <div class="bt-field"><label for="scUnit">Unit</label><select id="scUnit" class="bt-input"><option value="1">GB</option><option value="1000" selected>TB</option></select></div>
-      <div class="bt-field full"><label for="scType">File type</label><select id="scType" class="bt-input">{TYPER.map((t, i) => (<option value={t.mb} selected={i === 0}>{t.navn}</option>))}</select></div>
-      <div class="bt-field"><label for="scFile">Size of one file (MB)</label><input type="number" id="scFile" class="bt-input" value="4" min="0" step="any" /></div>
-      <div class="bt-field"><label for="scSpare">Keep free (%)</label><input type="number" id="scSpare" class="bt-input" value="10" min="0" max="90" step="any" /><span class="bt-hint">Drives slow down when completely full.</span></div>
-    </div>
-    <div class="bt-results">
+    <ToolTop slug="storage-calculator" beskrivelse="Pick the size of the drive or card and the kind of file. The tool shows how many fit, and what the drive will show as its size in Windows." />
+
+    <div class="bt-flade">
+      <div class="bt-venstre">
+      <div class="bt-grid">
+        <div class="bt-field"><label for="scDisk">Drive size</label><input type="number" id="scDisk" class="bt-input" value="1" min="0" step="any" /></div>
+        <div class="bt-field"><label for="scUnit">Unit</label><select id="scUnit" class="bt-input"><option value="1">GB</option><option value="1000" selected>TB</option></select></div>
+        <div class="bt-field full"><label for="scType">File type</label><select id="scType" class="bt-input">{TYPER.map((t, i) => (<option value={t.mb} selected={i === 0}>{t.navn}</option>))}</select></div>
+        <div class="bt-field"><label for="scFile">Size of one file (MB)</label><input type="number" id="scFile" class="bt-input" value="4" min="0" step="any" /></div>
+        <div class="bt-field"><label for="scSpare">Keep free (%)</label><input type="number" id="scSpare" class="bt-input" value="10" min="0" max="90" step="any" /><span class="bt-hint">Drives slow down when completely full.</span></div>
+      </div>
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">Files that fit</div><div class="bt-value" id="scCount">-</div></div>
       <div class="bt-card full"><div class="bt-label">What Windows will show as the size</div><div class="bt-value" id="scWin">-</div></div>
+    </aside>
     </div>
     <div class="bt-info">
       <h2>Why a 1 TB drive shows 931 GB</h2>

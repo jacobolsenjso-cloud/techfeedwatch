@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Random File Generator — Make a Dummy File of Any Size";
 const description = "Generate a test file of an exact size, filled with random bytes or zeros. For testing upload limits, storage and error handling. Made in your browser.";
@@ -48,44 +49,43 @@ const description = "Generate a test file of an exact size, filled with random b
   </style>
 
   <div class="fr-wrapper">
-    <div class="fr-header">
-      <h1>🎲 Random file generator</h1>
-      <p>Make a dummy file of an exact size for testing an upload limit, filling a disk, or checking how something behaves with a file it cannot read.</p>
-    </div>
+    <ToolTop slug="random-file-generator" beskrivelse="Make a dummy file of an exact size for testing an upload limit, filling a disk, or checking how something behaves with a file it cannot read." />
 
-    <div class="fr-panel">
-      <div class="fr-row">
-        <label class="fr-label" for="frSize">Size</label>
-        <input type="number" id="frSize" class="fr-input fr-num" min="1" value="10" />
-        <select id="frUnit" class="fr-input" aria-label="Size unit">
-          <option value="B">B</option>
-          <option value="KB">KB</option>
-          <option value="MB" selected>MB</option>
-          <option value="GB">GB</option>
-        </select>
-        <div class="fr-presets" id="frPresets">
-          <button type="button" class="fr-preset" data-mb="1">1 MB</button>
-          <button type="button" class="fr-preset" data-mb="25">25 MB</button>
-          <button type="button" class="fr-preset" data-mb="100">100 MB</button>
-          <button type="button" class="fr-preset" data-mb="1024">1 GB</button>
+    <div class="tf-flade">
+      <div class="fr-panel">
+        <div class="fr-row">
+          <label class="fr-label" for="frSize">Size</label>
+          <input type="number" id="frSize" class="fr-input fr-num" min="1" value="10" />
+          <select id="frUnit" class="fr-input" aria-label="Size unit">
+            <option value="B">B</option>
+            <option value="KB">KB</option>
+            <option value="MB" selected>MB</option>
+            <option value="GB">GB</option>
+          </select>
+          <div class="fr-presets" id="frPresets">
+            <button type="button" class="fr-preset" data-mb="1">1 MB</button>
+            <button type="button" class="fr-preset" data-mb="25">25 MB</button>
+            <button type="button" class="fr-preset" data-mb="100">100 MB</button>
+            <button type="button" class="fr-preset" data-mb="1024">1 GB</button>
+          </div>
         </div>
-      </div>
 
-      <div class="fr-row">
-        <label class="fr-label" for="frName">Filename</label>
-        <input type="text" id="frName" class="fr-input fr-name" value="test-file.bin" />
-      </div>
-
-      <div class="fr-row">
-        <span class="fr-label">Contents</span>
-        <div class="fr-radios">
-          <label class="fr-radio"><input type="radio" name="frFill" value="random" checked /> Random bytes</label>
-          <label class="fr-radio"><input type="radio" name="frFill" value="zero" /> All zeros (much faster)</label>
+        <div class="fr-row">
+          <label class="fr-label" for="frName">Filename</label>
+          <input type="text" id="frName" class="fr-input fr-name" value="test-file.bin" />
         </div>
-      </div>
 
-      <button type="button" id="frGo" class="fr-btn">Generate and download</button>
-      <p class="fr-status" id="frStatus"></p>
+        <div class="fr-row">
+          <span class="fr-label">Contents</span>
+          <div class="fr-radios">
+            <label class="fr-radio"><input type="radio" name="frFill" value="random" checked /> Random bytes</label>
+            <label class="fr-radio"><input type="radio" name="frFill" value="zero" /> All zeros (much faster)</label>
+          </div>
+        </div>
+
+        <button type="button" id="frGo" class="fr-btn">Generate and download</button>
+        <p class="fr-status" id="frStatus"></p>
+      </div>
     </div>
 
     <div class="fr-info">

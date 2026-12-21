@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Split a File Into Smaller Parts";
 const description = "Break a large file into numbered pieces that can be joined again with any tool — or none at all. Runs in your browser; the file is never uploaded.";
@@ -55,41 +56,40 @@ const description = "Break a large file into numbered pieces that can be joined 
   </style>
 
   <div class="fx-wrapper">
-    <div class="fx-header">
-      <h1>✂️ Split a file</h1>
-      <p>Break a large file into numbered pieces small enough to email, upload, or fit on a drive. The pieces are plain chunks, so whoever receives them can put the file back together with or without this site.</p>
-    </div>
+    <ToolTop slug="split-file" beskrivelse="Break a large file into numbered pieces small enough to email, upload, or fit on a drive. The pieces are plain chunks, so whoever receives them can put the file back together with or without this site." />
 
-    <label class="fx-drop" id="fxDrop" for="fxFile">
-      <strong id="fxDropTitle">Choose a file, or drop one here</strong>
-      <span id="fxDropSub">Nothing is uploaded — the file is read directly by your browser</span>
-      <input type="file" id="fxFile" class="fx-file" />
-    </label>
+    <div class="tf-flade">
+      <label class="fx-drop" id="fxDrop" for="fxFile">
+        <strong id="fxDropTitle">Choose a file, or drop one here</strong>
+        <span id="fxDropSub">Nothing is uploaded — the file is read directly by your browser</span>
+        <input type="file" id="fxFile" class="fx-file" />
+      </label>
 
-    <div class="fx-panel" id="fxPanel" hidden>
-      <h2>Piece size</h2>
-      <div class="fx-row">
-        <div class="fx-presets" id="fxPresets">
-          <button type="button" class="fx-preset" data-mb="5">5 MB</button>
-          <button type="button" class="fx-preset" data-mb="10">10 MB</button>
-          <button type="button" class="fx-preset fx-active" data-mb="25">25 MB</button>
-          <button type="button" class="fx-preset" data-mb="100">100 MB</button>
-          <button type="button" class="fx-preset" data-mb="700">700 MB</button>
+      <div class="fx-panel" id="fxPanel" hidden>
+        <h2>Piece size</h2>
+        <div class="fx-row">
+          <div class="fx-presets" id="fxPresets">
+            <button type="button" class="fx-preset" data-mb="5">5 MB</button>
+            <button type="button" class="fx-preset" data-mb="10">10 MB</button>
+            <button type="button" class="fx-preset fx-active" data-mb="25">25 MB</button>
+            <button type="button" class="fx-preset" data-mb="100">100 MB</button>
+            <button type="button" class="fx-preset" data-mb="700">700 MB</button>
+          </div>
         </div>
-      </div>
-      <div class="fx-row">
-        <span class="fx-label">Custom</span>
-        <input type="number" id="fxSize" class="fx-input" min="1" value="25" />
-        <select id="fxUnit" class="fx-input">
-          <option value="KB">KB</option>
-          <option value="MB" selected>MB</option>
-          <option value="GB">GB</option>
-        </select>
-      </div>
+        <div class="fx-row">
+          <span class="fx-label">Custom</span>
+          <input type="number" id="fxSize" class="fx-input" min="1" value="25" />
+          <select id="fxUnit" class="fx-input">
+            <option value="KB">KB</option>
+            <option value="MB" selected>MB</option>
+            <option value="GB">GB</option>
+          </select>
+        </div>
 
-      <p class="fx-summary" id="fxSummary"></p>
-      <button type="button" id="fxGo" class="fx-btn">Split and download the pieces</button>
-      <p class="fx-note" id="fxProgress"></p>
+        <p class="fx-summary" id="fxSummary"></p>
+        <button type="button" id="fxGo" class="fx-btn">Split and download the pieces</button>
+        <p class="fx-note" id="fxProgress"></p>
+      </div>
     </div>
 
     <div class="fx-info">

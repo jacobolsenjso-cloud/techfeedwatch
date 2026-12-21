@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Case Converter";
 const description = "Convert text between UPPERCASE, lowercase, Title Case, camelCase, snake_case, kebab-case and more. Free and browser-based.";
@@ -34,30 +35,29 @@ const description = "Convert text between UPPERCASE, lowercase, Title Case, came
   </style>
 
   <div class="cc-wrapper">
-    <div class="cc-header">
-      <h1>🔤 Case Converter</h1>
-      <p>Paste text and convert it to any case with one click — great for titles, code, slugs, and variable names. Everything stays in your browser.</p>
-    </div>
+    <ToolTop slug="case-converter" beskrivelse="Paste text and convert it to any case with one click — great for titles, code, slugs, and variable names. Everything stays in your browser." />
 
-    <textarea id="ccInput" class="cc-textarea" placeholder="Type or paste your text here..."></textarea>
+    <div class="tf-flade">
+      <textarea id="ccInput" class="cc-textarea" placeholder="Type or paste your text here..."></textarea>
 
-    <div class="cc-btns">
-      <button type="button" class="cc-btn" data-case="upper">UPPERCASE</button>
-      <button type="button" class="cc-btn" data-case="lower">lowercase</button>
-      <button type="button" class="cc-btn" data-case="title">Title Case</button>
-      <button type="button" class="cc-btn" data-case="sentence">Sentence case</button>
-      <button type="button" class="cc-btn" data-case="camel">camelCase</button>
-      <button type="button" class="cc-btn" data-case="pascal">PascalCase</button>
-      <button type="button" class="cc-btn" data-case="snake">snake_case</button>
-      <button type="button" class="cc-btn" data-case="kebab">kebab-case</button>
-    </div>
+      <div class="cc-btns">
+        <button type="button" class="cc-btn" data-case="upper">UPPERCASE</button>
+        <button type="button" class="cc-btn" data-case="lower">lowercase</button>
+        <button type="button" class="cc-btn" data-case="title">Title Case</button>
+        <button type="button" class="cc-btn" data-case="sentence">Sentence case</button>
+        <button type="button" class="cc-btn" data-case="camel">camelCase</button>
+        <button type="button" class="cc-btn" data-case="pascal">PascalCase</button>
+        <button type="button" class="cc-btn" data-case="snake">snake_case</button>
+        <button type="button" class="cc-btn" data-case="kebab">kebab-case</button>
+      </div>
 
-    <label class="cc-output-label" for="ccOutput">Result</label>
-    <textarea id="ccOutput" class="cc-textarea" readonly placeholder="Your converted text appears here..."></textarea>
+      <label class="cc-output-label" for="ccOutput">Result</label>
+      <textarea id="ccOutput" class="cc-textarea" readonly placeholder="Your converted text appears here..."></textarea>
 
-    <div class="cc-actions">
-      <button type="button" id="ccCopy" class="cc-action primary">Copy result</button>
-      <button type="button" id="ccClear" class="cc-action">Clear</button>
+      <div class="cc-actions">
+        <button type="button" id="ccCopy" class="cc-action primary">Copy result</button>
+        <button type="button" id="ccClear" class="cc-action">Clear</button>
+      </div>
     </div>
 
     <div class="cc-info-section">

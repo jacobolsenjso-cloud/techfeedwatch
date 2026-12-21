@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Readability Checker (Flesch Reading Ease)";
 const description = "Check how easy your writing is to read with the Flesch Reading Ease score and Flesch–Kincaid grade level. Free tool that runs in your browser.";
@@ -37,27 +38,26 @@ const description = "Check how easy your writing is to read with the Flesch Read
   </style>
 
   <div class="rd-wrapper">
-    <div class="rd-header">
-      <h1>📖 Readability Checker</h1>
-      <p>Paste your text to get the Flesch Reading Ease score, the U.S. grade level needed to read it, and the stats behind them. Everything runs in your browser.</p>
-    </div>
+    <ToolTop slug="readability-checker" beskrivelse="Paste your text to get the Flesch Reading Ease score, the U.S. grade level needed to read it, and the stats behind them." />
 
-    <textarea id="rdText" class="rd-textarea" placeholder="Paste your article or copy here..."></textarea>
+    <div class="tf-flade">
+      <textarea id="rdText" class="rd-textarea" placeholder="Paste your article or copy here..."></textarea>
 
-    <div class="rd-score-card">
-      <div class="rd-score-num" id="rdScore" style="color: var(--teal-text)">–</div>
-      <div class="rd-score-meta">
-        <p class="rd-score-label" id="rdLabel">Waiting for text…</p>
-        <p class="rd-score-sub" id="rdSub">Flesch Reading Ease (0–100). Higher is easier to read.</p>
+      <div class="rd-score-card">
+        <div class="rd-score-num" id="rdScore" style="color: var(--teal-text)">–</div>
+        <div class="rd-score-meta">
+          <p class="rd-score-label" id="rdLabel">Waiting for text…</p>
+          <p class="rd-score-sub" id="rdSub">Flesch Reading Ease (0–100). Higher is easier to read.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="rd-stats">
-      <div class="rd-stat"><b id="rdGrade">–</b><span>Grade level</span></div>
-      <div class="rd-stat"><b id="rdWords">0</b><span>Words</span></div>
-      <div class="rd-stat"><b id="rdSent">0</b><span>Sentences</span></div>
-      <div class="rd-stat"><b id="rdWps">0</b><span>Words / sentence</span></div>
-      <div class="rd-stat"><b id="rdSpw">0</b><span>Syllables / word</span></div>
+      <div class="rd-stats">
+        <div class="rd-stat"><b id="rdGrade">–</b><span>Grade level</span></div>
+        <div class="rd-stat"><b id="rdWords">0</b><span>Words</span></div>
+        <div class="rd-stat"><b id="rdSent">0</b><span>Sentences</span></div>
+        <div class="rd-stat"><b id="rdWps">0</b><span>Words / sentence</span></div>
+        <div class="rd-stat"><b id="rdSpw">0</b><span>Syllables / word</span></div>
+      </div>
     </div>
 
     <div class="rd-info-section">

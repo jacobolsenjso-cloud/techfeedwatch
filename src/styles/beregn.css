@@ -47,3 +47,43 @@ body.dark-mode .bt-sources, body.dark-mode .bt-rowhead { color: #9ca3af; }
   .bt-rowhead { display: none; }
   .bt-row { border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; }
 }
+
+/* Hold 3 (21/12-2026): Word Counter-mønsteret for alle regneværktøjer. Felterne (.bt-venstre) og resultaterne
+   (.bt-results som farvet panel) står på én flade. Første kort er det store tal. Panelet bliver rødt/grønt/orange
+   efter det første resultats farve (bt-neg/bt-pos/bt-warn). background-color = forløbets lyseste hjørne, så
+   kontrastmålingen måler det sværeste sted for den hvide tekst. */
+.bt-wrapper:has(.bt-flade) { max-width: 1000px; padding-top: 30px; }
+.bt-flade { display: grid; grid-template-columns: minmax(0, 1fr) 320px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+.bt-flade.bt-stablet { grid-template-columns: minmax(0, 1fr); }
+.bt-venstre { min-width: 0; padding: 22px 24px; }
+.bt-venstre .bt-input { min-height: 44px; border-radius: 10px; }
+.bt-venstre .bt-input:focus { border-color: #2563eb; }
+.bt-venstre > p:last-child { margin-bottom: 0; }
+.bt-flade .bt-results { margin: 0; align-content: start; gap: 14px 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+.bt-flade .bt-results:has(> .bt-card:first-child .bt-neg) { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+.bt-flade .bt-results:has(> .bt-card:first-child .bt-pos) { background-color: #15803d; background-image: linear-gradient(160deg, #15803d, #14532d); }
+.bt-flade .bt-results:has(> .bt-card:first-child .bt-warn) { background-color: #b45309; background-image: linear-gradient(160deg, #b45309, #78350f); }
+.bt-flade .bt-card { background: transparent; border: 0; border-radius: 0; padding: 14px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+.bt-flade .bt-card:first-child { grid-column: 1 / -1; padding-top: 0; border-top: 0; }
+.bt-flade .bt-label, body.dark-mode .bt-flade .bt-label { color: #fff; font-size: 0.78rem; letter-spacing: 0.06em; }
+.bt-flade .bt-card:first-child .bt-label { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; }
+.bt-flade .bt-value { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.bt-flade .bt-card:first-child .bt-value { margin-top: 4px; font-size: 2.6rem; line-height: 1.05; }
+.bt-flade .bt-verdict { font-size: 1.05rem; }
+.bt-flade .bt-card:first-child .bt-verdict { font-size: 1.25rem; line-height: 1.4; font-weight: 800; }
+.bt-flade .bt-results .bt-pos, .bt-flade .bt-results .bt-neg, .bt-flade .bt-results .bt-warn,
+body.dark-mode .bt-flade .bt-results .bt-pos, body.dark-mode .bt-flade .bt-results .bt-neg, body.dark-mode .bt-flade .bt-results .bt-warn { color: #fff; }
+.bt-flade .bt-results .bt-hint, body.dark-mode .bt-flade .bt-results .bt-hint { color: #fff; opacity: 0.92; }
+.bt-flade .bt-results a, .bt-flade .bt-results a[style] { color: #fff !important; font-weight: 700; }
+.bt-flade .bt-results .bt-btn { min-height: 44px; border-radius: 12px; border: 0; background: #fff; color: #1d4ed8; }
+.bt-flade .bt-results .bt-btn:hover { background: #e0e7ff; color: #1d4ed8; }
+.bt-flade .bt-results :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.bt-venstre .bt-btn { min-height: 44px; border-radius: 12px; }
+@media (max-width: 768px) {
+  .bt-wrapper:has(.bt-flade) { padding-top: 16px; }
+  .bt-flade { grid-template-columns: minmax(0, 1fr); }
+  .bt-venstre { padding: 16px; }
+  .bt-flade .bt-results { padding: 16px; grid-template-columns: 1fr 1fr; }
+  .bt-flade .bt-card:first-child .bt-value { font-size: 2.2rem; }
+  .bt-flade .bt-value { font-size: 1.1rem; }
+}

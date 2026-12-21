@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { KOMMANDOER } from '../../lib/kommando-forklar.mjs';
@@ -33,23 +34,21 @@ const eksempler = ['ls -lah', 'grep -rn "TODO" src --include=*.js', 'tar -xzvf s
     @media (max-width: 520px) { .ce-list li { grid-template-columns: 1fr; gap: 4px; } }
   </style>
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>💻 Command Explainer</h1>
-      <ToolUpdated slug="command-explainer" />
-      <p>Paste a terminal command and see what each part does: the program, every flag, pipes, redirects and environment variables. Risky commands such as <span class="st-code">rm -rf</span>, <span class="st-code">git reset --hard</span> or piping a download into <span class="st-code">sh</span> get a warning. If a command or flag is not in our list, the tool says so instead of guessing.</p>
-    </div>
+    <ToolTop slug="command-explainer" beskrivelse="Paste a terminal command and see what each part does: the program, every flag, pipes, redirects and environment variables. Risky commands such as rm -rf, git reset --hard or piping a download into sh get a warning." />
 
-    <div class="st-field">
-      <label for="ceInput">Command</label>
-      <input id="ceInput" class="st-input ce-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="tar -xzvf site.tar.gz -C /tmp" />
-      <div class="ce-ex" aria-label="Examples">
-        {eksempler.map((e) => <button type="button" class="st-btn" data-ex={e}>{e}</button>)}
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="ceInput">Command</label>
+        <input id="ceInput" class="st-input ce-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="tar -xzvf site.tar.gz -C /tmp" />
+        <div class="ce-ex" aria-label="Examples">
+          {eksempler.map((e) => <button type="button" class="st-btn" data-ex={e}>{e}</button>)}
+        </div>
       </div>
-    </div>
 
-    <div id="ceLine" class="ce-line" aria-hidden="true"></div>
-    <div id="ceWarn" aria-live="polite"></div>
-    <ul id="ceList" class="ce-list" aria-live="polite"></ul>
+      <div id="ceLine" class="ce-line" aria-hidden="true"></div>
+      <div id="ceWarn" aria-live="polite"></div>
+      <ul id="ceList" class="ce-list" aria-live="polite"></ul>
+    </div>
 
     <div class="st-info-section">
       <h2>What it knows</h2>

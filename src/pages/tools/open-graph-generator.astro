@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Open Graph & Twitter Card Generator";
 const description = "Generate Open Graph and Twitter Card meta tags for clean link previews on Facebook, LinkedIn and X. Free tool with a live social preview.";
@@ -44,41 +45,40 @@ const description = "Generate Open Graph and Twitter Card meta tags for clean li
   </style>
 
   <div class="og-wrapper">
-    <div class="og-header">
-      <h1>🔗 Open Graph &amp; Twitter Card Generator</h1>
-      <p>Control how your links look when shared on Facebook, LinkedIn, and X. Fill in the fields, watch the live preview, then copy the meta tags into your page's &lt;head&gt;.</p>
-    </div>
+    <ToolTop slug="open-graph-generator" beskrivelse="Control how your links look when shared on Facebook, LinkedIn, and X. Fill in the fields, watch the live preview, then copy the meta tags into your page's &lt;head&gt;." />
 
-    <div class="og-cols">
-      <div>
-        <div class="og-field"><label for="ogTitle">Title</label><input class="og-input" id="ogTitle" value="How Open Banking Is Changing Finance" /></div>
-        <div class="og-field"><label for="ogDesc">Description</label><textarea class="og-area" id="ogDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea></div>
-        <div class="og-field"><label for="ogUrl">Page URL</label><input class="og-input" id="ogUrl" value="https://techfeedwatch.com/video/example" /></div>
-        <div class="og-field"><label for="ogImage">Image URL (1200×630 recommended)</label><input class="og-input" id="ogImage" value="https://techfeedwatch.com/og-default-v3.png" /></div>
-        <div class="og-field"><label for="ogSite">Site name</label><input class="og-input" id="ogSite" value="TechFeedWatch" /></div>
-        <div class="og-field"><label for="ogType">Type</label>
-          <select class="og-select" id="ogType"><option value="website">website</option><option value="article">article</option></select>
+    <div class="tf-flade">
+      <div class="og-cols">
+        <div>
+          <div class="og-field"><label for="ogTitle">Title</label><input class="og-input" id="ogTitle" value="How Open Banking Is Changing Finance" /></div>
+          <div class="og-field"><label for="ogDesc">Description</label><textarea class="og-area" id="ogDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea></div>
+          <div class="og-field"><label for="ogUrl">Page URL</label><input class="og-input" id="ogUrl" value="https://techfeedwatch.com/video/example" /></div>
+          <div class="og-field"><label for="ogImage">Image URL (1200×630 recommended)</label><input class="og-input" id="ogImage" value="https://techfeedwatch.com/og-default-v3.png" /></div>
+          <div class="og-field"><label for="ogSite">Site name</label><input class="og-input" id="ogSite" value="TechFeedWatch" /></div>
+          <div class="og-field"><label for="ogType">Type</label>
+            <select class="og-select" id="ogType"><option value="website">website</option><option value="article">article</option></select>
+          </div>
+          <div class="og-field"><label for="ogTw">X / Twitter handle (optional)</label><input class="og-input" id="ogTw" placeholder="@yourhandle" /></div>
         </div>
-        <div class="og-field"><label for="ogTw">X / Twitter handle (optional)</label><input class="og-input" id="ogTw" placeholder="@yourhandle" /></div>
-      </div>
-      <div>
-        <div class="og-preview-label">Live preview</div>
-        <div class="og-card">
-          <div class="og-card-img" id="ogPrevImg">No image</div>
-          <div class="og-card-body">
-            <div class="og-card-domain" id="ogPrevDomain">techfeedwatch.com</div>
-            <div class="og-card-title" id="ogPrevTitle"></div>
-            <p class="og-card-desc" id="ogPrevDesc"></p>
+        <div>
+          <div class="og-preview-label">Live preview</div>
+          <div class="og-card">
+            <div class="og-card-img" id="ogPrevImg">No image</div>
+            <div class="og-card-body">
+              <div class="og-card-domain" id="ogPrevDomain">techfeedwatch.com</div>
+              <div class="og-card-title" id="ogPrevTitle"></div>
+              <p class="og-card-desc" id="ogPrevDesc"></p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="og-out-head">
-      <h2>Generated meta tags</h2>
-      <button type="button" class="og-copy" id="ogCopy">Copy</button>
+      <div class="og-out-head">
+        <h2>Generated meta tags</h2>
+        <button type="button" class="og-copy" id="ogCopy">Copy</button>
+      </div>
+      <pre class="og-output" id="ogOut"></pre>
     </div>
-    <pre class="og-output" id="ogOut"></pre>
 
     <div class="og-info-section">
       <h2>Why Open Graph tags matter</h2>

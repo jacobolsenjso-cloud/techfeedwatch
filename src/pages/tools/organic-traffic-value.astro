@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "Organic Traffic Value Calculator";
@@ -9,21 +10,20 @@ const description = "What would your Google traffic cost as ads? Enter monthly c
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>💰 Organic Traffic Value Calculator</h1>
-      <p>Put a price on your free traffic from Google: what would the same clicks cost as Google Ads, this year and over several years? Useful for deciding how much time and money SEO deserves.</p>
-    </div>
+    <ToolTop slug="organic-traffic-value" beskrivelse="Put a price on your free traffic from Google: what would the same clicks cost as Google Ads, this year and over several years? Useful for deciding how much time and money SEO deserves." />
 
-    <div class="st-grid">
-      <div class="st-field"><label for="ovClicks">Organic clicks per month</label><input id="ovClicks" type="number" class="st-input" value="5000" min="0" step="1" /><p class="st-hint">From Search Console: Performance → total clicks for the last 28 days.</p></div>
-      <div class="st-field"><label for="ovCpc">Average cost per click ($)</label><input id="ovCpc" type="number" class="st-input" value="1.20" min="0" step="0.01" /><p class="st-hint">From Google Ads Keyword Planner for your main searches.</p></div>
-      <div class="st-field"><label for="ovGrowth">Expected organic growth per year (%)</label><input id="ovGrowth" type="number" class="st-input" value="20" step="1" /></div>
-      <div class="st-field"><label for="ovCpcRise">Yearly rise in ad prices (%)</label><input id="ovCpcRise" type="number" class="st-input" value="5" step="1" /><p class="st-hint">Ad prices tend to climb as more advertisers compete. Set 0 to ignore.</p></div>
-      <div class="st-field"><label for="ovSeo">Your SEO cost per month ($, optional)</label><input id="ovSeo" type="number" class="st-input" value="" placeholder="e.g. 500" min="0" step="1" /><p class="st-hint">Writing, tools, freelancers - to compare against.</p></div>
-    </div>
+    <div class="tf-flade">
+      <div class="st-grid">
+        <div class="st-field"><label for="ovClicks">Organic clicks per month</label><input id="ovClicks" type="number" class="st-input" value="5000" min="0" step="1" /><p class="st-hint">From Search Console: Performance → total clicks for the last 28 days.</p></div>
+        <div class="st-field"><label for="ovCpc">Average cost per click ($)</label><input id="ovCpc" type="number" class="st-input" value="1.20" min="0" step="0.01" /><p class="st-hint">From Google Ads Keyword Planner for your main searches.</p></div>
+        <div class="st-field"><label for="ovGrowth">Expected organic growth per year (%)</label><input id="ovGrowth" type="number" class="st-input" value="20" step="1" /></div>
+        <div class="st-field"><label for="ovCpcRise">Yearly rise in ad prices (%)</label><input id="ovCpcRise" type="number" class="st-input" value="5" step="1" /><p class="st-hint">Ad prices tend to climb as more advertisers compete. Set 0 to ignore.</p></div>
+        <div class="st-field"><label for="ovSeo">Your SEO cost per month ($, optional)</label><input id="ovSeo" type="number" class="st-input" value="" placeholder="e.g. 500" min="0" step="1" /><p class="st-hint">Writing, tools, freelancers - to compare against.</p></div>
+      </div>
 
-    <div class="st-stats" id="ovStats"></div>
-    <div class="st-table-wrap"><table class="st-table"><thead><tr><th>Year</th><th class="st-num">Clicks / month</th><th class="st-num">Cost per click</th><th class="st-num">Same traffic as ads</th><th class="st-num">Cumulative</th><th class="st-num" id="ovSeoHead">Your SEO cost</th></tr></thead><tbody id="ovRows"></tbody></table></div>
+      <div class="st-stats" id="ovStats"></div>
+      <div class="st-table-wrap"><table class="st-table"><thead><tr><th>Year</th><th class="st-num">Clicks / month</th><th class="st-num">Cost per click</th><th class="st-num">Same traffic as ads</th><th class="st-num">Cumulative</th><th class="st-num" id="ovSeoHead">Your SEO cost</th></tr></thead><tbody id="ovRows"></tbody></table></div>
+    </div>
 
     <div class="st-info-section">
       <h2>What the number means</h2>

@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Compound Growth & Crypto Staking Calculator";
 const description = "Project compound interest, savings growth, and crypto staking returns over time - free, instant, and runs entirely in your browser.";
@@ -45,71 +46,70 @@ const description = "Project compound interest, savings growth, and crypto staki
   </style>
 
   <div class="cc-wrapper">
-    <div class="cc-header">
-      <h1>📈 Compound Growth & Crypto Staking Calculator</h1>
-      <p>Model how a starting amount grows over time with recurring contributions - for savings, interest-bearing accounts, or crypto staking. Everything runs locally in your browser - nothing is sent anywhere.</p>
-    </div>
+    <ToolTop slug="compound-calculator" beskrivelse="Model how a starting amount grows over time with recurring contributions - for savings, interest-bearing accounts, or crypto staking." />
 
-    <div class="cc-input-grid">
-      <div class="cc-field">
-        <label for="ccInitial">Initial amount</label>
-        <input type="number" id="ccInitial" min="0" step="1" value="1000" />
+    <div class="tf-flade">
+      <div class="cc-input-grid">
+        <div class="cc-field">
+          <label for="ccInitial">Initial amount</label>
+          <input type="number" id="ccInitial" min="0" step="1" value="1000" />
+        </div>
+        <div class="cc-field">
+          <label for="ccMonthly">Monthly contribution</label>
+          <input type="number" id="ccMonthly" min="0" step="1" value="0" />
+        </div>
+        <div class="cc-field">
+          <label for="ccRate">Annual rate / APY (%)</label>
+          <input type="number" id="ccRate" min="0" step="0.01" value="5" />
+        </div>
+        <div class="cc-field">
+          <label for="ccYears">Number of years</label>
+          <input type="number" id="ccYears" min="1" step="1" value="10" />
+        </div>
+        <div class="cc-field">
+          <label for="ccFrequency">Compounding frequency</label>
+          <select id="ccFrequency">
+            <option value="daily">Daily</option>
+            <option value="monthly" selected>Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+        <div class="cc-field">
+          <label for="ccCurrency">Currency</label>
+          <select id="ccCurrency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
       </div>
-      <div class="cc-field">
-        <label for="ccMonthly">Monthly contribution</label>
-        <input type="number" id="ccMonthly" min="0" step="1" value="0" />
-      </div>
-      <div class="cc-field">
-        <label for="ccRate">Annual rate / APY (%)</label>
-        <input type="number" id="ccRate" min="0" step="0.01" value="5" />
-      </div>
-      <div class="cc-field">
-        <label for="ccYears">Number of years</label>
-        <input type="number" id="ccYears" min="1" step="1" value="10" />
-      </div>
-      <div class="cc-field">
-        <label for="ccFrequency">Compounding frequency</label>
-        <select id="ccFrequency">
-          <option value="daily">Daily</option>
-          <option value="monthly" selected>Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
-      </div>
-      <div class="cc-field">
-        <label for="ccCurrency">Currency</label>
-        <select id="ccCurrency">
-          <option value="USD" selected>USD ($)</option>
-          <option value="EUR">EUR (€)</option>
-        </select>
-      </div>
-    </div>
 
-    <div class="cc-stats">
-      <div class="cc-stat">
-        <span class="cc-stat-value" id="ccFinalBalance">$0</span>
-        <span class="cc-stat-label">Final Balance</span>
+      <div class="cc-stats">
+        <div class="cc-stat">
+          <span class="cc-stat-value" id="ccFinalBalance">$0</span>
+          <span class="cc-stat-label">Final Balance</span>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-value" id="ccTotalContributed">$0</span>
+          <span class="cc-stat-label">Total Contributed</span>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-value" id="ccTotalGrowth">$0</span>
+          <span class="cc-stat-label">Total Growth Earned</span>
+        </div>
       </div>
-      <div class="cc-stat">
-        <span class="cc-stat-value" id="ccTotalContributed">$0</span>
-        <span class="cc-stat-label">Total Contributed</span>
-      </div>
-      <div class="cc-stat">
-        <span class="cc-stat-value" id="ccTotalGrowth">$0</span>
-        <span class="cc-stat-label">Total Growth Earned</span>
-      </div>
-    </div>
 
-    <div class="cc-table-wrapper">
-      <table class="cc-table">
-        <thead>
-          <tr>
-            <th>Year</th>
-            <th>Balance at year end</th>
-            <th>Growth that year</th>
-          </tr>
-        </thead>
-        <tbody id="ccTableBody"></tbody>
-      </table>
+      <div class="cc-table-wrapper">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Balance at year end</th>
+              <th>Growth that year</th>
+            </tr>
+          </thead>
+          <tbody id="ccTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="ccg-guide">

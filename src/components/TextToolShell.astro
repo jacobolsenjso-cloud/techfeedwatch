@@ -2,6 +2,7 @@
 // Fælles brugerflade for tekstværktøjerne. Siden vælger sin hovedoperation via
 // `op`; resten — felter, kæde-panel, tællere, kopiér, hent — er ens overalt.
 import { OPERATIONS, OPERATION_LIST } from '../lib/text-ops';
+import ToolTop from './ToolTop.astro';
 
 interface Props {
   op: string;
@@ -12,6 +13,8 @@ interface Props {
 }
 
 const { op, emoji, heading, intro, sample } = Astro.props;
+// Hold 5 (21/12-2026): ToolTop + én flade. Slug tages fra adressen (/tools/sort-list/ -> sort-list).
+const slug = Astro.url.pathname.split('/').filter(Boolean).pop() ?? '';
 const primary = OPERATIONS[op];
 if (!primary) throw new Error(`Ukendt tekstoperation: ${op}`);
 
@@ -21,11 +24,9 @@ const extras = OPERATION_LIST.filter((o) => o.id !== op);
 ---
 
 <div class="tt-wrapper" data-op={op}>
-  <div class="tt-header">
-    <h1>{emoji} {heading}</h1>
-    <p>{intro}</p>
-  </div>
+  <ToolTop slug={slug} beskrivelse={intro} />
 
+  <div class="tf-flade">
   <div class="tt-panes">
     <div class="tt-pane">
       <label class="tt-pane-label" for="ttInput">Your text</label>
@@ -102,8 +103,7 @@ const extras = OPERATION_LIST.filter((o) => o.id !== op);
       </div>
     ))}
   </details>
-
-  <p class="tt-privacy">Everything runs inside your browser. Nothing you paste is uploaded or stored.</p>
+  </div>
 
   <slot />
 </div>

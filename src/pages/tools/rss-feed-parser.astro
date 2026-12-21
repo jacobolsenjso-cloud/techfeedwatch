@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "RSS & Atom Feed Parser and Checker";
@@ -27,21 +28,20 @@ const eksempel = `<?xml version="1.0" encoding="UTF-8"?>
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>📰 RSS Feed Parser</h1>
-      <p>See exactly what is inside an RSS or Atom feed: every item with its title, link, date and image - and a check for the problems that make Pinterest, feed readers and news apps skip items. Export the result to CSV or a plain list of URLs.</p>
-    </div>
+    <ToolTop slug="rss-feed-parser" tillid="Your browser fetches the feed directly · Nothing is stored · No sign-up" beskrivelse="See exactly what is inside an RSS or Atom feed: every item with its title, link, date and image - and a check for the problems that make Pinterest, feed readers and news apps skip items." />
 
-    <div class="st-field">
-      <label for="rfUrl">Load a feed URL (works when the site allows it)</label>
-      <div class="st-actions" style="margin:0"><input id="rfUrl" class="st-input" style="flex:1;min-width:220px" placeholder="https://example.com/rss.xml" spellcheck="false" /><button type="button" class="st-btn st-btn-primary" id="rfLoad">Load</button><input type="file" id="rfFile" accept=".xml,.rss,.atom,.txt" class="st-file" aria-label="Upload a feed file (.xml, .rss, .atom)" /></div>
-    </div>
-    <div class="st-field">
-      <label for="rfXml">…or paste the feed XML</label>
-      <textarea id="rfXml" class="st-area" spellcheck="false">{eksempel}</textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="rfUrl">Load a feed URL (works when the site allows it)</label>
+        <div class="st-actions" style="margin:0"><input id="rfUrl" class="st-input" style="flex:1;min-width:220px" placeholder="https://example.com/rss.xml" spellcheck="false" /><button type="button" class="st-btn st-btn-primary" id="rfLoad">Load</button><input type="file" id="rfFile" accept=".xml,.rss,.atom,.txt" class="st-file" aria-label="Upload a feed file (.xml, .rss, .atom)" /></div>
+      </div>
+      <div class="st-field">
+        <label for="rfXml">…or paste the feed XML</label>
+        <textarea id="rfXml" class="st-area" spellcheck="false">{eksempel}</textarea>
+      </div>
 
-    <div id="rfOut"></div>
+      <div id="rfOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>What the checker looks for</h2>

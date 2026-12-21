@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "Schema Markup Validator (JSON-LD)";
@@ -20,18 +21,17 @@ const eksempel = `<script type="application/ld+json">
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🧩 Schema Markup Validator</h1>
-      <p>Paste JSON-LD, a single <span class="st-code">&lt;script&gt;</span> tag or a whole page's HTML. Every block is checked against Google's rich result requirements for the common types, and every problem is explained in plain English.</p>
-    </div>
+    <ToolTop slug="schema-validator" beskrivelse="Paste JSON-LD, a single &lt;script&gt; tag or a whole page's HTML. Every block is checked against Google's rich result requirements for the common types, and every problem is explained in plain English." />
 
-    <div class="st-field">
-      <label for="svInput">JSON-LD or HTML</label>
-      <textarea id="svInput" class="st-area" spellcheck="false" style="min-height:220px">{eksempel}</textarea>
-      <p class="st-hint">To check a live page: open it, press Ctrl+U (View source), select all, copy, paste here. The example has two mistakes on purpose.</p>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="svInput">JSON-LD or HTML</label>
+        <textarea id="svInput" class="st-area" spellcheck="false" style="min-height:220px">{eksempel}</textarea>
+        <p class="st-hint">To check a live page: open it, press Ctrl+U (View source), select all, copy, paste here. The example has two mistakes on purpose.</p>
+      </div>
 
-    <div id="svOut"></div>
+      <div id="svOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>What the three levels mean</h2>

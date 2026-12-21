@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { SPROG, TEMAER, GRAENSER } from '../../lib/kode-billede.mjs';
@@ -30,58 +31,56 @@ export function debounce(fn, ms = 200) {
     @media (max-width: 640px) { .ci-controls { grid-template-columns: 1fr 1fr; } }
   </style>
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🖼️ Code to Image</h1>
-      <ToolUpdated slug="code-to-image" />
-      <p>Paste a snippet and get a clean image of it - syntax colours, a window frame and a gradient background - ready for a slide, a tweet, a README or a video thumbnail. The image is drawn in your browser, so your code is never uploaded.</p>
-    </div>
+    <ToolTop slug="code-to-image" beskrivelse="Paste a snippet and get a clean image of it - syntax colours, a window frame and a gradient background - ready for a slide, a tweet, a README or a video thumbnail." />
 
-    <div class="st-field">
-      <label for="ciCode">Code</label>
-      <textarea id="ciCode" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="ciCode">Code</label>
+        <textarea id="ciCode" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+      </div>
 
-    <div class="ci-controls">
-      <div>
-        <label for="ciLang">Language</label>
-        <select id="ciLang" class="st-select st-input">
-          <option value="auto">Detect automatically</option>
-          {Object.entries(SPROG).map(([k, v]) => <option value={k}>{v.navn}</option>)}
-        </select>
+      <div class="ci-controls">
+        <div>
+          <label for="ciLang">Language</label>
+          <select id="ciLang" class="st-select st-input">
+            <option value="auto">Detect automatically</option>
+            {Object.entries(SPROG).map(([k, v]) => <option value={k}>{v.navn}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="ciTheme">Theme</label>
+          <select id="ciTheme" class="st-select st-input">
+            {Object.entries(TEMAER).map(([k, v]) => <option value={k}>{v.navn}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="ciPad">Padding</label>
+          <select id="ciPad" class="st-select st-input">
+            <option value="16">Small</option><option value="48" selected>Medium</option><option value="80">Large</option>
+          </select>
+        </div>
+        <div>
+          <label for="ciSize">Font size</label>
+          <select id="ciSize" class="st-select st-input">
+            <option value="13">13 px</option><option value="15" selected>15 px</option><option value="18">18 px</option><option value="22">22 px</option>
+          </select>
+        </div>
       </div>
-      <div>
-        <label for="ciTheme">Theme</label>
-        <select id="ciTheme" class="st-select st-input">
-          {Object.entries(TEMAER).map(([k, v]) => <option value={k}>{v.navn}</option>)}
-        </select>
+      <div class="ci-check">
+        <label><input type="checkbox" id="ciNums" /> Line numbers</label>
+        <label><input type="checkbox" id="ciBg" checked /> Background</label>
+        <label><input type="checkbox" id="ciFrame" checked /> Window frame</label>
+        <label>Title <input type="text" id="ciTitle" class="st-input" value="debounce.js" style="width: 150px; padding: 4px 8px;" /></label>
       </div>
-      <div>
-        <label for="ciPad">Padding</label>
-        <select id="ciPad" class="st-select st-input">
-          <option value="16">Small</option><option value="48" selected>Medium</option><option value="80">Large</option>
-        </select>
-      </div>
-      <div>
-        <label for="ciSize">Font size</label>
-        <select id="ciSize" class="st-select st-input">
-          <option value="13">13 px</option><option value="15" selected>15 px</option><option value="18">18 px</option><option value="22">22 px</option>
-        </select>
-      </div>
-    </div>
-    <div class="ci-check">
-      <label><input type="checkbox" id="ciNums" /> Line numbers</label>
-      <label><input type="checkbox" id="ciBg" checked /> Background</label>
-      <label><input type="checkbox" id="ciFrame" checked /> Window frame</label>
-      <label>Title <input type="text" id="ciTitle" class="st-input" value="debounce.js" style="width: 150px; padding: 4px 8px;" /></label>
-    </div>
 
-    <div class="st-actions">
-      <button type="button" id="ciDownload" class="st-btn st-btn-primary">Download PNG</button>
-      <button type="button" id="ciCopy" class="st-btn">Copy image</button>
-      <span id="ciMsg" class="st-muted" aria-live="polite"></span>
-    </div>
+      <div class="st-actions">
+        <button type="button" id="ciDownload" class="st-btn st-btn-primary">Download PNG</button>
+        <button type="button" id="ciCopy" class="st-btn">Copy image</button>
+        <span id="ciMsg" class="st-muted" aria-live="polite"></span>
+      </div>
 
-    <div class="ci-preview"><canvas id="ciCanvas" role="img" aria-label="Preview of the code image"></canvas></div>
+      <div class="ci-preview"><canvas id="ciCanvas" role="img" aria-label="Preview of the code image"></canvas></div>
+    </div>
 
     <div class="st-info-section">
       <h2>Good to know</h2>
