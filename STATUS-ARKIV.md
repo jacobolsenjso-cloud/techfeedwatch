@@ -2,6 +2,20 @@
 
 Ældre dagbog (7/10-2026 og tilbage) og Bilag A, flyttet ordret fra `STATUS-ALLE-SITES.md` 14/10-2026. Kun historik — **koden og den aktuelle statusfil er facit**. Nyeste flytning øverst.
 
+## Flyttet 21/12-2026 (statusfil v218 → v219)
+
+### 14/12-2026 kl. 11:09 - Ugentlig aflæsning af Search Console + links
+
+- **Indeksering (målt i Jacobs Chrome):** indekseret 31 → **29** (-2), laveste i hele serien; ikke indekseret 575 → **582** (+7). Googles data er genberegnet: "Seneste opdatering" står på 11.12.2026 mod 04.12.2026 ved aflæsningen 9/12. Årsagerne summer til 582 (`serie.mjs` kontrollerer det); "Serverfejl (5xx)" er fortsat ikke på listen og er skrevet som 0 for at bevare formen.
+- **Det, der flyttede sig i årsagerne (siden 9/12):** "Registreret - endnu ikke indekseret" 232 → **237** (+5) og "Crawlet - endnu ikke indekseret" 81 → **83** (+2). De seks andre står bit for bit stille: omdirigering 142, 404 65, Dublet-bruger 41, noindex 7, Dublet-Google 4, robots.txt 3.
+- **Sitemappet vokser igen:** 276 → **292** adresser (+16), 29.925 bytes, målt på det levende site med cache-buster, status 200. Den 30/11 stod det helt stille i syv dage.
+- **Effektivitet (28-dages vindue 15/11-12/12):** klik **4** (uændret fra 30/11), eksponeringer 33 → **40**, klikrate 12,1 → **10 %**, position 47,7 → **39,8**. Alle fem viste forespørgsler har 0 klik ("pulse of fintech" 19 eksponeringer, "latest tech news feedcryptobuzz" 2, resten 1) — de fire klik står altså ikke på nogen af dem. Jeg har ikke målt, hvorfor positionen bliver bedre, mens indekseringen falder.
+- **Søjle A (links udefra) flyttede sig for første gang siden 2/11:** eksterne links 5 → **7** (+2). To nye linkende sites: **facebook.com** (1) og **sparkable.cc** (1), ud over github.com (2), about.me (1), alternativeto.net (1) og pinterest.com (1) — i alt 6 sites. Oversigtens liste viser kun top 5; de seks er aflæst på målside-siden. Alle syv links peger fortsat på forsiden; ingen artikelside har ét eneste. Linkteksterne er 5 → 6; den nye er "(tom)", altså et link uden ankertekst. Googles interne stikprøve faldt 381 → **302** (-79), selv om sitemappet voksede. Bing Webmaster Tools: Jacob er ikke logget ind (backlinks-adressen sender til signup-siden), derfor `bing: null` — jeg har ikke logget ind.
+- **Dobbeltarbejde fundet og ryddet op:** en anden session havde allerede aflæst 14/12 og merget det til main (PR 22, commit `dba354c2`, sammen med 23/11, 30/11 og 9/12). Dens tal er nøjagtig de samme som mine (29/582, alle otte årsager, 4 klik, 40 eksponeringer, 10 %, 39,8, 292 adresser) — en uafhængig bekræftelse. Mit eget 14/12-punkt var skrevet oven på en forældet kopi af filen på grenen `kontrollant-vaern`; jeg har fjernet dublettten igen og taget `search-console-serie.json` fra main, så grenen nu har alle 15 punkter. `serie.mjs` grøn.
+- **Ikke på main:** `link-serie.json` med punkterne 23/11, 30/11 og 14/12 ligger kun på grenen `kontrollant-vaern` (main stopper 16/11). Commit `c97b3756` er pushet til grenen; intet er lagt på main.
+- **Statusfilen var sprunget over:** sidste byggede version var v217 (23/11). Aflæsningen 30/11 fik aldrig sin egen version — rodfilerne blev rørt, men indholdet er bit for bit v217. v218 er altså den første version siden 23/11.
+- **Lære:** den ugentlige aflæsning skal læse serien på `origin/main`, FØR der skrives et nyt punkt. Arbejdstræet stod på en gren, hvis kopi var to uger gammel, og derfor blev dagens aflæsning skrevet to gange. Tjekket bør ligge i `serie.mjs` eller i opskriften, ikke i hukommelsen.
+
 ## Flyttet 14/12-2026 (statusfil v217 → v218)
 
 ### 23/11-2026 kl. 10:14 - Ugentlig aflæsning af Search Console (tolvte punkt) + links
