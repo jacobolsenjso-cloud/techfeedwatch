@@ -10,12 +10,12 @@ body.dark-mode .bt-header p { color: #9ca3af; }
 .bt-field label { font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
 .bt-input { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; box-sizing: border-box; width: 100%; min-width: 0; }
 .bt-input:focus { outline: none; border-color: var(--teal-text); }
-.bt-hint { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+.bt-hint { font-size: 0.8rem; color: #4b5563; margin-top: 4px; }
 body.dark-mode .bt-hint { color: #9ca3af; }
 .bt-results { margin-top: 26px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .bt-card { background: var(--hover-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px 20px; min-width: 0; }
 .bt-card.full { grid-column: 1 / -1; }
-.bt-label { font-size: 0.8rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.bt-label { font-size: 0.8rem; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
 body.dark-mode .bt-label { color: #9ca3af; }
 .bt-value { font-size: 1.6rem; font-weight: 800; overflow-wrap: anywhere; }
 /* 21/12-2026: mørkere grøn/orange i lys tilstand (4,5:1 på hvid), lysere i mørk (audit-a11y). */
@@ -39,6 +39,7 @@ body.dark-mode .bt-warn { color: #fbbf24; }
 body.dark-mode .bt-info p, body.dark-mode .bt-info li { color: #9ca3af; }
 .bt-info a, .bt-sources a { color: var(--teal-text); }
 .bt-sources { font-size: 0.85rem; color: #6b7280; margin-top: 14px; line-height: 1.6; }
+body.dark-mode .bt-sources, body.dark-mode .bt-rowhead { color: #9ca3af; }
 @media (max-width: 640px) {
   .bt-wrapper { padding: 20px 15px; }
   .bt-grid, .bt-results { grid-template-columns: 1fr; }

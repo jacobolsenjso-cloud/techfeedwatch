@@ -149,7 +149,9 @@ function auditInPage() {
     const stor = px >= 24 || (px >= 18.66 && fed);
     const krav = stor ? 3 : 4.5;
     if (r < krav) {
-      add('kontrast', r < krav - 1 ? 'fejl' : 'grænse', kort(el),
+      // 21/12-2026: før talte alt over krav-1 (fx 3,92:1 mod 4,5:1) kun som 'grænse', men WCAG har ingen
+      // margin. Nu er alt under kravet en fejl; kun 0,02 under (afrunding af halvgennemsigtige farver) er 'grænse'.
+      add('kontrast', r < krav - 0.02 ? 'fejl' : 'grænse', kort(el),
         `${r.toFixed(2)}:1, kræver ${krav}:1 (${Math.round(px)}px${fed ? ' fed' : ''})`);
     }
   });
@@ -240,6 +242,9 @@ for (const [vpNavn, w, h, moerk] of VIEWPORTS) {
     try {
       await page.goto(BASE + sti, { waitUntil: 'networkidle2', timeout: 45000 });
       await new Promise((r) => setTimeout(r, 900));
+      // 21/12-2026: overgange slås fra, før der måles. Sitets farveskift (logo, kort) tager længere end
+      // ventetiden, så kontrasten blev målt midt i skiftet og gav tilfældige tal (1,46-4,46:1 på logoet).
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
       if (moerk) {
         await page.evaluate(() => document.body.classList.add('dark-mode'));
         await new Promise((r) => setTimeout(r, 250));
