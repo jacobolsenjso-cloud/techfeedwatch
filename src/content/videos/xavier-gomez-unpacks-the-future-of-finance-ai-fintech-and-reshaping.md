@@ -168,4 +168,3 @@ Treating whatever these systems produce with healthy skepticism is an absolute n
 - [home.treasury.gov/news/press-releases/sb0401](https://home.treasury.gov/news/press-releases/sb0401) — treasury.gov
 - [AI in Financial Services | MIT Sloan Executive Education](https://executive.mit.edu/blog/artificial-intelligence-in-financial-services-from-innovation-to-impact.html) — mit.edu
 - [WEF Artificial Intelligence in Financial Services 2025 (PDF)](https://reports.weforum.org/docs/WEF_Artificial_Intelligence_in_Financial_Services_2025.pdf) — weforum.org
-- [🏆 Top 5 AI Models for Finance | Best AI Tools for Financial Analysis in 2026](https://www.youtube.com/watch?v=cc_Ft0PSVco) — Emerging Finance on YouTube

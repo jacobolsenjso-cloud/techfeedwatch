@@ -142,4 +142,3 @@ Zen van Riel argues that software engineers can teach themselves AI integration 
 - [arxiv.org/pdf/2601.06087](https://arxiv.org/pdf/2601.06087) — arxiv.org
 - [The Stanford AI Index 2026](https://lightcast.io/resources/research/stanford-ai-index-2026) — lightcast.io
 - [Computer and Information Research Scientists : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics](https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm) — bls.gov
-- [Don't Waste 2026 on the Wrong Career (ML vs AI Engineer)](https://www.youtube.com/watch?v=cqDQV5g7zHo) — Zen van Riel on YouTube

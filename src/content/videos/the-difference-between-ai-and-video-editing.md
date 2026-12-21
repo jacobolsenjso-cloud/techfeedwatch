@@ -155,4 +155,3 @@ Web3 Wesley delivers an objective assessment: "AI video editing is real and it's
 - [Iatse releases core principles for applications of artificial intelligence and machine learning technology](https://iatse.net/iatse-releases-core-principles-for-applications-of-artificial-intelligence-and-machine-learning-technology/) — iatse.net
 - [Three us policy developments regarding artificial intelligence for behind the scenes entertainment workers](https://iatse.net/three-us-policy-developments-regarding-artificial-intelligence-for-behind-the-scenes-entertainment-workers/) — iatse.net
 - [Generate and create directly in your timeline with new AI-powered innovations in Premiere and After Effects](https://blog.adobe.com/en/publish/2026/09/08/generate-create-directly-in-your-timeline-with-new-ai-powered-innovations-in-premiere-after-effects) — adobe.com
-- [The Truth About AI Video Editing](https://www.youtube.com/watch?v=gjxrLcKAwVk) — Web3 Wesley on YouTube

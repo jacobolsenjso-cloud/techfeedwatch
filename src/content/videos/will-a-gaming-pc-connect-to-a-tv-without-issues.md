@@ -143,4 +143,3 @@ I have no personal background with assembling computers, but making clever use o
 - [PC Monitor vs TV: Which One Is Better For Gaming? - RTINGS.com](https://www.rtings.com/monitor/learn/pc-monitor-vs-tv) — rtings.com
 - [Chroma Subsampling: 4:4:4 vs. 4:2:2 vs. 4:2:0 - RTINGS.com](https://www.rtings.com/tv/learn/chroma-subsampling) — rtings.com
 - [The 3 Best TVs For PC Monitors of 2026 - RTINGS.com](https://www.rtings.com/tv/reviews/best/by-usage/pc-monitor) — rtings.com
-- [Budget PC Gaming on a Plasma TV Is AMAZING in 2026](https://www.youtube.com/watch?v=-2gPFey9WmA) — Dreamroom64 on YouTube

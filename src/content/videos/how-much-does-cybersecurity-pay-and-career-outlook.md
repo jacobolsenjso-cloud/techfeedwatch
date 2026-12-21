@@ -140,4 +140,3 @@ To secure higher compensation during reviews or job offers, focus on these actio
 - [Cyber Security Manager Salary | PayScale](https://web.archive.org/web/20240708013237/https://www.payscale.com/research/US/Job=Cyber_Security_Manager/Salary) — payscale.com (archived copy, July 2024; the page has since been removed)
 - [How Much do CISSP Holders Get Paid, Earn, Salary?](https://www.isc2.org/certifications/cissp/cissp-salary) — isc2.org
 - [SSCP Salary Guide: Average Pay by Role & Region | ISC2](https://www.isc2.org/certifications/sscp/sscp-salary) — isc2.org
-- [Software Engineering vs Cybersecurity (Which Pays More?)](https://www.youtube.com/watch?v=HkRdMuppwOo) — NGT Academy on YouTube

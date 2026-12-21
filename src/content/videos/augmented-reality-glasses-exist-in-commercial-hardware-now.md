@@ -127,4 +127,3 @@ Snap partners with Verizon as its official distributor in the United States. Thi
 - [Magic Leap 2 Full Technology Specifications 190224 English 5.9 (PDF)](https://www.tdsynnex.com/na/us/magic-leap/wp-content/uploads/sites/85/2024/05/Magic-Leap-2_Full-Technology-Specifications_190224_English_5.9.pdf) — tdsynnex.com
 - [The Best Smart Glasses We&#039;ve Tested for 2026 | PCMag](https://www.pcmag.com/picks/the-best-smart-glasses) — pcmag.com
 - [SPECS, Snap's First-Ever AR Glasses, Ships Out This Fall](https://www.ign.com/articles/specs-snaps-first-ever-ar-glasses-ships-out-this-fall) — ign.com
-- [This Is Why Apple Glasses Are Coming - Snap SPECS AR Smart Glasses](https://www.youtube.com/watch?v=YotQWc1cLSw) — Nathie on YouTube

@@ -136,4 +136,3 @@ To control operational budgets, Sitton advises: "use tools that have more predic
 - [Ai registry](https://blogs.oracle.com/ai-data-platform/ai-registry) — oracle.com
 - [Ai roadmap](https://www.gartner.com/en/articles/ai-roadmap) — gartner.com
 - [A practical guide to building ai agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — openai.com
-- [Practical AI Automation for Business](https://www.youtube.com/watch?v=BPL9rgy6a38) — Summit Business Technologies on YouTube

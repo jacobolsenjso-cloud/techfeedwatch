@@ -116,4 +116,3 @@ He adds that foundational certifications like Security+ establish early credenti
 - [USA National Initiative for Cybersecurity Education (NICE) — English](https://sfia-online.org/en/tools-and-resources/standard-industry-skills-profiles/usa-national-initiative-for-cybersecurity-education-nice-work-roles) — sfia-online.org
 - [Information Security Analysts : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm) — bls.gov
 - [Cybersecurity Engineer Job Description and Salary (Updated for 2027) | Robert Half](https://www.roberthalf.com/us/en/job-details/cybersecurity-engineer) — roberthalf.com
-- [Cloud Engineer or Cybersecurity Engineer? Most People Are Picking in the Wrong Order](https://www.youtube.com/watch?v=bnxzsyelsfk) — Cloudtechexec on YouTube

@@ -127,4 +127,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Quantum computing reality check: What business needs to know now | MIT Sloan](https://mitsloan.mit.edu/ideas-made-to-matter/quantum-computing-reality-check-what-business-needs-to-know-now) — mit.edu
 - [Announcing Approval of Three Federal Information Processing Standards (FIPS) for Post-Quantum Cryptography | NIST](https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips) — nist.gov
 - [NIST Releases First 3 Finalized Post-Quantum Encryption Standards | NIST](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards) — nist.gov
-- [Quantum Computing 2026 Update](https://www.youtube.com/watch?v=lnJCJslcoNg) — ExplainingComputers on YouTube

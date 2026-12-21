@@ -105,4 +105,3 @@ According to Frontiers of Information Technology & Electronic Engineering, prima
 - [Unitree G1 &ndash; UnitreeRobotics](https://shop.unitree.com/products/unitree-g1) — unitree.com
 - [IEEE survey sheds light on how AI and humanoids will affect robotics in 2026 - The Robot Report](https://www.therobotreport.com/ieee-survey-sheds-light-how-ai-humanoids-will-affect-robotics-2026/) — therobotreport.com
 - [ieeexplore.ieee.org/document/11397510](https://ieeexplore.ieee.org/document/11397510/) — ieee.org
-- [7 Humanoids You Can Actually Buy in 2026!](https://www.youtube.com/watch?v=PNZVkieQLTI) — Technology with Tyler on YouTube

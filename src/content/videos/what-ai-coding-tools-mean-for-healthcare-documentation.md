@@ -132,4 +132,3 @@ Expecting an automated model to handle complex files on its own is a recipe for 
 - [Medical Records Specialists : Occupational Outlook Handbook: : U.S. Bureau of Labor Statistics](https://www.bls.gov/ooh/healthcare/medical-records-and-health-information-technicians.htm) — bls.gov
 - [Medical Coding Salary - Medical Billing And Coding Salary 2026 - AAPC](https://www.aapc.com/resources/medical-coding-salary-survey) — aapc.com
 - [gao.gov/assets/890/885404.pdf](https://www.gao.gov/assets/890/885404.pdf) — gao.gov
-- [Should you switch to Medical Coding in 2026?](https://www.youtube.com/watch?v=19F8vkJnsVc) — Contempo Coding on YouTube

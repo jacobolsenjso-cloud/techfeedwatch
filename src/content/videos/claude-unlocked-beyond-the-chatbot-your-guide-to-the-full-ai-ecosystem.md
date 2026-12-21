@@ -138,4 +138,3 @@ Futurepedia notes that developers using Claude Code rely on a claude.md file to 
 - [C6a80a657af445f40e31afac050f3bf76d3b1404 (PDF)](https://www-cdn.anthropic.com/c6a80a657af445f40e31afac050f3bf76d3b1404.pdf) — anthropic.com
 - [The Complete Guide to Building Skill for Claude (PDF)](https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf) — anthropic.com
 - [Introducing advanced tool use for Claude \ Anthropic](https://www.anthropic.com/research/advanced-tool-use) — anthropic.com
-- [Understand the FULL Claude Ecosystem in One Video](https://www.youtube.com/watch?v=MS7E5TXNviM) — Futurepedia on YouTube

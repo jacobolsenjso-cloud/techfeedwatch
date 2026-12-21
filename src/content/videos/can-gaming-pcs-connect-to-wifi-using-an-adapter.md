@@ -144,4 +144,3 @@ TECHLIFE shows that external desktop cradles and adjustable antennas help player
 - [Wi-Fi - 2 | Performance Index](https://edc.intel.com/content/www/us/en/products/performance/benchmarks/wi-fi/) — intel.com
 - [Wi-Fi 6 vs Wi-Fi 7 - what's the difference?](https://www.mediatek.com/tek-talk-blogs/wi-fi-6-vs-wi-fi-7-whats-the-difference) — mediatek.com
 - [What Is Wi-Fi 6 vs. Wi-Fi 6E vs. Wi-Fi 7? - Cisco](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-wifi-6-vs-wifi-6e.html) — cisco.com
-- [🔥 Top 5 Best USB WiFi Adapters for PC Gaming on Amazon 2026 ✅ Low Latency / WiFi 6 / WiFi 6E](https://www.youtube.com/watch?v=RuoXEw4p0HA) — TECHLIFE on YouTube

@@ -101,4 +101,3 @@ Wolfram noted to Lex Fridman that particle accelerators probe matter down to 10^
 - [The computational universe](https://www.americanscientist.org/article/the-computational-universe) — americanscientist.org
 - [Programming the Universe - Wikipedia](https://en.wikipedia.org/wiki/Programming_the_Universe) — wikipedia.org
 - [The Philosophy of Computer Science (Stanford Encyclopedia of Philosophy/Spring 2025 Edition)](https://plato.stanford.edu/archives/spr2025/entries/computer-science/) — stanford.edu
-- [Stephen Wolfram: Complexity and the Fabric of Reality | Lex Fridman Podcast #234](https://www.youtube.com/watch?v=4-SGpEInX_c) — Lex Fridman on YouTube

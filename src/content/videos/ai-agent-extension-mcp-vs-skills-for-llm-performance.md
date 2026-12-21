@@ -128,4 +128,3 @@ A skill provides the procedural playbook, guiding the model through a multi-step
 - [Equipping agents with Agent Skills \ Anthropic](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) — anthropic.com
 - [Donating Agent Skills to the Agentic AI Foundation \ Anthropic](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation) — anthropic.com
 - [Code execution with MCP for efficient agents \ Anthropic](https://www.anthropic.com/research/code-execution-with-mcp) — anthropic.com
-- [MCP vs Skills: Which Is Right for Your AI Agent and LLMs?](https://www.youtube.com/watch?v=goU9VIXA8II) — IBM Technology on YouTube

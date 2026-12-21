@@ -122,4 +122,3 @@ For home questions, Make Life Smart presents the Amazon Echo Dot Kids speaker, w
 - [The first longitudinal study final report (PDF)](https://heller.brandeis.edu/cyc/the-first-longitudinal-study-final-report.pdf) — brandeis.edu
 - [tandfonline.com/doi/abs/10.1080/02635143.2025.2578308](https://www.tandfonline.com/doi/abs/10.1080/02635143.2025.2578308) — tandfonline.com
 - [Viewcontent.cgi](https://docs.lib.purdue.edu/cgi/viewcontent.cgi?article=1223&context=jpeer) — purdue.edu
-- [The Coolest Educational Robots for Kids Right Now](https://www.youtube.com/watch?v=ocf3MrcnXyw) — Make Life Smart on YouTube

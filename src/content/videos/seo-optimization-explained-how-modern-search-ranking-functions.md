@@ -120,4 +120,3 @@ To build topical authority, OptiSEOn advises against single standalone guides. T
 - [Crea contenido útil y confiable que priorice a las personas | Central de la Búsqueda de Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — google.com
 - [Google Crawling and Indexing | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/crawling-indexing) — google.com
 - [Google Clickthrough Rates (CTRs) by Ranking Position in 2026 &#8211; First Page Sage](https://firstpagesage.com/reports/google-click-through-rates-ctrs-by-ranking-position/) — firstpagesage.com
-- [The 2026 SEO Ranking Factors You Actually Need to Know](https://www.youtube.com/watch?v=CwQNWOuzbxM) — OptiSEOn on YouTube

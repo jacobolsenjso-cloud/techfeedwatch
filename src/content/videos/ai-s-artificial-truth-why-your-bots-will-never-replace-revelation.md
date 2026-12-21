@@ -124,4 +124,3 @@ For everyday professionals, knowing these limits saves hours of wasted effort. B
 - [WebGames: Challenging General-Purpose Web-Browsing AI Agents](https://arxiv.org/html/2502.18356v1) — arxiv.org
 - [Gpt 5 system card (PDF)](https://cdn.openai.com/gpt-5-system-card.pdf) — openai.com
 - [NIST.Sp.1270 (PDF)](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.Sp.1270.pdf) — nist.gov
-- [What Is AI? Key Concepts, Capabilities, and Limitations Explained](https://www.youtube.com/watch?v=aHlilW9iIeA) — Learn with Cisco on YouTube

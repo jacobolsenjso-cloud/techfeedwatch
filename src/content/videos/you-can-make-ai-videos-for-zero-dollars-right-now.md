@@ -107,4 +107,3 @@ For final assembly, Ai Lockup imports all rendered clips into the editing applic
 - [AI Image Generator: Create Stunning Visuals Free | Luma](https://lumalabs.ai/create/generate-stunning-images-instantly-with-image-generator-ai) — lumalabs.ai
 - [NewsNet Issue 1060 | U.S. Copyright Office](https://www.copyright.gov/newsnet/2025/1060.html) — copyright.gov
 - [Ai policy guidance (PDF)](https://www.copyright.gov/ai/ai_policy_guidance.pdf) — copyright.gov
-- [FREE And UNLIMITED AI Video Generator | Turn Storyboards into LONG AI Films](https://www.youtube.com/watch?v=QC0UinZqPp0) — Ai Lockup on YouTube

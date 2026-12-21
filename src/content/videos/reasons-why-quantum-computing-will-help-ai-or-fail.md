@@ -119,4 +119,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Quantum computing and artificial intelligence: status and perspectives](https://arxiv.org/html/2505.23860v2) — arxiv.org
 - [How quantum computing will affect artificial intelligence applications in healthcare | Cleveland Clinic Research](https://www.lerner.ccf.org/news/article/?title=+How+quantum+computing+will+affect+artificial+intelligence+applications+in+healthcare+&id=79c89a1fcb93c39e8321c3313ded4b84005e9d44) — ccf.org
 - [Designing more efficient quantum circuits with Claude \ Anthropic](https://www.anthropic.com/research/designing-efficient-quantum-circuits) — anthropic.com
-- [Will Quantum AI End Humanity? The Truth About Q-Day & AI Hype](https://www.youtube.com/watch?v=IjpROmo9k8s) — Half-True Universe on YouTube

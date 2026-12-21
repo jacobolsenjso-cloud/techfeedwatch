@@ -126,4 +126,3 @@ Investors can pair their standard market-cap holdings with equal-weight funds to
 - [Sp 500 equal weight index faq](https://www.spglobal.com/spdji/en/education/article/sp-500-equal-weight-index-faq/) — spglobal.com
 - [Equal-weight S&P 500 fund breaks $100 billion mark as advisors diversify - InvestmentNews](https://www.investmentnews.com/equities/sp-equal-weight/268091) — investmentnews.com
 - [Understanding Concentration Risk in the S&P 500 | VanEck Americas Offshore](https://www.vaneck.com/offshore/en/news-and-insights/blogs/emerging-markets-equity/understanding-concentration-risk-in-the-s-and-p-500/) — vaneck.com
-- [Why I'm changing how I invest (before it's too late)](https://www.youtube.com/watch?v=HNVg81nA2J8) — Nischa on YouTube

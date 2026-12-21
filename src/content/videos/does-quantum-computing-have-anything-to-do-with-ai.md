@@ -148,4 +148,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [The quantum revolution in pharma faster smarter and more precise](https://www.mckinsey.com/industries/life-sciences/our-insights/the-quantum-revolution-in-pharma-faster-smarter-and-more-precise) — mckinsey.com
 - [Quantum Computing and AI: Making it work for SPIE Advanced Lithography + Patterning 2025 - IBM Research](https://research.ibm.com/publications/quantum-computing-and-ai-making-it-work) — ibm.com
 - [The Relationship Between AI and Quantum Computing | CSA](https://cloudsecurityalliance.org/blog/2025/01/20/quantum-artificial-intelligence-exploring-the-relationship-between-ai-and-quantum-computing) — cloudsecurityalliance.org
-- [Quantum Computing Explained: The Tech That Will Make AI 1000x Smarter](https://www.youtube.com/watch?v=zemCzB6KUHI) — Cloud With Vincent on YouTube

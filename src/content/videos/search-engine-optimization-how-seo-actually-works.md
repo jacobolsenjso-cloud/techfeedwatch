@@ -125,4 +125,3 @@ That resource uses chunked sections, clear data, and examples to rank in traditi
 - [Como entender a experiência na página do Google | Central da Pesquisa Google &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/page-experience) — google.com
 - [Leitfaden von Google zur Optimierung für generative KI-Funktionen in der Google Suche | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) — google.com
 - [Update: AI Overviews Reduce Clicks by 58%](https://ahrefs.com/blog/ai-overviews-reduce-clicks-update/) — ahrefs.com
-- [SEO for Beginners: How to Rank #1 on Google in 2027](https://www.youtube.com/watch?v=WYYFZ5D4rxU) — Semrush on YouTube

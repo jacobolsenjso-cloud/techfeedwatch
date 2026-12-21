@@ -117,4 +117,3 @@ According to Appfigures, Sora's monthly downloads dropped by 45% in January 2026
 - [Sora is here](https://openai.com/index/sora-is-here/) — openai.com
 - [What Is Sora? Everything You Need to Know About OpenAI&#039;s Video Generator - CNET](https://www.cnet.com/tech/services-and-software/what-is-sora-everything-you-need-to-know-about-openais-video-generator/) — cnet.com
 - [Sora system card](https://openai.com/index/sora-system-card/) — openai.com
-- [The Rise and Sudden Death of Sora (OpenAI’s Biggest Failure)](https://www.youtube.com/watch?v=uzhMBwVoqmk) — FutureFuel on YouTube

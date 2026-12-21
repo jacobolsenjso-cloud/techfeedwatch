@@ -123,4 +123,3 @@ I follow a lot of tech reporting, and I always appreciate creators who test clai
 - [Memory Matters for Gaming in 2025 | CORSAIR](https://www.corsair.com/us/en/explorer/diy-builder/memory/memory-matters-for-gaming-in-2024/) — corsair.com
 - [Best RAM for Gaming 2026: Fast, Cheap and RGB | Tom's Hardware](https://www.tomshardware.com/reviews/best-ram,4057.html) — tomshardware.com
 - [What CAS Latency Is Best for DDR5 RAM? A Simple Guide To Choose - Apacer](https://www.apacer.com/en/pnews/personal-infographic/content/best-ddr5-cas-latency) — apacer.com
-- [DDR5 6000 vs 7200 vs 8400—Are You Paying for Speed You Don’t Need?](https://www.youtube.com/watch?v=qxeeOqgMWJs) — Gadget Ten on YouTube

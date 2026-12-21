@@ -108,4 +108,3 @@ Moving money online demands thorough caution, especially once payment channels e
 
 - [2026 Report on Employer Firms: Findings from the 2025 Small Business Credit Survey](https://www.fedsmallbusiness.org/reports/survey/2026/2026-report-on-employer-firms) — fedsmallbusiness.org
 - [Small businesses embrace ai but need training and support to fully harness it](https://www.goldmansachs.com/pressroom/press-releases/2026/small-businesses-embrace-ai-but-need-training-and-support-to-fully-harness-it) — goldmansachs.com
-- [I Typed ONE Prompt… And AI Built The Entire Business](https://www.youtube.com/watch?v=CILRCeupuFQ) — Odetta Rockhead on YouTube

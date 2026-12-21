@@ -156,4 +156,3 @@ Claude is a tool I turn to constantly, and it certainly cuts down the time neede
 - [This ai generated influencer can pull in 10000 euros a month](https://www.forbes.com/sites/lesliekatz/2023/11/24/this-ai-generated-influencer-can-pull-in-10000-euros-a-month/) — forbes.com
 - [The Business of AI Avatars: Key Legal Risks and Best Practices | ArentFox Schiff](https://www.afslaw.com/perspectives/alerts/the-business-ai-avatars-key-legal-risks-and-best-practices) — afslaw.com
 - [Seen an ad with an AI influencer or actor? It may be against the law.](https://sea.mashable.com/tech/54170/seen-an-ad-with-an-ai-influencer-or-actor-it-may-be-against-the-law) — mashable.com
-- [EXACTLY How to Make a Realistic AI Influencer](https://www.youtube.com/watch?v=7MBj65glXCA) — Roboverse on YouTube

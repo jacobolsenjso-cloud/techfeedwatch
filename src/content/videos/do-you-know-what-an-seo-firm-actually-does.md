@@ -119,4 +119,3 @@ In terms of sequencing, months 1 and 2 focus on foundational technical cleanup. 
 - [SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) — google.com
 - [Google Search&apos;s Guidance on Third-Party SEO Tools & Advice | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/third-party-seo) — google.com
 - [Creating helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — google.com
-- [How Much Does SEO Really Cost? $500 vs $20K SEO Explained | ROI Spectrum](https://www.youtube.com/watch?v=rAnoB8ArsMU) — ROI Spectrum on YouTube

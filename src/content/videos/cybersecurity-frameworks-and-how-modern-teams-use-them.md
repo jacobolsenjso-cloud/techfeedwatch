@@ -130,4 +130,3 @@ Robertson notes that the full framework is available for free at nist.gov. There
 - [CIS Controls v8](https://www.cisecurity.org/insights/white-papers/cis-controls-v8) — cisecurity.org
 - [Cross-Sector Cybersecurity Performance Goals | CISA](https://www.cisa.gov/cross-sector-cybersecurity-performance-goals) — cisa.gov
 - [CISA CPG REPORT v1.0.1 FINAL (PDF)](https://www.cisa.gov/sites/default/files/2023-03/CISA_CPG_REPORT_v1.0.1_FINAL.pdf) — cisa.gov
-- [The NIST Cybersecurity Framework Explained (CSF 2.0 — Plain English Breakdown)](https://www.youtube.com/watch?v=c6gKBNMTbW0) — JRobertson Security on YouTube

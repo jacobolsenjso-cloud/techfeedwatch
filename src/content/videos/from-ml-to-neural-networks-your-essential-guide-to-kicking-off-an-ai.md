@@ -121,4 +121,3 @@ According to 365 Data Science, most job listings seek a degree in computer scien
 - [What is Artificial Intelligence Engineering? | MIT Professional Education](https://professionalprograms.mit.edu/blog/technology/artificial-intelligence-engineering/) — mit.edu
 - [Artificial intelligence engineering - Wikipedia](https://en.wikipedia.org/wiki/Artificial_intelligence_engineering) — wikipedia.org
 - [Accenture and the Carnegie Mellon University Software Engineering Institute Launch AI Adoption Maturity Model to Help Organizations Scale AI with Predictable Outcomes](https://newsroom.accenture.com/news/2026/accenture-and-the-carnegie-mellon-university-software-engineering-institute-launch-ai-adoption-maturity-model-to-help-organizations-scale-ai-with-predictable-outcomes) — accenture.com
-- [What Is an AI Engineer? (And What Do They Do?)](https://www.youtube.com/watch?v=gT1SiZttBDE) — 365 Data Science on YouTube

@@ -103,4 +103,3 @@ Huang pointed out to Lex Fridman that while AI model architectures are invented 
 - [NVIDIA Run:ai Is Now Open Source as Part of NVIDIA DSX AI Factory Platform | NVIDIA Technical Blog](https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/) — nvidia.com
 - [Amid Ecosystem Adoption, NVIDIA Opens Vera Rubin Architecture to Help Scale AI Factories Worldwide | NVIDIA Blog](https://blogs.nvidia.com/blog/ocp-global-summit-vera-rubin-scale-ai-factories/) — nvidia.com
 - [NVIDIA AI Factory Compute Is Becoming an Investable Asset Class | NVIDIA Blog](https://blogs.nvidia.com/blog/nvidia-ai-factory-compute/) — nvidia.com
-- [Jensen Huang: NVIDIA - The $4 Trillion Company & the AI Revolution | Lex Fridman Podcast #494](https://www.youtube.com/watch?v=vif8NQcjVf0) — Lex Fridman on YouTube

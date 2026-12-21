@@ -127,4 +127,3 @@ Using visual setups for hands-on medical training strikes me as a truly positive
 - [Frontiers | Revisiting Milgram and Kishino's Reality-Virtuality Continuum](https://www.frontiersin.org/journals/virtual-reality/articles/10.3389/frvir.2021.647997/full) — frontiersin.org
 - [231514051 A Taxonomy of Mixed Reality Visual Displays](https://www.researchgate.net/publication/231514051_A_Taxonomy_of_Mixed_Reality_Visual_Displays) — researchgate.net
 - [Mr experience and use cases](https://developers.meta.com/vr/documentation/native/mr-experience-and-use-cases/) — meta.com
-- [Don't Ignore MIXED REALITY—It Could REPLACE Your SMARTPHONE Sooner Than You Think](https://www.youtube.com/watch?v=8GkOoDh8Gn0) — BrainGab on YouTube

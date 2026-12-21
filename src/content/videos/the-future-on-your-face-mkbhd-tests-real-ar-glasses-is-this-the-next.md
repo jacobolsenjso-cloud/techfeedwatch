@@ -125,4 +125,3 @@ Seeing prototypes like these makes it obvious how rapidly hardware is moving for
 - [Transparent XR displays from near-eye to head-up | Dispelix](https://dispelix.com/resources/insights/optical-see-through-xr-displays/) — dispelix.com
 - [The Best Smart Glasses We&#039;ve Tested for 2026 | PCMag](https://www.pcmag.com/picks/the-best-smart-glasses) — pcmag.com
 - [A Comprehensive Guide to AR Glasses: Types, Functions, and Potential Application Risks | Allion Labs](https://www.allion.com/tech_audio_video_augmented_reality/) — allion.com
-- [I Tried Real Augmented Reality Glasses!](https://www.youtube.com/watch?v=G0eKzU_fV00) — Marques Brownlee on YouTube

@@ -147,4 +147,3 @@ Techquickie states that these abusive tricks trigger an ongoing arms race with s
 - [Mobile Search Engine Host Market Share Worldwide | Statcounter Global Stats](https://gs.statcounter.com/search-engine-host-market-share/mobile/worldwide) — statcounter.com
 - [Organic Share of Traffic Increases to 53% | BrightEdge](https://www.brightedge.com/blog/organic-share-of-traffic-increases-to-53) — brightedge.com
 - [BrightEdge ChannelReport2019 FINAL (PDF)](https://videos.brightedge.com/research-report/BrightEdge_ChannelReport2019_FINAL.pdf) — brightedge.com
-- [What is SEO (Search Engine Optimization)?](https://www.youtube.com/watch?v=COL_qPL5xsg) — Techquickie on YouTube

@@ -144,4 +144,3 @@ Teaching a mechanical hand to gauge its grip is a massive hurdle, especially sin
 - [News tesla optimus robot production 2027 sales timeline](https://www.techrepublic.com/article/news-tesla-optimus-robot-production-2027-sales-timeline/) — techrepublic.com
 - [Breaking the humanoid robot delusion – Computerworld](https://www.computerworld.com/article/4082113/breaking-the-humanoid-robot-delusion.html) — computerworld.com
 - [Tesla Optimus robot takes a suspicious tumble in new demo | Electrek](https://electrek.co/2025/12/07/tesla-optimus-robot-takes-suspicious-tumble-in-new-demo/) — electrek.co
-- [We Seriously Underestimated Tesla Optimus Gen 3…](https://www.youtube.com/watch?v=96feSqiUN5s) — NextGen Humanoids on YouTube

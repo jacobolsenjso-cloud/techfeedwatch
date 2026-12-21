@@ -146,4 +146,3 @@ Gadget Ten stresses that rival models beat it on weight or screen resolution. Ev
 - [IDC - Augmented and Virtual Reality Headsets Market Insights: Q2 2026](https://www.idc.com/promo/arvr/) — idc.com
 - [VR Motion Sickness Explained: Causes, Fixes, and How VIVE Helps | VIVE Blog](https://blog.vive.com/us/vr-motion-sickness-explained-causes-fixes-and-how-vive-helps/) — vive.com
 - [Motion sickness in VR](https://support.varjo.com/hc/en-us/motion-sickness) — varjo.com
-- [Top 5 Best VR Headsets 2026 - Which One Is Right For You?](https://www.youtube.com/watch?v=eJvYLuN8sRI) — Gadget Ten on YouTube

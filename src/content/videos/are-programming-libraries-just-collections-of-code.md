@@ -139,4 +139,3 @@ Whenever I evaluate new digital tools, I make it a habit to dig into their track
 - [Software Supply Chain Security and Management | Sonatype](https://www.sonatype.com/solutions/software-supply-chain-security) — sonatype.com
 - [Open Source Security and Risk Analysis Report | Black Duck](https://www.blackduck.com/resources/analyst-reports/open-source-security-risk-analysis.html) — blackduck.com
 - [Census III of Free and Open Source Software](https://www.linuxfoundation.org/research/census-iii) — linuxfoundation.org
-- [Intro to Arduino Libraries](https://www.youtube.com/watch?v=q0AHxe5CasA) — Electronics with GC1CEO on YouTube

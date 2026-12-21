@@ -145,4 +145,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [On practical cost of grover (PDF)](https://csrc.nist.gov/csrc/media/Events/2024/fifth-pqc-standardization-conference/documents/papers/on-practical-cost-of-grover.pdf) — nist.gov
 - [1512.04965 Applying Grover's algorithm to AES: quantum resource estimates](https://arxiv.org/abs/1512.04965) — arxiv.org
 - [2011.04149 Focus beyond quadratic speedups for error-corrected quantum advantage](https://arxiv.org/abs/2011.04149) — arxiv.org
-- [What Quantum Computers Will Actually Break (And When)](https://www.youtube.com/watch?v=bulyLAzBdhs) — AZIMUTH EDGE on YouTube

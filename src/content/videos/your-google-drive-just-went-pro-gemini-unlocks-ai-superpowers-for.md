@@ -147,4 +147,3 @@ According to Custode, these Drive capabilities are available to Google AI Pro an
 - [Enterprise security controls for Gemini in Google Workspace | Google Workspace Blog](https://workspace.google.com/blog/ai-and-machine-learning/enterprise-security-controls-google-workspace-gemini) — google.com
 - [Generative AI ในฮับด้านความเป็นส่วนตัวของ Google Workspace &nbsp;|&nbsp; Google Workspace Help](https://knowledge.workspace.google.com/admin/generative-ai/generative-ai-in-google-workspace-privacy-hub) — google.com
 - [Using Google Workspace with Gemini - Google Workspace Learning Center](https://support.google.com/a/users/answer/15146419?hl=en-SG) — google.com
-- [Gemini in Google Workspace: How to Use Gemini in Google Drive](https://www.youtube.com/watch?v=kSLHCrxedkw) — Tasia Custode on YouTube

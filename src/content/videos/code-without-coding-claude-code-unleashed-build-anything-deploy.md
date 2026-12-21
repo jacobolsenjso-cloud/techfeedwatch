@@ -127,4 +127,3 @@ codebasics suggests combining both strategies within organizations. A marketing 
 - [2026 02 05 gartner identifies the top cybersecurity trends for 2026](https://www.gartner.com/en/newsroom/press-releases/2026-02-05-gartner-identifies-the-top-cybersecurity-trends-for-2026) — gartner.com
 - [Agentic ai oversight](https://www.gartner.com/en/articles/agentic-ai-oversight) — gartner.com
 - [OWASP's Top 10 Risks for Citizen Development (2) (PDF)](https://owasp.org/www-project-citizen-development-top10-security-risks/assets/images/OWASP's%20Top%2010%20Risks%20for%20Citizen%20Development%20(2).pdf) — owasp.org
-- [AI Agents: No Code vs Code Frameworks - Which one is right for you?](https://www.youtube.com/watch?v=9-6LtfjYmpg) — codebasics on YouTube

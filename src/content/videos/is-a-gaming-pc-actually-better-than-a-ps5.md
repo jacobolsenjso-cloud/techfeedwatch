@@ -142,4 +142,3 @@ Choose a gaming PC if you have more than the $800 baseline cited by CNET to spen
 - [Sony raises playstation plus essential prices starting may 20](https://www.ghacks.net/2026/05/19/sony-raises-playstation-plus-essential-prices-starting-may-20/) — ghacks.net
 - [Ghost of Tsushima: Director's Cut PC vs PS5 Performance Review - IGN](https://www.ign.com/videos/ghost-of-tsushima-directors-cut-pc-vs-ps5-performance-review) — ign.com
 - [Horizon: Forbidden West PC vs PS5 vs Steam Deck Performance Review - IGN](https://www.ign.com/videos/horizon-forbidden-west-pc-vs-ps5-vs-steam-deck-performance-review) — ign.com
-- [PS5 Pro vs PC: Which One is Actually Worth it in 2026?](https://www.youtube.com/watch?v=387DrVFniP8) — Gabriel Pilo on YouTube

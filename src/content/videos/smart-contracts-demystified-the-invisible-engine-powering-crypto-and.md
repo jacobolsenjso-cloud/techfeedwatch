@@ -136,4 +136,3 @@ Approach every decentralized protocol with healthy skepticism, and verify its se
 - [2026 07 09 crypto hack losses fall below 1 billion in h1 2026 even as attack volume hits record immunefi 407707](https://www.theblock.co/news/ecosystems/2026-07-09-crypto-hack-losses-fall-below-1-billion-in-h1-2026-even-as-attack-volume-hits-record-immunefi-407707) — theblock.co
 - [Smart Contracts: Legal Risks and Enforceability](https://www.adr.org/news-and-insights/smart-contracts-legal-risks/) — adr.org
 - [ieeexplore.ieee.org/document/10877189](https://ieeexplore.ieee.org/document/10877189/) — ieee.org
-- [Smart contracts - Simply Explained](https://www.youtube.com/watch?v=ZE2HxTmxfrI) — Simply Explained on YouTube

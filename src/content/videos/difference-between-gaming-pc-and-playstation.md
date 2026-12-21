@@ -126,4 +126,3 @@ A desktop represents an investment in a machine that handles education, work, an
 - [PlayStation 5 vs. PlayStation 5 Pro: Comparing Every PS5](https://www.cnet.com/tech/gaming/ps5-slim-vs-ps5-digital-vs-ps5-pro-every-feature-compared/) — cnet.com
 - [Gaming PC vs. Console: Which Should You Buy in 2024? - IGN](https://www.ign.com/articles/gaming-pc-vs-console-differences) — ign.com
 - [PS5 vs. PC vs. Steam Machine: What&#039;s the Right Gear for Gaming? - CNET](https://www.cnet.com/tech/gaming/ps5-vs-pc-vs-steam-machine-specs-pricing-performance/) — cnet.com
-- [Is Your Gaming PC Better Than a PS5?](https://www.youtube.com/watch?v=VlKCQishdrw) — Strufzy on YouTube

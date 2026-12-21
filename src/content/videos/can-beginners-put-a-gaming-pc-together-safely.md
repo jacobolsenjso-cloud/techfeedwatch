@@ -114,4 +114,3 @@ The assembly was completed inside a $99 Gamdias M4 case, as shown by Toasty Bros
 - [PCIe* Add-in Card 12V-2x6 Auxiliary Power Connector Sideband Signals - 2.1 - ID:336521 | ATX Version 3.0 Multi Rail Desktop Platform Power Supply](https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/atx-version-3-0-multi-rail-desktop-platform-power-supply-design-guide/2.1/pcie-add-in-card-12v-2x6-auxiliary-power-connector-sideband-signals/) — intel.com
 - [12VHPWR and 12V-2x6 Compared | CORSAIR](https://www.corsair.com/us/en/explorer/diy-builder/power-supply-units/evolving-standards-12vhpwr-and-12v-2x6/) — corsair.com
 - [How to Choose: Pre-Built Vs. Custom PC - Intel](https://www.intel.com/content/www/us/en/gaming/resources/how-to-choose-pre-built-vs-custom-pc.html) — intel.com
-- [$1,200 Gaming PC - Step By Step Build Guide](https://www.youtube.com/watch?v=QvVVOEEe3SQ) — Toasty Bros on YouTube

@@ -149,4 +149,3 @@ Lex Clips explains that smart contracts can evaluate private vehicle data withou
 - [What Are Smart Contracts and How Do They Work?](https://www.adr.org/news-and-insights/what-are-smart-contracts/) — adr.org
 - [Unverified Smart Contracts Are a Preferred Target for Attackers](https://www.chainalysis.com/blog/attackers-exploiting-unverified-smart-contracts/) — chainalysis.com
 - [Maturing your smart contracts beyond private key risk - The Trail of Bits Blog](https://blog.trailofbits.com/2025/06/25/maturing-your-smart-contracts-beyond-private-key-risk/) — trailofbits.com
-- [Applications of smart contracts | Sergey Nazarov and Lex Fridman](https://www.youtube.com/watch?v=l-sTw136zAs) — Lex Clips on YouTube

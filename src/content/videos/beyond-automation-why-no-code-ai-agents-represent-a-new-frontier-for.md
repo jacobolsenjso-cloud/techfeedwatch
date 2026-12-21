@@ -122,4 +122,3 @@ Building viable agentic systems demands setting strict operational guardrails an
 - [Ai agent reality check](https://www.gartner.com/en/articles/ai-agent-reality-check) — gartner.com
 - [The state of ai](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) — mckinsey.com
 - [Beyond hours saved: Building the business case for agentic automation | Artificial Intelligence](https://aws.amazon.com/blogs/machine-learning/beyond-hours-saved-building-the-business-case-for-agentic-automation/) — amazon.com
-- [From Zero to Your First AI Agent in 25 Minutes (No Coding)](https://www.youtube.com/watch?v=EH5jx5qPabU) — Futurepedia on YouTube

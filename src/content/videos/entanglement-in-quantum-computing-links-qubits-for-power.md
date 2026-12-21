@@ -127,4 +127,3 @@ Seeing those hardware requirements brings the challenge into perspective. Quantu
 - [Classical simulation of quantum computation, the Gottesman-Knill theorem, and slightly beyond](https://arxiv.org/html/0811.0898v2) — arxiv.org
 - [rintonpress.com/xxqic10/qic-10-34/0258-0271.pdf](http://www.rintonpress.com/xxqic10/qic-10-34/0258-0271.pdf) — rintonpress.com
 - [MIT scientists tune the entanglement structure in an array of qubits | MIT News | Massachusetts Institute of Technology](https://news.mit.edu/2024/mit-scientists-tune-entanglement-structure-with-qubits-array-0424) — mit.edu
-- [LayerOne 2026 - Quantum Computing Basics: What are Quantum Computers (Merlin Corey)](https://www.youtube.com/watch?v=uEgqr5R0D4E) — LayerOne Information Security Conference on YouTube

@@ -131,4 +131,3 @@ Curry also references hosted platforms like [Shopify](https://www.shopify.com/) 
 - [Understanding Core Web Vitals and Google search results | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/core-web-vitals) — google.com
 - [Créer des contenus utiles, fiables et people-first | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — google.com
 - [How to write meta descriptions](https://developers.google.com/search/docs/appearance/snippet) — google.com
-- [SEO Crash Course - Rank in Google and AI Search (1 HOUR!)](https://www.youtube.com/watch?v=K62aFUwViMM) — Caleb Curry on YouTube

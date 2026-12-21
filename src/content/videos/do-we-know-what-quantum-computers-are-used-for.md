@@ -145,4 +145,3 @@ Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-spe
 - [Quantum Computing Explained | NIST](https://www.nist.gov/quantum-information-science/quantum-computing-explained) — nist.gov
 - [Quantum Readiness Index 2025 | IBM](https://www.ibm.com/thought-leadership/institute-business-value/en-us/report/2025-quantum-computing-readiness) — ibm.com
 - [IBM lays out clear path to fault-tolerant quantum computing | IBM Quantum Computing Blog](https://www.ibm.com/quantum/blog/large-scale-ftqc) — ibm.com
-- [We May Not Be Ready For Quantum Computers](https://www.youtube.com/watch?v=DF4Jynv4Soc) — New Scientist on YouTube

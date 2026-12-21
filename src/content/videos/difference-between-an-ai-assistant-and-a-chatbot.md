@@ -139,4 +139,3 @@ OpenAI plans to bring these agent capabilities to well over a billion ChatGPT us
 - [What is a Chatbot? - AI Chatbots Explained - AWS](https://aws.amazon.com/what-is/chatbot/) — amazon.com
 - [What is a Virtual Agent? | IBM](https://www.ibm.com/think/topics/virtual-agent) — ibm.com
 - [AI Agent vs. Chatbot — What’s the Difference? | Salesforce](https://www.salesforce.com/agentforce/ai-agent-vs-chatbot/) — salesforce.com
-- [What Comes After the Chatbot? OpenAI’s Alexander Embiricos on Dots and AI Agents | Disrupt 2026](https://www.youtube.com/watch?v=1pqxcQJImgY) — TechCrunch on YouTube

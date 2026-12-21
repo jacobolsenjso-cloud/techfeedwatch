@@ -125,4 +125,3 @@ Chandoo divides the layout into summary cards, detail charts, and slicers. He cu
 - [Dashboards for Business Users of the Power BI Service - Power BI | Microsoft Learn](https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-dashboards) — microsoft.com
 - [Finance App KPIs and Measures (Power BI) - Business Central | Microsoft Learn](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-powerbi-kpis) — microsoft.com
 - [Download the Financial Sample Excel Workbook for Power BI - Power BI | Microsoft Learn](https://learn.microsoft.com/en-us/power-bi/create-reports/sample-financial-download) — microsoft.com
-- [Make an Incredible Finance KPI Dashboard with Power BI in 20 minutes](https://www.youtube.com/watch?v=i3AR0gt9SHA) — Chandoo on YouTube

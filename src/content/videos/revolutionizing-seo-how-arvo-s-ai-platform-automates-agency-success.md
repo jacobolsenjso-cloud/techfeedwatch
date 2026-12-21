@@ -148,4 +148,3 @@ Software handles administrative chores, while personal human oversight keeps con
 - [The state of ai](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) — mckinsey.com
 - [B2B Content Marketing: 2025 Benchmarks & Trends](https://contentmarketinginstitute.com/b2b-research/b2b-content-marketing-trends-research-2025) — contentmarketinginstitute.com
 - [gartner.com/en/documents/5562495](https://www.gartner.com/en/documents/5562495) — gartner.com
-- [How to Automate Content Creation With Claude AI (Full Workflow)](https://www.youtube.com/watch?v=JZ-XHoiyFqI) — AI Master on YouTube

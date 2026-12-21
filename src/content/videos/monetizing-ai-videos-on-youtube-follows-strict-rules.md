@@ -132,4 +132,3 @@ Samson cautions that ambient music channels face heavy demonetization risks desp
 - [News youtube ai video monetization rules](https://www.techrepublic.com/article/news-youtube-ai-video-monetization-rules/) — techrepublic.com
 - [News youtube ai video monetization rules](https://www.techrepublic.com/fr/article/news-youtube-ai-video-monetization-rules/) — techrepublic.com
 - [YouTube Channel Monetisation Policies - YouTube Help](https://support.google.com/youtube/answer/1311392?hl=en-GB) — google.com
-- [I Reverse-Engineered 10 Successful AI Channels, Here Is How They Actually Work](https://www.youtube.com/watch?v=p9Hg5AFEmBg) — AI Samson on YouTube

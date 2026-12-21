@@ -120,4 +120,3 @@ The hosts also review sleep tracking apps, noting that AutoSleep charges a one-t
 - [Set up sleep in Health on iPhone - Apple Support (QA)](https://support.apple.com/en-qa/guide/iphone/iphaf56dceb4/ios) — apple.com
 - [Allow or silence notifications for a Focus on iPhone - Apple Support](https://support.apple.com/guide/iphone/allow-or-silence-notifications-for-a-focus-iph21d43af5b/ios) — apple.com
 - [support.apple.com/en-bw/guide/iphone/iph21d43af5b/ios](https://support.apple.com/en-bw/guide/iphone/iph21d43af5b/ios) — apple.com
-- [Snoozy Sleepy Time - How Your iPhone & Apple Watch Team Up for Smarter Sleep](https://www.youtube.com/watch?v=uUpnx0yzK88) — iOS Today on YouTube

@@ -139,4 +139,3 @@ The mention of click fraud highlights why technical security should never be tre
 - [Impact of Organic Ranking on Ad Click Incrementality](https://research.google/blog/impact-of-organic-ranking-on-ad-click-incrementality/) — research.google
 - [static.googleusercontent.com/media/research.google.com/en//pubs/archive/37731.pdf](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/37731.pdf) — googleusercontent.com
 - [Program Report: Industrial Organization, 2017 | NBER](https://www.nber.org/reporter/2017number4/program-report-industrial-organization-2017) — nber.org
-- [What is SEM and How Does It works](https://www.youtube.com/watch?v=Cw0swAXhUy0) — Nexvis IT on YouTube

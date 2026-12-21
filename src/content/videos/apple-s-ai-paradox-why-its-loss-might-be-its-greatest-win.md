@@ -138,4 +138,3 @@ According to Apple Developer documentation, Apple integrates AI directly into sy
 - [support.apple.com/guide/iphone/get-started-with-apple-intelligence-iphc28624b81/ios](https://support.apple.com/guide/iphone/get-started-with-apple-intelligence-iphc28624b81/ios) — apple.com
 - [support.apple.com/guide/iphone/apple-intelligence-and-privacy-iphe3f499e0e/ios](https://support.apple.com/guide/iphone/apple-intelligence-and-privacy-iphe3f499e0e/ios) — apple.com
 - [Private Cloud Compute - Apple Developer](https://developer.apple.com/private-cloud-compute/) — apple.com
-- [Apple Lost the AI Race](https://www.youtube.com/watch?v=eWKY0OnPByg) — Marques Brownlee on YouTube

@@ -135,4 +135,3 @@ According to Tech Court, Meta scheduled launch for spring 2027 at $1,299.99 with
 - [Checking your browser - reCAPTCHA](https://pmc.ncbi.nlm.nih.gov/articles/PMC13523318/) — nih.gov
 - [Checking your browser - reCAPTCHA](https://pmc.ncbi.nlm.nih.gov/articles/PMC7145389/) — nih.gov
 - [ieeexplore.ieee.org/iel8/7782673/11038929/10753078.pdf](https://ieeexplore.ieee.org/iel8/7782673/11038929/10753078.pdf) — ieee.org
-- [Meta VR Glasses Just Made XREAL Aura Harder to Justify](https://www.youtube.com/watch?v=RZ6y0fhMJic) — Tech Court on YouTube

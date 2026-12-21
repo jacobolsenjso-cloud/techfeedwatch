@@ -134,4 +134,3 @@ While the phone missed the strict 15-minute mark, Cameron Dougherty Tech stated 
 - [Apple iPhone 16 Pro review: Lab tests - display, battery life, charging speed, speakers](https://www.gsmarena.com/apple_iphone_16_pro-review-2752p3.php) — gsmarena.com
 - [Apple iPhone 16 Pro Max review: Lab tests - display, battery life, charging speed, speakers](https://www.gsmarena.com/apple_iphone_16_pro_max-review-2750p3.php) — gsmarena.com
 - [The iPhone 16 Pro Max can charge faster than ever &ndash; if you do it right | TechRadar](https://www.techradar.com/phones/the-iphone-16-pro-max-can-charge-faster-than-ever-if-you-do-it-right) — techradar.com
-- [0-50% - iPhone 18 Pro Charging Speed Tested (with Thermals)](https://www.youtube.com/watch?v=QK8ETHl4TQ4) — Cameron Dougherty Tech on YouTube
