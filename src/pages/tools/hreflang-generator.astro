@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 
 // Gyldige koder, som Google kræver dem: sprog efter ISO 639-1 (184 koder) og
@@ -50,25 +51,23 @@ const description = "Generate hreflang link tags with x-default, and catch the m
   </style>
 
   <div class="hf-wrapper">
-    <div class="hf-header">
-      <h1>🌍 Hreflang Tags Generator</h1>
-      <ToolUpdated slug="hreflang-generator" />
-      <p>Tell search engines which language and region each version of a page targets. Add a row per version, then copy the tags into every page's &lt;head&gt;.</p>
+    <ToolTop slug="hreflang-generator" beskrivelse="Tell search engines which language and region each version of a page targets. Add a row per version, then copy the tags into every page's &lt;head&gt;." />
+
+    <div class="tf-flade">
+      <div class="hf-labels"><span>Language / region</span><span>Full URL</span><span></span></div>
+      <div id="hfRows"></div>
+      <button type="button" class="hf-add" id="hfAdd">+ Add version</button>
+
+      <label class="hf-opt"><input type="checkbox" id="hfXdefault" checked /> Add an x-default tag (fallback for unmatched users) using the first URL</label>
+
+      <div class="hf-out-head">
+        <h2>Generated hreflang tags</h2>
+        <button type="button" class="hf-copy" id="hfCopy">Copy</button>
+      </div>
+      <pre class="hf-output" id="hfOut"></pre>
+      <ul class="hf-warn" id="hfWarn" aria-live="polite"></ul>
+      <p class="hf-ok" id="hfOk" aria-live="polite"></p>
     </div>
-
-    <div class="hf-labels"><span>Language / region</span><span>Full URL</span><span></span></div>
-    <div id="hfRows"></div>
-    <button type="button" class="hf-add" id="hfAdd">+ Add version</button>
-
-    <label class="hf-opt"><input type="checkbox" id="hfXdefault" checked /> Add an x-default tag (fallback for unmatched users) using the first URL</label>
-
-    <div class="hf-out-head">
-      <h2>Generated hreflang tags</h2>
-      <button type="button" class="hf-copy" id="hfCopy">Copy</button>
-    </div>
-    <pre class="hf-output" id="hfOut"></pre>
-    <ul class="hf-warn" id="hfWarn" aria-live="polite"></ul>
-    <p class="hf-ok" id="hfOk" aria-live="polite"></p>
 
     <div class="hf-info-section">
       <h2>How hreflang works</h2>

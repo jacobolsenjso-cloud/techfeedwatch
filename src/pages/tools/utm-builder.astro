@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "UTM Campaign URL Builder";
 const description = "Build trackable campaign URLs with UTM parameters for Google Analytics. Free, instant, and runs entirely in your browser.";
@@ -34,40 +35,39 @@ const description = "Build trackable campaign URLs with UTM parameters for Googl
   </style>
 
   <div class="utm-wrapper">
-    <div class="utm-header">
-      <h1>🔗 UTM Campaign URL Builder</h1>
-      <p>Add UTM parameters to any link so you can track exactly where your traffic comes from in Google Analytics. Nothing is uploaded.</p>
-    </div>
+    <ToolTop slug="utm-builder" beskrivelse="Add UTM parameters to any link so you can track exactly where your traffic comes from in Google Analytics." />
 
-    <div class="utm-field">
-      <label for="utmUrl">Website URL <span class="req">*</span></label>
-      <input type="text" id="utmUrl" class="utm-input" placeholder="https://techfeedwatch.com/article" />
-    </div>
-    <div class="utm-field">
-      <label for="utmSource">Campaign source <span class="req">*</span> <span class="hint">(utm_source — e.g. newsletter, twitter)</span></label>
-      <input type="text" id="utmSource" class="utm-input" placeholder="twitter" />
-    </div>
-    <div class="utm-field">
-      <label for="utmMedium">Campaign medium <span class="hint">(utm_medium — e.g. social, email, cpc)</span></label>
-      <input type="text" id="utmMedium" class="utm-input" placeholder="social" />
-    </div>
-    <div class="utm-field">
-      <label for="utmCampaign">Campaign name <span class="hint">(utm_campaign — e.g. launch2026)</span></label>
-      <input type="text" id="utmCampaign" class="utm-input" placeholder="launch2026" />
-    </div>
-    <div class="utm-field">
-      <label for="utmTerm">Campaign term <span class="hint">(utm_term — optional, paid keywords)</span></label>
-      <input type="text" id="utmTerm" class="utm-input" placeholder="ai tools" />
-    </div>
-    <div class="utm-field">
-      <label for="utmContent">Campaign content <span class="hint">(utm_content — optional, A/B variant)</span></label>
-      <input type="text" id="utmContent" class="utm-input" placeholder="hero-button" />
-    </div>
+    <div class="tf-flade">
+      <div class="utm-field">
+        <label for="utmUrl">Website URL <span class="req">*</span></label>
+        <input type="text" id="utmUrl" class="utm-input" placeholder="https://techfeedwatch.com/article" />
+      </div>
+      <div class="utm-field">
+        <label for="utmSource">Campaign source <span class="req">*</span> <span class="hint">(utm_source — e.g. newsletter, twitter)</span></label>
+        <input type="text" id="utmSource" class="utm-input" placeholder="twitter" />
+      </div>
+      <div class="utm-field">
+        <label for="utmMedium">Campaign medium <span class="hint">(utm_medium — e.g. social, email, cpc)</span></label>
+        <input type="text" id="utmMedium" class="utm-input" placeholder="social" />
+      </div>
+      <div class="utm-field">
+        <label for="utmCampaign">Campaign name <span class="hint">(utm_campaign — e.g. launch2026)</span></label>
+        <input type="text" id="utmCampaign" class="utm-input" placeholder="launch2026" />
+      </div>
+      <div class="utm-field">
+        <label for="utmTerm">Campaign term <span class="hint">(utm_term — optional, paid keywords)</span></label>
+        <input type="text" id="utmTerm" class="utm-input" placeholder="ai tools" />
+      </div>
+      <div class="utm-field">
+        <label for="utmContent">Campaign content <span class="hint">(utm_content — optional, A/B variant)</span></label>
+        <input type="text" id="utmContent" class="utm-input" placeholder="hero-button" />
+      </div>
 
-    <div class="utm-output-wrap">
-      <label for="utmResult" style="font-size:0.85rem;font-weight:600;">Your campaign URL</label>
-      <div id="utmResult" class="utm-output"></div>
-      <button type="button" id="utmCopy" class="utm-copy">Copy URL</button>
+      <div class="utm-output-wrap">
+        <label for="utmResult" style="font-size:0.85rem;font-weight:600;">Your campaign URL</label>
+        <div id="utmResult" class="utm-output"></div>
+        <button type="button" id="utmCopy" class="utm-copy">Copy URL</button>
+      </div>
     </div>
 
     <div class="utm-info-section">

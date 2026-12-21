@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Percentage Calculator — Change, Increase, Discount and Reverse";
 const description = "Work out percentage change, discounts, tips, VAT and what a headline return means per year. Five calculators in one, running entirely in your browser.";
@@ -50,26 +51,25 @@ const description = "Work out percentage change, discounts, tips, VAT and what a
   </style>
 
   <div class="pc-wrapper">
-    <div class="pc-header">
-      <h1>% Percentage Calculator</h1>
-      <p>Five of the percentage questions that actually come up — change, discounts, tips and VAT, working backwards from a total, and what a headline return means per year. Everything runs in your browser; nothing you type is sent anywhere.</p>
-    </div>
+    <ToolTop slug="percentage-calculator" beskrivelse="Five of the percentage questions that actually come up — change, discounts, tips and VAT, working backwards from a total, and what a headline return means per year." />
 
-    <div class="pc-tabs" id="pcTabs">
-      <button type="button" class="pc-tab active" data-mode="change">Change between two numbers</button>
-      <button type="button" class="pc-tab" data-mode="of">X% of a number</button>
-      <button type="button" class="pc-tab" data-mode="addsub">Add or subtract %</button>
-      <button type="button" class="pc-tab" data-mode="reverse">Work backwards</button>
-      <button type="button" class="pc-tab" data-mode="annual">Return per year</button>
-    </div>
+    <div class="tf-flade">
+      <div class="pc-tabs" id="pcTabs">
+        <button type="button" class="pc-tab active" data-mode="change">Change between two numbers</button>
+        <button type="button" class="pc-tab" data-mode="of">X% of a number</button>
+        <button type="button" class="pc-tab" data-mode="addsub">Add or subtract %</button>
+        <button type="button" class="pc-tab" data-mode="reverse">Work backwards</button>
+        <button type="button" class="pc-tab" data-mode="annual">Return per year</button>
+      </div>
 
-    <div class="pc-card">
-      <p class="pc-question" id="pcQuestion"></p>
-      <div class="pc-grid" id="pcInputs"></div>
-      <div class="pc-result">
-        <div class="pc-result-value" id="pcValue">—</div>
-        <p class="pc-result-text" id="pcText"></p>
-        <p class="pc-result-extra" id="pcExtra"></p>
+      <div class="pc-card">
+        <p class="pc-question" id="pcQuestion"></p>
+        <div class="pc-grid" id="pcInputs"></div>
+        <div class="pc-result">
+          <div class="pc-result-value" id="pcValue">—</div>
+          <p class="pc-result-text" id="pcText"></p>
+          <p class="pc-result-extra" id="pcExtra"></p>
+        </div>
       </div>
     </div>
 

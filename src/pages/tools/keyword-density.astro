@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Keyword Density Analyzer";
 const description = "Paste any text or article and instantly see the most-used words and phrases with their density percentage. Free on-page SEO tool that runs in your browser.";
@@ -41,41 +42,40 @@ const description = "Paste any text or article and instantly see the most-used w
   </style>
 
   <div class="kd-wrapper">
-    <div class="kd-header">
-      <h1>📊 Keyword Density Analyzer</h1>
-      <p>Paste your article or copy below to see which words and phrases you use most, and how dense they are. Everything runs in your browser — nothing is uploaded.</p>
+    <ToolTop slug="keyword-density" beskrivelse="Paste your article or copy below to see which words and phrases you use most, and how dense they are." />
+
+    <div class="tf-flade">
+      <textarea id="kdText" class="kd-textarea" placeholder="Paste your text here..."></textarea>
+
+      <div class="kd-controls">
+        <label class="kd-control">Phrase length
+          <select id="kdN">
+            <option value="1">1 word</option>
+            <option value="2">2 words</option>
+            <option value="3">3 words</option>
+          </select>
+        </label>
+        <label class="kd-control"><input type="checkbox" id="kdStop" checked /> Ignore common stop words</label>
+        <label class="kd-control">Min length
+          <select id="kdMin">
+            <option value="1">1+</option>
+            <option value="3" selected>3+</option>
+            <option value="4">4+</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kd-stats">
+        <div class="kd-stat"><b id="kdWords">0</b><span>Words</span></div>
+        <div class="kd-stat"><b id="kdUnique">0</b><span>Unique terms</span></div>
+        <div class="kd-stat"><b id="kdChars">0</b><span>Characters</span></div>
+      </div>
+
+      <table class="kd-table">
+        <thead><tr><th>Keyword / phrase</th><th class="num">Count</th><th class="num">Density</th><th class="kd-bar-cell"></th></tr></thead>
+        <tbody id="kdBody"></tbody>
+      </table>
     </div>
-
-    <textarea id="kdText" class="kd-textarea" placeholder="Paste your text here..."></textarea>
-
-    <div class="kd-controls">
-      <label class="kd-control">Phrase length
-        <select id="kdN">
-          <option value="1">1 word</option>
-          <option value="2">2 words</option>
-          <option value="3">3 words</option>
-        </select>
-      </label>
-      <label class="kd-control"><input type="checkbox" id="kdStop" checked /> Ignore common stop words</label>
-      <label class="kd-control">Min length
-        <select id="kdMin">
-          <option value="1">1+</option>
-          <option value="3" selected>3+</option>
-          <option value="4">4+</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="kd-stats">
-      <div class="kd-stat"><b id="kdWords">0</b><span>Words</span></div>
-      <div class="kd-stat"><b id="kdUnique">0</b><span>Unique terms</span></div>
-      <div class="kd-stat"><b id="kdChars">0</b><span>Characters</span></div>
-    </div>
-
-    <table class="kd-table">
-      <thead><tr><th>Keyword / phrase</th><th class="num">Count</th><th class="num">Density</th><th class="kd-bar-cell"></th></tr></thead>
-      <tbody id="kdBody"></tbody>
-    </table>
 
     <div class="kd-info-section">
       <h2>What is keyword density and what is a good ratio?</h2>

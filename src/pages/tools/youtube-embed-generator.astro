@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "YouTube Embed Code Generator";
 const description = "Generate responsive YouTube embed code with autoplay, mute, loop, start time and privacy-enhanced mode. Free tool with a live preview — paste and copy.";
@@ -41,34 +42,33 @@ const description = "Generate responsive YouTube embed code with autoplay, mute,
   </style>
 
   <div class="yt-wrapper">
-    <div class="yt-header">
-      <h1>🎬 YouTube Embed Code Generator</h1>
-      <p>Paste a YouTube link and get clean, responsive embed code with the options you want. Preview it live, then copy the code into your page.</p>
+    <ToolTop slug="youtube-embed-generator" beskrivelse="Paste a YouTube link and get clean, responsive embed code with the options you want. Preview it live, then copy the code into your page." />
+
+    <div class="tf-flade">
+      <div class="yt-field">
+        <label for="ytUrl">YouTube URL or video ID</label>
+        <input class="yt-input" id="ytUrl" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+      </div>
+
+      <div class="yt-opts">
+        <label class="yt-opt"><input type="checkbox" id="ytResponsive" checked /> Responsive (16:9)</label>
+        <label class="yt-opt"><input type="checkbox" id="ytNocookie" checked /> Privacy mode (no-cookie)</label>
+        <label class="yt-opt"><input type="checkbox" id="ytAutoplay" /> Autoplay</label>
+        <label class="yt-opt"><input type="checkbox" id="ytMute" /> Muted</label>
+        <label class="yt-opt"><input type="checkbox" id="ytLoop" /> Loop</label>
+        <label class="yt-opt"><input type="checkbox" id="ytControls" checked /> Show controls</label>
+      </div>
+
+      <div class="yt-small">
+        <div><label for="ytStart">Start at (seconds)</label><input id="ytStart" type="number" min="0" placeholder="0" /></div>
+        <div><label for="ytWidth">Width (non-responsive)</label><input id="ytWidth" type="number" min="120" value="560" /></div>
+      </div>
+
+      <div class="yt-preview" id="ytPreview"></div>
+
+      <div class="yt-out-head"><h2>Embed code</h2><button type="button" class="yt-copy" id="ytCopy">Copy</button></div>
+      <pre class="yt-output" id="ytOut"></pre>
     </div>
-
-    <div class="yt-field">
-      <label for="ytUrl">YouTube URL or video ID</label>
-      <input class="yt-input" id="ytUrl" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
-    </div>
-
-    <div class="yt-opts">
-      <label class="yt-opt"><input type="checkbox" id="ytResponsive" checked /> Responsive (16:9)</label>
-      <label class="yt-opt"><input type="checkbox" id="ytNocookie" checked /> Privacy mode (no-cookie)</label>
-      <label class="yt-opt"><input type="checkbox" id="ytAutoplay" /> Autoplay</label>
-      <label class="yt-opt"><input type="checkbox" id="ytMute" /> Muted</label>
-      <label class="yt-opt"><input type="checkbox" id="ytLoop" /> Loop</label>
-      <label class="yt-opt"><input type="checkbox" id="ytControls" checked /> Show controls</label>
-    </div>
-
-    <div class="yt-small">
-      <div><label for="ytStart">Start at (seconds)</label><input id="ytStart" type="number" min="0" placeholder="0" /></div>
-      <div><label for="ytWidth">Width (non-responsive)</label><input id="ytWidth" type="number" min="120" value="560" /></div>
-    </div>
-
-    <div class="yt-preview" id="ytPreview"></div>
-
-    <div class="yt-out-head"><h2>Embed code</h2><button type="button" class="yt-copy" id="ytCopy">Copy</button></div>
-    <pre class="yt-output" id="ytOut"></pre>
 
     <div class="yt-info-section">
       <h2>Responsive embeds and privacy mode</h2>

@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "URL Slug Generator";
 const description = "Turn any title or phrase into a clean, SEO-friendly URL slug - lowercase, hyphenated, and stripped of accents and special characters. Free and browser-based.";
@@ -38,27 +39,26 @@ const description = "Turn any title or phrase into a clean, SEO-friendly URL slu
   </style>
 
   <div class="sg-wrapper">
-    <div class="sg-header">
-      <h1>🔗 URL Slug Generator</h1>
-      <p>Paste a title or headline to get a clean, SEO-friendly URL slug. Accents and special characters are removed automatically.</p>
-    </div>
+    <ToolTop slug="slug-generator" beskrivelse="Paste a title or headline to get a clean, SEO-friendly URL slug. Accents and special characters are removed automatically." />
 
-    <div class="sg-field">
-      <label for="sgInput">Title or phrase</label>
-      <input type="text" id="sgInput" class="sg-input" placeholder="e.g. How AI Is Reshaping SEO in 2026" value="How AI Is Reshaping SEO in 2026" />
-    </div>
+    <div class="tf-flade">
+      <div class="sg-field">
+        <label for="sgInput">Title or phrase</label>
+        <input type="text" id="sgInput" class="sg-input" placeholder="e.g. How AI Is Reshaping SEO in 2026" value="How AI Is Reshaping SEO in 2026" />
+      </div>
 
-    <div class="sg-options">
-      <label class="sg-option"><input type="radio" name="sgSep" value="-" checked /> Hyphens ( - )</label>
-      <label class="sg-option"><input type="radio" name="sgSep" value="_" /> Underscores ( _ )</label>
-      <label class="sg-option"><input type="checkbox" id="sgStop" /> Remove common stop words</label>
-    </div>
+      <div class="sg-options">
+        <label class="sg-option"><input type="radio" name="sgSep" value="-" checked /> Hyphens ( - )</label>
+        <label class="sg-option"><input type="radio" name="sgSep" value="_" /> Underscores ( _ )</label>
+        <label class="sg-option"><input type="checkbox" id="sgStop" /> Remove common stop words</label>
+      </div>
 
-    <div class="sg-field">
-      <label for="sgOutput">Slug</label>
-      <div class="sg-output-wrap">
-        <div id="sgOutput" class="sg-output"></div>
-        <button type="button" id="sgCopy" class="sg-copy">Copy</button>
+      <div class="sg-field">
+        <label for="sgOutput">Slug</label>
+        <div class="sg-output-wrap">
+          <div id="sgOutput" class="sg-output"></div>
+          <button type="button" id="sgCopy" class="sg-copy">Copy</button>
+        </div>
       </div>
     </div>
 

@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Meta Tag & SERP Snippet Preview";
 const description = "Preview how your page title and meta description will look in Google search results, and generate ready-to-use meta tags.";
@@ -67,55 +68,54 @@ const description = "Preview how your page title and meta description will look 
   </style>
 
   <div class="serp-wrapper">
-    <div class="serp-header">
-      <h1>🔎 Meta Tag & SERP Snippet Preview</h1>
-      <p>See how your title and description will look in Google search results before you publish. Everything runs locally in your browser - nothing is sent anywhere.</p>
-    </div>
+    <ToolTop slug="serp-preview" beskrivelse="See how your title and description will look in Google search results before you publish." />
 
-    <div class="serp-field">
-      <label for="serpTitle">Page title (meta title)</label>
-      <input type="text" id="serpTitle" placeholder="Your page title" value="Example Page Title - Your Site Name" />
-      <span class="serp-counter" id="serpTitleCounter">0 / 60</span>
-    </div>
+    <div class="tf-flade">
+      <div class="serp-field">
+        <label for="serpTitle">Page title (meta title)</label>
+        <input type="text" id="serpTitle" placeholder="Your page title" value="Example Page Title - Your Site Name" />
+        <span class="serp-counter" id="serpTitleCounter">0 / 60</span>
+      </div>
 
-    <div class="serp-field">
-      <label for="serpDescription">Meta description</label>
-      <textarea id="serpDescription" placeholder="A concise, compelling description of the page...">This is an example meta description. Write a clear, compelling summary of the page content to encourage clicks from search results.</textarea>
-      <span class="serp-counter" id="serpDescCounter">0 / 160</span>
-    </div>
+      <div class="serp-field">
+        <label for="serpDescription">Meta description</label>
+        <textarea id="serpDescription" placeholder="A concise, compelling description of the page...">This is an example meta description. Write a clear, compelling summary of the page content to encourage clicks from search results.</textarea>
+        <span class="serp-counter" id="serpDescCounter">0 / 160</span>
+      </div>
 
-    <div class="serp-field">
-      <label for="serpUrl">URL</label>
-      <input type="text" id="serpUrl" placeholder="https://example.com/page" value="https://example.com/page" />
-    </div>
+      <div class="serp-field">
+        <label for="serpUrl">URL</label>
+        <input type="text" id="serpUrl" placeholder="https://example.com/page" value="https://example.com/page" />
+      </div>
 
-    <div class="serp-previews">
-      <div>
-        <h2 class="serp-preview-label">Desktop Preview</h2>
-        <div class="serp-result serp-result-desktop">
-          <div class="serp-url" id="serpUrlDesktop"></div>
-          <div class="serp-title" id="serpTitleDesktop"></div>
-          <div class="serp-desc" id="serpDescDesktop"></div>
+      <div class="serp-previews">
+        <div>
+          <h2 class="serp-preview-label">Desktop Preview</h2>
+          <div class="serp-result serp-result-desktop">
+            <div class="serp-url" id="serpUrlDesktop"></div>
+            <div class="serp-title" id="serpTitleDesktop"></div>
+            <div class="serp-desc" id="serpDescDesktop"></div>
+          </div>
+        </div>
+        <div>
+          <h2 class="serp-preview-label">Mobile Preview</h2>
+          <div class="serp-result serp-result-mobile">
+            <div class="serp-url" id="serpUrlMobile"></div>
+            <div class="serp-title" id="serpTitleMobile"></div>
+            <div class="serp-desc" id="serpDescMobile"></div>
+          </div>
         </div>
       </div>
-      <div>
-        <h2 class="serp-preview-label">Mobile Preview</h2>
-        <div class="serp-result serp-result-mobile">
-          <div class="serp-url" id="serpUrlMobile"></div>
-          <div class="serp-title" id="serpTitleMobile"></div>
-          <div class="serp-desc" id="serpDescMobile"></div>
+
+      <button type="button" id="serpGenerateBtn" class="serp-generate-btn">Generate meta tags</button>
+
+      <div class="serp-code-wrapper" id="serpCodeWrapper" style="display:none;">
+        <div class="serp-code-header">
+          <span>HTML</span>
+          <button type="button" id="serpCopyBtn" class="serp-copy-btn">Copy</button>
         </div>
+        <pre class="serp-code"><code id="serpCodeOutput"></code></pre>
       </div>
-    </div>
-
-    <button type="button" id="serpGenerateBtn" class="serp-generate-btn">Generate meta tags</button>
-
-    <div class="serp-code-wrapper" id="serpCodeWrapper" style="display:none;">
-      <div class="serp-code-header">
-        <span>HTML</span>
-        <button type="button" id="serpCopyBtn" class="serp-copy-btn">Copy</button>
-      </div>
-      <pre class="serp-code"><code id="serpCodeOutput"></code></pre>
     </div>
 
     <div class="serp-guide">

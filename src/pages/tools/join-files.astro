@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Join Split Files Back Together";
 const description = "Reassemble .001, .002 and .part files into the original file. Order is detected automatically and gaps are flagged. Runs in your browser, nothing uploaded.";
@@ -59,29 +60,28 @@ const description = "Reassemble .001, .002 and .part files into the original fil
   </style>
 
   <div class="fj-wrapper">
-    <div class="fj-header">
-      <h1>🧩 Join split files</h1>
-      <p>Select all the pieces of a split file and get the original back. The order is worked out from the filenames, and you can correct it if the guess is wrong.</p>
-    </div>
+    <ToolTop slug="join-files" beskrivelse="Select all the pieces of a split file and get the original back. The order is worked out from the filenames, and you can correct it if the guess is wrong." />
 
-    <label class="fj-drop" id="fjDrop" for="fjFiles">
-      <strong id="fjDropTitle">Choose the pieces, or drop them here</strong>
-      <span id="fjDropSub">Select them all at once — Ctrl+A in the file picker</span>
-      <input type="file" id="fjFiles" class="fj-file" multiple />
-    </label>
+    <div class="tf-flade">
+      <label class="fj-drop" id="fjDrop" for="fjFiles">
+        <strong id="fjDropTitle">Choose the pieces, or drop them here</strong>
+        <span id="fjDropSub">Select them all at once — Ctrl+A in the file picker</span>
+        <input type="file" id="fjFiles" class="fj-file" multiple />
+      </label>
 
-    <div class="fj-panel" id="fjPanel" hidden>
-      <h2>Order of the pieces</h2>
-      <div id="fjWarn"></div>
-      <ul class="fj-list" id="fjList"></ul>
+      <div class="fj-panel" id="fjPanel" hidden>
+        <h2>Order of the pieces</h2>
+        <div id="fjWarn"></div>
+        <ul class="fj-list" id="fjList"></ul>
 
-      <div class="fj-row">
-        <span class="fj-label">Save as</span>
-        <input type="text" id="fjName" class="fj-input" />
+        <div class="fj-row">
+          <span class="fj-label">Save as</span>
+          <input type="text" id="fjName" class="fj-input" />
+        </div>
+
+        <button type="button" id="fjGo" class="fj-btn">Join and download</button>
+        <p class="fj-note" id="fjStatus"></p>
       </div>
-
-      <button type="button" id="fjGo" class="fj-btn">Join and download</button>
-      <p class="fj-note" id="fjStatus"></p>
     </div>
 
     <div class="fj-info">

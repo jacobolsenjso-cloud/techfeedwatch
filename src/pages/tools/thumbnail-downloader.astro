@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "YouTube Thumbnail Downloader";
 const description = "Download YouTube video thumbnails in every available resolution - maximum, high, standard, and medium - directly from the public YouTube thumbnail URLs.";
@@ -49,22 +50,21 @@ const description = "Download YouTube video thumbnails in every available resolu
   </style>
 
   <div class="td-wrapper">
-    <div class="td-header">
-      <h1>🖼️ YouTube Thumbnail Downloader</h1>
-      <p>Paste a YouTube link to preview and download its thumbnail in every available resolution.</p>
-    </div>
+    <ToolTop slug="thumbnail-downloader" tillid="Images load straight from YouTube's image server · No sign-up" beskrivelse="Paste a YouTube link to preview and download its thumbnail in every available resolution." />
 
-    <div class="td-field">
-      <label for="tdInput">YouTube video URL or ID</label>
-      <div class="td-input-row">
-        <input type="text" id="tdInput" class="td-input" placeholder="https://www.youtube.com/watch?v=..." />
-        <button type="button" id="tdGetBtn" class="td-btn">Get Thumbnails</button>
+    <div class="tf-flade">
+      <div class="td-field">
+        <label for="tdInput">YouTube video URL or ID</label>
+        <div class="td-input-row">
+          <input type="text" id="tdInput" class="td-input" placeholder="https://www.youtube.com/watch?v=..." />
+          <button type="button" id="tdGetBtn" class="td-btn">Get Thumbnails</button>
+        </div>
       </div>
+
+      <div class="td-status" id="tdStatus"></div>
+
+      <div class="td-grid" id="tdGrid"></div>
     </div>
-
-    <div class="td-status" id="tdStatus"></div>
-
-    <div class="td-grid" id="tdGrid"></div>
 
     <div class="td-info-section">
       <h2>How this works</h2>

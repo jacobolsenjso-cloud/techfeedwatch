@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 
 const title = "SRT to VTT Subtitle Converter";
 const description = "Convert subtitle files between SRT and WebVTT (.vtt) in your browser. Free — paste or upload your captions, convert both ways, then copy or download.";
@@ -34,35 +35,34 @@ const description = "Convert subtitle files between SRT and WebVTT (.vtt) in you
   </style>
 
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>💬 Subtitle Converter (SRT ↔ VTT)</h1>
-      <p>Convert captions between SRT and WebVTT — the format HTML5 &lt;track&gt; needs. Paste or upload a file, and the result updates instantly. Nothing is uploaded to any server.</p>
-    </div>
+    <ToolTop slug="subtitle-converter" beskrivelse="Convert captions between SRT and WebVTT — the format HTML5 &lt;track&gt; needs. Paste or upload a file, and the result updates instantly." />
 
-    <div class="st-bar">
-      <label class="st-dir">Convert
-        <select class="st-select" id="stDir">
-          <option value="srt2vtt">SRT → VTT</option>
-          <option value="vtt2srt">VTT → SRT</option>
-        </select>
-      </label>
-      <label class="st-file">📁 Upload file<input type="file" id="stFile" accept=".srt,.vtt,text/plain" hidden /></label>
-    </div>
-
-    <div class="st-cols">
-      <div class="st-col">
-        <label for="stIn">Input</label>
-        <textarea class="st-area" id="stIn">1
-00:00:01,000 --> 00:00:04,000
-Welcome to TechFeedWatch.
-
-2
-00:00:05,000 --> 00:00:08,500
-The best tech, explained.</textarea>
+    <div class="tf-flade">
+      <div class="st-bar">
+        <label class="st-dir">Convert
+          <select class="st-select" id="stDir">
+            <option value="srt2vtt">SRT → VTT</option>
+            <option value="vtt2srt">VTT → SRT</option>
+          </select>
+        </label>
+        <label class="st-file">📁 Upload file<input type="file" id="stFile" accept=".srt,.vtt,text/plain" hidden /></label>
       </div>
-      <div class="st-col">
-        <div class="st-col-top"><label for="stOut">Output</label><span><button type="button" class="st-btn ghost" id="stCopy">Copy</button> <button type="button" class="st-btn" id="stDownload">Download</button></span></div>
-        <textarea class="st-area" id="stOut" readonly></textarea>
+
+      <div class="st-cols">
+        <div class="st-col">
+          <label for="stIn">Input</label>
+          <textarea class="st-area" id="stIn">1
+  00:00:01,000 --> 00:00:04,000
+  Welcome to TechFeedWatch.
+
+  2
+  00:00:05,000 --> 00:00:08,500
+  The best tech, explained.</textarea>
+        </div>
+        <div class="st-col">
+          <div class="st-col-top"><label for="stOut">Output</label><span><button type="button" class="st-btn ghost" id="stCopy">Copy</button> <button type="button" class="st-btn" id="stDownload">Download</button></span></div>
+          <textarea class="st-area" id="stOut" readonly></textarea>
+        </div>
       </div>
     </div>
 
