@@ -60,7 +60,11 @@
   body.dark-mode .st-pill-no { color: #f87171; }
   body.dark-mode .st-pill-warn { color: #fbbf24; }
   .st-output { width: 100%; min-height: 180px; padding: 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--hover-bg); color: var(--text-color); font-family: 'Courier New', Consolas, monospace; font-size: 0.85rem; line-height: 1.5; box-sizing: border-box; resize: vertical; }
-  .st-mark { background: rgba(217,119,6,0.25); border-radius: 3px; padding: 0 1px; }
+  /* 21/12-2026: <mark> får browserens sorte tekst - 1,7:1 i mørk tilstand. Teksten følger nu siden. */
+  .st-mark { background: rgba(217,119,6,0.25); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .st-table a { color: var(--teal-text); }
+  /* 21/12-2026: filfeltet er tryk-mål (WCAG 2.2 AA: 24 px). */
+  .st-file { min-height: 28px; }
   .st-highlight { white-space: pre-wrap; line-height: 1.7; font-size: 0.98rem; }
 
   .st-info-section { margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--border-color); }

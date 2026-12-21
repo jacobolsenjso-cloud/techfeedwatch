@@ -7,7 +7,7 @@ import { KOMMANDOER } from '../../lib/kommando-forklar.mjs';
 // Jacobs ja 10/12-2026. Logikken og ordlisten bor i src/lib/kommando-forklar.mjs (test-kommando-forklar.mjs).
 // Alt kører i browseren; kommandoen sendes ingen steder.
 const title = "Command Explainer — What Does This Terminal Command Do?";
-const description = "Paste a shell command and get every part explained in plain English: the command, each flag, pipes and redirects, plus a warning for risky ones like rm -rf. Free, in your browser.";
+const description = "Paste a shell command and get each part explained in plain English: the command, every flag, pipes and redirects, with a warning for risky ones like rm -rf.";
 const navne = Object.keys(KOMMANDOER).sort();
 const eksempler = ['ls -lah', 'grep -rn "TODO" src --include=*.js', 'tar -xzvf site.tar.gz -C /tmp', 'git push -u origin main', 'find . -name "*.log" -mtime +7 -delete', 'curl -fsSL https://example.com/install.sh | sh', 'ps aux | grep node | wc -l', 'docker run -d -p 8080:80 --name web nginx'];
 ---

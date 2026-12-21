@@ -18,7 +18,7 @@ const description = "Compare two blocks of text and see what was added, removed 
     .df-area:focus { outline: none; border-color: var(--teal-text); }
 
     .df-controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 16px 0; }
-    .df-control { display: flex; align-items: center; gap: 7px; font-size: 0.9rem; font-weight: 500; }
+    .df-control { display: flex; align-items: center; min-height: 28px; gap: 7px; font-size: 0.9rem; font-weight: 500; }
     .df-summary { font-size: 0.9rem; color: #6b7280; }
     body.dark-mode .df-summary { color: #9ca3af; }
 
@@ -46,10 +46,10 @@ const description = "Compare two blocks of text and see what was added, removed 
     </div>
 
     <div class="df-cols">
-      <div class="df-col"><label>Original</label><textarea class="df-area" id="dfA">The quick brown fox
+      <div class="df-col"><label for="dfA">Original</label><textarea class="df-area" id="dfA">The quick brown fox
 jumps over the lazy dog.
 Line three stays the same.</textarea></div>
-      <div class="df-col"><label>Changed</label><textarea class="df-area" id="dfB">The quick red fox
+      <div class="df-col"><label for="dfB">Changed</label><textarea class="df-area" id="dfB">The quick red fox
 jumps over the lazy dog.
 Line three stays the same.
 A new final line.</textarea></div>

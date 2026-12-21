@@ -17,7 +17,7 @@ const description = "Upload your Search Console export and forecast organic clic
     <div class="st-card">
       <h3>1. Export from Search Console</h3>
       <p class="st-muted" style="margin:0 0 10px">Performance → Search results → date range "Last 6 months" or more → Export → Download CSV. Upload the ZIP as it is, or just Dates.csv (Danish: Datoer.csv).</p>
-      <div class="st-actions" style="margin:0"><input type="file" id="fcFile" accept=".zip,.csv" class="st-file" /><button type="button" class="st-btn" id="fcSample">Try with sample data</button></div>
+      <div class="st-actions" style="margin:0"><input type="file" id="fcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="fcSample">Try with sample data</button></div>
     </div>
     <div class="st-grid">
       <div class="st-field"><label for="fcWeeks">Forecast length</label><select id="fcWeeks" class="st-select"><option value="13">3 months</option><option value="26" selected>6 months</option><option value="52">12 months</option></select></div>

@@ -27,7 +27,8 @@ const description = "Check color contrast against WCAG standards. Enter a text a
     .con-ratio { font-size: 2rem; font-weight: 800; }
     .con-badges { display: flex; gap: 8px; flex-wrap: wrap; }
     .con-badge { padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; }
-    .con-pass { background: rgba(22,163,74,0.15); color: #16a34a; }
+    .con-pass { background: rgba(22,163,74,0.15); color: #166534; }
+    body.dark-mode .con-pass { color: #4ade80; }
     .con-fail { background: rgba(220,38,38,0.15); color: var(--teal-text); }
 
     .con-info-section { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); }
@@ -48,14 +49,14 @@ const description = "Check color contrast against WCAG standards. Enter a text a
       <div class="con-field">
         <label for="conFgHex">Text color</label>
         <div class="con-row">
-          <input type="color" id="conFg" class="con-swatch" value="#111111" />
+          <input type="color" id="conFg" class="con-swatch" value="#111111" aria-label="Pick text color" />
           <input type="text" id="conFgHex" class="con-hex" value="#111111" />
         </div>
       </div>
       <div class="con-field">
         <label for="conBgHex">Background color</label>
         <div class="con-row">
-          <input type="color" id="conBg" class="con-swatch" value="#ffffff" />
+          <input type="color" id="conBg" class="con-swatch" value="#ffffff" aria-label="Pick background color" />
           <input type="text" id="conBgHex" class="con-hex" value="#ffffff" />
         </div>
       </div>

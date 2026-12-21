@@ -19,7 +19,8 @@ const description = "Generate a complete set of HTML head meta tags — title, d
     .mt-input:focus, .mt-area:focus, .mt-select:focus { outline: none; border-color: var(--teal-text); }
     .mt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .mt-len { font-size: 0.75rem; color: #6b7280; margin-top: 3px; }
-    .mt-len.warn { color: #d97706; }
+    .mt-len.warn { color: #b45309; }
+    body.dark-mode .mt-len.warn { color: #fbbf24; }
 
     .mt-out-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 8px; }
     .mt-out-head h2 { font-size: 1.1rem; margin: 0; }
@@ -41,17 +42,17 @@ const description = "Generate a complete set of HTML head meta tags — title, d
       <p>Build a clean, complete set of &lt;head&gt; meta tags for any page. Fill in the fields and copy — with live length hints for title and description.</p>
     </div>
 
-    <div class="mt-field"><label>Page title</label><input class="mt-input" id="mtTitle" value="How Open Banking Is Changing Finance" />
+    <div class="mt-field"><label for="mtTitle">Page title</label><input class="mt-input" id="mtTitle" value="How Open Banking Is Changing Finance" />
       <div class="mt-len" id="mtTitleLen"></div></div>
-    <div class="mt-field"><label>Meta description</label><textarea class="mt-area" id="mtDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea>
+    <div class="mt-field"><label for="mtDesc">Meta description</label><textarea class="mt-area" id="mtDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea>
       <div class="mt-len" id="mtDescLen"></div></div>
-    <div class="mt-field"><label>Canonical URL</label><input class="mt-input" id="mtCanon" value="https://techfeedwatch.com/page" /></div>
+    <div class="mt-field"><label for="mtCanon">Canonical URL</label><input class="mt-input" id="mtCanon" value="https://techfeedwatch.com/page" /></div>
     <div class="mt-grid">
-      <div class="mt-field"><label>Author</label><input class="mt-input" id="mtAuthor" value="Jacob Olsen" /></div>
-      <div class="mt-field"><label>Language (lang attr)</label><input class="mt-input" id="mtLang" value="en" /></div>
+      <div class="mt-field"><label for="mtAuthor">Author</label><input class="mt-input" id="mtAuthor" value="Jacob Olsen" /></div>
+      <div class="mt-field"><label for="mtLang">Language (lang attr)</label><input class="mt-input" id="mtLang" value="en" /></div>
     </div>
     <div class="mt-grid">
-      <div class="mt-field"><label>Robots</label>
+      <div class="mt-field"><label for="mtRobots">Robots</label>
         <select class="mt-select" id="mtRobots">
           <option value="index, follow">index, follow (default)</option>
           <option value="noindex, follow">noindex, follow</option>
@@ -59,7 +60,7 @@ const description = "Generate a complete set of HTML head meta tags — title, d
           <option value="noindex, nofollow">noindex, nofollow</option>
         </select>
       </div>
-      <div class="mt-field"><label>Theme color</label><input class="mt-input" id="mtTheme" value="#2563eb" /></div>
+      <div class="mt-field"><label for="mtTheme">Theme color</label><input class="mt-input" id="mtTheme" value="#2563eb" /></div>
     </div>
 
     <div class="mt-out-head">

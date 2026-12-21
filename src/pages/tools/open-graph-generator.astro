@@ -50,15 +50,15 @@ const description = "Generate Open Graph and Twitter Card meta tags for clean li
 
     <div class="og-cols">
       <div>
-        <div class="og-field"><label>Title</label><input class="og-input" id="ogTitle" value="How Open Banking Is Changing Finance" /></div>
-        <div class="og-field"><label>Description</label><textarea class="og-area" id="ogDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea></div>
-        <div class="og-field"><label>Page URL</label><input class="og-input" id="ogUrl" value="https://techfeedwatch.com/video/example" /></div>
-        <div class="og-field"><label>Image URL (1200×630 recommended)</label><input class="og-input" id="ogImage" value="https://techfeedwatch.com/og-default-v3.png" /></div>
-        <div class="og-field"><label>Site name</label><input class="og-input" id="ogSite" value="TechFeedWatch" /></div>
-        <div class="og-field"><label>Type</label>
+        <div class="og-field"><label for="ogTitle">Title</label><input class="og-input" id="ogTitle" value="How Open Banking Is Changing Finance" /></div>
+        <div class="og-field"><label for="ogDesc">Description</label><textarea class="og-area" id="ogDesc">A clear look at open banking and what it means for consumers and businesses in 2026.</textarea></div>
+        <div class="og-field"><label for="ogUrl">Page URL</label><input class="og-input" id="ogUrl" value="https://techfeedwatch.com/video/example" /></div>
+        <div class="og-field"><label for="ogImage">Image URL (1200×630 recommended)</label><input class="og-input" id="ogImage" value="https://techfeedwatch.com/og-default-v3.png" /></div>
+        <div class="og-field"><label for="ogSite">Site name</label><input class="og-input" id="ogSite" value="TechFeedWatch" /></div>
+        <div class="og-field"><label for="ogType">Type</label>
           <select class="og-select" id="ogType"><option value="website">website</option><option value="article">article</option></select>
         </div>
-        <div class="og-field"><label>X / Twitter handle (optional)</label><input class="og-input" id="ogTw" placeholder="@yourhandle" /></div>
+        <div class="og-field"><label for="ogTw">X / Twitter handle (optional)</label><input class="og-input" id="ogTw" placeholder="@yourhandle" /></div>
       </div>
       <div>
         <div class="og-preview-label">Live preview</div>
@@ -109,7 +109,9 @@ const description = "Generate Open Graph and Twitter Card meta tags for clean li
         (document.getElementById('ogPrevTitle') as HTMLElement).textContent = t || 'Your title here';
         (document.getElementById('ogPrevDesc') as HTMLElement).textContent = d || 'Your description here';
         const prevImg = document.getElementById('ogPrevImg') as HTMLElement;
-        if (img) { prevImg.style.backgroundImage = `url("${img}")`; prevImg.textContent = ''; } else { prevImg.style.backgroundImage = 'none'; prevImg.textContent = 'No image'; }
+        const imgOk = /^https?:\/\/\S+$/i.test(img);
+        if (imgOk) { prevImg.style.backgroundImage = `url("${img.replace(/"/g, '%22').replace(/\\/g, '%5C')}")`; prevImg.textContent = ''; }
+        else { prevImg.style.backgroundImage = 'none'; prevImg.textContent = img ? 'Image URL must start with https://' : 'No image'; }
         let domain = 'your-site.com';
         try { domain = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
         (document.getElementById('ogPrevDomain') as HTMLElement).textContent = domain;

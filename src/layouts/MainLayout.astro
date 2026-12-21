@@ -42,7 +42,8 @@ const toolSchema = toolData ? {
   "browserRequirements": "Requires JavaScript",
   "isAccessibleForFree": true,
   // Kun når værktøjet har en rigtig ændringsdato (`updated` i tools.ts).
-  ...(toolData.updated ? { "dateModified": toolData.updated } : {}),
+  // 21/12-2026: fuld ISO-tid med tidszone som på artikler og guider (audit-schema); datoen er dagen i UTC.
+  ...(toolData.updated ? { "dateModified": new Date(`${toolData.updated}T00:00:00Z`).toISOString() } : {}),
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "publisher": udgiverRef()
 } : null;
@@ -535,6 +536,9 @@ const siteSchema = [
       body.dark-mode .glossary-link:hover { color: #22d3ee; border-bottom-color: #22d3ee; }
       ::selection { background: rgba(37, 99, 235, 0.22); }
       :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+      /* 21/12-2026: en label med et afkrydsningsfelt eller en radioknap indeni er tryk-målet, og WCAG 2.2 AA kræver
+         24 px. Mange værktøjer havde 17-22 px. Virker kun på labels der er flex/block (inline ignorerer min-height). */
+      main label:has(> input[type="checkbox"]), main label:has(> input[type="radio"]) { min-height: 28px; }
       .tfw-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #2563eb, #22d3ee); z-index: 1100; transition: width 0.1s linear; pointer-events: none; box-shadow: 0 0 8px rgba(37, 99, 235, 0.5); }
       body.shorts-mode .tfw-progress { display: none; }
       @media (prefers-reduced-motion: reduce) { .tfw-progress { transition: none; } }

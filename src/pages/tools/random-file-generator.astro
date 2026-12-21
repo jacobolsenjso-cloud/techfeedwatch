@@ -55,9 +55,9 @@ const description = "Generate a test file of an exact size, filled with random b
 
     <div class="fr-panel">
       <div class="fr-row">
-        <span class="fr-label">Size</span>
+        <label class="fr-label" for="frSize">Size</label>
         <input type="number" id="frSize" class="fr-input fr-num" min="1" value="10" />
-        <select id="frUnit" class="fr-input">
+        <select id="frUnit" class="fr-input" aria-label="Size unit">
           <option value="B">B</option>
           <option value="KB">KB</option>
           <option value="MB" selected>MB</option>
@@ -72,7 +72,7 @@ const description = "Generate a test file of an exact size, filled with random b
       </div>
 
       <div class="fr-row">
-        <span class="fr-label">Filename</span>
+        <label class="fr-label" for="frName">Filename</label>
         <input type="text" id="frName" class="fr-input fr-name" value="test-file.bin" />
       </div>
 
