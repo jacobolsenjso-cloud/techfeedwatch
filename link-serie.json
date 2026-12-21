@@ -307,6 +307,60 @@
       },
       "bing": null,
       "note": "Ottende aflaesning, fjorten dage efter den syvende (aflaesningen 7/12 blev ikke lavet). FOERSTE bevaegelse udefra siden 2/11: eksterne links 5 -> 7 (+2), og to nye linkende sites er kommet til - facebook.com (1) og sparkable.cc (1) - ud over github.com (2), about.me (1), alternativeto.net (1) og pinterest.com (1). Oversigtens liste viser kun top 5; de 6 sites er aflaest paa maalside-siden (7 links fra 6 websites). Alle syv links peger fortsat paa forsiden - ingen artikelside har endnu et eksternt link. Linkteksterne er 5 -> 6: den nye er \"(tom)\", altsaa et link uden ankertekst, og den staar som nr. 2 paa listen. \"techfeedwatch com\" er rykket fra nr. 3 til nr. 1. Googles interne-link-stikproeve faldt 381 -> 302 (-79), selv om sitemappet voksede 276 -> 292 i samme periode; det er en stikproeve, ikke det reelle antal. De interne links samler sig fortsat om ikke-artikler: forsiden 50, /library/ 49, /privacy-policy/ 48, /terms/ 48, /about/ 37, /start-here/ 36, /tag/ai-tech/ 34, og ingen artikel i top 7. Bing Webmaster Tools: Jacob er IKKE logget ind (backlinks-adressen sender til signup-siden), derfor bing: null - jeg har ikke logget ind. Jeg har IKKE maalt hvor de to nye links kommer fra - kun at de staar der."
+    },
+    {
+      "dato": "2026-12-21",
+      "gsc": {
+        "eksterneLinks": 8,
+        "linkendeSites": [
+          {
+            "site": "alternativeto.net",
+            "links": 2
+          },
+          {
+            "site": "github.com",
+            "links": 2
+          },
+          {
+            "site": "about.me",
+            "links": 1
+          },
+          {
+            "site": "facebook.com",
+            "links": 1
+          },
+          {
+            "site": "pinterest.com",
+            "links": 1
+          },
+          {
+            "site": "sparkable.cc",
+            "links": 1
+          }
+        ],
+        "linkedeSider": [
+          {
+            "side": "https://techfeedwatch.com/",
+            "links": 7
+          },
+          {
+            "side": "https://techfeedwatch.com/tools/ai-token-calculator/",
+            "links": 1
+          }
+        ],
+        "linktekster": [
+          "techfeedwatch com",
+          "(tom)",
+          "https techfeedwatch com",
+          "official website techfeedwatch com tools ai token calcul",
+          "techfeedwatch",
+          "techfeedwatch com aabner en ny fane",
+          "visit techfeedwatch"
+        ],
+        "interneLinks": 1537
+      },
+      "bing": null,
+      "note": "Niende aflaesning, syv dage efter den ottende. FOERSTE eksterne link til en anden side end forsiden i hele serien: https://techfeedwatch.com/tools/ai-token-calculator/ har 1 link, mens forsiden har 7. Eksterne links 7 -> 8 (+1). Sites: fortsat 6, men alternativeto.net er gaaet 1 -> 2 links til 2 maalsider (aflaest paa 'Websites, der linker mest', 1-6 ud af 6: alternativeto.net 2, github.com 2, about.me 1, facebook.com 1, pinterest.com 1, sparkable.cc 1). Det nye link er altsaa efter alt at doemme AlternativeTos, men jeg har IKKE maalt det - kun at alternativeto.net er gaaet fra 1 til 2 maalsider samtidig med at regnemaskinen fik sit foerste link. Linkteksterne er 6 -> 7 (MERE aabnet, 1-7 ud af 7); den nye er 'official website techfeedwatch com tools ai token calcul' og staar som nr. 4. STOERSTE tal i aflaesningen: Googles interne-link-stikproeve 302 -> 1.537 (+1.235), en femdobling paa syv dage, mens sitemappet kun voksede 292 -> 299. Det er en stikproeve, ikke det reelle antal, men stoerrelsen falder sammen med den nye forside og menu (PR 18, 13/12), som laegger flere interne links paa hver side. De interne links fordeler sig nu bredere og rammer ogsaa emnesider: forsiden 75, /library/ 73, /privacy-policy/ 72, /tag/automation/ 65, /tag/coding/ 65, /tag/crypto/ 64, /tag/fintech/ 64, /popular/ 63, /start-here/ 62, /tag/smartphones-gadgets/ 61 - stadig ingen artikel i top 10. Bing Webmaster Tools: Jacob er IKKE logget ind (backlinks-adressen sender til signup-siden), derfor bing: null - jeg har ikke logget ind."
     }
   ]
 }
