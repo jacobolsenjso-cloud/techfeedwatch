@@ -2,6 +2,7 @@
 // Videofilens størrelse (16/10-2026). Forvalg = YouTubes egne anbefalede upload-bitrates (SDR),
 // læst på support.google.com/youtube/answer/1722171 den 16/10-2026. Logik: src/lib/beregn.mjs.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Video File Size Calculator';
 const description = 'Estimate how big a video file will be from its length, resolution and bitrate, with YouTube’s recommended upload bitrates as presets.';
@@ -16,21 +17,23 @@ const PRESETS = [
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>🎞️ Video File Size Calculator</h1>
-      <p>A video's size is its bitrate (how much data each second uses) times its length. Pick a quality or type your own bitrate to see how much space the file needs.</p>
-    </div>
-    <div class="bt-grid">
-      <div class="bt-field full"><label for="vfPreset">Quality preset</label>
-        <select id="vfPreset" class="bt-input">{PRESETS.map((p) => (<option value={p.mbps} selected={p.mbps === 8}>{p.navn}: {p.mbps} Mbps</option>))}<option value="custom">My own bitrate</option></select></div>
-      <div class="bt-field"><label for="vfMbps">Video bitrate (Mbps)</label><input type="number" id="vfMbps" class="bt-input" value="8" min="0" step="any" /></div>
-      <div class="bt-field"><label for="vfAudio">Audio bitrate (kbps)</label><input type="number" id="vfAudio" class="bt-input" value="384" min="0" step="any" /><span class="bt-hint">YouTube recommends 384 kbps for stereo.</span></div>
-      <div class="bt-field"><label for="vfMin">Length (minutes)</label><input type="number" id="vfMin" class="bt-input" value="10" min="0" step="any" /></div>
-    </div>
-    <div class="bt-results">
+    <ToolTop slug="video-file-size-calculator" beskrivelse="A video's size is its bitrate (how much data each second uses) times its length. Pick a quality or type your own bitrate to see how much space the file needs." />
+
+    <div class="bt-flade">
+      <div class="bt-venstre">
+      <div class="bt-grid">
+        <div class="bt-field full"><label for="vfPreset">Quality preset</label>
+          <select id="vfPreset" class="bt-input">{PRESETS.map((p) => (<option value={p.mbps} selected={p.mbps === 8}>{p.navn}: {p.mbps} Mbps</option>))}<option value="custom">My own bitrate</option></select></div>
+        <div class="bt-field"><label for="vfMbps">Video bitrate (Mbps)</label><input type="number" id="vfMbps" class="bt-input" value="8" min="0" step="any" /></div>
+        <div class="bt-field"><label for="vfAudio">Audio bitrate (kbps)</label><input type="number" id="vfAudio" class="bt-input" value="384" min="0" step="any" /><span class="bt-hint">YouTube recommends 384 kbps for stereo.</span></div>
+        <div class="bt-field"><label for="vfMin">Length (minutes)</label><input type="number" id="vfMin" class="bt-input" value="10" min="0" step="any" /></div>
+      </div>
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">File size</div><div class="bt-value" id="vfSize">-</div></div>
       <div class="bt-card"><div class="bt-label">Per minute</div><div class="bt-value" id="vfMinute">-</div></div>
       <div class="bt-card"><div class="bt-label">Upload time</div><div class="bt-value" style="font-size:1.05rem"><a href="/tools/upload-time-calculator" style="color:var(--teal-text)">Work it out →</a></div></div>
+    </aside>
     </div>
     <p class="bt-sources">Presets: YouTube's recommended upload bitrates for standard (SDR) video, from <a href="https://support.google.com/youtube/answer/1722171" rel="noopener" target="_blank">YouTube Help</a>, checked October 16, 2026. For 4K the tool uses the middle of YouTube's ranges (35-45 and 53-68 Mbps).</p>
     <div class="bt-info">

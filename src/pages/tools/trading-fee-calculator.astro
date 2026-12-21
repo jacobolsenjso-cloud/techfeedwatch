@@ -3,6 +3,7 @@
 // ofte og afhænger af niveau og land, så et indbygget tal ville snart være forkert. Brugeren
 // indtaster tallene fra sin egen børs. Regnestykket: src/lib/beregn.mjs (gebyrer), selvtestet.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Trading Fee & Spread Calculator';
 const description = 'Compare what trading fees and spreads really cost you per trade and per year on up to three platforms. Free, runs in your browser.';
@@ -15,25 +16,26 @@ const P = [
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>⚖️ Trading Fee & Spread Calculator</h1>
-      <p>A "0% fee" app can still be the most expensive place to trade, because the cost hides in the spread. Enter the fee and spread for up to three platforms and see the real cost per trade and per year.</p>
-    </div>
+    <ToolTop slug="trading-fee-calculator" beskrivelse={"A \"0% fee\" app can still be the most expensive place to trade, because the cost hides in the spread. Enter the fee and spread for up to three platforms and see the real cost per trade and per year."} />
 
-    <div class="bt-grid">
-      <div class="bt-field"><label for="fcSize">Size of each trade ($)</label><input type="number" id="fcSize" class="bt-input" value="500" min="0" step="any" /></div>
-      <div class="bt-field"><label for="fcCount">Trades per month</label><input type="number" id="fcCount" class="bt-input" value="4" min="0" step="1" /></div>
-    </div>
+    <div class="bt-flade bt-stablet">
+      <div class="bt-venstre">
 
-    {P.map((p) => (
-      <div class="bt-grid" style="margin-top:18px">
-        <div class="bt-field full"><label for={`fcName${p.n}`}>Platform {p.n} name</label><input type="text" id={`fcName${p.n}`} class="bt-input" value={p.navn} /></div>
-        <div class="bt-field"><label for={`fcFee${p.n}`}>Trading fee (%)</label><input type="number" id={`fcFee${p.n}`} class="bt-input" value={p.gebyr} min="0" step="any" /></div>
-        <div class="bt-field"><label for={`fcSpread${p.n}`}>Spread (%)</label><input type="number" id={`fcSpread${p.n}`} class="bt-input" value={p.spread} min="0" step="any" /><span class="bt-hint">Gap between buy and sell price. Half is counted per trade.</span></div>
+      <div class="bt-grid">
+        <div class="bt-field"><label for="fcSize">Size of each trade ($)</label><input type="number" id="fcSize" class="bt-input" value="500" min="0" step="any" /></div>
+        <div class="bt-field"><label for="fcCount">Trades per month</label><input type="number" id="fcCount" class="bt-input" value="4" min="0" step="1" /></div>
       </div>
-    ))}
 
-    <div class="bt-results" id="fcResults"></div>
+      {P.map((p) => (
+        <div class="bt-grid" style="margin-top:18px">
+          <div class="bt-field full"><label for={`fcName${p.n}`}>Platform {p.n} name</label><input type="text" id={`fcName${p.n}`} class="bt-input" value={p.navn} /></div>
+          <div class="bt-field"><label for={`fcFee${p.n}`}>Trading fee (%)</label><input type="number" id={`fcFee${p.n}`} class="bt-input" value={p.gebyr} min="0" step="any" /></div>
+          <div class="bt-field"><label for={`fcSpread${p.n}`}>Spread (%)</label><input type="number" id={`fcSpread${p.n}`} class="bt-input" value={p.spread} min="0" step="any" /><span class="bt-hint">Gap between buy and sell price. Half is counted per trade.</span></div>
+        </div>
+      ))}
+      </div>
+      <aside class="bt-results" id="fcResults" aria-label="Result"></aside>
+    </div>
 
     <div class="bt-info">
       <h2>Where to find the numbers</h2>

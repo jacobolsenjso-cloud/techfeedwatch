@@ -3,6 +3,7 @@
 // engelsk og læses globalt, og satser/regler ændrer sig. Brugeren indtaster sin egen sats.
 // Regnestykket: src/lib/beregn.mjs (fifo), selvtestet.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 const title = 'Crypto Gains & Tax Estimator (FIFO)';
 const description = 'Work out the realized gain or loss on your crypto sales with the FIFO method, including fees, and estimate the tax at your own rate. Free, runs in your browser.';
@@ -10,28 +11,29 @@ const description = 'Work out the realized gain or loss on your crypto sales wit
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>🧾 Crypto Gains & Tax Estimator (FIFO)</h1>
-      <p>List your buys and sells in the order they happened. The tool matches each sale against your oldest coins first (FIFO) and shows the realized gain and an estimated tax at the rate you enter.</p>
-    </div>
+    <ToolTop slug="crypto-tax-calculator" beskrivelse="List your buys and sells in the order they happened. The tool matches each sale against your oldest coins first (FIFO) and shows the realized gain and an estimated tax at the rate you enter." />
 
-    <div class="bt-rowhead"><span>Type</span><span>Amount (coins)</span><span>Price per coin ($)</span><span>Fee ($)</span><span></span></div>
-    <div class="bt-rows" id="txRows"></div>
-    <p><button type="button" class="bt-btn" id="txAdd">+ Add trade</button></p>
+    <div class="bt-flade bt-stablet">
+      <div class="bt-venstre">
 
-    <div class="bt-grid">
-      <div class="bt-field">
-        <label for="txRate">Your tax rate on gains (%)</label>
-        <input type="number" id="txRate" class="bt-input" value="25" min="0" max="100" step="any" />
-        <span class="bt-hint">Use the rate that applies to you. Rules differ by country.</span>
+      <div class="bt-rowhead"><span>Type</span><span>Amount (coins)</span><span>Price per coin ($)</span><span>Fee ($)</span><span></span></div>
+      <div class="bt-rows" id="txRows"></div>
+      <p><button type="button" class="bt-btn" id="txAdd">+ Add trade</button></p>
+
+      <div class="bt-grid">
+        <div class="bt-field">
+          <label for="txRate">Your tax rate on gains (%)</label>
+          <input type="number" id="txRate" class="bt-input" value="25" min="0" max="100" step="any" />
+          <span class="bt-hint">Use the rate that applies to you. Rules differ by country.</span>
+        </div>
       </div>
-    </div>
-
-    <div class="bt-results">
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">Realized gain / loss</div><div class="bt-value" id="txGain">-</div><div class="bt-hint" id="txMsg"></div></div>
       <div class="bt-card"><div class="bt-label">Estimated tax</div><div class="bt-value" id="txTax">-</div></div>
       <div class="bt-card"><div class="bt-label">Coins still held</div><div class="bt-value" id="txHeld">-</div></div>
       <div class="bt-card full"><div class="bt-label">Cost basis of coins still held</div><div class="bt-value" id="txBasis">-</div></div>
+    </aside>
     </div>
 
     <div class="bt-info">

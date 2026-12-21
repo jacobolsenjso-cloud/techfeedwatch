@@ -2,6 +2,7 @@
 // DCA-beregner (16/10-2026). Kurser: src/data/kurser.json (Binance månedlige slutkurser,
 // hentes med `node hent-kurser.mjs`). Regnestykket: src/lib/beregn.mjs (dca), selvtestet.
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
 import kurser from '../../data/kurser.json';
 
@@ -14,36 +15,36 @@ const md = (m: string) => new Date(m + '-15T12:00:00Z').toLocaleDateString('en-U
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <div class="bt-header">
-      <h1>📆 Crypto DCA Calculator</h1>
-      <p>Dollar-cost averaging means buying for the same amount every month, whatever the price. Pick a coin, an amount and a start month to see what that habit would be worth now.</p>
-    </div>
+    <ToolTop slug="crypto-dca-calculator" beskrivelse="Dollar-cost averaging means buying for the same amount every month, whatever the price. Pick a coin, an amount and a start month to see what that habit would be worth now." />
 
-    <div class="bt-grid">
-      <div class="bt-field">
-        <label for="dcCoin">Coin</label>
-        <select id="dcCoin" class="bt-input">
-          <option value="BTC">Bitcoin (BTC)</option>
-          <option value="ETH">Ethereum (ETH)</option>
-          <option value="SOL">Solana (SOL)</option>
-        </select>
-      </div>
-      <div class="bt-field">
-        <label for="dcAmount">Amount every month ($)</label>
-        <input type="number" id="dcAmount" class="bt-input" value="100" min="0" step="any" />
-      </div>
-      <div class="bt-field">
-        <label for="dcStart">Start month</label>
-        <input type="month" id="dcStart" class="bt-input" value="2022-01" />
-        <span class="bt-hint" id="dcRange"></span>
-      </div>
-      <div class="bt-field">
-        <label for="dcFee">Fee per purchase (%)</label>
-        <input type="number" id="dcFee" class="bt-input" value="0.5" min="0" step="any" />
-      </div>
-    </div>
+    <div class="bt-flade">
+      <div class="bt-venstre">
 
-    <div class="bt-results">
+      <div class="bt-grid">
+        <div class="bt-field">
+          <label for="dcCoin">Coin</label>
+          <select id="dcCoin" class="bt-input">
+            <option value="BTC">Bitcoin (BTC)</option>
+            <option value="ETH">Ethereum (ETH)</option>
+            <option value="SOL">Solana (SOL)</option>
+          </select>
+        </div>
+        <div class="bt-field">
+          <label for="dcAmount">Amount every month ($)</label>
+          <input type="number" id="dcAmount" class="bt-input" value="100" min="0" step="any" />
+        </div>
+        <div class="bt-field">
+          <label for="dcStart">Start month</label>
+          <input type="month" id="dcStart" class="bt-input" value="2022-01" />
+          <span class="bt-hint" id="dcRange"></span>
+        </div>
+        <div class="bt-field">
+          <label for="dcFee">Fee per purchase (%)</label>
+          <input type="number" id="dcFee" class="bt-input" value="0.5" min="0" step="any" />
+        </div>
+      </div>
+      </div>
+      <aside class="bt-results" aria-label="Result">
       <div class="bt-card full">
         <div class="bt-label">Value today</div>
         <div class="bt-value" id="dcValue">-</div>
@@ -53,6 +54,7 @@ const md = (m: string) => new Date(m + '-15T12:00:00Z').toLocaleDateString('en-U
       <div class="bt-card"><div class="bt-label">Profit / loss</div><div class="bt-value" id="dcProfit">-</div></div>
       <div class="bt-card"><div class="bt-label">Average buy price</div><div class="bt-value" id="dcAvg">-</div></div>
       <div class="bt-card"><div class="bt-label">If you had bought it all in month one</div><div class="bt-value" id="dcLump">-</div></div>
+    </aside>
     </div>
     <p class="bt-sources">Prices: monthly closing prices from Binance spot market data (USDT pairs), {md(foerste.BTC)} to {md(sidste)}, downloaded {kurser.hentet}. Each purchase is made at that month's closing price. Past returns say nothing about future returns.</p>
 
