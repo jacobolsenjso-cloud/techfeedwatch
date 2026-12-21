@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "SEO Traffic Forecast from Search Console";
@@ -9,22 +10,21 @@ const description = "Upload your Search Console export and forecast organic clic
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>📈 SEO Traffic Forecast</h1>
-      <p>Upload your Google Search Console export and see where your clicks from Google are heading if the current trend continues - with a range around the line, because no forecast is exact. Everything is calculated in your browser.</p>
-    </div>
+    <ToolTop slug="seo-traffic-forecast" beskrivelse="Upload your Google Search Console export and see where your clicks from Google are heading if the current trend continues - with a range around the line, because no forecast is exact." />
 
-    <div class="st-card">
-      <h3>1. Export from Search Console</h3>
-      <p class="st-muted" style="margin:0 0 10px">Performance → Search results → date range "Last 6 months" or more → Export → Download CSV. Upload the ZIP as it is, or just Dates.csv (Danish: Datoer.csv).</p>
-      <div class="st-actions" style="margin:0"><input type="file" id="fcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="fcSample">Try with sample data</button></div>
-    </div>
-    <div class="st-grid">
-      <div class="st-field"><label for="fcWeeks">Forecast length</label><select id="fcWeeks" class="st-select"><option value="13">3 months</option><option value="26" selected>6 months</option><option value="52">12 months</option></select></div>
-      <div class="st-field"><label for="fcValue">Value per click ($, optional)</label><input id="fcValue" type="number" class="st-input" placeholder="e.g. 0.80" min="0" step="0.01" /></div>
-    </div>
+    <div class="tf-flade">
+      <div class="st-card">
+        <h3>1. Export from Search Console</h3>
+        <p class="st-muted" style="margin:0 0 10px">Performance → Search results → date range "Last 6 months" or more → Export → Download CSV. Upload the ZIP as it is, or just Dates.csv (Danish: Datoer.csv).</p>
+        <div class="st-actions" style="margin:0"><input type="file" id="fcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="fcSample">Try with sample data</button></div>
+      </div>
+      <div class="st-grid">
+        <div class="st-field"><label for="fcWeeks">Forecast length</label><select id="fcWeeks" class="st-select"><option value="13">3 months</option><option value="26" selected>6 months</option><option value="52">12 months</option></select></div>
+        <div class="st-field"><label for="fcValue">Value per click ($, optional)</label><input id="fcValue" type="number" class="st-input" placeholder="e.g. 0.80" min="0" step="0.01" /></div>
+      </div>
 
-    <div id="fcOut"></div>
+      <div id="fcOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>How the forecast is made</h2>

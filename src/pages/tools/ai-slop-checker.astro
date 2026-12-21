@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "AI Slop Checker: Find Generic AI Writing";
@@ -12,25 +13,24 @@ Nvidia sold $35.6 billion of data center chips in the quarter ending October 202
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🧽 AI Slop Checker</h1>
-      <p>Paste a draft and see the habits that make writing sound generic: overused words, phrases that say nothing, too few concrete facts and a flat rhythm. It does not guess who - or what - wrote the text. It shows what to fix.</p>
-    </div>
+    <ToolTop slug="ai-slop-checker" beskrivelse="Paste a draft and see the habits that make writing sound generic: overused words, phrases that say nothing, too few concrete facts and a flat rhythm. It does not guess who - or what - wrote the text. It shows what to fix." />
 
-    <div class="st-field">
-      <label for="slText">Your text</label>
-      <textarea id="slText" class="st-area st-prose" style="min-height:200px">{eksempel}</textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="slText">Your text</label>
+        <textarea id="slText" class="st-area st-prose" style="min-height:200px">{eksempel}</textarea>
+      </div>
 
-    <div class="st-card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-      <div id="slScore" style="font-size:3rem;font-weight:800;min-width:80px;text-align:center">–</div>
-      <div style="flex:1;min-width:220px"><p id="slLabel" style="margin:0 0 4px;font-weight:700;font-size:1.1rem">Waiting for text…</p><p id="slSub" class="st-muted" style="margin:0;font-size:0.9rem">0-100. Lower is better.</p></div>
-    </div>
-    <div class="st-stats" id="slStats"></div>
-    <div id="slNotes"></div>
+      <div class="st-card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <div id="slScore" style="font-size:3rem;font-weight:800;min-width:80px;text-align:center">–</div>
+        <div style="flex:1;min-width:220px"><p id="slLabel" style="margin:0 0 4px;font-weight:700;font-size:1.1rem">Waiting for text…</p><p id="slSub" class="st-muted" style="margin:0;font-size:0.9rem">0-100. Lower is better.</p></div>
+      </div>
+      <div class="st-stats" id="slStats"></div>
+      <div id="slNotes"></div>
 
-    <div class="st-card"><h3>Your text, with the flagged parts marked</h3><div id="slMarked" class="st-highlight"></div></div>
-    <div id="slTable"></div>
+      <div class="st-card"><h3>Your text, with the flagged parts marked</h3><div id="slMarked" class="st-highlight"></div></div>
+      <div id="slTable"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>What gets flagged</h2>

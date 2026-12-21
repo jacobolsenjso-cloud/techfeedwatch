@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "Free XML Sitemap Generator";
@@ -15,37 +16,36 @@ https://example.com/contact?ref=footer
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🗺️ XML Sitemap Generator</h1>
-      <p>Paste your page URLs, one per line, and get a sitemap.xml that search engines accept. Duplicates and invalid lines are removed and reported, special characters are escaped, and large lists are split by the 50,000-URL limit automatically.</p>
-    </div>
+    <ToolTop slug="xml-sitemap-generator" beskrivelse="xml that search engines accept. Duplicates and invalid lines are removed and reported, special characters are escaped, and large lists are split by the 50,000-URL limit automatically." />
 
-    <div class="st-field">
-      <label for="smUrls">URLs (one per line)</label>
-      <textarea id="smUrls" class="st-area" spellcheck="false">{eksempel}</textarea>
-    </div>
-    <div class="st-grid">
+    <div class="tf-flade">
       <div class="st-field">
-        <label for="smLastmod">Last modified date</label>
-        <select id="smLastmod" class="st-select">
-          <option value="none">Leave out (recommended unless you know the real dates)</option>
-          <option value="today">Today's date on every URL</option>
-          <option value="custom">A date I choose</option>
-        </select>
+        <label for="smUrls">URLs (one per line)</label>
+        <textarea id="smUrls" class="st-area" spellcheck="false">{eksempel}</textarea>
+      </div>
+      <div class="st-grid">
+        <div class="st-field">
+          <label for="smLastmod">Last modified date</label>
+          <select id="smLastmod" class="st-select">
+            <option value="none">Leave out (recommended unless you know the real dates)</option>
+            <option value="today">Today's date on every URL</option>
+            <option value="custom">A date I choose</option>
+          </select>
+        </div>
+        <div class="st-field">
+          <label for="smDate">Date</label>
+          <input id="smDate" type="date" class="st-input" disabled />
+        </div>
       </div>
       <div class="st-field">
-        <label for="smDate">Date</label>
-        <input id="smDate" type="date" class="st-input" disabled />
+        <label><input type="checkbox" id="smStripQuery" /> Remove query strings (?ref=…) and keep one URL per page</label>
       </div>
-    </div>
-    <div class="st-field">
-      <label><input type="checkbox" id="smStripQuery" /> Remove query strings (?ref=…) and keep one URL per page</label>
-    </div>
 
-    <div class="st-stats" id="smStats"></div>
-    <div id="smMsgs"></div>
-    <div class="st-actions" id="smActions"></div>
-    <textarea id="smOut" class="st-output" readonly spellcheck="false" aria-label="Generated sitemap XML"></textarea>
+      <div class="st-stats" id="smStats"></div>
+      <div id="smMsgs"></div>
+      <div class="st-actions" id="smActions"></div>
+      <textarea id="smOut" class="st-output" readonly spellcheck="false" aria-label="Generated sitemap XML"></textarea>
+    </div>
 
     <div class="st-info-section">
       <h2>What goes in a good sitemap</h2>

@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "AI Crawler Checker: GPTBot, ClaudeBot & More";
@@ -17,31 +18,30 @@ Disallow: /private/`;
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🕷️ AI Crawler Access Checker</h1>
-      <p>Paste your robots.txt and see, crawler by crawler, whether ChatGPT, Claude, Perplexity, Gemini and the others may read your pages - and which line decides. Nothing is sent anywhere.</p>
-    </div>
+    <ToolTop slug="ai-crawler-checker" beskrivelse="txt and see, crawler by crawler, whether ChatGPT, Claude, Perplexity, Gemini and the others may read your pages - and which line decides." />
 
-    <div class="st-field">
-      <label for="acRobots">robots.txt content</label>
-      <textarea id="acRobots" class="st-area" spellcheck="false">{eksempel}</textarea>
-      <p class="st-hint">Open <span class="st-code">yourdomain.com/robots.txt</span>, copy everything and paste it here.</p>
-    </div>
-    <div class="st-field">
-      <label for="acPath">Page to check</label>
-      <input id="acPath" class="st-input" value="/" spellcheck="false" />
-      <p class="st-hint">A path like <span class="st-code">/blog/my-post</span> or a full URL. "/" checks the home page.</p>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="acRobots">robots.txt content</label>
+        <textarea id="acRobots" class="st-area" spellcheck="false">{eksempel}</textarea>
+        <p class="st-hint">Open <span class="st-code">yourdomain.com/robots.txt</span>, copy everything and paste it here.</p>
+      </div>
+      <div class="st-field">
+        <label for="acPath">Page to check</label>
+        <input id="acPath" class="st-input" value="/" spellcheck="false" />
+        <p class="st-hint">A path like <span class="st-code">/blog/my-post</span> or a full URL. "/" checks the home page.</p>
+      </div>
 
-    <div class="st-stats" id="acStats"></div>
-    <div id="acSignal"></div>
-    <div class="st-table-wrap">
-      <table class="st-table">
-        <thead><tr><th>Crawler</th><th>Company</th><th>Purpose</th><th>Access</th><th>Why</th></tr></thead>
-        <tbody id="acRows"></tbody>
-      </table>
+      <div class="st-stats" id="acStats"></div>
+      <div id="acSignal"></div>
+      <div class="st-table-wrap">
+        <table class="st-table">
+          <thead><tr><th>Crawler</th><th>Company</th><th>Purpose</th><th>Access</th><th>Why</th></tr></thead>
+          <tbody id="acRows"></tbody>
+        </table>
+      </div>
+      <p class="st-hint">⚠️ = the company says robots.txt may not apply, because a person asked for the page. 🔧 = a control token in robots.txt, not a separate crawler.</p>
     </div>
-    <p class="st-hint">⚠️ = the company says robots.txt may not apply, because a person asked for the page. 🔧 = a control token in robots.txt, not a separate crawler.</p>
 
     <div class="st-info-section">
       <h2>Three kinds of AI crawler</h2>

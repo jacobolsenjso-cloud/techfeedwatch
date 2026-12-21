@@ -3,14 +3,18 @@
 // står højt på siden. Brødkrummer, h1 med ikon, én linje tekst og en lille linje med tillid og dato.
 // Titel, ikon og kategori kommer fra src/lib/tools.ts, så de står ét sted.
 import ToolUpdated from './ToolUpdated.astro';
+import '../styles/vaerktoej-flade.css';
 import { findTool, TOOL_CATEGORIES } from '../lib/tools';
 
 interface Props {
   slug: string;
   /** Kort tekst under overskriften */
   beskrivelse: string;
+  /** Tillidslinjen. Standard er for værktøjer, der intet sender. Værktøjer, der henter noget over nettet,
+      skal skrive her, hvad der sendes hvorhen (21/12-2026). */
+  tillid?: string;
 }
-const { slug, beskrivelse } = Astro.props;
+const { slug, beskrivelse, tillid = 'Runs in your browser · Nothing is uploaded · No sign-up' } = Astro.props;
 const tool = findTool(slug);
 if (!tool) throw new Error(`ToolTop: ukendt værktøj "${slug}" - findes det i src/lib/tools.ts?`);
 const kat = TOOL_CATEGORIES.find((k) => k.id === tool.category);
@@ -23,7 +27,7 @@ if (!kat) throw new Error(`ToolTop: ukendt kategori "${tool.category}" for "${sl
   <h1><span class="tool-top-ikon" aria-hidden="true">{tool.icon}</span> {tool.title}</h1>
   <p class="tool-top-beskrivelse">{beskrivelse}</p>
   <div class="tool-top-linje">
-    <span>🔒 Runs in your browser · Nothing is uploaded · No sign-up</span>
+    <span>🔒 {tillid}</span>
     <ToolUpdated slug={slug} />
   </div>
 </header>

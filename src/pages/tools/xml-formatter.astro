@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { GRAENSER } from '../../lib/xml-formater.mjs';
@@ -20,41 +21,39 @@ const eksempel = `<?xml version="1.0" encoding="UTF-8"?><feed><title>TechFeed Wa
     .fx-out { white-space: pre; overflow-wrap: normal; overflow-x: auto; min-height: 260px; }
   </style>
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🧩 XML Formatter & Validator</h1>
-      <ToolUpdated slug="xml-formatter" />
-      <p>Paste XML to pretty print it, minify it or just check that it is well-formed. If something is wrong you get the line and column, and a plain-English reason. Everything runs in your browser, so your XML is never uploaded.</p>
-    </div>
+    <ToolTop slug="xml-formatter" beskrivelse="Paste XML to pretty print it, minify it or just check that it is well-formed. If something is wrong you get the line and column, and a plain-English reason." />
 
-    <div class="st-field">
-      <label for="fxIn">XML</label>
-      <textarea id="fxIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
-    </div>
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="fxIn">XML</label>
+        <textarea id="fxIn" class="st-area" spellcheck="false" rows="10">{eksempel}</textarea>
+      </div>
 
-    <div class="fx-opts">
-      <label>Indent
-        <select id="fxIndent" class="st-select st-input">
-          <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
-        </select>
-      </label>
-      <label><input type="checkbox" id="fxKeepComments" /> Keep comments when minifying</label>
-    </div>
+      <div class="fx-opts">
+        <label>Indent
+          <select id="fxIndent" class="st-select st-input">
+            <option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="fxKeepComments" /> Keep comments when minifying</label>
+      </div>
 
-    <div class="st-actions">
-      <button type="button" id="fxFormat" class="st-btn st-btn-primary">Format</button>
-      <button type="button" id="fxMinify" class="st-btn">Minify</button>
-      <button type="button" id="fxCopy" class="st-btn">Copy result</button>
-      <button type="button" id="fxClear" class="st-btn">Clear</button>
-    </div>
+      <div class="st-actions">
+        <button type="button" id="fxFormat" class="st-btn st-btn-primary">Format</button>
+        <button type="button" id="fxMinify" class="st-btn">Minify</button>
+        <button type="button" id="fxCopy" class="st-btn">Copy result</button>
+        <button type="button" id="fxClear" class="st-btn">Clear</button>
+      </div>
 
-    <div id="fxMsg" aria-live="polite"></div>
-    <div id="fxStats" class="st-stats" hidden>
-      <div class="st-stat"><b id="fxElements">0</b><span>Elements</span></div>
-      <div class="st-stat"><b id="fxLines">0</b><span>Lines out</span></div>
-      <div class="st-stat"><b id="fxSize">0</b><span>Size in → out</span></div>
+      <div id="fxMsg" aria-live="polite"></div>
+      <div id="fxStats" class="st-stats" hidden>
+        <div class="st-stat"><b id="fxElements">0</b><span>Elements</span></div>
+        <div class="st-stat"><b id="fxLines">0</b><span>Lines out</span></div>
+        <div class="st-stat"><b id="fxSize">0</b><span>Size in → out</span></div>
+      </div>
+      <label for="fxOut" class="st-label">Result</label>
+      <textarea id="fxOut" class="st-output fx-out" readonly spellcheck="false" wrap="off"></textarea>
     </div>
-    <label for="fxOut" class="st-label">Result</label>
-    <textarea id="fxOut" class="st-output fx-out" readonly spellcheck="false" wrap="off"></textarea>
 
     <div class="st-info-section">
       <h2>What the validator checks</h2>

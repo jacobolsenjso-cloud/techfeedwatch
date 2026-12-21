@@ -1,0 +1,29 @@
+/* Fælles flade for værktøjssider med ToolTop (21/12-2026, hold 4+). Word Counter-mønsteret i en generel form:
+   input og resultat står på én hvid flade (.tf-flade) under ToolTop, og tal-boksene bliver et blå-violet panel
+   med det første tal stort. Importeres af ToolTop.astro, så den kun gælder sider med den nye top.
+   background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted for den hvide tekst. */
+[class*="-wrapper"]:has(> .tf-flade) { max-width: 1000px; padding-top: 30px; }
+.tf-flade { margin: 0 0 8px; padding: 24px 26px; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+.tf-flade > :last-child { margin-bottom: 0; }
+.tf-flade input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), .tf-flade select, .tf-flade textarea { border-radius: 10px; }
+.tf-flade input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), .tf-flade select { min-height: 44px; }
+.tf-flade input:focus, .tf-flade select:focus, .tf-flade textarea:focus { border-color: #2563eb; }
+.tf-flade button { min-height: 44px; border-radius: 12px; }
+
+/* SEO-værktøjerne (st-*) */
+.tf-flade .st-btn { padding: 0 18px; font-family: inherit; }
+.tf-flade .st-btn-primary { background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font-weight: 700; }
+.tf-flade .st-btn-primary:hover { background-color: #1d4ed8; background-image: linear-gradient(135deg, #1d4ed8, #5b21b6); }
+.tf-flade .st-stats { gap: 14px 18px; padding: 20px 22px; border-radius: 16px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+.tf-flade .st-stat { border: 0; padding: 0; min-width: 0; }
+.tf-flade .st-stat b { color: #fff; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tf-flade .st-stat:first-child b { font-size: 2.4rem; line-height: 1.05; }
+.tf-flade .st-stat span, body.dark-mode .tf-flade .st-stat span { color: #fff; font-size: 0.8rem; font-weight: 600; }
+.tf-flade .st-stats a { color: #fff; }
+
+@media (max-width: 768px) {
+  [class*="-wrapper"]:has(> .tf-flade) { padding-top: 16px; }
+  .tf-flade { padding: 16px; border-radius: 16px; }
+  .tf-flade .st-stats { padding: 16px; }
+  .tf-flade .st-stat:first-child b { font-size: 2rem; }
+}

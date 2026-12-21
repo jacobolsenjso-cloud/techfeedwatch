@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "Search Console Quick Wins Finder";
@@ -9,25 +10,24 @@ const description = "Upload your Google Search Console export and find the searc
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>⚡ Search Console Quick Wins</h1>
-      <p>Upload the export from Google Search Console and see which searches are close to the top - and how many extra clicks moving each one up would be worth. The estimate uses your own site's click rate, not an industry average. Your file never leaves your browser.</p>
-    </div>
+    <ToolTop slug="search-console-quick-wins" beskrivelse="Upload the export from Google Search Console and see which searches are close to the top - and how many extra clicks moving each one up would be worth. The estimate uses your own site's click rate, not an industry average." />
 
-    <div class="st-card">
-      <h3>1. Export from Search Console</h3>
-      <p class="st-muted" style="margin:0 0 10px">Performance → Search results → pick a date range (3 months works well) → Export → Download CSV. Upload the ZIP as it is, or just Queries.csv. Danish and English exports both work.</p>
-      <div class="st-actions" style="margin:0"><input type="file" id="qwFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="qwSample">Try with sample data</button></div>
-    </div>
+    <div class="tf-flade">
+      <div class="st-card">
+        <h3>1. Export from Search Console</h3>
+        <p class="st-muted" style="margin:0 0 10px">Performance → Search results → pick a date range (3 months works well) → Export → Download CSV. Upload the ZIP as it is, or just Queries.csv. Danish and English exports both work.</p>
+        <div class="st-actions" style="margin:0"><input type="file" id="qwFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="qwSample">Try with sample data</button></div>
+      </div>
 
-    <div class="st-grid3">
-      <div class="st-field"><label for="qwMin">Position from</label><input id="qwMin" type="number" class="st-input" value="4" min="1" step="1" /></div>
-      <div class="st-field"><label for="qwMax">Position to</label><input id="qwMax" type="number" class="st-input" value="20" min="1" step="1" /></div>
-      <div class="st-field"><label for="qwImp">Min. impressions</label><input id="qwImp" type="number" class="st-input" value="20" min="0" step="1" /></div>
-    </div>
-    <div class="st-field" style="max-width:280px"><label for="qwCtr">Target click rate (%) - leave empty to use your own</label><input id="qwCtr" type="number" class="st-input" placeholder="auto" min="0" max="100" step="0.1" /></div>
+      <div class="st-grid3">
+        <div class="st-field"><label for="qwMin">Position from</label><input id="qwMin" type="number" class="st-input" value="4" min="1" step="1" /></div>
+        <div class="st-field"><label for="qwMax">Position to</label><input id="qwMax" type="number" class="st-input" value="20" min="1" step="1" /></div>
+        <div class="st-field"><label for="qwImp">Min. impressions</label><input id="qwImp" type="number" class="st-input" value="20" min="0" step="1" /></div>
+      </div>
+      <div class="st-field" style="max-width:280px"><label for="qwCtr">Target click rate (%) - leave empty to use your own</label><input id="qwCtr" type="number" class="st-input" placeholder="auto" min="0" max="100" step="0.1" /></div>
 
-    <div id="qwOut"></div>
+      <div id="qwOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>Why positions 4 to 20</h2>

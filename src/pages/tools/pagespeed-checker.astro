@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 // Testen køres af Google via vores Cloudflare Worker (cloudflare/pagespeed), som har nøglen
@@ -11,27 +12,26 @@ const description = "Test any page's speed with Google PageSpeed Insights: perfo
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper">
-    <div class="st-header">
-      <h1>🏎️ PageSpeed Checker</h1>
-      <p>Enter a web address and Google tests it the same way as PageSpeed Insights: a score for performance, accessibility, best practices and SEO, the Core Web Vitals real visitors experience, and the fixes that would save the most loading time.</p>
-    </div>
+    <ToolTop slug="pagespeed-checker" tillid="The address you enter is sent to Google PageSpeed Insights · No sign-up" beskrivelse="Enter a web address and Google tests it like PageSpeed Insights: four scores, the Core Web Vitals real visitors get, and the fixes that save the most loading time." />
 
-    <div class="st-grid">
-      <div class="st-field">
-        <label for="psUrl">Page to test</label>
-        <input id="psUrl" class="st-input" type="url" placeholder="https://example.com/" spellcheck="false" />
+    <div class="tf-flade">
+      <div class="st-grid">
+        <div class="st-field">
+          <label for="psUrl">Page to test</label>
+          <input id="psUrl" class="st-input" type="url" placeholder="https://example.com/" spellcheck="false" />
+        </div>
+        <div class="st-field">
+          <label for="psStrategy">Device</label>
+          <select id="psStrategy" class="st-select">
+            <option value="mobile">Mobile (what Google ranks on)</option>
+            <option value="desktop">Desktop</option>
+          </select>
+        </div>
       </div>
-      <div class="st-field">
-        <label for="psStrategy">Device</label>
-        <select id="psStrategy" class="st-select">
-          <option value="mobile">Mobile (what Google ranks on)</option>
-          <option value="desktop">Desktop</option>
-        </select>
-      </div>
-    </div>
-    <div class="st-actions"><button type="button" class="st-btn st-btn-primary" id="psRun">Run speed test</button></div>
+      <div class="st-actions"><button type="button" class="st-btn st-btn-primary" id="psRun">Run speed test</button></div>
 
-    <div id="psOut"></div>
+      <div id="psOut"></div>
+    </div>
 
     <div class="st-info-section">
       <h2>Lab data vs. real-user data</h2>
