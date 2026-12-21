@@ -47,7 +47,7 @@ Instead of writing code from scratch, developers can prompt these AI systems to 
 
 A key factor in this evolution is the combination of AI generation with highly modular component libraries. shadcn/ui, for instance, is not merely a UI kit but a collection of reusable components developers can integrate and customize directly within their codebases.
 
-Unlike traditional libraries that are imported as black boxes, shadcn/ui components are copied into a project, giving developers full control and customization flexibility over the generated code. As Fireship highlights, the latest release of shadcn/ui integrates directly with Vercel's V0 tool, a significant AI tool for accelerating front-end UI creation on the web.
+Unlike traditional libraries that are imported as black boxes, shadcn/ui components are copied into a project, giving developers full control and customization flexibility over the generated code. shadcn/ui also integrates directly with Vercel's v0 tool, a significant AI tool for accelerating front-end UI creation on the web.
 
 This pairing allows developers to design a web UI quickly by having V0 generate the base structure and components, which are then refined and tailored using the flexibility of shadcn/ui. This approach minimizes boilerplate code and ensures that the generated output is not only functional but also adaptable to specific project requirements.
 

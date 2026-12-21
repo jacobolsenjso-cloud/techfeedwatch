@@ -23,7 +23,7 @@ faqs:
   - question: "How does Muse Spark differ from previous Meta AI models like Llama?"
     answer: "Unlike Meta's earlier open-source Llama models, Muse Spark is proprietary. Meta plans to eventually offer paid API access for Muse Spark, opening a potential new revenue stream."
   - question: "Why is Meta investing so heavily in AI now?"
-    answer: "Meta is significantly increasing its capital expenditures, committing as much as $135 billion this year, nearly double last year's spend, to accelerate AI development and pursue the vision of 'personal superintelligence.'"
+    answer: "Meta is significantly increasing its capital expenditures, committing as much as $135 billion in 2026, nearly double its 2025 spend, to accelerate AI development and pursue the vision of 'personal superintelligence.'"
   - question: "What is 'personal superintelligence'?"
     answer: "'Personal superintelligence' is a concept articulated by Meta's leadership, Zuckerberg and Wang, describing the future goal for Meta's AI models—larger, more capable systems designed to be highly personalized.  Meta AI has significantly changed its strategic focus with the introduction of Muse Spark, its most advanced AI model to date."
 ---
@@ -44,7 +44,7 @@ The recent evolution in Meta's AI strategy centers on a deliberate pivot toward 
 
 This model is the inaugural major product emerging from the newly established Meta Superintelligence Lab, a division operating under the leadership of Chief AI Officer Alexandr Wang.
 
-A key driver behind this strategic shift is the company's substantial financial commitment to AI infrastructure and research. The release of Muse Spark coincides with a dramatic increase in capital expenditures, which Meta expects to reach as much as $135 billion this year.
+A key driver behind this strategic shift is the company's substantial financial commitment to AI infrastructure and research. The release of Muse Spark coincides with a dramatic increase in capital expenditures, which Meta expects to reach as much as $135 billion in 2026.
 
 This figure represents nearly double last year's spend, underscoring the immense stakes involved in every product that emerges from Wang's lab. This massive investment indicates a focused effort to develop cutting-edge AI capabilities that demand significant resources, from specialized hardware like What are NVIDIA AI Chips and Their Role in AI? to highly skilled personnel and extensive compute power.
 

@@ -122,7 +122,7 @@ At the Quantum Motion laboratory in London, New Scientist inspects the dilution 
 
 New Scientist highlights how rapidly algorithmic requirements have declined over recent years:
 - In 2019, the best estimate to crack RSA-2048 encryption required 20 million physical qubits.
-- According to researcher Craig Gidney, by 2025, optimized models lowered that estimate to under 1 million qubits.
+- According to researcher Craig Gidney, optimized models in 2025 lowered that estimate to under 1 million qubits.
 - In March 2026, a research team claimed an architecture that could break state-of-the-art encryption with 10,000 qubits.
 - Google stated that an advanced machine with 500,000 qubits could compromise cryptocurrency transactions in as little as 9 minutes.
 
