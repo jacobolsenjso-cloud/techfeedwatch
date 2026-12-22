@@ -585,7 +585,7 @@ export const TOOLS: Tool[] = [
       'Resize, compress, and convert images to JPG, PNG, or WebP — all in your browser, no upload. Shows the AI token cost of a screenshot.',
     category: 'media',
     featured: true,
-    updated: '2026-12-17',
+    updated: '2026-12-22',
   },
   {
     slug: 'image-to-base64',
@@ -661,7 +661,7 @@ export const TOOLS: Tool[] = [
     description:
       'Estimate tokens and API cost, input and output, across GPT-6, Claude, and Gemini, with dated official prices.',
     category: 'finance',
-    updated: '2026-12-17',
+    updated: '2026-12-22',
   },
   {
     slug: 'prompt-cache-timer',
@@ -671,7 +671,7 @@ export const TOOLS: Tool[] = [
     description:
       'See when your Claude chat cache goes cold, what the next message costs warm or cold, and when a keep-warm ping pays off.',
     category: 'finance',
-    updated: '2026-12-17',
+    updated: '2026-12-22',
   },
 
   // ---------- Nye 16/10-2026 (trin 4 del 2: egne værktøjer til sitets emner) ----------
@@ -713,7 +713,7 @@ export const TOOLS: Tool[] = [
     description:
       'Is a flat AI subscription or pay-per-use API cheaper for the way you use it? With dated official prices.',
     category: 'finance',
-    updated: '2026-12-17',
+    updated: '2026-12-22',
   },
   {
     slug: 'loan-calculator',

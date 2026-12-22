@@ -7,6 +7,8 @@ import { soegKilde } from '../lib/soeg.mjs';
 // swap-blinket — teksten males straks i systemfont og skifter hurtigere.
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import RelatedTools from '../components/RelatedTools.astro';
+import EmbedBox from '../components/EmbedBox.astro';
+import { EMBED_SLUGS } from '../lib/embed.mjs';
 import ShelvesMenu from '../components/ShelvesMenu.astro';
 import Laesehjaelp from '../components/Laesehjaelp.astro';
 import AgentVaerktoejer from '../components/AgentVaerktoejer.astro';
@@ -26,6 +28,21 @@ const currentPath = Astro.url.pathname;
 const toolMatch = currentPath.match(/^\/tools\/([a-z0-9-]+)\/?$/);
 const toolSlug = toolMatch && findTool(toolMatch[1]) ? toolMatch[1] : null;
 const toolData = toolSlug ? findTool(toolSlug) : null;
+
+// Indsæt-udgaven af et værktøj (/embed/<slug>/, se src/lib/embed.mjs): kun værktøjet, noindex uden canonical, ingen annoncer eller Analytics (scriptene springer selv /embed/ over).
+const embedMatch = currentPath.match(/^\/embed\/([a-z0-9-]+)\/?$/);
+const embedSlug = embedMatch ? embedMatch[1] : null;
+const EMBED_CSS = `
+.tfw-embed .top-navbar, .tfw-embed .sidebar, .tfw-embed .site-footer, .tfw-embed .scroll-top-btn,
+.tfw-embed .tfw-progress, .tfw-embed .skip-link, .tfw-embed .tool-top-krummer, .tfw-embed .tool-top-linje { display: none !important; }
+.tfw-embed .main-layout { display: block; padding: 0; margin: 0; }
+.tfw-embed .content-area { margin: 0 !important; padding: 0 !important; max-width: none; }
+.tfw-embed [class*="-wrapper"] > [class*="-info"], .tfw-embed [class*="-wrapper"] > [class*="-guide"] { display: none !important; }
+.tfw-embed [class*="-wrapper"] { padding: 8px !important; max-width: none !important; }
+.tfw-embed .tool-top { padding: 12px 16px; margin-bottom: 10px; }
+.tfw-embed .embed-fod { margin: 6px 8px 10px; font-size: 13px; text-align: right; }
+.tfw-embed .embed-fod a { color: var(--teal-text); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+`;
 
 // SoftwareApplication er den type Google forstår for et gratis webværktøj.
 // price: "0" er ikke pynt — uden en offers-blok med en pris afvises markeringen.
@@ -248,6 +265,7 @@ const siteSchema = [
     */}
     <script is:inline>
       (function () {
+        if (location.pathname.indexOf('/embed/') === 0) return; // indsæt-udgaven på andres sider: ingen Analytics
         var GA_ID = 'G-2C7N1GP697';
         // Intern trafik (Jacobs ja 4/11-2026): besøg siden én gang med ?intern=1, så husker browseren det,
         // og alle hans egne besøg sendes med traffic_type=internal. Analytics-filteret "Internal Traffic"
@@ -461,6 +479,7 @@ const siteSchema = [
     <meta name="google-adsense-account" content="ca-pub-9695260339642032" />
     <script is:inline>
       (function () {
+        if (location.pathname.indexOf('/embed/') === 0) return; // ingen annoncer i indsæt-udgaven
         var startet = false;
         function start() {
           if (startet) return;
@@ -485,9 +504,10 @@ const siteSchema = [
 
 
     <meta name="description" content={description || defaultDesc} />
-    {!nocanonical && <link rel="canonical" href={canonicalURL} />}
+    {/* Indsæt-siderne (/embed/) har kun noindex, ingen canonical: noindex sammen med en canonical til en anden adresse er to modsatte signaler. */}
+    {!nocanonical && !embedSlug && <link rel="canonical" href={canonicalURL} />}
     <link rel="alternate" type="application/rss+xml" title="TechFeedWatch RSS" href="https://techfeedwatch.com/rss.xml" />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {(noindex || embedSlug) && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="TechFeedWatch" />
@@ -813,7 +833,7 @@ const siteSchema = [
       }
     </style>
   </head>
-  <body>
+  <body class:list={[embedSlug && 'tfw-embed']}>
     {/* Klassen sættes her, umiddelbart efter <body> åbner — ikke nederst i
         dokumentet, hvor den stod før. body findes nu, men intet indhold er
         tegnet endnu, så kort, sidemenu og topbar er mørke fra første optegning.
@@ -976,7 +996,12 @@ const siteSchema = [
       <main class="content-area" id="indhold" tabindex="-1">
         <slot /> 
 
+        {toolSlug && EMBED_SLUGS.includes(toolSlug) && <EmbedBox slug={toolSlug} />}
         {toolSlug && <RelatedTools slug={toolSlug} />}
+        {embedSlug && (
+          <p class="embed-fod"><a href={`https://techfeedwatch.com/tools/${embedSlug}/`} target="_blank" rel="noopener">Free tool by TechFeedWatch ↗</a></p>
+        )}
+        {embedSlug && <style is:inline set:html={EMBED_CSS} />}
 
         <footer class="site-footer">
           <div class="footer-inner">
