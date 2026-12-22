@@ -65,7 +65,7 @@ const eksempel = `<script type="application/ld+json">
       let html = `<div class="st-stats"><div class="st-stat"><b>${blokke.length}</b><span>JSON-LD blocks</span></div><div class="st-stat"><b>${n('fejl')}</b><span>block rich results</span></div><div class="st-stat"><b>${n('advarsel')}</b><span>recommended fixes</span></div></div>`;
       res.forEach((r, i) => {
         const typer = [...new Set(r.typer.map((t: any) => t.navn))].join(' · ') || '-';
-        html += `<div class="st-card"><h3>Block ${i + 1} ${r.ok ? '<span class="st-pill st-pill-ok">no blocking problems</span>' : '<span class="st-pill st-pill-no">has problems</span>'}</h3><p class="st-muted" style="margin:0 0 10px">Types found: ${esc(typer)}</p>${
+        html += `<div class="st-card"><h2>Block ${i + 1} ${r.ok ? '<span class="st-pill st-pill-ok">no blocking problems</span>' : '<span class="st-pill st-pill-no">has problems</span>'}</h2><p class="st-muted" style="margin:0 0 10px">Types found: ${esc(typer)}</p>${
           r.fund.length ? `<div class="st-table-wrap"><table class="st-table"><tbody>${r.fund.map((f: any) => `<tr><td style="width:150px"><span class="st-pill ${NIVEAU[f.niveau][1]}">${NIVEAU[f.niveau][0]}</span></td><td>${esc(f.tekst)}${f.sti && f.sti !== 'root' ? `<br><span class="st-muted st-code">${esc(f.sti)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p style="margin:0">✅ Nothing to fix in this block.</p>'
         }</div>`;
       });

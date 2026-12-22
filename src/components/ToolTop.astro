@@ -43,7 +43,7 @@ if (!kat) throw new Error(`ToolTop: ukendt kategori "${tool.category}" for "${sl
   body.dark-mode .tool-top::after { background-image: radial-gradient(#93c5fd 1.6px, transparent 1.8px); opacity: 0.16; }
   .tool-top-krummer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.88rem; color: #4b5563; }
   body.dark-mode .tool-top-krummer { color: #b6bcc7; }
-  .tool-top-krummer a { color: var(--teal-text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
+  .tool-top-krummer a { color: var(--teal-text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
   body.dark-mode .tool-top-krummer a { color: #22d3ee; }
   .tool-top h1 { margin: 0 0 6px; font-size: 2.2rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
   .tool-top-ikon { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 4px; border-radius: 14px; background: var(--card-bg); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18); font-size: 0.8em; vertical-align: 0.12em; }

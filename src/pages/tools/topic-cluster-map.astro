@@ -14,7 +14,7 @@ const description = "Group your Search Console searches into topic clusters, spo
 
     <div class="tf-flade">
       <div class="st-card">
-        <h3>1. Add your searches</h3>
+        <h2>1. Add your searches</h2>
         <p class="st-muted" style="margin:0 0 10px">Upload a Search Console export (Performance → Export → Download CSV - the ZIP or Queries.csv), or paste a plain list of keywords below, one per line.</p>
         <div class="st-actions" style="margin:0 0 10px"><input type="file" id="tcFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="tcSample">Try with sample data</button></div>
         <textarea id="tcList" class="st-area" style="min-height:110px" placeholder="…or paste keywords, one per line" spellcheck="false"></textarea>
@@ -51,7 +51,7 @@ const description = "Group your Search Console searches into topic clusters, spo
       const store = k.filter((g) => g.antal >= 2), enkelte = k.filter((g) => g.antal < 2);
       const pill = (h: string) => `<span class="st-pill ${h.startsWith('Write') ? 'st-pill-no' : h.startsWith('Improve') ? 'st-pill-warn' : 'st-pill-ok'}">${h}</span>`;
       let html = `<div class="st-stats"><div class="st-stat"><b>${tal(data.length)}</b><span>searches</span></div><div class="st-stat"><b>${store.length}</b><span>topics (2+ searches)</span></div><div class="st-stat"><b>${store.filter((g) => g.handling.startsWith('Write')).length}</b><span>topics needing an article</span></div></div>`;
-      html += store.slice(0, 40).map((g) => `<div class="st-card"><h3>${esc(g.emne)} <span class="st-muted" style="font-weight:400;font-size:0.9rem">· ${g.antal} searches${medTal ? ` · ${tal(g.visninger)} impressions · ${tal(g.klik)} clicks · avg. position ${g.placering.toFixed(1)}` : ''}</span></h3>
+      html += store.slice(0, 40).map((g) => `<div class="st-card"><h2>${esc(g.emne)} <span class="st-muted" style="font-weight:400;font-size:0.9rem">· ${g.antal} searches${medTal ? ` · ${tal(g.visninger)} impressions · ${tal(g.klik)} clicks · avg. position ${g.placering.toFixed(1)}` : ''}</span></h2>
         ${medTal ? `<p style="margin:0 0 8px">${pill(g.handling)}</p>` : ''}
         ${g.underemner.length ? `<p class="st-muted" style="margin:0 0 8px">Sub-topics: ${g.underemner.map(esc).join(', ')}</p>` : ''}
         <p style="margin:0;font-size:0.9rem">${g.top.map((d: any) => esc(d.noegle) + (medTal ? ` <span class="st-muted">(${tal(d.visninger)})</span>` : '')).join(' · ')}</p></div>`).join('');
