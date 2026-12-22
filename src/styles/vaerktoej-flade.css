@@ -38,6 +38,13 @@ body.dark-mode .tf-flade .pc-result .pc-result-text, body.dark-mode .tf-flade .p
 .tf-flade .rd-score-card .rd-score-num { color: #fff !important; }
 .tf-flade .rd-score-card .rd-score-sub, body.dark-mode .tf-flade .rd-score-card .rd-score-sub { color: #fff; }
 
+/* Trykflader på 44 px (22/12-2026, de 48 bemærkninger fra audit-a11y). Gælder kun værktøjssider (dem med ToolTop).
+   En label rundt om en afkrydsningsboks er selve trykfladen, så det er den, der skal være 44 høj. */
+body:has(.tool-top) label:has(> input[type="checkbox"], > input[type="radio"]) { min-height: 44px; align-items: center; }
+body:has(.tool-top) label:has(> input[type="checkbox"], > input[type="radio"]):not([class*="tt-option"]) { display: inline-flex; gap: 8px; }
+body:has(.tool-top) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="hidden"]), body:has(.tool-top) select { min-height: 44px; box-sizing: border-box; }
+body:has(.tool-top) button { min-height: 44px; min-width: 44px; }
+
 @media (max-width: 768px) {
   [class*="-wrapper"]:has(> .tf-flade) { padding-top: 16px; }
   .tf-flade { padding: 16px; border-radius: 16px; }

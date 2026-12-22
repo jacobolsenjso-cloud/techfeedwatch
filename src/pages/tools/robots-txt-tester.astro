@@ -82,7 +82,7 @@ Sitemap: https://example.com/sitemap.xml`;
         none: 'no group - the file has no group for this crawler and no * group',
       };
       const regler = valg.grupper.flatMap((g: any) => g.regler);
-      $('rtGroup').innerHTML = `<div class="st-card"><h3>Group used</h3><p class="st-muted" style="margin:0 0 8px">${esc(navn)} follows ${hvordan[valg.hvordan]}.</p>${
+      $('rtGroup').innerHTML = `<div class="st-card"><h2>Group used</h2><p class="st-muted" style="margin:0 0 8px">${esc(navn)} follows ${hvordan[valg.hvordan]}.</p>${
         regler.length ? `<div class="st-table-wrap"><table class="st-table"><thead><tr><th>Line</th><th>Rule</th><th>Matches?</th></tr></thead><tbody>${
           regler.map((rg: any) => `<tr><td class="st-num">${rg.nr}</td><td class="st-code">${esc(rg.linje)}</td><td>${r.regel && r.regel.nr === rg.nr ? '<span class="st-pill ' + (rg.type === 'allow' ? 'st-pill-ok' : 'st-pill-no') + '">decides</span>' : ''}</td></tr>`).join('')
         }</tbody></table></div>` : '<p class="st-muted" style="margin:0">No Allow/Disallow rules in this group.</p>'

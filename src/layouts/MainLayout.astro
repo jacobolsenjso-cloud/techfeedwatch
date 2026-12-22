@@ -830,7 +830,7 @@ const siteSchema = [
     {/* 16/12-2026: første tab-stop. Uden den skulle tastaturet igennem ca. 20 menulinks før indholdet. */}
     <a class="skip-link" href="#indhold">Skip to content</a>
     <style is:global>
-      .skip-link { position: fixed; left: 12px; top: -60px; z-index: 10000; padding: 10px 16px; border-radius: 8px; background: #1d4ed8; color: #fff; font-weight: 700; text-decoration: none; }
+      .skip-link { position: fixed; left: 12px; top: -60px; z-index: 10000; padding: 12px 16px; min-height: 44px; box-sizing: border-box; border-radius: 8px; background: #1d4ed8; color: #fff; font-weight: 700; text-decoration: none; }
       .skip-link:focus { top: 12px; outline: 3px solid #fbbf24; outline-offset: 2px; }
       #indhold:focus { outline: none; }
     </style>

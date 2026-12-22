@@ -14,7 +14,7 @@ const description = "Upload your Google Search Console export and find the searc
 
     <div class="tf-flade">
       <div class="st-card">
-        <h3>1. Export from Search Console</h3>
+        <h2>1. Export from Search Console</h2>
         <p class="st-muted" style="margin:0 0 10px">Performance → Search results → pick a date range (3 months works well) → Export → Download CSV. Upload the ZIP as it is, or just Queries.csv. Danish and English exports both work.</p>
         <div class="st-actions" style="margin:0"><input type="file" id="qwFile" accept=".zip,.csv" class="st-file" aria-label="Search Console export (.zip or .csv)" /><button type="button" class="st-btn" id="qwSample">Try with sample data</button></div>
       </div>
@@ -49,7 +49,7 @@ const description = "Upload your Google Search Console export and find the searc
     const tal = (n: number) => Math.round(n).toLocaleString('en-US');
     let data: any[] = [];
 
-    const tabel = (rows: any[], titel: string) => `<h3 style="margin:22px 0 8px">${titel}</h3><div class="st-table-wrap"><table class="st-table"><thead><tr><th>Search</th><th class="st-num">Position</th><th class="st-num">Impressions</th><th class="st-num">Clicks</th><th class="st-num">CTR</th><th class="st-num">+ clicks</th></tr></thead><tbody>${
+    const tabel = (rows: any[], titel: string) => `<h2 style="margin:22px 0 8px;font-size:1.05rem">${titel}</h2><div class="st-table-wrap"><table class="st-table"><thead><tr><th>Search</th><th class="st-num">Position</th><th class="st-num">Impressions</th><th class="st-num">Clicks</th><th class="st-num">CTR</th><th class="st-num">+ clicks</th></tr></thead><tbody>${
       rows.slice(0, 100).map((d) => `<tr><td>${esc(d.noegle)}</td><td class="st-num">${d.placering.toFixed(1)}</td><td class="st-num">${tal(d.visninger)}</td><td class="st-num">${tal(d.klik)}</td><td class="st-num">${(d.ctr * 100).toFixed(1)}%</td><td class="st-num"><b>+${tal(d.ekstra)}</b></td></tr>`).join('')
     }</tbody></table></div>${rows.length > 100 ? `<p class="st-hint">Showing the top 100 of ${rows.length}. Download the CSV for all.</p>` : ''}`;
 
