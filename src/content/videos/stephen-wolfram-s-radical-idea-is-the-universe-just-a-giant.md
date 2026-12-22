@@ -13,8 +13,8 @@ summary: "The computational universe hypothesis proposes that physical reality e
 metaDescription: "What is a computational universe? Learn how digital physics, cellular automata, and quantum information process reality as fundamental computation."
 targetQuestion: "what is a computational universe"
 duration: "3:38:43"
-viewCount: 4821891
-viewsUpdated: "2026-12-19"
+viewCount: 4824174
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-10-13"

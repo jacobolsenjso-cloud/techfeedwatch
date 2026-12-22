@@ -12,8 +12,8 @@ summary: "AI video generation involves sophisticated machine learning models tha
 metaDescription: "Understand how AI videos are generated, the underlying technology, cost implications, and common pitfalls for creators and users."
 targetQuestion: "how are ai videos generated"
 duration: "8:36"
-viewCount: 63613
-viewsUpdated: "2026-12-19"
+viewCount: 63628
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 faqs:

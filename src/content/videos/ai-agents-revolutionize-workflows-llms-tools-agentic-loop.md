@@ -13,8 +13,8 @@ summary: "AI agents, powered by large language models, are transitioning from co
 metaDescription: "AI agents powered by LLMs are moving beyond chatbots to execute tasks autonomously. Understand the agentic loop and its impact on future automation."
 targetQuestion: "self correcting ai agents"
 duration: "11:35"
-viewCount: 273723
-viewsUpdated: "2026-12-19"
+viewCount: 274154
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 faqs:

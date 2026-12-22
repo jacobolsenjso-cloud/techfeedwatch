@@ -12,8 +12,8 @@ summary: "Coding harnesses represent the evolution of working with Large Languag
 metaDescription: "Discover what coding harnesses are: the structured environments transforming ordinary LLMs into powerful agentic systems."
 targetQuestion: "what are coding harnesses"
 duration: "8:01"
-viewCount: 76837
-viewsUpdated: "2026-12-19"
+viewCount: 77217
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

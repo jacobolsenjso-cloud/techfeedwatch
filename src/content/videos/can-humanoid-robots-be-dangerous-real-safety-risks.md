@@ -13,8 +13,8 @@ summary: "Humanoid robots pose genuine physical dangers due to their sheer mecha
 metaDescription: "Can humanoid robots be dangerous to people? Explore physical crush risks, software glitches, safety standards, and real-world workplace hazards."
 targetQuestion: "can humanoid robots be dangerous"
 duration: "10:34"
-viewCount: 509
-viewsUpdated: "2026-12-19"
+viewCount: 513
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "Claude AI excels at studying long documents, solving hard software tas
 metaDescription: "Learn what Claude AI is good for in daily work and coding, from analyzing complex documents and debugging software to managing automated workflows."
 targetQuestion: "what is claude ai good for"
 duration: "17:17"
-viewCount: 108851
-viewsUpdated: "2026-12-19"
+viewCount: 112291
+viewsUpdated: "2026-12-22"
 thumbMax: true
 isShort: false
 recipe: 3
