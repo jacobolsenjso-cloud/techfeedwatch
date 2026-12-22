@@ -153,7 +153,7 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
         <aside class="calc-panel" aria-label="Estimate">
           <label class="calc-panel-model">Model
             <select id="calcModel">
-              {MODEL_PRICING.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}
+              {MODEL_PRICING.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.6'}>{m.name}</option>)}
             </select>
           </label>
           <div><span class="calc-hoved" id="calcPris">$0.00</span><span class="calc-hoved-label">Cost per request</span></div>
@@ -185,7 +185,7 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
           <tbody id="calcTableBody"></tbody>
         </table>
       </div>
-      <p class="calc-note calc-sources">Standard list prices in USD per 1M tokens, checked on {tjekket} against each provider's own pricing page: {PRIS_KILDER.map((k, i) => (<>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>))}. Estimated cost = your text as input + the answer length above as output. Batch, cached and discounted rates are lower.</p>
+      <p class="calc-note calc-sources">Standard list prices in USD per 1M tokens, checked on {tjekket} against each provider's own pricing page: {PRIS_KILDER.map((k, i) => (<>{i > 0 && ' · '}<a href={k.url} target="_blank" rel="noopener">{k.name}</a></>))}. All prices as a table, CSV and JSON: <a href="/data/ai-api-prices/">AI API prices</a>. Estimated cost = your text as input + the answer length above as output. Batch, cached and discounted rates are lower.</p>
     </div>
 
     <div id="paneSave" role="tabpanel" aria-labelledby="tabSave" hidden>
@@ -194,7 +194,7 @@ const description = "Estimate tokens and API cost, input and output, for GPT-6, 
           <p class="calc-note">Describe a normal working day with Claude. The cards show where your input tokens go and what each habit could save, using Anthropic's own caching and image rules. Nothing is sent anywhere.</p>
           <div class="spar-felter">
             <div class="spar-felt"><label for="sparModel">Model</label>
-              <select id="sparModel">{SPAR_MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.5'}>{m.name}</option>)}</select></div>
+              <select id="sparModel">{SPAR_MODELLER.map((m, i) => <option value={i} selected={m.name === 'Claude Sonnet 5.6'}>{m.name}</option>)}</select></div>
             <div class="spar-felt"><label for="sparLaengde">Typical chat length (tokens)</label><input type="number" id="sparLaengde" value="150000" min="0" step="10000" inputmode="numeric" /></div>
             <div class="spar-felt"><label for="sparBeskeder">Messages a day</label><input type="number" id="sparBeskeder" value="60" min="0" step="5" inputmode="numeric" /></div>
             <div class="spar-felt"><label for="sparPauser">Breaks over 5 minutes a day</label><input type="number" id="sparPauser" value="8" min="0" step="1" inputmode="numeric" /></div>

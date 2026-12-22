@@ -1,0 +1,43 @@
+---
+// "Embed this tool"-boksen nederst på de værktøjer, der står i src/lib/embed.mjs.
+import { EMBED_VAERKTOEJER } from '../lib/embed.mjs';
+import { findTool } from '../lib/tools';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const tool = findTool(slug);
+const navn = tool?.title ?? slug;
+const hoejde = EMBED_VAERKTOEJER[slug]?.hoejde ?? 640;
+const kode = `<iframe src="https://techfeedwatch.com/embed/${slug}/" title="${navn}" width="100%" height="${hoejde}" style="border:0;max-width:760px" loading="lazy"></iframe>
+<p style="font-size:13px;margin:4px 0 0">Free <a href="https://techfeedwatch.com/tools/${slug}/">${navn}</a> by TechFeedWatch</p>`;
+---
+<details class="embed-boks">
+  <summary>Embed this tool on your site</summary>
+  <p>Free to use on any site, blog or course page. Paste this where you want the tool to appear. It runs in your visitors' browsers, with no ads and no tracking.</p>
+  <label for="embedKode" class="embed-label">Embed code</label>
+  <textarea id="embedKode" class="embed-kode" readonly rows="5" spellcheck="false">{kode}</textarea>
+  <button type="button" class="embed-kopier" data-kopier="embedKode">Copy code</button>
+  <span class="embed-status" aria-live="polite"></span>
+</details>
+
+<style>
+  .embed-boks { max-width: 1000px; margin: 28px auto 0; padding: 0 20px 8px; box-sizing: border-box; }
+  .embed-boks summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: var(--teal-text); }
+  .embed-boks p { font-size: 0.92rem; line-height: 1.55; color: var(--text-muted, #4b5563); margin: 4px 0 10px; }
+  .embed-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  .embed-kode { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: inherit; resize: vertical; }
+  .embed-kopier { margin-top: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font-weight: 700; color: #fff; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); cursor: pointer; font-family: inherit; }
+  .embed-status { margin-left: 10px; font-size: 0.88rem; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.embed-kopier').forEach((knap) => {
+    knap.addEventListener('click', async () => {
+      const felt = document.getElementById(knap.dataset.kopier || '') as HTMLTextAreaElement | null;
+      const status = knap.nextElementSibling as HTMLElement | null;
+      if (!felt) return;
+      try { await navigator.clipboard.writeText(felt.value); if (status) status.textContent = 'Copied'; }
+      catch { felt.select(); if (status) status.textContent = 'Press Ctrl+C to copy'; }
+    });
+  });
+</script>

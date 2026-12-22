@@ -210,6 +210,7 @@ export default defineConfig({
         // rene lister på 130-160 ord — 40 tynde sider i indekset uden grund.
         // 16/11-2026: /godkend er Jacobs låste side (Cloudflare Access) - aldrig i sitemappet.
         if (/^\/(offline|history|watch-later|search|godkend)\/?$/.test(pathname)) return false;
+        if (pathname.startsWith('/embed/')) return false; // 22/12-2026: indsæt-udgaver er noindex
         if (/\/page\/\d+\/?$/.test(pathname)) return false;
         const emne = pathname.match(/^\/tag\/([^/]+)\/?$/);
         if (emne && (emneAntal.get(emne[1]) || 0) < INDEX_GRAENSE) return false;

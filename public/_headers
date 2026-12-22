@@ -71,3 +71,10 @@
 /_kladder/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+# Indsæt-udgaven af udvalgte værktøjer (src/lib/embed.mjs, 22/12-2026) MÅ ligge i en iframe på andres sider.
+# "! X-Frame-Options" fjerner SAMEORIGIN fra /* for netop disse adresser; frame-ancestors * siger det samme
+# til nyere browsere. Siderne har hverken annoncer, Analytics, login eller formularer, der sender noget.
+/embed/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *

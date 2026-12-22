@@ -1,0 +1,16 @@
+---
+// Indsæt-udgaven af et værktøj (se src/lib/embed.mjs). Siden genbruger værktøjets egen side;
+// MainLayout ser adressen /embed/ og skjuler alt andet end værktøjet.
+import { EMBED_SLUGS } from '../../lib/embed.mjs';
+
+export function getStaticPaths() {
+  return EMBED_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const sider = import.meta.glob('../tools/*.astro');
+const { slug } = Astro.params;
+const hent = sider[`../tools/${slug}.astro`];
+if (!hent) throw new Error(`Indsæt-værktøj findes ikke: ${slug}`);
+const Side = ((await hent()) as { default: any }).default;
+---
+<Side />

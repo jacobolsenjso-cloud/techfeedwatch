@@ -1,0 +1,151 @@
+---
+// AI-priser som data, andre kan citere og linke til (22/12-2026, "links udefra" punkt B).
+// Tallene kommer fra src/lib/ai-priser.mjs via src/lib/prisdata.mjs: samme tal som i værktøjerne,
+// og samme tal som CSV- og JSON-filen ved siden af. Ret aldrig et tal her.
+import MainLayout from '../../layouts/MainLayout.astro';
+import { prisraekker, PRIS_KILDER, PRIS_TJEKKET } from '../../lib/prisdata.mjs';
+import { udgiverRef } from '../../lib/entitet.mjs';
+
+const raekker = prisraekker();
+const dato = new Date(PRIS_TJEKKET + 'T12:00:00Z');
+const datoTekst = dato.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const maaned = dato.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const url = 'https://techfeedwatch.com/data/ai-api-prices/';
+// Hele dollar med 2 decimaler; under 1 dollar op til 4 betydende cifre, men altid mindst 2 decimaler (0.0135, 0.10, 0.00045).
+const usd = (n: number) => { if (n >= 1) return '$' + n.toFixed(2); const s = String(Number(n.toPrecision(4))); return '$' + ((s.split('.')[1] || '').length < 2 ? n.toFixed(2) : s); };
+// Flere modeller kan dele bunden eller toppen (fx GPT-6 Luna og Claude Haiku 5.5): nævn dem alle.
+const ekstrem = (valg: (a: number, b: number) => number) => { const v = raekker.map((x) => x.typical_request_usd).reduce((a, b) => valg(a, b)); return { pris: v, navne: raekker.filter((x) => x.typical_request_usd === v).map((x) => x.model).join(' and ') }; };
+const billigst = ekstrem(Math.min);
+const dyrest = ekstrem(Math.max);
+
+const title = `AI API Prices per Million Tokens (${maaned})`;
+const description = `Input and output prices per 1M tokens for ${raekker.length} OpenAI, Claude and Gemini models, read from each provider's pricing page. Free CSV and JSON.`;
+const citer = `<a href="${url}">AI API prices per 1M tokens</a> (TechFeedWatch, checked ${datoTekst})`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'AI API prices per 1M tokens',
+  description: `Standard list prices in USD per 1 million input and output tokens for ${raekker.length} models from OpenAI, Anthropic and Google, read on each provider's own pricing page on ${datoTekst}.`,
+  url,
+  dateModified: PRIS_TJEKKET,
+  isAccessibleForFree: true,
+  creator: udgiverRef,
+  publisher: udgiverRef,
+  keywords: ['AI API pricing', 'LLM token prices', 'Claude API price', 'OpenAI API price', 'Gemini API price'],
+  variableMeasured: ['Input price per 1M tokens (USD)', 'Output price per 1M tokens (USD)'],
+  distribution: [
+    { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://techfeedwatch.com/data/ai-api-prices.csv' },
+    { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://techfeedwatch.com/data/ai-api-prices.json' },
+  ],
+};
+---
+
+<MainLayout title={title} description={description} schema={schema}>
+  <div class="ap-wrapper">
+    <header class="ap-top">
+      <nav class="ap-krummer" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Data</span> / <span>AI API prices</span></nav>
+      <h1>AI API prices per million tokens</h1>
+      <p class="ap-intro">Standard list prices for {raekker.length} models from OpenAI, Anthropic and Google, read on each provider's own pricing page. Free to reuse with a link.</p>
+      <p class="ap-dato">Checked <time datetime={PRIS_TJEKKET}>{datoTekst}</time> · USD per 1 million tokens</p>
+    </header>
+
+    <div class="ap-flade">
+      <div class="ap-tabel-wrap">
+        <table class="ap-tabel">
+          <caption class="ap-skjult">AI API prices per 1M tokens, checked {datoTekst}</caption>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Typical request<span class="ap-th-note">2,000 in + 500 out</span></th></tr>
+          </thead>
+          <tbody>
+            {raekker.map((r) => (
+              <tr>
+                <th scope="row"><span class="ap-udbyder">{r.provider}</span>{r.model}{r.note && <span class="ap-note">{r.note}</span>}</th>
+                <td>{usd(r.input_usd_per_1m)}</td>
+                <td>{usd(r.output_usd_per_1m)}</td>
+                <td>{usd(r.typical_request_usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="ap-hent">
+        <a class="ap-knap" href="/data/ai-api-prices.csv" download>Download CSV</a>
+        <a class="ap-knap ap-knap-lys" href="/data/ai-api-prices.json">JSON</a>
+        <a class="ap-knap ap-knap-lys" href="/tools/ai-token-calculator/">Price your own text →</a>
+      </div>
+    </div>
+
+    <section class="ap-tekst">
+      <h2>What the table shows</h2>
+      <p>Each price is the standard rate for one million tokens, as the provider lists it. Batch jobs, cached input and other discounted rates are lower and are not in the table. Where a provider charges more for very long prompts or has announced a price change, the note under the model name says so.</p>
+      <p>The typical request column prices one ordinary call: 2,000 tokens in and 500 tokens out. On those terms the cheapest here is {billigst.navne} at {usd(billigst.pris)} per request, and the most expensive is {dyrest.navne} at {usd(dyrest.pris)}.</p>
+      <h2>Why the cheapest token is not always the cheapest answer</h2>
+      <p>Providers split text into tokens in different ways, so the same paragraph is not the same number of tokens everywhere. Anthropic, for example, says its newer tokenizer produces about 30% more tokens for the same text than its older one. Compare prices on your own text with the <a href="/tools/ai-token-calculator/">AI Token Calculator</a>, see when a subscription beats the API with <a href="/tools/ai-subscription-vs-api/">AI Subscription vs API</a>, and time Claude's prompt cache with the <a href="/tools/prompt-cache-timer/">Prompt Cache Timer</a>.</p>
+
+      <h2>Cite or reuse this table</h2>
+      <p>The table, the CSV and the JSON are free to use in articles, slides, courses and your own tools. Please link to this page so readers can see the date and the sources. You can copy this link:</p>
+      <label for="apCiter" class="ap-label">Link to paste into your page</label>
+      <textarea id="apCiter" class="ap-kode" readonly rows="2" spellcheck="false">{citer}</textarea>
+      <button type="button" class="ap-knap" id="apKopier">Copy link</button>
+      <span class="ap-status" aria-live="polite"></span>
+
+      <h2>Sources</h2>
+      <ul>
+        {PRIS_KILDER.map((k) => <li><a href={k.url} target="_blank" rel="noopener">{k.name} pricing</a></li>)}
+      </ul>
+      <p>Prices change. The date at the top shows when all three pages were last read.</p>
+    </section>
+  </div>
+</MainLayout>
+
+<style>
+  .ap-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 40px; box-sizing: border-box; }
+  .ap-top { padding: 22px 26px; border-radius: 20px; margin-bottom: 18px; background: linear-gradient(135deg, rgba(37, 99, 235, 0.09), rgba(109, 40, 217, 0.09)); border: 1px solid var(--border-color); }
+  .ap-krummer { font-size: 0.88rem; color: var(--text-muted, #4b5563); }
+  .ap-krummer a { color: var(--teal-text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .ap-top h1 { margin: 2px 0 8px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+  .ap-intro { margin: 0 0 8px; font-size: 1.02rem; line-height: 1.55; }
+  .ap-dato { margin: 0; font-size: 0.88rem; color: var(--text-muted, #4b5563); }
+  body.dark-mode .ap-dato, body.dark-mode .ap-krummer { color: #b0b8c4; }
+  .ap-flade { padding: 22px 24px; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+  .ap-tabel-wrap { overflow-x: auto; }
+  .ap-tabel { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .ap-tabel thead th { text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 12px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+  .ap-tabel thead th:first-child { border-radius: 12px 0 0 12px; }
+  .ap-tabel thead th:last-child { border-radius: 0 12px 12px 0; }
+  .ap-th-note { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.75rem; }
+  .ap-tabel tbody th, .ap-tabel td { padding: 12px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+  .ap-tabel tbody th { font-weight: 700; }
+  .ap-tabel td { font-weight: 600; white-space: nowrap; }
+  .ap-udbyder { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted, #4b5563); }
+  .ap-note { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted, #4b5563); }
+  body.dark-mode .ap-udbyder, body.dark-mode .ap-note { color: #b0b8c4; }
+  .ap-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ap-hent { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .ap-knap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; text-decoration: none; color: #fff; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); cursor: pointer; }
+  .ap-knap-lys { color: #1d4ed8; background: transparent; background-image: none; border: 1px solid var(--border-color); }
+  body.dark-mode .ap-knap-lys { color: #93c5fd; }
+  .ap-tekst { margin-top: 34px; }
+  .ap-tekst h2 { font-size: 1.3rem; margin: 26px 0 10px; }
+  .ap-tekst p, .ap-tekst li { font-size: 0.98rem; line-height: 1.65; }
+  .ap-tekst a { color: var(--teal-text); }
+  .ap-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  .ap-kode { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: inherit; margin-bottom: 8px; }
+  .ap-status { margin-left: 10px; font-size: 0.9rem; }
+  @media (max-width: 768px) {
+    .ap-wrapper { padding: 16px 12px 30px; }
+    .ap-top, .ap-flade { padding: 16px; border-radius: 16px; }
+    .ap-tabel tbody th, .ap-tabel td { padding: 10px 8px; }
+  }
+</style>
+
+<script>
+  const knap = document.getElementById('apKopier');
+  knap?.addEventListener('click', async () => {
+    const felt = document.getElementById('apCiter') as HTMLTextAreaElement;
+    const status = knap.nextElementSibling as HTMLElement;
+    try { await navigator.clipboard.writeText(felt.value); status.textContent = 'Copied'; }
+    catch { felt.select(); status.textContent = 'Press Ctrl+C to copy'; }
+  });
+</script>
