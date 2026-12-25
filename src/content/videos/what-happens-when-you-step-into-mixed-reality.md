@@ -11,8 +11,8 @@ summary: "Mixed reality bridges physical and virtual worlds by enabling digital 
 metaDescription: "What is mixed reality? Learn how spatial mapping and advanced headsets blend digital objects with your physical room in real time."
 targetQuestion: "what is mixed reality"
 duration: "7:57"
-viewCount: 226
-viewsUpdated: "2026-12-22"
+viewCount: 231
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "Virtual reality goggles are head-mounted displays that isolate vision 
 metaDescription: "Learn what virtual reality goggles are, how stereoscopic lenses create depth, and how modern tracking hardware powers fully immersive digital environments."
 targetQuestion: "what are virtual reality goggles"
 duration: "9:09"
-viewCount: 81024
-viewsUpdated: "2026-12-22"
+viewCount: 81043
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-10-19"

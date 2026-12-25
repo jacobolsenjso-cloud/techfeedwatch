@@ -13,8 +13,8 @@ summary: "The global AI chips supply chain faces significant risks from its conc
 metaDescription: "AI chips supply chain faces critical vulnerabilities due to reliance on Chinese-made printed circuit boards. Learn about the hidden risks."
 targetQuestion: "ai chip supply chain"
 duration: "15:57"
-viewCount: 149900
-viewsUpdated: "2026-12-22"
+viewCount: 150044
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

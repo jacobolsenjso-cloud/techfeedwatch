@@ -13,8 +13,8 @@ summary: "Meta AI acts as an integrated virtual assistant that answers questions
 metaDescription: "Learn what Meta AI is used for across social apps, image editing, and smart glasses, along with its core features and key privacy questions."
 targetQuestion: "what is meta ai used for"
 duration: "20:45"
-viewCount: 37068
-viewsUpdated: "2026-12-22"
+viewCount: 37096
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

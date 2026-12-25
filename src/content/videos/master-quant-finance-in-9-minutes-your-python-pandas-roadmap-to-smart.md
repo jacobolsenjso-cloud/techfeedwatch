@@ -13,8 +13,8 @@ summary: "To use yfinance in Python, install the package with pip and import it 
 metaDescription: "Learn how to use yfinance in Python to download historical stock prices, fetch company balance sheets, and stream market quotes for personal research."
 targetQuestion: "how to use yfinance in python"
 duration: "11:04"
-viewCount: 22725
-viewsUpdated: "2026-12-22"
+viewCount: 22765
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

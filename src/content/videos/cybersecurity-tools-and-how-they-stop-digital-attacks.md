@@ -11,8 +11,8 @@ summary: "Cybersecurity tools are specialized hardware and software programs tha
 metaDescription: "Learn what cybersecurity tools are, how core categories protect data, and why organizations are consolidating their digital defenses."
 targetQuestion: "what are cybersecurity tools"
 duration: "9:35"
-viewCount: 692
-viewsUpdated: "2026-12-22"
+viewCount: 695
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

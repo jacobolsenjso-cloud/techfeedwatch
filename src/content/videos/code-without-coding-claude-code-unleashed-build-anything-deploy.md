@@ -13,8 +13,8 @@ summary: "A no-code AI agent is an autonomous software tool built through visual
 metaDescription: "Discover what a no-code AI agent is, how autonomous workflows operate without software code, and the governance risks facing enterprise deployment."
 targetQuestion: "what is a no code ai agent"
 duration: "4:30"
-viewCount: 81963
-viewsUpdated: "2026-12-22"
+viewCount: 82445
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "Social engineering attacks exploit human psychology, tricking individu
 metaDescription: "Explore concrete social engineering attacks examples, from phishing texts to AI deepfakes."
 targetQuestion: "what are examples of social engineering attacks"
 duration: "1:07:45"
-viewCount: 243679
-viewsUpdated: "2026-12-22"
+viewCount: 244200
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-15"

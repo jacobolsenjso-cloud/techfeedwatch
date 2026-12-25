@@ -12,8 +12,8 @@ summary: "Educational robotics programs teach children engineering and programmi
 metaDescription: "Robotics for kids combines mechanical assembly, circuits, and coding to teach engineering fundamentals through hands-on classroom experiments."
 targetQuestion: "what is robotics for kids"
 duration: "4:55"
-viewCount: 3894
-viewsUpdated: "2026-12-22"
+viewCount: 3960
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

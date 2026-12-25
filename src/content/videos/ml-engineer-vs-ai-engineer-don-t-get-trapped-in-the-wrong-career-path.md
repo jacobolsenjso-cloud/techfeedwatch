@@ -13,8 +13,8 @@ summary: "The distinction between machine learning engineers and artificial inte
 metaDescription: "Understand the difference between machine learning engineer and ai engineer roles, comparing custom model training with software application integration."
 targetQuestion: "difference between machine learning engineer and ai engineer"
 duration: "5:37"
-viewCount: 484060
-viewsUpdated: "2026-12-22"
+viewCount: 485803
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "Valve's Half-Life: Alyx remains the top-rated virtual reality game wit
 metaDescription: "What is the best virtual reality game? See the top review scores, sales milestones, and major platform releases in our guide."
 targetQuestion: "what is the best virtual reality game"
 duration: "11:18"
-viewCount: 89485
-viewsUpdated: "2026-12-22"
+viewCount: 89828
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

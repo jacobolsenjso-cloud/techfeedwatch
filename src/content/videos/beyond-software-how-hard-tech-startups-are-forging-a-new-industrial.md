@@ -13,8 +13,8 @@ summary: "Hard tech companies develop tangible, often complex physical products 
 metaDescription: "Understand hard tech companies: what they are, why they matter, and the unique challenges and opportunities in building physical products."
 targetQuestion: "what are hard tech companies"
 duration: "48:37"
-viewCount: 95072
-viewsUpdated: "2026-12-22"
+viewCount: 95178
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

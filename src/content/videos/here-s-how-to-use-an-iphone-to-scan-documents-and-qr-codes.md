@@ -13,8 +13,8 @@ summary: "An iPhone can scan paper documents, printed text and QR codes with too
 metaDescription: "Learn how to scan documents, printed text and QR codes with your iPhone's built-in apps, and when a real scanner is still the better tool."
 targetQuestion: "how to use an iphone to scan"
 duration: "14:57"
-viewCount: 47545
-viewsUpdated: "2026-12-22"
+viewCount: 47931
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

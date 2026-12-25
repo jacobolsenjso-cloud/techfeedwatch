@@ -15,8 +15,8 @@ summary: "Deploying multiple AI coding agents simultaneously presents significan
 metaDescription: "Master parallel AI coding with Claude Code. Discover advanced setups for efficient multi-agent development and isolation."
 targetQuestion: "git worktrees ai agents"
 duration: "12:54"
-viewCount: 20290
-viewsUpdated: "2026-12-22"
+viewCount: 20298
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 faqs:

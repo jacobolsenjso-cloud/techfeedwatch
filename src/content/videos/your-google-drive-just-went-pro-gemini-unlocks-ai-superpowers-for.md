@@ -13,8 +13,8 @@ summary: "Gemini AI tools transform Google Drive from simple cloud storage into 
 metaDescription: "Learn how Gemini AI tools enhance Google Drive with cross-file summaries, AI overviews, and automated research inside your Workspace files."
 targetQuestion: "how do gemini ai tools enhance google drive"
 duration: "6:22"
-viewCount: 20009
-viewsUpdated: "2026-12-22"
+viewCount: 20159
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3

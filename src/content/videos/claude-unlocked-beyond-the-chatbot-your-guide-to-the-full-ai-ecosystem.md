@@ -13,8 +13,8 @@ summary: "Claude AI combines a massive context window with specialized tools lik
 metaDescription: "Explore the primary features of Claude AI, including Artifacts, Projects, extended context windows, coding benchmarks, and computer use."
 targetQuestion: "what are the primary features of claude ai"
 duration: "12:47"
-viewCount: 196468
-viewsUpdated: "2026-12-22"
+viewCount: 196994
+viewsUpdated: "2026-12-25"
 thumbMax: true
 isShort: false
 recipe: 3
