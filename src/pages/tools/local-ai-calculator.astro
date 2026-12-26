@@ -1,6 +1,6 @@
 ---
 // "Kan min computer køre en AI-model lokalt?" (16/10-2026). Tommelfingerregel: vægte = milliarder
-// parametre x bits/8 GB, plus ca. 20 % til kontekst og drift. Regnestykket: src/lib/beregn.mjs (lokalAI).
+// parametre x bits/8 GB, plus 10 % til drift og samtalens hukommelse (26/12-2026). Regnestykket: src/lib/beregn.mjs (lokalAI).
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
 import '../../styles/beregn.css';
@@ -10,7 +10,7 @@ const description = 'Check whether a local AI model fits in your graphics card o
 
 <MainLayout title={title} description={description}>
   <div class="bt-wrapper">
-    <ToolTop slug="local-ai-calculator" beskrivelse={"Open models are listed by size (for example \"8B\" = 8 billion parameters) and by quantization (how many bits each parameter is stored in). Enter both and your memory to see if the model fits."} />
+    <ToolTop slug="local-ai-calculator" beskrivelse={"Open models are listed by size (for example \"8B\" = 8 billion parameters) and by quantization (how many bits each parameter is stored in). Enter both, your memory and how long your chats are to see if the model fits."} />
 
     <div class="bt-flade">
       <div class="bt-venstre">
@@ -19,6 +19,10 @@ const description = 'Check whether a local AI model fits in your graphics card o
         <div class="bt-field"><label for="laParams">Model size (billions of parameters)</label><input type="number" id="laParams" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">The "8B", "14B" or "70B" in the model name.</span></div>
         <div class="bt-field"><label for="laBits">Quantization</label>
           <select id="laBits" class="bt-input"><option value="16">16-bit (full, FP16)</option><option value="8">8-bit (Q8)</option><option value="5">5-bit (Q5)</option><option value="4" selected>4-bit (Q4, most common)</option><option value="3">3-bit (Q3)</option></select></div>
+        <div class="bt-field"><label for="laType">Model type</label>
+          <select id="laType" class="bt-input"><option value="std" selected>Standard</option><option value="moe">Mixture of experts (MoE)</option></select><span class="bt-hint">MoE names often have two sizes, like "30B-A3B". Enter the first.</span></div>
+        <div class="bt-field"><label for="laTokens">Conversation length</label>
+          <select id="laTokens" class="bt-input"><option value="4096">Short (4K tokens)</option><option value="8192" selected>Medium (8K tokens)</option><option value="32768">Long (32K tokens)</option><option value="131072">Very long (128K tokens)</option></select><span class="bt-hint">8K tokens is roughly 6,000 words.</span></div>
         <div class="bt-field"><label for="laVram">Graphics card memory, VRAM (GB)</label><input type="number" id="laVram" class="bt-input" value="8" min="0" step="any" /><span class="bt-hint">0 if you have no separate graphics card.</span></div>
         <div class="bt-field"><label for="laRam">System memory, RAM (GB)</label><input type="number" id="laRam" class="bt-input" value="16" min="0" step="any" /></div>
       </div>
@@ -26,17 +30,24 @@ const description = 'Check whether a local AI model fits in your graphics card o
       <aside class="bt-results" aria-label="Result">
       <div class="bt-card full"><div class="bt-label">Verdict</div><div class="bt-verdict" id="laVerdict">-</div></div>
       <div class="bt-card"><div class="bt-label">Model weights</div><div class="bt-value" id="laWeights">-</div></div>
-      <div class="bt-card"><div class="bt-label">Memory needed (estimate)</div><div class="bt-value" id="laNeed">-</div></div>
+      <div class="bt-card"><div class="bt-label">Conversation</div><div class="bt-value" id="laChat">-</div></div>
+      <div class="bt-card full"><div class="bt-label">Total memory needed (estimate)</div><div class="bt-value" id="laNeed">-</div></div>
     </aside>
     </div>
 
     <div class="bt-info">
       <h2>How the estimate works</h2>
-      <p>Each parameter takes its number of bits divided by eight in bytes, so a billion parameters at 8-bit is about 1 GB, and at 4-bit about 0.5 GB. On top of the weights, the model needs room for the conversation it is working on (the context) and for the software running it, so the tool adds about 20%. Long contexts need more than that.</p>
+      <p>Each parameter takes its number of bits divided by eight in bytes, so a billion parameters at 8-bit is about 1 GB, and at 4-bit about 0.5 GB. This is called <a href="/glossary/quantization/">quantization</a>. The tool adds 10% for the software running the model.</p>
+      <h2>Why long conversations need more memory</h2>
+      <p>The model keeps notes on every token in the conversation, in what is called the KV cache. It grows in step with the length: Qwen3 8B needs about 1.2 GB for 8K tokens and 4.8 GB for 32K. That can be more than the model itself, so a model that fits in a short chat may not fit in a long one.</p>
+      <p>The tool estimates this from the published layouts of Qwen models between 0.6B and 235B, stored at 16-bit. Models that compress the cache or only look back a limited distance need less.</p>
+      <h2>Mixture-of-experts models</h2>
+      <p>A <a href="/glossary/mixture-of-experts/">mixture-of-experts</a> model only uses part of itself for each token. "30B-A3B" means 30 billion parameters in total, with about 3 billion active at a time. The whole model still has to be stored, so enter the first number. Because less is read per token, it usually slows down less than a standard model of the same size when part of it sits in system memory.</p>
       <h2>Full speed, slow, or not at all</h2>
       <p>If the whole model fits in the graphics card's memory, it runs at full speed. If it only fits when part of it sits in system memory, it still runs, but much slower, because the graphics card has to wait for data from RAM. The tool counts only three quarters of your RAM, because the operating system and other programs need the rest. Apple Silicon Macs share one pool of memory: enter it as RAM and set VRAM to 0.</p>
       <h2>Limits</h2>
-      <p>This is a rule of thumb, not a guarantee. The exact need depends on the model's architecture, the runtime (llama.cpp, Ollama, LM Studio and others differ) and the context length you choose. Speed is not estimated.</p>
+      <p>This is a rule of thumb, not a guarantee. The exact need depends on the model's architecture, the runtime (llama.cpp, Ollama, LM Studio and others differ) and its settings. Every model also has a maximum context length, so check that it supports the length you pick. Speed is not estimated.</p>
+      <p class="bt-sources">Model layouts: <a href="https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json" target="_blank" rel="noopener">Qwen3 8B</a>, <a href="https://huggingface.co/Qwen/Qwen3-32B/blob/main/config.json" target="_blank" rel="noopener">Qwen3 32B</a>, <a href="https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/blob/main/config.json" target="_blank" rel="noopener">Qwen2.5 72B</a> and <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json" target="_blank" rel="noopener">Qwen3 30B-A3B</a>, from Qwen's own pages on Hugging Face.</p>
     </div>
   </div>
 
@@ -49,14 +60,26 @@ const description = 'Check whether a local AI model fits in your graphics card o
       delt: ['bt-verdict bt-warn', 'Fits only when shared between graphics card and system memory. It will run, but slowly.'],
       nej: ['bt-verdict bt-neg', 'Does not fit. Try a smaller model or a lower quantization (fewer bits).'],
     };
+    const MOE: Record<string, string> = {
+      gpu: '',
+      delt: 'Fits only when shared between graphics card and system memory. Slower than on the card alone, but MoE models usually lose less speed than standard ones.',
+      nej: 'Does not fit in memory. Try a smaller model or fewer bits. Some specialized programs can run MoE models that are larger than this.',
+    };
+    // 0 GB VRAM (26/12-2026): Mac med fælles hukommelse eller pc uden grafikkort. Der er intet kort at dele med.
+    const UDEN_KORT = 'Fits in your system memory. Apple Silicon Macs usually run it well. On a PC without a graphics card it will be slow.';
     const calc = () => {
-      const r = lokalAI({ paramsMia: Number($('laParams').value), bits: Number($('laBits').value), vramGB: Number($('laVram').value), ramGB: Number($('laRam').value) });
+      const moe = $('laType').value === 'moe';
+      const r = lokalAI({ tokens: Number($('laTokens').value), moe, paramsMia: Number($('laParams').value), bits: Number($('laBits').value), vramGB: Number($('laVram').value), ramGB: Number($('laRam').value) });
       $('laWeights').textContent = gb(r.vaegteGB);
+      $('laChat').textContent = gb(r.samtaleGB);
       $('laNeed').textContent = gb(r.brugGB);
       const [cls, txt] = TEKST[r.dom];
-      $('laVerdict').className = cls; $('laVerdict').textContent = txt;
+      $('laVerdict').className = cls; 
+      const udenKort = !(Number($('laVram').value) > 0);
+      const tip = r.kortere ? ` If you keep the conversation to ${r.kortere / 1024}K tokens, it fits ${r.kortereDom === 'gpu' ? 'in your graphics card' : udenKort ? 'in your system memory' : 'when shared with system memory'}.` : '';
+      $('laVerdict').textContent = (udenKort && r.dom !== 'nej' ? UDEN_KORT : (moe && MOE[r.dom]) || txt) + tip;
     };
-    ['laParams', 'laBits', 'laVram', 'laRam'].forEach((id) => $(id).addEventListener('input', calc));
+    ['laParams', 'laBits', 'laType', 'laTokens', 'laVram', 'laRam'].forEach((id) => $(id).addEventListener('input', calc));
     calc();
   </script>
 </MainLayout>

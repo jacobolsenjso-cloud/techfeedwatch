@@ -1,6 +1,6 @@
 // Selvtest af src/lib/beregn.mjs (16/10-2026). Kør: node test-beregn.mjs - alle linjer OK, ellers exitkode 1.
 // Forventede tal er regnet i hånden (står i kommentaren), ikke kopieret fra koden.
-import { dca, fifo, gebyrer, aiPris, lokalAI, gpuTjek, laan, inflation, videoStoerrelse, overfoerselsTid, tidTekst, stroem, lagerplads, kvante } from './src/lib/beregn.mjs';
+import { dca, fifo, gebyrer, aiPris, lokalAI, kvBytesPrToken, gpuTjek, laan, inflation, videoStoerrelse, overfoerselsTid, tidTekst, stroem, lagerplads, kvante } from './src/lib/beregn.mjs';
 let fejl = 0;
 const t = (navn, faktisk, forventet, tol = 0.01) => {
   const ok = typeof forventet === 'number' ? Math.abs(faktisk - forventet) <= tol : JSON.stringify(faktisk) === JSON.stringify(forventet);
@@ -25,11 +25,23 @@ t('gebyr: pr. handel', g.prHandel, 10); t('gebyr: pr. år', g.prAar, 240);
 const a = aiPris({ beskederPrDag: 10, ordInd: 100, ordUd: 300, prisInd: 2, prisUd: 10, abonnement: 20 });
 t('ai: tokens ind', a.tokInd, 39900); t('ai: api-pris', a.api, 1.2768, 1e-4); t('ai: billigst', a.billigst, 'api');
 t('ai: break-even = 20 / (1,2768/300) / 30', a.breakEvenBeskederPrDag, 156.64, 0.01);
-// Lokal AI: 8 mia x 4 bit = 4 GB vægte, x1,2 = 4,8 GB
+// Lokal AI: 8 mia x 4 bit = 4 GB vægte, x1,1 = 4,4 GB + samtale 8192 x 147.456 bytes = 1,208 GB -> 5,608 GB
 const l = lokalAI({ paramsMia: 8, bits: 4, vramGB: 8, ramGB: 16 });
-t('lokal: vægte', l.vaegteGB, 4); t('lokal: brug', l.brugGB, 4.8); t('lokal: passer i GPU', l.dom, 'gpu');
-t('lokal: 70 mia x 4 bit = 42 GB > 8 + 16x0,75', lokalAI({ paramsMia: 70, bits: 4, vramGB: 8, ramGB: 16 }).dom, 'nej');
+t('lokal: vægte', l.vaegteGB, 4); t('lokal: samtale', l.samtaleGB, 1.208, 0.001); t('lokal: brug', l.brugGB, 5.608, 0.001); t('lokal: passer i GPU', l.dom, 'gpu');
+t('lokal: 70 mia x 4 bit = over 38 GB > 8 + 16x0,75', lokalAI({ paramsMia: 70, bits: 4, vramGB: 8, ramGB: 16 }).dom, 'nej');
 t('lokal: delt mellem GPU og RAM', lokalAI({ paramsMia: 14, bits: 8, vramGB: 8, ramGB: 32 }).dom, 'delt');
+// Lang samtale: 4,4 + 32.768 x 147.456 = 4,832 -> 9,232 GB > 8 GB grafikkort. 8K-samtale (5,608) passer.
+const lang = lokalAI({ paramsMia: 8, bits: 4, vramGB: 8, ramGB: 16, tokens: 32768 });
+t('lokal: lang samtale fylder', lang.samtaleGB, 4.832, 0.001); t('lokal: lang samtale passer ikke i GPU', lang.dom, 'delt');
+t('lokal: foreslår 8K', lang.kortere, 8192); t('lokal: 8K giver GPU', lang.kortereDom, 'gpu');
+t('lokal: kort samtale har intet forslag', l.kortere, null);
+// MoE: 30B-A3B bruger 98.304 bytes/token -> 32.768 tokens = 3,221 GB, mindre end almindelig 8B
+t('lokal: MoE 30B samtale', lokalAI({ paramsMia: 30, bits: 4, vramGB: 8, ramGB: 16, tokens: 32768, moe: true }).samtaleGB, 3.221, 0.001);
+// 35 mia MoE x 4 bit = 17,5 x 1,1 = 19,25 + 0,824 = 20,074 > 8 + 12 = 20 -> nej; med 4K-samtale 19,662 -> delt
+const moe = lokalAI({ paramsMia: 35, bits: 4, vramGB: 8, ramGB: 16, moe: true });
+t('lokal: MoE 35B er lige for stor ved 8K', moe.dom, 'nej'); t('lokal: MoE 35B foreslår 4K', moe.kortere, 4096); t('lokal: 4K giver delt', moe.kortereDom, 'delt');
+t('lokal: mellem punkter (23B = 163.840 + halvdelen af 98.304)', kvBytesPrToken(23), 212992, 1);
+t('lokal: tomt felt = 0 GB', lokalAI({ paramsMia: '', bits: 4, vramGB: 8, ramGB: 16 }).brugGB, 0);
 // GPU
 t('gpu: 65/80 = 15 normal', gpuTjek({ gpu: 65, hotspot: 80, maerke: 'nvidia' }).dDom, 'normal');
 t('gpu: 60/88 = 28 problem', gpuTjek({ gpu: 60, hotspot: 88, maerke: 'amd' }).dDom, 'problem');

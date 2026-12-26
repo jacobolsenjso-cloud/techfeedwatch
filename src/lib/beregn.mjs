@@ -59,14 +59,35 @@ export function aiPris({ beskederPrDag, ordInd, ordUd, prisInd, prisUd, abonneme
   return { tokInd, tokUd, api, abonnement: tal(abonnement), billigst: api <= tal(abonnement) ? 'api' : 'abonnement', breakEvenBeskederPrDag: prBesked > 0 ? tal(abonnement) / (prBesked * dage) : null };
 }
 
-// 5) Kan min computer køre en AI-model lokalt? Vægte = milliarder parametre x bits/8 GB,
-// plus ca. 20 % til kontekst og drift (tommelfingerregel, ikke en garanti).
-export function lokalAI({ paramsMia, bits, vramGB, ramGB }) {
+// 5) Kan min computer køre en AI-model lokalt? Vægte = milliarder parametre x bits/8 GB, plus 10 % til drift,
+// plus samtalens hukommelse (KV-cache), som vokser med antal tokens (26/12-2026; før: fast 20 % til det hele).
+// Bytes pr. token = 2 (key + value) x lag x KV-heads x head-størrelse x 2 bytes (16-bit), udregnet fra
+// modellernes egne config.json på huggingface.co/Qwen (hentet 26/12-2026). Mellem punkterne: ret linje.
+const KV_PUNKTER = {
+  almindelig: [[0.6, 114688], [4, 147456], [8, 147456], [14, 163840], [32, 262144], [72, 327680]], // Qwen3 0.6B-32B, Qwen2.5 72B
+  moe: [[30, 98304], [235, 192512]], // Qwen3 30B-A3B og 235B-A22B
+};
+export const SAMTALER = [4096, 8192, 32768, 131072];
+export function kvBytesPrToken(paramsMia, moe = false) {
+  const p = tal(paramsMia), pkt = moe ? KV_PUNKTER.moe : KV_PUNKTER.almindelig;
+  if (p <= pkt[0][0]) return pkt[0][1];
+  for (let i = 1; i < pkt.length; i++) {
+    const [x0, y0] = pkt[i - 1], [x1, y1] = pkt[i];
+    if (p <= x1) return y0 + ((p - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return pkt[pkt.length - 1][1];
+}
+export function lokalAI({ paramsMia, bits, vramGB, ramGB, tokens = 8192, moe = false }) {
   const vaegte = tal(paramsMia) * (tal(bits) / 8);
-  const brug = vaegte * 1.2;
   const v = tal(vramGB), r = tal(ramGB);
-  const dom = brug <= v ? 'gpu' : brug <= v + r * 0.75 ? 'delt' : 'nej';
-  return { vaegteGB: vaegte, brugGB: brug, dom };
+  const samtale = (tk) => (vaegte > 0 ? (tk * kvBytesPrToken(paramsMia, moe)) / 1e9 : 0);
+  const brugVed = (tk) => vaegte * 1.1 + samtale(tk);
+  const domVed = (tk) => (brugVed(tk) <= v ? 'gpu' : brugVed(tk) <= v + r * 0.75 ? 'delt' : 'nej');
+  const rang = { nej: 0, delt: 1, gpu: 2 };
+  const tk = tal(tokens), dom = domVed(tk);
+  // Den længste kortere samtale, der giver et bedre svar (null, hvis ingen gør).
+  const kortere = SAMTALER.filter((s) => s < tk && rang[domVed(s)] > rang[dom]).sort((a, b) => rang[domVed(b)] - rang[domVed(a)] || b - a)[0] ?? null;
+  return { vaegteGB: vaegte, samtaleGB: samtale(tk), brugGB: brugVed(tk), dom, kortere, kortereDom: kortere ? domVed(kortere) : null };
 }
 
 // 6) GPU-temperatur vs. hotspot. Grænser fra kilder (se siden): typisk forskel 12-20 °C under last
