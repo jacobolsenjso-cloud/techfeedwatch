@@ -1,6 +1,6 @@
 # Status på Jacobs tre sites
 
-Samlet 8. september 2026, opdateret 24. oktober (**version 219** — brug kun v219). Målt direkte i repoerne og på de levende sites — ikke afskrevet fra ældre dokumenter.
+Samlet 8. september 2026, opdateret 24. oktober (**version 220** — brug kun v220). Målt direkte i repoerne og på de levende sites — ikke afskrevet fra ældre dokumenter.
 
 **Sådan bruges filen:** Start en ny session med "Læs `C:\Users\jacob\techfeedwatch\HOVEDPROMPT.md` og derefter `STATUS-ALLE-SITES.md`". Hovedprompten er arbejdsformen (og har faldgrubelisten); denne fil er, hvor vi står. De ældre dokumenter (se afsnit 5) er baggrund. **Koden i repoerne er altid facit.** Afsnit 7 er dagbogen — nyeste øverst.
 
@@ -8,7 +8,7 @@ Samlet 8. september 2026, opdateret 24. oktober (**version 219** — brug kun v2
 
 **Start sådan:** læs `HOVEDPROMPT.md` først (arbejdsform og faldgrubeliste), derefter dette afsnit. **Koden er facit.** Afsnit 2–4 er baggrund og kan være forældede; dagbogen (afsnit 7) viser den sidste uge, nyeste øverst. Ældre dagbog og Bilag A ligger i `STATUS-ARKIV.md` (flyttet 14/10) — læs den kun, når en ældre beslutning skal findes. Ret dette afsnit, hver gang noget ændrer sig, og slet det, der er løst.
 
-**Seneste for techfeedwatch (21/12-2026 kl. 12:48, statusfil v219):** Ugentlig aflæsning af Search Console + links (aflæst i Jacobs Chrome). **Indekseret 29 → 57** — største stigning i hele serien og højeste siden 82 den 21/9; ikke indekseret 582 → **565**. Det, der gav plads: "Registreret" -14 og "omdirigering" -5. Sitemappet 292 → **299** adresser. Effektivitet 22/11-19/12: **5 klik**, 44 eksponeringer, 11,4 % klikrate, position 39,8 → **37,2** — alle fire tal op, men stadig meget små tal. **Søjle A: første eksterne link til andet end forsiden i hele serien** — /tools/ai-token-calculator/ har fået 1 link (eksterne links 7 → **8**, fortsat 6 sites; alternativeto.net er gået 1 → 2). Googles interne stikprøve **302 → 1.537**, femdoblet på syv dage, falder sammen med den nye forside og menu (PR 18). Bing: Jacob er ikke logget ind, derfor `bing: null`. **Det, Jacob bør vide:** dagens commit `29d6b490` ligger på grenen `kontrollant-vaern`, ikke på main — grenen er nu 8 commits foran main, heraf tre ugentlige aflæsninger, og `link-serie.json` på main stopper stadig 16/11. **Åbent spørgsmål (fjerde gang, stadig ubesvaret):** skal den ugentlige aflæsning commites direkte på `main`, mens kontrollant-grenen er i gang?
+**Seneste for techfeedwatch (26/12-2026 kl. 15:48, statusfil v220):** Links udefra, trin D: SaaSHub er offentlig og verificeret (https://www.saashub.com/techfeedwatch-tools), AlternativeTo er udfyldt og venter i den gratis kø, r/webdev, Product Hunt og Show HN er ikke postet. Ingen kode ændret. Den detaljerede status for techfeedwatch er **STATUS-TECHFEEDWATCH-v83** på Drev. **Seneste måling (21/12):** indekseret 29 → **57**, ikke indekseret 582 → **565**, sitemap **299** adresser, 5 klik, 44 eksponeringer, position 37,2, eksterne links 7 → **8** fra 6 sites (det første til andet end forsiden: /tools/ai-token-calculator/). **Åbent spørgsmål (stadig ubesvaret):** skal den ugentlige aflæsning commites direkte på `main`, mens grenen `kontrollant-vaern` er i gang? `link-serie.json` på main stoppede 16/11 (målt 21/12).
 
 ### techfeedwatch.com — målt 24/10 kl. 13:56
 - **Live:** `6f4f7db7` (se `https://techfeedwatch.com/build.json`, målt 24/10 kl. 14:16). **456 artikler** (robot-status.json).
@@ -232,6 +232,15 @@ Google Drive: mappen "Site-status" (id `1p_AE747Jp-sXdbheiSytiO-zsLzIS3WI`). Dri
 ---
 
 ## 7. Dagbog (nyeste øverst)
+
+### 26/12-2026 kl. 15:48 - Links udefra (trin D): SaaSHub live, AlternativeTo udfyldt
+
+- **SaaSHub:** Jacob sendte "TechFeedWatch Tools" ind. Tjekket på den offentlige side: tekst, 5 kategorier, logo, 3 skærmbilleder, 5 features, platforme, 4 svar, blog og GitHub. Verificeret samme dag; fornyes hvert kvartal, næste gang omkring 26/3-2027.
+- **AlternativeTo:** "TechFeedWatch Tools" (sendt 22/12) har fået TinyWow og A2Z Tools som alternativer og venter i den gratis kø. Tokenberegneren har nyt logo; rettelsen 10 → 12 modeller er sendt og venter. Jacob har søgt developer access (ikke bekræftet).
+- **Ikke postet:** r/webdev (kun lørdage), Product Hunt (efter nytår) og Show HN (Hacker News forbyder AI-skrevet tekst, så Jacob skriver selv).
+- **Ingen kode ændret** på nogen af de tre sites. Detaljer: STATUS-TECHFEEDWATCH-v83 og OVERLEVERING-2026-12-26 på Drev.
+- **Lære:** sammenlign links og indeksering i januar med målingen 21/12 (57 indekserede, 8 eksterne links), ikke med tallene fra 14/12 (29 og 7), som overleveringen fra 22/12 brugte.
+
 
 ### 21/12-2026 kl. 12:48 - Ugentlig aflæsning af Search Console + links
 
