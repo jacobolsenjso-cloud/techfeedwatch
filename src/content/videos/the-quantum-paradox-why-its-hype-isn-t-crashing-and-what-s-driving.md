@@ -1,61 +1,128 @@
 ---
-title: "Is Quantum Computing a Good Investment or Overhyped?"
+title: "Is Quantum Computing a Good Investment? High Risk for Now"
 youtubeId: "gBTS7JZTyZY"
 channelTitle: "Sabine Hossenfelder"
 channelId: "UC1yNl2E66ZzKApQdRuTQ4tw"
 publishedAt: "2025-11-05T16:01:09Z"
 date: "2026-07-11"
-updated: "2026-09-14"
+updated: "2026-12-26"
 tags:
   - "Investing & Trading"
   - "Quantum Computing"
-  - "Business & Money"
-summary: "Investing in quantum computing today carries significant risk due to rampant hype and fundamental unresolved technical challenges. Despite recent claims of scalable technology and increased market optimism, the core issues of qubit stability, error rates, and cooling at scale persist. Publicly traded companies remain largely unprofitable, suggesting that current investment is largely speculative rather than grounded in proven commercial viability."
-metaDescription: "Understand the risks of quantum computing investment: why market hype outpaces practical breakthroughs and commercial viability today."
+summary: "Quantum computing could become a very large market, but today it is an early and risky bet. Big forecasts from McKinsey and BCG sit next to a warning from Gartner that many start-ups will fail. This article covers the market size, the timeline, the risks and the choice between quantum-only stocks and big tech. It ends with plain steps for anyone thinking about investing."
+metaDescription: "Is quantum computing a good investment? Forecasts are huge, but Gartner expects many start-ups to fail by 2030. See the risks and how to spread them."
 targetQuestion: "is quantum computing a good investment"
-duration: "52:02"
-viewCount: 699290
-viewsUpdated: "2026-12-25"
+duration: "7:27"
+viewCount: 699108
+viewsUpdated: "2026-12-23"
 thumbMax: true
 isShort: false
-rewrittenAt: "2026-09-14"
+recipe: 3
+rewrittenAt: "2026-12-26"
 faqs:
-  - question: "Why is there so much recent optimism about quantum computing despite technical challenges?"
-    answer: "Recent optimism stems from company claims about scalable technology and mass production, significant government and institutional investments, and the release of new financial products like quantum computing ETFs."
-  - question: "What are the main technical hurdles preventing widespread commercial quantum computing?"
-    answer: "The primary hurdles involve maintaining qubit stability at extremely low temperatures (some millikelvin) and managing the heat produced by increasing qubit counts. Scaling beyond roughly 1,000 qubits in current superconducting architectures creates significant cooling and error rate problems."
-  - question: "Are quantum computing companies currently profitable?"
-    answer: "Despite market interest and investment, the source indicates that publicly traded quantum computing companies are not currently profitable, suggesting that the industry is still in a highly speculative and developmental phase."
+  - question: "What is quantum computing in simple terms?"
+    answer: "Quantum computing uses qubits, which rely on superposition and interference instead of checking possibilities one by one like a classical computer. It suits very large calculation problems, and many quantum chips must be cooled close to absolute zero."
+  - question: "What is quantum computing in finance?"
+    answer: "Finance is one of four industries, along with chemicals, life sciences and mobility, that McKinsey says could gain up to $2 trillion in economic value from quantum computing by 2035. That figure covers all four industries together, not finance alone."
+  - question: "Can you invest in quantum computing?"
+    answer: "Yes, you can buy shares in companies that build the machines, or buy funds, because you cannot buy a quantum computer yourself. UBS says broad diversification across quantum holdings is essential, because it is uncertain which technologies will win."
+  - question: "Why is quantum computing the future?"
+    answer: "The case for it rests on forecasts: Boston Consulting Group (BCG) says it could create up to $3.5 trillion in global economic uplift at technological maturity. Those are forecasts, though, and Gartner warns that more than 50% of quantum computing start-ups could be out of business by 2030."
+keyFacts:
+  - text: "Private and institutional investment in quantum technology start-ups reached $12.6 billion in 2025, representing a 6.3-fold increase over 2024 levels."
+    source: "McKinsey & Company"
+    url: "https://www.mckinsey.com/featured-insights/charts/quantum-investment-surge"
+  - text: "Quantum computing has the potential to create up to $3.5 trillion in global economic uplift at technological maturity."
+    source: "Boston Consulting Group (BCG)"
+    url: "https://www.bcg.com/publications/2026/ceos-need-to-shape-where-quantum-creates-value"
+  - text: "Global quantum computing revenue is projected to surpass $1 billion in 2027."
+    source: "Gartner"
+    url: "https://www.gartner.com/en/newsroom/press-releases/2026-10-08-gartner-says-global-quantum-computing-revenue-will-reach-over-us-dollars-1-billion-in-2027"
+godkendt: "2026-12-26"
 ---
 
-Investing in quantum computing at this stage represents a highly speculative endeavor, largely driven by market hype rather than concrete commercial viability. While the promise of quantum technology is immense, significant technical hurdles and a lack of proven profitability mean that immediate returns are uncertain and risks are substantial.
+Quantum computing can be a good investment only for people who accept high risk and a long wait. The market forecasts are large, but today's sales are small and many young firms may not survive. [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-10-08-gartner-says-global-quantum-computing-revenue-will-reach-over-us-dollars-1-billion-in-2027) projects that more than 50% of quantum computing start-ups will be out of business by 2030.
 
-The quantum computing sector currently sees a surge in optimistic announcements. Two years ago, the expectation was that quantum computing hype would falter in 2024.
+## How big could the quantum computing market get?
 
-Instead, the opposite has occurred. Companies like the UK-based Quantum Motion claim to have the first full-stack quantum computer, touting scalable technology ready for mass production, capable of scaling to a million qubits—a rough estimate for commercial relevance.
+[McKinsey](https://www.mckinsey.com/~/media/mckinsey/business%20functions/mckinsey%20digital/our%20insights/steady%20progress%20in%20approaching%20the%20quantum%20advantage/quantum-technology-monitor-april-2024.pdf) projects that quantum computing could earn up to $72 billion in annual revenue by 2035. That sits inside a wider quantum market of up to $97 billion, which also covers quantum communication and sensing. McKinsey also reports that investment in quantum technology start-ups reached $12.6 billion in 2025, a 6.3-fold increase over 2024.
 
-Other firms, such as PsiQuantum, which uses photons as qubits, announced factory construction last year, and both Chinese and Japanese companies, including Fujitsu, are also building quantum computing capabilities, with Fujitsu claiming a 250 logical qubit machine. This flurry of activity contributes to a perception of rapid advancement and growing investment appeal.
+The biggest numbers measure value for users, not sales for quantum firms. McKinsey says chemicals, life sciences, finance and mobility could gain up to $2 trillion in economic value from quantum computing by 2035. BCG puts the global uplift at up to $3.5 trillion once the technology matures.
 
-However, these claims often mask fundamental challenges. The most well-understood approach, superconducting circuits—used by industry giants like IBM, Google, and Amazon—requires qubits to operate at extreme temperatures, typically some millikelvin.
+A quantum computer tackles some problems very differently from [classical computers](/video/how-is-quantum-computing-different-from-classical-computing). It uses quantum superposition and interference, so it is aimed at heavy calculation work.
 
-While demonstrations have reached roughly 100 qubits with high precision, scaling beyond approximately 1,000 qubits introduces a critical problem: the more qubits manipulated, the more heat generated, overwhelming current cooling systems. This suggests that mass-producing functional, large-scale quantum computers capable of solving complex problems remains an unsolved engineering feat, as Sabine Hossenfelder points out, cautioning that many announcements are akin to claiming "we can mass-produce spaceships. It's just that they don't fly."
+The table sets the main forecasts side by side, using figures from McKinsey, BCG and Gartner.
 
-Attempts, like IBM's announcement a few years back to build the world's largest super fridge, have yet to materialize into public breakthroughs. For deeper insights into these distinctions, consider exploring [how quantum and classical computing differ](/video/how-is-quantum-computing-different-from-classical-computing).
+| Source | What it measures | Figure |
+|---|---|---|
+| McKinsey | Quantum computing revenue by 2035 | Up to $72 billion a year |
+| McKinsey | Economic value in four industries by 2035 | Up to $2 trillion |
+| BCG | Global economic uplift at maturity | Up to $3.5 trillion |
+| Gartner | Quantum computing revenue in 2027 | More than $1 billion |
 
-## The State of Quantum Computing Investment and Realities
+Gartner's figure for 2027 and McKinsey's for 2035 show how steep the assumed growth is.
 
-Public markets reflect this speculative fervor. Companies like IonQ, Rigetti, and D-Wave have seen significant stock gains in recent months.
+## Commercial viability is expected around 2030
 
-BlackRock is even developing a quantum computing ETF, signaling institutional interest in this emerging sector. Government entities, including the US government, and financial giants like JPMorgan have also announced investments into quantum technology.
+BCG's surveys covered more than 200 large companies. They expect quantum computing's commercial inflection point, the moment real business use takes off, by 2030. Gartner projects that global quantum computing revenue will pass $1 billion in 2027. That is small next to the forecasts for 2035.
 
-However, many commercial claims, such as IBM's headline about quantum-enabled algorithmic trading, are often criticized by experts like computer scientist Scott Aaronson, who dismissed one such paper by noting, "It's not quite shooting fish in a barrel, because the fish are already dead before we've reached the end of the abstract." Such statements suggest the "quantum part isn't actually necessary" for the claimed applications, serving more as marketing than a genuine technological advancement.
+These are expectations, not results. BCG warns that hardware roadmaps are moving faster than the algorithms (step-by-step instructions) that would put the machines to work.
 
-Despite these optimistic headlines about quantum computers helping train scheduling or discovering proteins, the underlying reality is that none of these companies are even remotely profitable. This points to a significant disconnect between market enthusiasm and actual commercial returns.
+A quantum machine is very expensive and often has to be cooled almost to absolute zero, so most companies will rent time on one, much like renting storage in the cloud. Whether they keep renting depends on whether it solves a real problem for them.
 
-The surge in investment is potentially driven by confidential technological breakthroughs, or more likely, by intense government competition, particularly from the US military concerned about Chinese advancements, coupled with insufficient clarification from scientists regarding the technology's true capabilities and limitations. To understand the commercial field, read What Quantum Computing Companies Are Building Now.
+Money put in today may sit in firms that earn little until around 2030. Gartner's start-up warning shows some will not last that long.
 
-The Bottom Line
+## What risks do quantum computing investors face?
 
-While the potential of quantum computing remains enormous for specialized applications, the current investment climate is characterized by significant hype. The technical challenges of scalability, cooling, and error correction for truly powerful machines are far from resolved.
+Investors face three main risks: hardware that outruns its uses, a shake-out of young firms, and no clear winner among technologies.
 
-Investors should approach quantum computing with extreme caution, recognizing that current market optimism largely outpaces the demonstrated commercial viability and profitability of the underlying technology. For most investors, the sector remains a high-risk, long-term bet on unproven technology rather than a sound short-term investment opportunity.
+- **Hardware ahead of software.** BCG says a gap may open between theoretical computing power and practical use for companies.
+- **Start-ups running out of sales.** Gartner says a lack of viable commercial revenue is what will push those start-ups out of business.
+- **No clear winner.** UBS says it is uncertain which physical designs, algorithms and approaches will achieve commercial dominance.
+
+Gartner adds that the market will reject any qubit modality (a type of qubit hardware, where a qubit is the basic unit of quantum information) that fails to show fault tolerance, meaning the ability to keep giving correct answers even when errors occur. So a firm that backs the wrong hardware type can lose its whole market.
+
+## Pure-play quantum stocks versus diversified big tech
+
+Pure-play stocks tie your money to quantum alone, while big tech shares spread it across many products. UBS says broad diversification across quantum holdings is essential, because nobody yet knows which approach will win.
+
+A pure-play firm, one whose main business is quantum, can gain a lot if its approach succeeds. If it backs the wrong one, it has little else to fall back on. Gartner's start-up warning applies most to this group.
+
+Big tech firms such as IBM, Google and Microsoft run quantum programmes beside other businesses. A quantum failure would hurt them less, and a quantum success would lift them less too.
+
+You cannot buy a quantum computer yourself, so investing means buying shares or funds. A broad fund holds many companies in one purchase, which follows UBS's advice, but it cannot remove the risk.
+
+A fund gives you a small slice of many companies, so one wrong bet hurts less. It still offers no guarantee of profit, and that is worth remembering with something as young as quantum.
+
+## Sabine Hossenfelder on quantum hype, qubit scaling limits, and who is building what
+
+Physicist Sabine Hossenfelder argues that investor excitement is running ahead of working machines. She says that two years ago she predicted quantum hype would falter in 2024, and the opposite happened.
+
+She points to firms announcing mass production. Quantum Motion, a quantum computing firm the video names, claims, she says, a scalable design that can reach a million qubits, which she calls the rough level for commercial relevance. Fujitsu announced a target of 250 logical qubits by 2030, meaning error-corrected units.
+
+Her main objection is heat. Hossenfelder says superconducting qubits, the type IBM, Google and Amazon use, run at some millikelvin (a few thousandths of a degree above absolute zero, far colder than outer space) and have been shown up to roughly 100 qubits. By her rough estimate, trouble starts around 1,000 qubits, because more qubits make more heat. She admits she has no exact numbers. In her words, "the problem is to mass-produce devices that actually work."
+
+On markets, she points to the gains in the shares of IonQ, Rigetti and D-Wave, three listed quantum computing companies, and to the plan by BlackRock, a large asset manager, for a quantum ETF, a basket of shares sold as one product. She says "none of these companies is even remotely profitable." She offers two possible explanations: a confidential breakthrough, or government spending driven by US military worries about China.
+
+Shares rising while the companies earn nothing is a good moment to keep both feet on the ground. Professionals spend years learning how a market moves, so a beginner should do careful research before putting in any money.
+
+## How to approach a quantum investment sensibly
+
+Treat quantum as a small, speculative, long-term bet.
+
+1. Decide how much you can afford to lose, and keep the stake small.
+2. Hold several companies or a broad fund, as UBS advises.
+3. Check whether a company sells something today or only promises it.
+4. Plan for years, because BCG's survey of more than 200 companies points to 2030.
+
+Check each claim against other sources before you invest. This article is general information, not personal financial advice.
+
+Try the numbers yourself in our [Quantum Speed-up Calculator](/tools/quantum-speedup-calculator).
+
+## Sources
+- [Quantum investment surge](https://www.mckinsey.com/featured-insights/charts/quantum-investment-surge) — mckinsey.com
+- [The year of quantum from concept to reality in 2025 (PDF)](https://www.mckinsey.com/~/media/mckinsey/business%20functions/mckinsey%20digital/our%20insights/the%20year%20of%20quantum%20from%20concept%20to%20reality%20in%202025/the-year-of-quantum-from-concept-to-reality-in-2025.pdf?) — mckinsey.com
+- [Quantum technology monitor april 2024 (PDF)](https://www.mckinsey.com/~/media/mckinsey/business%20functions/mckinsey%20digital/our%20insights/steady%20progress%20in%20approaching%20the%20quantum%20advantage/quantum-technology-monitor-april-2024.pdf) — mckinsey.com
+- [CEOs Need to Shape Where Quantum Creates Value | BCG](https://www.bcg.com/publications/2026/ceos-need-to-shape-where-quantum-creates-value) — bcg.com
+- [2026 10 08 gartner says global quantum computing revenue will reach over us dollars 1 billion in 2027](https://www.gartner.com/en/newsroom/press-releases/2026-10-08-gartner-says-global-quantum-computing-revenue-will-reach-over-us-dollars-1-billion-in-2027) — gartner.com
+- [Quantum Computing: securing the future | UBS Switzerland](https://www.ubs.com/ch/en/services/guide/investments/articles/invest-in-quantum-computing.html) — ubs.com
