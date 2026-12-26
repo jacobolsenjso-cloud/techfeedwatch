@@ -17,7 +17,13 @@ import { kerneord } from './headline.mjs';
 export const MIN_FAKTA_SOEG = 4;   // så mange fakta med kilde, ellers ingen artikel
 export const MIN_KILDER_SOEG = 2;  // så mange forskellige sider bag dem
 const CACHE = './.cache/soegning';
-const CACHE_VERSION = 5; // hæves, når søgningens regler ændres (4: kildetjek B + emne, 12/10; 5: fakta SKAL starte "According to <udgiver>, " så faktaboksen kan bruge dem, 21/10)
+const CACHE_VERSION = 6; // hæves, når søgningens regler ændres (6: maskinoversatte aviser + koreanske primærkilder, 26/12; 4: kildetjek B + emne, 12/10; 5: fakta SKAL starte "According to <udgiver>, " så faktaboksen kan bruge dem, 21/10)
+
+// Maskinoversatte aviser (26/12): Seoul Economic Daily (en.sedaily.com) oversættes med AI og advarer
+// selv om fejl i tal, navne og citater. Tallet hentes derfor hos den, der har målt det. Yonhap er en
+// ekstra nyhedskilde: fakta med egne ord og link, aldrig kopieret tekst (deres vilkår).
+export const KILDEREGEL = `Never take a figure, name or quote from a machine-translated edition of a foreign news site (for example en.sedaily.com): use the original source it reports on.
+For South Korean subjects (for example Samsung, SK hynix, chip exports, Korean crypto or fintech rules), look first at the company's own English newsroom and financial results, and at the official English pages of the Ministry of Trade, Industry and Resources (english.motir.go.kr), the Financial Services Commission (fsc.go.kr/eng), the Bank of Korea (bok.or.kr/eng) and the Ministry of Data and Statistics (mods.go.kr). Yonhap News Agency in English (en.yna.co.kr) is a good additional news source, never the only one.`;
 
 // strengt = ekstra runde, når kildetjekket fjernede så meget, at søgningen blev for tynd
 // (12/10: i SEO var 11 af 12 kilder bureau-blogs). Så søges der efter primærkilder.
@@ -35,6 +41,7 @@ SUBQUESTIONS:
 FACTS:
 - <one fact per line. Every line MUST start with "According to <publisher>, " and continue with a statement that stands on its own (never a fragment like "which ..." or "the company ..."), giving numbers, dates and names exactly as the page states them. Example: "According to IBM's Cost of a Data Breach Report 2024, organizations needed a global average of 258 days to identify and contain a breach.">
 (8 to 15 facts that help answer the questions; prefer the most recent figures and primary sources: official sites, research, standards bodies, the company concerned. No forums, no social media, no YouTube.)
+${KILDEREGEL}
 If the search assumes something (that X is better than Y, that Z is safe, that W is dead), the facts must TEST that assumption: include evidence that supports it AND evidence that limits or contradicts it.`;
 }
 
@@ -101,8 +108,9 @@ async function sideTitel(url) {
 export function domaeneLed(domaene) {
   const d = String(domaene || '').toLowerCase().replace(/^www\./, '');
   const dele = d.split('.');
-  // "legislation.gov.uk" -> "legislation", ikke "gov" (målt 12/10)
-  if (dele.length >= 3 && dele[dele.length - 1].length === 2 && /^(co|com|gov|org|ac|net|edu)$/.test(dele[dele.length - 2])) return dele[dele.length - 3];
+  // "legislation.gov.uk" -> "legislation", ikke "gov" (målt 12/10). Korea og Japan: "bok.or.kr" -> "bok",
+  // ikke "or" - ellers tæller enhver sætning med "or" som navngivet (målt 26/12)
+  if (dele.length >= 3 && dele[dele.length - 1].length === 2 && /^(co|com|gov|org|ac|net|edu|go|or|re|ne)$/.test(dele[dele.length - 2])) return dele[dele.length - 3];
   const led = dele.length >= 2 ? dele[dele.length - 2] : d;
   // "research.google" -> "google": et almindeligt ord kan ikke være et kildenavn,
   // ellers tæller enhver sætning med "research" som navngivet (målt 12/10).
@@ -136,8 +144,8 @@ export function udgivernavne(fakta) {
 // står i loggen, så det kan ses, at tjekket ikke kørte.
 export function kildePrompt(kilder) {
   return `These web pages were found as sources for an evidence-based reference article. Mark each one STRONG or WEAK.
-STRONG: governments, regulators, official bodies, standards organisations, universities, peer-reviewed research, established research and consulting firms publishing their own data (for example McKinsey, Gartner, IBM, Verizon reports), a company's own site about its own products or data, established news organisations, Wikipedia. ALSO STRONG: an industry company's own original research with its own data (for example a study by Ahrefs, Semrush or HubSpot of millions of pages it measured itself) and official product documentation (for example Google Search Central, Google Ads Help).
-WEAK: statistics roundups and listicles, pages that mainly repeat numbers other sources measured, generic how-to or opinion posts without own data, market-research press-release sites, SEO or affiliate sites, and personal blogs.
+STRONG: governments, regulators, official bodies, standards organisations, universities, peer-reviewed research, established research and consulting firms publishing their own data (for example McKinsey, Gartner, IBM, Verizon reports), a company's own site about its own products or data, established news organisations (for example Reuters or Yonhap News Agency), Wikipedia. ALSO STRONG: an industry company's own original research with its own data (for example a study by Ahrefs, Semrush or HubSpot of millions of pages it measured itself) and official product documentation (for example Google Search Central, Google Ads Help).
+WEAK: machine-translated editions of foreign news sites (for example en.sedaily.com), statistics roundups and listicles, pages that mainly repeat numbers other sources measured, generic how-to or opinion posts without own data, market-research press-release sites, SEO or affiliate sites, and personal blogs.
 
 ${kilder.map((k) => `S${k.nr}. ${k.domaene} — ${k.titel || '(no title)'} — ${k.url}`).join('\n')}
 

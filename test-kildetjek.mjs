@@ -1,7 +1,7 @@
 // Selvtest af src/lib/kildetjek.mjs og de rene dele af src/lib/soegning.mjs (12/10-2026).
 // Kør: node test-kildetjek.mjs — alle linjer skal være OK, ellers exitkode 1.
 import { videoAndel, talUdenKilde, harTalPaastand, videoAfsnit, brugteKilder, kildelisteMd, titelAfAdresse, noegleFakta, delFaktum } from './src/lib/kildetjek.mjs';
-import { domaeneLed, erKildeTilladt, udgivernavne, parseSoegning, kilderTilLinje, daekning } from './src/lib/soegning.mjs';
+import { KILDEREGEL, soegPrompt, kildePrompt, domaeneLed, erKildeTilladt, udgivernavne, parseSoegning, kilderTilLinje, daekning } from './src/lib/soegning.mjs';
 import { tjekOutline, outlineBrugt, faqFraSoegninger } from './src/lib/artikelplan.mjs';
 import { vaerktoejTil, brugsSaetning } from './src/lib/vaerktoej.mjs';
 
@@ -17,6 +17,12 @@ t('ibm.com -> ibm', domaeneLed('ibm.com'), 'ibm');
 t('legislation.gov.uk -> legislation', domaeneLed('legislation.gov.uk'), 'legislation');
 t('research.google -> google', domaeneLed('research.google'), 'google');
 t('csrc.nist.gov -> nist', domaeneLed('csrc.nist.gov'), 'nist');
+t('bok.or.kr -> bok (ikke "or")', domaeneLed('www.bok.or.kr'), 'bok');
+t('english.motir.go.kr -> motir (ikke "go")', domaeneLed('english.motir.go.kr'), 'motir');
+t('kdi.re.kr -> kdi', domaeneLed('kdi.re.kr'), 'kdi');
+t('en.yna.co.kr -> yna', domaeneLed('en.yna.co.kr'), 'yna');
+t('kilderegel står i begge søgninger', [false, true].every((x) => soegPrompt('x', '2026-12-26', x).includes(KILDEREGEL)), true);
+t('maskinoversat avis er svag kilde', /WEAK: machine-translated editions[^\n]*en\.sedaily\.com/.test(kildePrompt([])), true);
 t('scribd spærret', erKildeTilladt('www.scribd.com'), false);
 t('nist tilladt', erKildeTilladt('csrc.nist.gov'), true);
 t('udgivernavne', udgivernavne(["According to IBM's Cost of a Data Breach Report 2024, costs rose.", 'According to the National Institute of Standards and Technology (NIST), a breach is ...']).sort(), ['IBM', 'NIST', 'National Institute of Standards'].sort());
