@@ -84,7 +84,10 @@ export function videoAndel(md, channelTitle, videoFakta, soegTekst = '') {
 }
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export function harKildenavn(s, navne) {
+// "Fortune 500 companies" og "cost a fortune" nævner ikke bladet Fortune som kilde (26/12).
+const IKKE_FORTUNE = /\bFortune(?:\s+Global)?[\s-]+\d[\d,]*\b|\bfortunes?\b(?!\.com)/g;
+export function harKildenavn(tekst, navne) {
+  const s = String(tekst ?? '').replace(IKKE_FORTUNE, ' ');
   return navne.some((n) => (/^[a-z0-9-]+$/.test(n) ? new RegExp(`\\b${esc(n)}\\b`, 'i').test(s) : s.includes(n)));
 }
 
