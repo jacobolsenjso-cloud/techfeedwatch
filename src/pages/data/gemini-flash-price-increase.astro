@@ -1,0 +1,199 @@
+---
+// Historien om Googles prisstigning 1/1-2027, regnet på robottens eget målte forbrug (27/12-2026).
+// Alle tal kommer fra src/lib/gemini-regning.mjs og src/lib/ai-priser.mjs. Skriv aldrig et tal direkte her.
+import MainLayout from '../../layouts/MainLayout.astro';
+import EmbedBox from '../../components/EmbedBox.astro';
+import { MAALT, FLASH_FOER, FLASH_EFTER, HISTORIK, PRIS_SOEG, regning, tokenPris } from '../../lib/gemini-regning.mjs';
+import { MODEL_PRICING, PRIS_TJEKKET } from '../../lib/ai-priser.mjs';
+import { udgiverRef } from '../../lib/entitet.mjs';
+
+const { foer, efter, stigningPct, udAndelPct } = regning();
+const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const mio = (n: number) => (n / 1e6).toFixed(1) + ' million';
+const tal = (n: number) => n.toLocaleString('en-US');
+const pct = Math.round(stigningPct);
+const UDGIVET = '2026-12-27';
+const datoTekst = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const url = 'https://techfeedwatch.com/data/gemini-flash-price-increase/';
+
+// Samme antal tokens til hver models listepris. For modeller med en varslet prisændring bruges den nye pris.
+const andre = MODEL_PRICING.map((m: any) => ({ navn: m.name, udbyder: m.provider, pris: tokenPris(m.skift ?? m), note: m.name === 'Claude Haiku 5.5' ? 'Prompts up to 100k tokens' : m.skift ? 'New price' : '' }))
+  .sort((a, b) => a.pris - b.pris);
+const historik = HISTORIK.map((h) => { const m: any = MODEL_PRICING.find((x) => x.name === h.nu); if (!m) throw new Error(`Mangler i ai-priser.mjs: ${h.nu}`); return { ...h, nIn: m.input, nUd: m.output }; });
+
+const title = 'Gemini 3.8 Flash Price Doubles: Our Real Bill';
+const description = `Google doubles the Gemini 3.8 Flash price on January 1, 2027. We ran the new rate on ${tal(MAALT.kald)} real API calls: the bill rises ${pct}%, not 100%.`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Gemini 3.8 Flash doubles in price on January 1. Here is what it does to our own AI bill',
+  description,
+  image: 'https://techfeedwatch.com/og-default-v3.png',
+  datePublished: `${UDGIVET}T00:00:00.000Z`,
+  dateModified: `${UDGIVET}T00:00:00.000Z`,
+  author: udgiverRef(),
+  publisher: udgiverRef(),
+  mainEntityOfPage: url,
+};
+const linjer = [
+  { navn: 'Input tokens', a: foer.ind, b: efter.ind },
+  { navn: 'Output tokens', a: foer.ud, b: efter.ud },
+  { navn: 'Google searches', a: foer.soeg, b: efter.soeg },
+  { navn: 'Images', a: foer.billeder, b: efter.billeder },
+];
+---
+
+<MainLayout title={title} description={description} schema={schema}>
+  <div class="gp-wrapper">
+    <header class="gp-top">
+      <nav class="gp-krummer" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Data</span> / <span>Gemini Flash price</span></nav>
+      <h1>Gemini 3.8 Flash doubles in price on January 1. Here is what it does to our own AI bill</h1>
+      <p class="gp-intro">We ran Google's new rate on {tal(MAALT.kald)} real API calls from our own site. The token price doubles. The bill does not.</p>
+      <p class="gp-dato">Published <time datetime={UDGIVET}>{datoTekst(UDGIVET)}</time> · Prices checked <time datetime={PRIS_TJEKKET}>{datoTekst(PRIS_TJEKKET)}</time></p>
+    </header>
+
+    <div class="gp-kort">
+      <div><span class="gp-stort">{usd(foer.ialt)}</span><span>at the 2026 price</span></div>
+      <div><span class="gp-stort">{usd(efter.ialt)}</span><span>at the 2027 price</span></div>
+      <div class="gp-frem"><span class="gp-stort">+{pct}%</span><span>for the same work</span></div>
+    </div>
+
+    <section class="gp-tekst">
+      <h2>What changes on January 1, 2027</h2>
+      <p>Google's price list gives two rates for Gemini 3.8 Flash. Through December 31, 2026, one million input tokens cost {usd(FLASH_FOER.input)} and one million output tokens cost {usd(FLASH_FOER.output)}. From January 1, 2027, the same tokens cost {usd(FLASH_EFTER.input)} and {usd(FLASH_EFTER.output)}.</p>
+      <p>Gemini 3.6 Flash gets the same increase. Google Search calls keep their price: $14 per 1,000 after the first 5,000 each month.</p>
+
+      <h2>What we measured</h2>
+      <p>TechFeedWatch uses Gemini 3.8 Flash to research and check articles, and for part of the period to write them. Every run logs its own usage. From {datoTekst(MAALT.fra)} to {datoTekst(MAALT.til)}, {MAALT.koersler} paid runs used {mio(MAALT.ind)} input tokens and {mio(MAALT.ud)} output tokens.</p>
+      <div class="gp-tabel-wrap">
+        <table class="gp-tabel">
+          <caption>The same usage at the old and the new price</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col">2026 price</th><th scope="col">2027 price</th></tr></thead>
+          <tbody>
+            {linjer.map((l) => <tr><th scope="row">{l.navn}</th><td>{usd(l.a)}</td><td>{usd(l.b)}</td></tr>)}
+            <tr class="gp-sum"><th scope="row">Total</th><td>{usd(foer.ialt)}</td><td>{usd(efter.ialt)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two things stand out. Output is {Math.round(udAndelPct)}% of our token cost, although we send in more tokens than we get back. And searches and images cost the same as before, which is why the total rises {pct}% and not 100%.</p>
+      <p>Output includes the tokens the model spends on thinking before it answers. You pay for those even though you never see them.</p>
+
+      <h2>Work out your own increase</h2>
+      <p>Enter one month of usage. The numbers stay in your browser.</p>
+      <div class="gp-regner">
+        <label>Input tokens (millions)<input type="number" id="gpInd" min="0" step="0.1" value="10" inputmode="decimal" /></label>
+        <label>Output tokens (millions)<input type="number" id="gpUd" min="0" step="0.1" value="5" inputmode="decimal" /></label>
+        <label>Paid Google searches<input type="number" id="gpSoeg" min="0" step="100" value="0" inputmode="numeric" /></label>
+        <p class="gp-svar" id="gpSvar" aria-live="polite"></p>
+      </div>
+      <p>To price one prompt on every model instead, use the <a href="/tools/ai-token-calculator/">AI Token Calculator</a>.</p>
+
+      <h2>What the same tokens would cost on other models</h2>
+      <p>This is our token count at each model's list price, without searches and images. It is a price comparison, not a quality test. Models also split text differently, so a real switch would not use exactly the same number of tokens.</p>
+      <div class="gp-tabel-wrap">
+        <table class="gp-tabel">
+          <caption>{mio(MAALT.ind)} input and {mio(MAALT.ud)} output tokens</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Cost</th></tr></thead>
+          <tbody>
+            {andre.map((m) => <tr class={m.navn === 'Gemini 3.8 Flash' ? 'gp-sum' : undefined}><th scope="row"><span class="gp-udbyder">{m.udbyder}</span>{m.navn}{m.note && <span class="gp-note">{m.note}</span>}</th><td>{usd(m.pris)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Three months of price changes</h2>
+      <p>We first read the three price pages on September 24, 2026. These are the models that filled the same role then and now.</p>
+      <div class="gp-tabel-wrap">
+        <table class="gp-tabel">
+          <caption>Input / output price per 1M tokens</caption>
+          <thead><tr><th scope="col">Role</th><th scope="col">September 24</th><th scope="col">{datoTekst(PRIS_TJEKKET).replace(/, \d+$/, '')}</th></tr></thead>
+          <tbody>
+            {historik.map((h) => <tr><th scope="row">{h.rolle}</th><td>{usd(h.fIn)} / {usd(h.fUd)}<span class="gp-note">{h.foer}</span></td><td>{usd(h.nIn)} / {usd(h.nUd)}<span class="gp-note">{h.nu}</span></td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p>These are different model versions, not one model with a new price. Google, for example, still lists Gemini 3.1 Flash-Lite at the September rate.</p>
+
+      <h2>How to keep the increase down</h2>
+      <ul>
+        <li><strong>Ask for shorter answers.</strong> Output costs five times as much as input on Gemini 3.8 Flash.</li>
+        <li><strong>Check how much the model thinks.</strong> Google bills thinking tokens as output.</li>
+        <li><strong>Log usage for each run.</strong> Without a log you see one monthly total and cannot tell what caused it.</li>
+        <li><strong>Test a cheaper model on your own task.</strong> Compare the finished result, not only the token price.</li>
+      </ul>
+
+      <h2>How we counted, and what is missing</h2>
+      <p>The token numbers come from the usage data Gemini returns with each answer. We added up the logs from {MAALT.koersler} runs and priced them at Google's standard rates.</p>
+      <ul>
+        <li>The search count is a minimum. Gemini does not always show the searches it made. With more searches in the total, the increase would be smaller than {pct}%.</li>
+        <li>We priced every search at $14 per 1,000 and left out the 5,000 free ones each month.</li>
+        <li>Until November 26 our log missed some tokens that Gemini uses when it reads search results.</li>
+        <li>Since mid-December another company's model writes our article drafts. That cost is not included.</li>
+        <li>This is our own calculation at list prices, not a copy of an invoice.</li>
+      </ul>
+
+      <h2>Use these numbers</h2>
+      <p>You are free to quote the figures and tables with a link to this page. The current prices are also available as a <a href="/data/ai-api-prices/">table with CSV and JSON</a>.</p>
+
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">Google: Gemini API pricing</a></li>
+        <li><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI: API pricing</a></li>
+        <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic: Claude pricing</a></li>
+      </ul>
+    </section>
+  </div>
+  <EmbedBox slug="ai-token-calculator" />
+</MainLayout>
+
+<script define:vars={{ F: FLASH_FOER, E: FLASH_EFTER, S: PRIS_SOEG }}>
+  (() => {
+    const el = (id) => document.getElementById(id);
+    const v = (id) => Math.max(0, Number(el(id).value) || 0);
+    const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const vis = () => {
+      const pris = (p) => v('gpInd') * p.input + v('gpUd') * p.output + v('gpSoeg') * S;
+      const a = pris(F), b = pris(E);
+      el('gpSvar').textContent = a > 0 ? `${usd(a)} becomes ${usd(b)} a month (+${Math.round((b / a - 1) * 100)}%)` : 'Enter your usage above.';
+    };
+    ['gpInd', 'gpUd', 'gpSoeg'].forEach((id) => el(id).addEventListener('input', vis));
+    vis();
+  })();
+</script>
+
+<style>
+  .gp-wrapper { max-width: 860px; margin: 0 auto; padding: 30px 20px 10px; box-sizing: border-box; }
+  .gp-top { padding: 22px 26px; border-radius: 20px; margin-bottom: 18px; background: linear-gradient(135deg, rgba(37, 99, 235, 0.09), rgba(109, 40, 217, 0.09)); border: 1px solid var(--border-color); }
+  .gp-krummer, .gp-dato { font-size: 0.88rem; color: var(--text-muted, #4b5563); margin: 0; }
+  .gp-krummer a { color: var(--teal-text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .gp-top h1 { margin: 2px 0 10px; font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; }
+  .gp-intro { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.55; }
+  .gp-kort { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .gp-kort > div { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border-color); font-size: 0.92rem; }
+  .gp-stort { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .gp-kort > .gp-frem { color: #fff; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); }
+  .gp-tekst h2 { font-size: 1.35rem; margin: 32px 0 10px; }
+  .gp-tekst p, .gp-tekst li { font-size: 1rem; line-height: 1.65; }
+  .gp-tekst li { margin-bottom: 6px; }
+  .gp-tekst a { color: var(--teal-text); }
+  .gp-tabel-wrap { overflow-x: auto; margin: 14px 0; padding: 14px 18px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border-color); }
+  .gp-tabel { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .gp-tabel caption { text-align: left; font-weight: 700; padding: 4px 8px 10px; }
+  .gp-tabel th, .gp-tabel td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+  .gp-tabel thead th { font-size: 0.85rem; color: var(--text-muted, #4b5563); }
+  .gp-tabel tbody th { font-weight: 600; }
+  .gp-sum th, .gp-sum td { font-weight: 800; background: rgba(37, 99, 235, 0.09); }
+  .gp-udbyder, .gp-note { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted, #4b5563); }
+  body.dark-mode .gp-udbyder, body.dark-mode .gp-note, body.dark-mode .gp-dato, body.dark-mode .gp-krummer, body.dark-mode .gp-tabel thead th { color: #b0b8c4; }
+  .gp-regner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border-color); }
+  .gp-regner label { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 0.9rem; font-weight: 600; }
+  .gp-regner input { min-height: 44px; padding: 0 12px; font: inherit; font-size: 1rem; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: inherit; width: 100%; box-sizing: border-box; }
+  .gp-tekst .gp-svar { grid-column: 1 / -1; margin: 4px 0 0; font-size: 1.15rem; font-weight: 800; }
+  @media (max-width: 640px) {
+    .gp-wrapper { padding: 16px 12px 10px; }
+    .gp-top { padding: 16px; }
+    .gp-regner { grid-template-columns: 1fr; }
+    .gp-kort { grid-template-columns: 1fr 1fr; }
+    .gp-kort > .gp-frem { grid-column: 1 / -1; }
+    .gp-tabel-wrap { padding: 10px; }
+  }
+</style>

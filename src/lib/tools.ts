@@ -661,7 +661,7 @@ export const TOOLS: Tool[] = [
     description:
       'Estimate tokens and API cost, input and output, across GPT-6, Claude, and Gemini, with dated official prices.',
     category: 'finance',
-    updated: '2026-12-22',
+    updated: '2026-12-27',
   },
   {
     slug: 'prompt-cache-timer',
@@ -713,7 +713,7 @@ export const TOOLS: Tool[] = [
     description:
       'Is a flat AI subscription or pay-per-use API cheaper for the way you use it? With dated official prices.',
     category: 'finance',
-    updated: '2026-12-22',
+    updated: '2026-12-27',
   },
   {
     slug: 'loan-calculator',
