@@ -4,7 +4,8 @@
 // API: pris pr. 1M tokens i USD, udbydernes standardpris (ikke batch, cache eller "fast mode").
 // Læst ordret fra de tre officielle prissider 24/9-2026, tjekket igen og rettet 17/12-2026 og 22/12-2026
 // (22/12: Anthropics nye hovedmodeller Opus 5.6 og Sonnet 5.6 til samme pris som 5.5; Googles nye Gemini Carbon og Neon;
-// Googles prisside er flyttet til aistudio.google.com/docs/pricing). Når tallene ændres: ret dem her, ret PRIS_TJEKKET, OG sæt
+// Googles prisside er flyttet til aistudio.google.com/docs/pricing). 27/12-2026: alle tre
+// sider læst igen, ingen ændringer; Gemini Helium (udgivet 18/12) tilføjet. Når tallene ændres: ret dem her, ret PRIS_TJEKKET, OG sæt
 // `updated` på BEGGE værktøjer i src/lib/tools.ts.
 // `skift`: en pris, udbyderen selv har meldt ændres på en bestemt dato; browseren vælger ud fra dags dato.
 export const MODEL_PRICING = [
@@ -18,13 +19,14 @@ export const MODEL_PRICING = [
   { provider: 'Anthropic', name: 'Claude Haiku 5.5', input: 0.10, output: 0.50, note: 'Prompts up to 100k tokens' },
   { provider: 'Google', name: 'Gemini Carbon', input: 4, output: 20 },
   { provider: 'Google', name: 'Gemini Neon', input: 3, output: 15 },
+  { provider: 'Google', name: 'Gemini Helium', input: 1.50, output: 7.50 },
   { provider: 'Google', name: 'Gemini 3.8 Flash', input: 0.75, output: 3.75, note: 'Rises to $1.50 / $7.50 on Jan 1, 2027',
     skift: { dato: '2027-01-01', input: 1.50, output: 7.50, note: 'Rate from Jan 1, 2027' } },
   { provider: 'Google', name: 'Gemini 3.5 Flash-Lite', input: 0.30, output: 2.50 },
 ];
 
 // Datoen API-priserne ovenfor sidst blev læst på de tre prissider (vises på /ai-api-prices/).
-export const PRIS_TJEKKET = '2026-12-22';
+export const PRIS_TJEKKET = '2026-12-27';
 
 export const PRIS_KILDER = [
   { name: 'OpenAI', url: 'https://developers.openai.com/api/docs/pricing' },
