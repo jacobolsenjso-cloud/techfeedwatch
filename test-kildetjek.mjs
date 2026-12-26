@@ -1,6 +1,6 @@
 // Selvtest af src/lib/kildetjek.mjs og de rene dele af src/lib/soegning.mjs (12/10-2026).
 // Kør: node test-kildetjek.mjs — alle linjer skal være OK, ellers exitkode 1.
-import { videoAndel, talUdenKilde, harTalPaastand, videoAfsnit, brugteKilder, kildelisteMd, titelAfAdresse, noegleFakta, delFaktum } from './src/lib/kildetjek.mjs';
+import { harKildenavn, videoAndel, talUdenKilde, harTalPaastand, videoAfsnit, brugteKilder, kildelisteMd, titelAfAdresse, noegleFakta, delFaktum } from './src/lib/kildetjek.mjs';
 import { KILDEREGEL, soegPrompt, kildePrompt, domaeneLed, erKildeTilladt, udgivernavne, parseSoegning, kilderTilLinje, daekning } from './src/lib/soegning.mjs';
 import { tjekOutline, outlineBrugt, faqFraSoegninger } from './src/lib/artikelplan.mjs';
 import { vaerktoejTil, brugsSaetning } from './src/lib/vaerktoej.mjs';
@@ -22,6 +22,12 @@ t('english.motir.go.kr -> motir (ikke "go")', domaeneLed('english.motir.go.kr'),
 t('kdi.re.kr -> kdi', domaeneLed('kdi.re.kr'), 'kdi');
 t('en.yna.co.kr -> yna', domaeneLed('en.yna.co.kr'), 'yna');
 t('kilderegel står i begge søgninger', [false, true].every((x) => soegPrompt('x', '2026-12-26', x).includes(KILDEREGEL)), true);
+t('Fortune 500 er ikke bladet som kilde', harKildenavn('About 60% of Fortune 500 companies use AI.', ['Fortune', 'fortune']), false);
+t('Fortune Global 500 er ikke bladet som kilde', harKildenavn('Revenue of the Fortune Global 500 rose 4%.', ['Fortune', 'fortune']), false);
+t('"a fortune" er ikke bladet som kilde', harKildenavn('It can cost a fortune, up to $900.', ['fortune']), false);
+t('Fortune som kilde tæller', harKildenavn('Fortune reports that revenue rose 4%.', ['fortune']), true);
+t('Fortune og Fortune 500 i samme sætning tæller', harKildenavn('According to Fortune, Fortune 500 revenue rose 4%.', ['fortune']), true);
+t('andre kilder er uændrede', harKildenavn('IBM says 60% of Fortune 500 firms agree.', ['ibm']), true);
 t('maskinoversat avis er svag kilde', /WEAK: machine-translated editions[^\n]*en\.sedaily\.com/.test(kildePrompt([])), true);
 t('scribd spærret', erKildeTilladt('www.scribd.com'), false);
 t('nist tilladt', erKildeTilladt('csrc.nist.gov'), true);

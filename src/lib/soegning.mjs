@@ -22,7 +22,10 @@ const CACHE_VERSION = 6; // hæves, når søgningens regler ændres (6: maskinov
 // Maskinoversatte aviser (26/12): Seoul Economic Daily (en.sedaily.com) oversættes med AI og advarer
 // selv om fejl i tal, navne og citater. Tallet hentes derfor hos den, der har målt det. Yonhap er en
 // ekstra nyhedskilde: fakta med egne ord og link, aldrig kopieret tekst (deres vilkår).
+// Fortune (26/12) skriver selv, at en del artikler laves med hjælp fra AI. Tal fra andres
+// undersøgelser hentes derfor hos dem, der lavede undersøgelsen.
 export const KILDEREGEL = `Never take a figure, name or quote from a machine-translated edition of a foreign news site (for example en.sedaily.com): use the original source it reports on.
+When a news site (for example Fortune, Reuters or CNBC) reports someone else's survey, study or company results, find the original and take the figure from there, naming the organisation that measured it. Use the news site itself only for its own reporting, interviews or data (for example the Fortune 500 list).
 For South Korean subjects (for example Samsung, SK hynix, chip exports, Korean crypto or fintech rules), look first at the company's own English newsroom and financial results, and at the official English pages of the Ministry of Trade, Industry and Resources (english.motir.go.kr), the Financial Services Commission (fsc.go.kr/eng), the Bank of Korea (bok.or.kr/eng) and the Ministry of Data and Statistics (mods.go.kr). Yonhap News Agency in English (en.yna.co.kr) is a good additional news source, never the only one.`;
 
 // strengt = ekstra runde, når kildetjekket fjernede så meget, at søgningen blev for tynd
@@ -144,7 +147,7 @@ export function udgivernavne(fakta) {
 // står i loggen, så det kan ses, at tjekket ikke kørte.
 export function kildePrompt(kilder) {
   return `These web pages were found as sources for an evidence-based reference article. Mark each one STRONG or WEAK.
-STRONG: governments, regulators, official bodies, standards organisations, universities, peer-reviewed research, established research and consulting firms publishing their own data (for example McKinsey, Gartner, IBM, Verizon reports), a company's own site about its own products or data, established news organisations (for example Reuters or Yonhap News Agency), Wikipedia. ALSO STRONG: an industry company's own original research with its own data (for example a study by Ahrefs, Semrush or HubSpot of millions of pages it measured itself) and official product documentation (for example Google Search Central, Google Ads Help).
+STRONG: governments, regulators, official bodies, standards organisations, universities, peer-reviewed research, established research and consulting firms publishing their own data (for example McKinsey, Gartner, IBM, Verizon reports), a company's own site about its own products or data, established news organisations (for example Reuters, Fortune or Yonhap News Agency), Wikipedia. ALSO STRONG: an industry company's own original research with its own data (for example a study by Ahrefs, Semrush or HubSpot of millions of pages it measured itself) and official product documentation (for example Google Search Central, Google Ads Help).
 WEAK: machine-translated editions of foreign news sites (for example en.sedaily.com), statistics roundups and listicles, pages that mainly repeat numbers other sources measured, generic how-to or opinion posts without own data, market-research press-release sites, SEO or affiliate sites, and personal blogs.
 
 ${kilder.map((k) => `S${k.nr}. ${k.domaene} — ${k.titel || '(no title)'} — ${k.url}`).join('\n')}
