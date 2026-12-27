@@ -250,6 +250,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-10-24',
   },
   {
+    slug: 'redirect-generator',
+    icon: '↪️',
+    title: '301 Redirect Generator',
+    short: 'Redirects',
+    description:
+      'Turn old and new URLs into redirect rules for Apache, Nginx, Cloudflare, Netlify or Vercel - loops caught.',
+    category: 'seo',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'xml-sitemap-generator',
     icon: '🗺️',
     title: 'XML Sitemap Generator',
@@ -268,6 +278,16 @@ export const TOOLS: Tool[] = [
       'Find searches ranking 4-20 in your Search Console export and the extra clicks each could bring.',
     category: 'seo',
     updated: '2026-10-24',
+  },
+  {
+    slug: 'ai-search-clicks',
+    icon: '🤖',
+    title: 'AI Search Clicks Checker',
+    short: 'AI Search Clicks',
+    description:
+      'See how many of your Google clicks come from AI Overviews and AI Mode, and which pages go unclicked.',
+    category: 'seo',
+    updated: '2026-12-27',
   },
   {
     slug: 'seo-traffic-forecast',

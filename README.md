@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 71 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 73 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -8,7 +8,9 @@ Every tool works without an account. Most do all their work in the browser, so n
 
 ### SEO & Metadata
 
+- [301 Redirect Generator](https://techfeedwatch.com/tools/redirect-generator/): Turn old and new URLs into redirect rules for Apache, Nginx, Cloudflare, Netlify or Vercel - loops caught.
 - [AI Crawler Access Checker](https://techfeedwatch.com/tools/ai-crawler-checker/): Check which AI crawlers - GPTBot, ClaudeBot, PerplexityBot, Google-Extended and more - your robots.txt allows.
+- [AI Search Clicks Checker](https://techfeedwatch.com/tools/ai-search-clicks/): See how many of your Google clicks come from AI Overviews and AI Mode, and which pages go unclicked.
 - [Hreflang Tags Generator](https://techfeedwatch.com/tools/hreflang-generator/): Generate hreflang link tags with x-default for multilingual sites, and catch invalid language and region codes.
 - [HTML Meta Tags Generator](https://techfeedwatch.com/tools/meta-tag-generator/): Build a complete set of head meta tags — title, description, canonical, robots, and more.
 - [Meta Tag & SERP Snippet Preview](https://techfeedwatch.com/tools/serp-preview/): Preview how your page appears in Google search and generate optimized meta tags.
