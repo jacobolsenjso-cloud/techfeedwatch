@@ -36,7 +36,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [AI Slop Checker](https://techfeedwatch.com/tools/ai-slop-checker/): Highlight filler words, empty phrases and missing specifics that make writing sound generic.
 - [Find and Replace](https://techfeedwatch.com/tools/find-and-replace/): Replace text across a whole block at once, with whole-word matching, case matching and regular expressions.
 - [Keyword Density Analyzer](https://techfeedwatch.com/tools/keyword-density/): See the most-used words and phrases in your text with their density percentage — a classic on-page SEO check.
-- [Keyword Idea Generator](https://techfeedwatch.com/tools/keyword-idea-generator/): Turn one seed keyword into hundreds of long-tail ideas using questions, prepositions, and intent modifiers.
+- [Keyword Idea Generator](https://techfeedwatch.com/tools/keyword-idea-generator/): Get long-tail keyword ideas that fit your topic, audience and competitors, sorted by intent, with CSV download.
 - [Readability Checker](https://techfeedwatch.com/tools/readability-checker/): Score your text with Flesch Reading Ease and grade level to keep your writing clear and accessible.
 - [Remove Duplicate Lines](https://techfeedwatch.com/tools/remove-duplicate-lines/): Strip repeated lines from a list, with control over whether capitalisation and stray spaces count as a difference.
 - [Remove Empty Lines](https://techfeedwatch.com/tools/remove-empty-lines/): Delete blank lines — including the ones holding only a space or tab — or collapse runs of them down to one.

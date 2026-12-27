@@ -1,0 +1,30 @@
+// Test af Keyword Idea Generator (27/12-2026). Kør: node test-sogeideer.mjs
+import { ideer, filtrer, tilCsv, erFlertal, opdel, TYPER } from './src/lib/sogeideer.mjs';
+let ok = 0; let fejl = 0;
+const er = (navn, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { fejl++; console.log(`FEJL ${navn}: fik ${JSON.stringify(a)}, ventet ${JSON.stringify(b)}`); } };
+const t = (o) => ideer({ aar: 2027, ...o }).map((x) => x.tekst);
+for (const [s, f] of [['solar panels', true], ['password managers', true], ['open banking', false], ['data analysis', false], ['google analytics', false], ['small business', false], ['ios', false], ['aws', false], ['windows', false], ['batteries', true]]) er(`flertal ${s}`, erFlertal(s), f);
+const sol = t({ soegeord: 'Solar  Panels', type: 'product' });
+er('are og do', ['what are solar panels', 'how do solar panels work', 'how much do solar panels cost'].every((x) => sol.includes(x)), true);
+er('ingen is/does', sol.some((x) => /\b(is|does) solar/.test(x)), false);
+er('valgt ental', t({ soegeord: 'solar panels', tal: 'singular' }).includes('what is solar panels'), true);
+const emne = t({ soegeord: 'open banking', type: 'topic' });
+er('emne: intet køb', emne.some((x) => /near me|buy|cheap|deals|price/.test(x)), false);
+er('software: ingen "used" og "near me"', t({ soegeord: 'crm', type: 'software' }).some((x) => /near me|^used/.test(x)), false);
+er('år følger med', t({ soegeord: 'laptop', type: 'product' }).includes('best laptop 2027'), true);
+er('ingen dobbeltord', t({ soegeord: 'best laptops', type: 'product' }).some((x) => /\b(\w+) \1\b/.test(x)), false);
+er('målgruppe', t({ soegeord: 'crm', type: 'software', maalgrupper: 'freelancers' }).includes('best crm for freelancers'), true);
+er('konkurrent', t({ soegeord: 'notion', type: 'software', konkurrenter: 'evernote, notion' }).filter((x) => x.includes(' vs ')), ['notion vs evernote', 'evernote vs notion']);
+er('flere søgeord', new Set(ideer({ soegeord: 'a1\nb1, c1' }).map((x) => x.soegeord)).size, 3);
+er('højst ti', opdel(Array.from({ length: 30 }, (_, i) => `ord${i}`).join('\n')).length, 10);
+er('tomt', ideer({ soegeord: '  ' }), []);
+er('html fjernes', t({ soegeord: '<img src=x>' }).some((x) => /[<>]/.test(x)), false);
+for (const type of TYPER) { const l = t({ soegeord: 'xyz', type, maalgrupper: 'm', konkurrenter: 'k' }); er(`${type}: ingen dubletter eller huller`, [new Set(l).size === l.length, l.some((x) => /[{}]|undefined/.test(x)), l.length > 25], [true, false, true]); }
+const l = ideer({ soegeord: 'crm', type: 'software' });
+er('filter hensigt', filtrer(l, { hensigt: 'Fix' }).every((x) => x.hensigt === 'Fix') && filtrer(l, { hensigt: 'Fix' }).length > 0, true);
+er('filter uden', filtrer(l, { uden: 'free' }).some((x) => /\bfree\b/.test(x.tekst)), false);
+er('filter med', filtrer(l, { med: 'how to' }).every((x) => x.tekst.includes('how') && x.tekst.includes('to')), true);
+er('csv-linjer', tilCsv(l).split('\r\n').length, l.length + 1);
+er('csv-formel', tilCsv([{ tekst: '=1+1', gruppe: 'g', hensigt: 'h', antalOrd: 1, soegeord: '=1+1' }]).split('\r\n')[1].startsWith("'="), true);
+console.log(fejl ? `${fejl} FEJL (${ok} ok)` : `alt OK (${ok} test)`);
+process.exit(fejl ? 1 : 0);

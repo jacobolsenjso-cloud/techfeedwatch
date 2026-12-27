@@ -347,7 +347,7 @@ export const TOOLS: Tool[] = [
     title: 'Keyword Idea Generator',
     short: 'Keyword Ideas',
     description:
-      'Turn one seed keyword into hundreds of long-tail ideas using questions, prepositions, and intent modifiers.',
+      'Get long-tail keyword ideas that fit your topic, audience and competitors, sorted by intent, with CSV download.',
     category: 'content',
     featured: true,
   },
