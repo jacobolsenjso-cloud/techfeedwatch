@@ -29,6 +29,7 @@ const emner = [...new Set(videos.flatMap((v) => liste(v.frontmatter.tags || v.fr
 // `text` er kun til at matche søgeord; `desc` er det, der vises.
 const HOVEDSIDER = [
   { title: 'All free tools', text: 'tools calculators generators converters', url: '/tools/', icon: '🧰' },
+  { title: 'TechFeedWatch Originals', text: 'originals special tools we designed news globe bot radar passport', url: '/tools/originals/', icon: '⭐' },
   { title: 'Glossary', text: 'glossary definitions terms dictionary', url: '/glossary/', icon: '📖' },
   { title: 'Guides', text: 'guides overview topics', url: '/guides/', icon: '🧭' },
   { title: 'Trends', text: 'trends trending topics', url: '/trends/', icon: '📈' },

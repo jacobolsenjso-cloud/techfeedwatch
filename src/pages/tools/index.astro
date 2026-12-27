@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { TOOLS, TOOL_CATEGORIES, toolsInCategory, type Tool } from '../../lib/tools';
+import { ORIGINALS } from '../../lib/originals.mjs';
 import { VAERKTOEJ_ORD } from '../../lib/vaerktoej-ord.mjs';
 
 // Værktøjer og kategorier vedligeholdes ét sted: src/lib/tools.ts.
@@ -76,6 +77,17 @@ const listSchema = {
         <div class="tl-grid" id="tlNyligtGrid"></div>
         <p class="tl-note">Saved only in this browser.</p>
       </section>
+
+      <a class="tl-org" href="/tools/originals/">
+        <span class="tl-org-tekst">
+          <span class="tl-org-t">TechFeedWatch Originals</span>
+          <span>{ORIGINALS.length} tools we designed from scratch, from a globe of news sites to passport control for bots.</span>
+          <span class="tl-org-gaa" aria-hidden="true">See them all →</span>
+        </span>
+        <span class="tl-org-fotos" aria-hidden="true">
+          {ORIGINALS.slice(0, 3).map((o) => <img src={`/originals/${o.slug}-560.webp`} alt="" width="200" height="150" loading="lazy" />)}
+        </span>
+      </a>
 
       {sections.map(({ category, tools }) => (
         <section class="tl-sek" id={category.slug}>
@@ -196,6 +208,15 @@ const listSchema = {
     .tl-note { margin: 8px 0 0; font-size: 0.87rem; color: #4b5563; }
     body.dark-mode .tl-note { color: #b6bcc7; }
 
+    /* Båndet er mørkt i begge temaer, så det passer til fotoene */
+    .tl-org { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; margin-bottom: 32px; padding-left: 24px; border-radius: 16px; overflow: hidden; background: #0f1733; color: #d5dbea; text-decoration: none; }
+    .tl-org-tekst { display: grid; gap: 5px; padding: 18px 0; line-height: 1.45; }
+    .tl-org-t { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+    .tl-org-gaa { font-weight: 650; color: #93c5fd; }
+    .tl-org:hover .tl-org-gaa { text-decoration: underline; }
+    .tl-org:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .tl-org-fotos { display: flex; align-self: stretch; }
+    .tl-org-fotos img { width: 170px; height: 100%; min-height: 140px; object-fit: cover; }
     .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
     .tl-kort { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
     .tl-kort:hover { border-color: var(--teal-text); }
@@ -221,6 +242,11 @@ const listSchema = {
       .tl-kort { padding: 11px 12px; gap: 12px; align-items: center; }
       .tl-kort p { -webkit-line-clamp: 1; }
       .tl-sek { margin-bottom: 26px; }
+      .tl-org { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; margin-bottom: 24px; }
+      .tl-org-tekst { padding: 14px 16px 16px; }
+      .tl-org-t { font-size: 1.15rem; }
+      .tl-org-fotos { order: -1; }
+      .tl-org-fotos img { width: 33.34%; min-height: 0; height: 92px; }
     }
     @media (prefers-reduced-motion: reduce) { .tl-kort { transition: none; } }
   </style>

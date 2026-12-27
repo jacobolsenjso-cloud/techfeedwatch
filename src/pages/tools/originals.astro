@@ -1,0 +1,127 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { ORIGINALS } from '../../lib/originals.mjs';
+import { findTool, TOOLS } from '../../lib/tools';
+import maal from '../../../originals-fotos.json';
+
+// TechFeedWatch Originals (Jacobs ja 28/12-2026). Listen og teksterne står i src/lib/originals.mjs,
+// fotoene tages af de rigtige værktøjer med "node lav-delekort.mjs --fotos".
+const alle = ORIGINALS.map((o) => {
+  const tool = findTool(o.slug);
+  const m = (maal as Record<string, number[]>)[o.slug];
+  if (!tool || !m) throw new Error(`Originals: "${o.slug}" mangler i ${tool ? 'originals-fotos.json' : 'tools.ts'}`);
+  return { ...o, tool, b: m[0], h: m[1] };
+});
+const [foerst, ...resten] = alle;
+
+const title = 'TechFeedWatch Originals';
+const description = `${alle.length} free tools we designed from scratch: spin a globe of news sites, send bots through passport control and check what an AI told you.`;
+const srcset = (s: string) => `/originals/${s}-560.webp 560w, /originals/${s}-1040.webp 1040w`;
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: title,
+  description,
+  numberOfItems: alle.length,
+  itemListElement: alle.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.tool.title, url: `https://techfeedwatch.com/tools/${o.slug}` })),
+};
+---
+
+<MainLayout title={title} description={description} schema={listSchema}>
+  <div class="og">
+    <header class="og-top">
+      <h1>TechFeedWatch Originals</h1>
+      <p>Most of our tools do an everyday job. These {alle.length} are different: we came up with the idea and designed them from scratch. They look behind the news, the bots and the answers AI gives you. All free, with no sign-up.</p>
+    </header>
+
+    <article class="og-stor">
+      <div class="og-foto">
+        <img src={`/originals/${foerst.slug}-1040.webp`} srcset={srcset(foerst.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={foerst.b} height={foerst.h} alt={foerst.alt} fetchpriority="high" />
+      </div>
+      <div class="og-tekst">
+        <p class="og-navn">{foerst.tool.title}</p>
+        <h2>{foerst.overskrift}</h2>
+        <p>{foerst.tekst}</p>
+        <a class="og-knap" href={`/tools/${foerst.slug}/`}>{foerst.knap}</a>
+      </div>
+    </article>
+
+    <div class="og-grid">
+      {resten.map((o) => (
+        <article class="og-kort">
+          <div class:list={['og-foto', o.hel && 'og-hel']}>
+            <img src={`/originals/${o.slug}-560.webp`} srcset={srcset(o.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={o.b} height={o.h} alt={o.alt} loading="lazy" />
+          </div>
+          <div class="og-tekst">
+            <p class="og-navn">{o.tool.title}</p>
+            <h2><a href={`/tools/${o.slug}/`}>{o.overskrift}</a></h2>
+            <p>{o.tekst}</p>
+            <span class="og-gaa" aria-hidden="true">{o.knap} →</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="og-slut">Looking for something else? <a href="/tools/">Search all {TOOLS.length} free tools</a></p>
+  </div>
+
+  <style is:global>
+    .og { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; flex: 1; width: 100%; box-sizing: border-box; }
+    .og-top { margin-bottom: 26px; }
+    .og-top h1 { margin: 0 0 10px; font-size: 2.4rem; line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; text-wrap: balance; }
+    .og-top p { margin: 0; max-width: 66ch; line-height: 1.6; font-size: 1.05rem; color: #4b5563; }
+    body.dark-mode .og-top p { color: #b6bcc7; }
+
+    .og-foto { display: block; background: #0f1733; overflow: hidden; }
+    .og-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .og-hel img { object-fit: contain; object-position: center; }
+
+    /* Det store felt er mørkt i begge temaer, så globussen går i ét med baggrunden */
+    .og-stor { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; margin-bottom: 22px; border-radius: 22px; overflow: hidden; background: #0f1733; color: #fff; }
+    .og-stor .og-foto img { height: auto; }
+    .og-stor .og-tekst { padding: 32px 40px; }
+    .og-stor h2 { margin: 0 0 12px; font-size: 2.3rem; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; color: #fff; }
+    .og-stor .og-tekst p { margin: 0 0 22px; font-size: 1.08rem; line-height: 1.6; color: #d5dbea; }
+    .og-stor .og-tekst .og-navn { margin-bottom: 8px; font-size: 0.95rem; color: #93c5fd; }
+    .og-knap { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: #fff; color: #14204a; font-weight: 700; text-decoration: none; }
+    .og-knap::after { content: ''; position: absolute; inset: 0; }
+    .og-knap:hover { background: #dbeafe; }
+    .og-knap:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+
+    .og-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .og-kort { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: 18px; overflow: hidden; background: var(--card-bg); transition: border-color 0.15s ease; }
+    .og-kort:hover { border-color: var(--teal-text); }
+    .og-kort .og-foto { aspect-ratio: 16 / 10; }
+    .og-kort .og-tekst { padding: 18px 22px 20px; display: flex; flex-direction: column; flex: 1; }
+    .og-navn { margin: 0 0 4px; font-size: 0.9rem; font-weight: 650; color: var(--teal-text); }
+    .og-kort h2 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
+    .og-kort h2 a { color: inherit; text-decoration: none; }
+    /* Hele kortet kan trykkes, men der er kun ét link at høre for en skærmlæser */
+    .og-kort h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+    .og-kort h2 a:focus-visible { outline: none; }
+    .og-kort:has(h2 a:focus-visible) { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .og-kort .og-tekst > p:not(.og-navn) { margin: 0 0 12px; line-height: 1.55; color: #4b5563; }
+    body.dark-mode .og-kort .og-tekst > p:not(.og-navn) { color: #b6bcc7; }
+    .og-gaa { margin-top: auto; font-weight: 650; color: var(--teal-text); }
+    .og-slut { margin: 28px 0 0; }
+    .og-slut a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-weight: 600; }
+
+    @media (max-width: 768px) {
+      .og { padding: 20px 15px 36px; }
+      .og-top h1 { font-size: 1.85rem; }
+      .og-top p { font-size: 1rem; }
+      .og-stor .og-tekst { padding: 20px; }
+      .og-stor h2 { font-size: 1.7rem; }
+      .og-grid { gap: 16px; }
+      .og-kort .og-tekst { padding: 16px 18px 18px; }
+      .og-kort h2 { font-size: 1.25rem; }
+    }
+    @media (max-width: 640px) {
+      .og-stor, .og-grid { grid-template-columns: minmax(0, 1fr); }
+      .og-stor .og-tekst { padding: 8px 20px 24px; }
+      .og-knap { width: 100%; justify-content: center; box-sizing: border-box; }
+    }
+    @media (prefers-reduced-motion: reduce) { .og-kort { transition: none; } }
+  </style>
+</MainLayout>
