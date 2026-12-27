@@ -34,8 +34,8 @@ export function parseCsv(tekst) {
   return raekker;
 }
 
-const heltal = (v) => Number(String(v ?? '').replace(/[^\d-]/g, '')) || 0;
-const decimal = (v) => {
+export const heltal = (v) => Number(String(v ?? '').replace(/[^\d-]/g, '')) || 0;
+export const decimal = (v) => {
   const s = String(v ?? '').replace(/[%\s ]/g, '');
   if (!s) return 0;
   const sidsteKomma = s.lastIndexOf(','), sidstePunktum = s.lastIndexOf('.');

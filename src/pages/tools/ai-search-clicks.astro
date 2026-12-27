@@ -1,0 +1,111 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = "AI Search Clicks Checker for Search Console";
+const description = "See how many of your Google clicks come from AI Overviews and AI Mode, and which pages are shown but not clicked. Upload two Search Console exports. Free.";
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="ai-search-clicks" beskrivelse="Find out what share of your Google clicks comes from AI Overviews and AI Mode - and which pages the AI answers show without anyone clicking. It takes two exports from Search Console." />
+
+    <div class="tf-flade">
+      <div class="st-grid">
+        <div class="st-card">
+          <h2>1. All of Google Search</h2>
+          <p class="st-muted" style="margin:0 0 10px">Performance → Search results → pick a date range → Export → Download CSV.</p>
+          <input type="file" id="aiAlle" accept=".zip,.csv" class="st-file" aria-label="Export of the Search results report (.zip or .csv)" />
+          <p class="st-hint" id="aiAlleStatus" role="status"></p>
+        </div>
+        <div class="st-card">
+          <h2>2. AI features only</h2>
+          <p class="st-muted" style="margin:0 0 10px">Open the Generative AI performance report → the <b>same</b> date range → Export → Download CSV.</p>
+          <input type="file" id="aiAi" accept=".zip,.csv" class="st-file" aria-label="Export of the generative AI report (.zip or .csv)" />
+          <p class="st-hint" id="aiAiStatus" role="status"></p>
+        </div>
+      </div>
+      <div class="st-grid">
+        <div class="st-field"><label for="aiMin">Min. impressions for the page lists</label><input id="aiMin" type="number" class="st-input" value="50" min="0" step="10" /></div>
+        <div class="st-actions" style="align-items:flex-end;margin:0 0 16px"><button type="button" class="st-btn" id="aiSample">Try with sample data</button></div>
+      </div>
+      <div id="aiOut"></div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What the numbers mean</h2>
+      <p>Google's ordinary Search results report already includes clicks and impressions from AI Overviews and AI Mode. The generative AI report shows that part on its own. So the AI figures are a share of the total, not something to add on top - and that is how this tool treats them.</p>
+      <h2>Shown in AI answers, but not clicked</h2>
+      <p>This list holds pages with a click rate below half of your own average in AI features. Pages where the gap is small enough to be chance are left out: 60 impressions without a click usually means nothing. The "missed clicks" column shows what an average click rate would have brought. A low rate is not always a fault: if the AI answer already tells people what they need, few will click through. Pages that offer something the answer cannot contain - a tool, a table of data, a comparison, a test - give a reason to visit.</p>
+      <h2>In Search, but not in AI answers</h2>
+      <p>These pages get impressions in Google Search but do not appear in the AI export. Google says there is no special markup or file needed to be included; the same work that helps in ordinary search applies here.</p>
+      <h2>No AI report in your Search Console?</h2>
+      <p>Google hides the report when a property has too few impressions in AI features. Clicks were added in December 2026, and the history starts on 18 May 2026. An older export has impressions only, and the tool will say so.</p>
+      <h2>Limits</h2>
+      <p>Search Console does not say which searches the AI clicks came from, and it does not split AI Overviews from AI Mode - so neither can this tool. Totals are counted per site and page rows per page, which is why the rows can add up to more than the total. With only a handful of clicks, percentages swing a lot from week to week.</p>
+      <p>Next step for ordinary rankings: the <a href="/tools/search-console-quick-wins/">Search Console Quick Wins Finder</a>.</p>
+    </div>
+  </div>
+
+  <script>
+    import { laesEksport, tolkEksport, sammenlign } from '../../lib/gsc-ai.mjs';
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+    const tal = (n: number | null) => (n === null ? '–' : Math.round(n).toLocaleString('en-US'));
+    const pct = (n: number | null) => (n === null ? '–' : `${(n * 100).toFixed(1)}%`);
+    const sti = (u: string) => { try { const x = new URL(u); return x.pathname + x.search; } catch { return u; } };
+    const filer: Record<string, any> = { all: null, ai: null };
+
+    const tabel = (titel: string, intro: string, hoved: string[], rows: string[][]) => `<h2 style="margin:22px 0 4px;font-size:1.05rem">${titel}</h2><p class="st-hint" style="margin:0 0 8px">${intro}</p><div class="st-table-wrap"><table class="st-table"><thead><tr>${hoved.map((h, i) => `<th${i ? ' class="st-num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${
+      rows.slice(0, 50).map((r) => `<tr>${r.map((c, i) => `<td class="${i ? 'st-num' : 'st-code'}">${c}</td>`).join('')}</tr>`).join('')
+    }</tbody></table></div>${rows.length > 50 ? `<p class="st-hint">Showing 50 of ${tal(rows.length)}. Download the CSV for all.</p>` : ''}`;
+
+    const run = () => {
+      const ud = $('aiOut');
+      if (!filer.all || !filer.ai) { ud.innerHTML = ''; return; }
+      const r: any = sammenlign(filer.all, filer.ai, { minVisninger: Number(($('aiMin') as HTMLInputElement).value) || 0 });
+      if (r.fejl) { ud.innerHTML = `<div class="st-msg st-err">${esc(r.fejl)}</div>`; return; }
+      const boks = (v: string, l: string) => `<div class="st-stat"><b>${v}</b><span>${l}</span></div>`;
+      let h = `<div class="st-stats">${boks(pct(r.andelKlik), 'of your Google clicks come from AI features')}${boks(`${tal(r.ai.klik)} / ${tal(r.total.klik)}`, 'AI clicks / all clicks')}${boks(pct(r.andelVisninger), 'of your impressions')}${boks(pct(r.ai.ctr), 'click rate in AI features')}${boks(pct(r.total.ctr), 'click rate overall')}</div>`;
+      h += r.advarsler.map((a: string) => `<div class="st-msg st-warn">${esc(a)}</div>`).join('');
+      if (r.faaKlik) h += `<div class="st-msg st-warn">Only ${tal(r.ai.klik)} AI clicks in this period. That is too few for the percentages to mean much - try a longer date range.</div>`;
+      if (r.storSide) h += `<div class="st-msg">One page, <span class="st-code">${esc(sti(r.storSide.side))}</span>, has ${pct(r.storSide.andel)} of the AI impressions in the page list. Counted per page, your AI click rate is ${pct(r.storSide.ctrMed)} with it and ${pct(r.storSide.ctrUden)} without it.</div>`;
+      if (r.sider.length) h += tabel('Your pages in AI answers', 'Sorted by AI clicks. "AI share" is how much of the page\'s Google clicks come from AI features.', ['Page', 'AI clicks', 'AI impressions', 'AI click rate', 'AI share'], r.sider.map((s: any) => [esc(sti(s.side)), tal(s.aiKlik), tal(s.aiVisninger), pct(s.aiCtr), pct(s.andel)]));
+      if (r.ikkeKlikket.length) h += tabel('Shown in AI answers, but not clicked', 'Less than half your average click rate in AI features, and too few clicks to be chance.', ['Page', 'AI impressions', 'AI clicks', 'AI click rate', 'Missed clicks'], r.ikkeKlikket.map((s: any) => [esc(sti(s.side)), tal(s.aiVisninger), tal(s.aiKlik), pct(s.aiCtr), `<b>${tal(s.manglende)}</b>`]));
+      if (r.ikkeIAi.length) h += tabel('In Search, but not in AI answers', 'Pages with impressions in Google Search that are missing from the AI export.', ['Page', 'Impressions', 'Clicks', 'Position'], r.ikkeIAi.map((s: any) => [esc(sti(s.noegle)), tal(s.visninger), tal(s.klik), s.placering === null ? '–' : s.placering.toFixed(1)]));
+      if (r.sider.length) h += '<div class="st-actions" style="margin-top:14px"><button type="button" class="st-btn st-btn-primary" id="aiCsv">Download results as CSV</button></div>';
+      ud.innerHTML = h;
+      const knap = document.getElementById('aiCsv');
+      if (knap) knap.onclick = () => {
+        // En celle, der begynder med = + - @, kan blive kørt som formel i et regneark.
+        const celle = (v: any) => { const s = String(v ?? ''); return `"${(typeof v === 'string' && /^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+        const linjer = [['page', 'list', 'ai_clicks', 'ai_impressions', 'ai_ctr', 'ai_share_of_clicks', 'missed_clicks', 'all_clicks', 'all_impressions'],
+          ...r.sider.map((s: any) => [s.side, 'in AI answers', s.aiKlik, s.aiVisninger, s.aiCtr, s.andel, r.ikkeKlikket.find((x: any) => x.side === s.side)?.manglende, s.alleKlik, null]),
+          ...r.ikkeIAi.map((s: any) => [s.noegle, 'not in AI answers', null, null, null, null, null, s.klik, s.visninger])];
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([linjer.map((l) => l.map(celle).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'ai-search-clicks.csv'; a.click(); URL.revokeObjectURL(a.href);
+      };
+    };
+
+    const modtag = (id: string, slags: 'all' | 'ai') => $(id).addEventListener('change', async (e) => {
+      const fil = (e.target as HTMLInputElement).files?.[0]; if (!fil) return;
+      const status = $(`${id}Status`);
+      try {
+        const r: any = await laesEksport(fil, slags);
+        filer[slags] = r.fejl ? null : r;
+        status.textContent = r.fejl ? `⚠️ ${r.fejl}` : `✅ Read: ${[r.sider && `${tal(r.sider.data.length)} pages`, r.datoer && `${tal(r.datoer.data.length)} days`].filter(Boolean).join(', ')}`;
+      } catch (err: any) { filer[slags] = null; status.textContent = `⚠️ Could not read the file: ${err.message}`; }
+      run();
+    });
+    modtag('aiAlle', 'all'); modtag('aiAi', 'ai');
+    $('aiMin').addEventListener('input', run);
+    $('aiSample').addEventListener('click', () => {
+      const s = 'https://example.com';
+      filer.all = tolkEksport([`Top pages,Clicks,Impressions,CTR,Position\n${s}/,410,5200,7.9%,3.1\n${s}/guides/ring-meaning,260,48200,0.5%,8.4\n${s}/tools/size-chart,190,3900,4.9%,5.2\n${s}/shop/silver,120,2600,4.6%,6.7\n${s}/blog/history,35,7400,0.5%,14.2\n${s}/shop/gold,28,1900,1.5%,11.8`, 'Date,Clicks,Impressions,CTR,Position\n2026-12-01,510,33800,1.5%,8\n2026-12-02,520,34100,1.5%,8'], 'all');
+      filer.ai = tolkEksport([`Top pages,Clicks,Impressions,CTR\n${s}/,96,1450,6.6%\n${s}/tools/size-chart,61,900,6.8%\n${s}/guides/ring-meaning,24,5100,0.5%\n${s}/shop/silver,14,310,4.5%`, 'Date,Clicks,Impressions,CTR\n2026-12-01,95,3700,2.6%\n2026-12-02,98,3800,2.6%'], 'ai');
+      ['aiAlle', 'aiAi'].forEach((id) => { ($(id) as HTMLInputElement).value = ''; $(`${id}Status`).textContent = 'Sample data'; });
+      run();
+    });
+  </script>
+</MainLayout>
