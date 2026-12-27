@@ -389,6 +389,16 @@ export const TOOLS: Tool[] = [
     category: 'content',
   },
   {
+    slug: 'ai-code-checker',
+    icon: '🧪',
+    title: 'AI Code Checker',
+    short: 'AI Code Checker',
+    description:
+      'Check AI-written JavaScript or Python for made-up packages, missing code, exposed keys and risky lines.',
+    category: 'developer',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'split-file',
     icon: '✂️',
     title: 'Split a File',

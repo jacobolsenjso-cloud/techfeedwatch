@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 74 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 75 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -45,6 +45,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 
 ### Developer Tools
 
+- [AI Code Checker](https://techfeedwatch.com/tools/ai-code-checker/): Check AI-written JavaScript or Python for made-up packages, missing code, exposed keys and risky lines.
 - [AI Chat Handoff Prompt Generator](https://techfeedwatch.com/tools/handoff-prompt-generator/): Fill in a short form and get a handoff prompt that lets a fresh Claude or ChatGPT chat carry on where a long one stopped.
 - [Base64 & URL Encoder/Decoder](https://techfeedwatch.com/tools/encoder-decoder/): Encode and decode text as Base64 or URL-safe strings, with full UTF-8 support.
 - [Can My Computer Run This AI Model?](https://techfeedwatch.com/tools/local-ai-calculator/): Check whether a local AI model fits in your graphics card or system memory, from its size and quantization.
