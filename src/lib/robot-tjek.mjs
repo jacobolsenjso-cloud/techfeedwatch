@@ -101,7 +101,7 @@ const FIRMA = {
   google: 'Google', 'google-saerlig': 'Google', 'google-bruger': 'Google', 'google-agent': 'Google', bingbot: 'Microsoft', applebot: 'Apple',
   'mistral-user': 'Mistral', 'mistral-index': 'Mistral', amazonbot: 'Amazon', 'amzn-searchbot': 'Amazon', 'amzn-user': 'Amazon', duckassistbot: 'DuckDuckGo', ccbot: 'Common Crawl',
 };
-const LISTENAVN = {
+export const LISTENAVN = {
   gptbot: 'GPTBot', 'oai-searchbot': 'OAI-SearchBot', 'chatgpt-user': 'ChatGPT-User', anthropic: 'Anthropic\'s bots', perplexitybot: 'PerplexityBot', 'perplexity-user': 'Perplexity-User',
   google: 'Google\'s common crawlers', 'google-saerlig': 'Google\'s special crawlers', 'google-bruger': 'Google\'s user-triggered fetchers', 'google-agent': 'Google-Agent', bingbot: 'Bingbot', applebot: 'Applebot',
   'mistral-user': 'MistralAI-User', 'mistral-index': 'MistralAI-Index', amazonbot: 'Amazonbot', 'amzn-searchbot': 'Amzn-SearchBot', 'amzn-user': 'Amzn-User', duckassistbot: 'DuckAssistBot', ccbot: 'CCBot',

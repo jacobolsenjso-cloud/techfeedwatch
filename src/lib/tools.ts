@@ -250,6 +250,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'ai-bot-radar',
+    icon: '📡',
+    title: 'AI Bot Radar',
+    short: 'AI Bot Radar',
+    description:
+      'See which AI companies publish address lists for their bots, how fresh each list is, and which addresses were added or removed.',
+    category: 'seo',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'schema-validator',
     icon: '🧩',
     title: 'Schema Markup Validator (JSON-LD)',

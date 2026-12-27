@@ -5,6 +5,8 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import data from '../../data/robotlister.json';
+import tjek from '../../data/robotlister-tjek.json';
+import { tjekStatus, visDato, listeNavn, I_LOGGEN } from '../../lib/robot-radar.mjs';
 
 const title = 'AI Bot Verifier: Real or Fake GPTBot, ClaudeBot';
 const description = 'Paste an IP address or a server log and see if GPTBot, ClaudeBot, Googlebot and other bots are real or fake, and how to block them. Free and private.';
@@ -25,7 +27,8 @@ const RAEKKER: [string, string, string[]][] = [
   ['Grok (SpaceXSI, also known as xAI)', 'Only agents that customers build on Grok Build', ['grok-build']],
 ];
 const BANER = [['ok', 'Real'], ['net', 'Partly confirmed'], ['ukendt', "Can't tell"], ['falsk', 'Likely fake'], ['ingen', 'Not on a list']];
-const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
+const { seneste, bagud } = tjekStatus(tjek.tjekket);
+const ikkeLaest = bagud.filter((b: { id: string }) => I_LOGGEN.includes(b.id));
 ---
 
 <MainLayout title={title} description={description}>
@@ -111,7 +114,8 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
           </tbody>
         </table>
       </div>
-      <p>We last fetched the lists on {hentet}. Companies change them, so a new address can be missing here for a while. Open the company's own list before you block something important.</p>
+      <p>We last checked the lists on {visDato(seneste)}.{ikkeLaest.length > 0 && ` These could not be read that day, so an older version is used: ${ikkeLaest.map((b: { id: string; dag: string }) => `${listeNavn(b.id)} (${visDato(b.dag)})`).join(', ')}.`} Companies change them, so a new address can be missing here for a while. Open the company's own list before you block something important.</p>
+      <p>See how fresh each list is, and what changed, on the <a href="/tools/ai-bot-radar/">AI Bot Radar</a>.</p>
       <p>We found no official crawler name or address list for the Grok chatbot. A visit that calls itself GrokBot can therefore not be confirmed.</p>
       <h2>Is it private?</h2>
       <p>Yes. The lists are downloaded to your browser, and your log is compared with them there. The log is never uploaded.</p>

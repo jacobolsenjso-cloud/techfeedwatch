@@ -1,0 +1,185 @@
+---
+// AI Bot Radar (27/12-2026). Data: robotlister.json (nyeste lister), robotlister-log.json (ændringer) og
+// robotlister-tjek.json (sidste tjek), som hent-robotlister.mjs skriver hver dag. Logik: src/lib/robot-radar.mjs.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import data from '../../data/robotlister.json';
+import tjek from '../../data/robotlister-tjek.json';
+import logData from '../../data/robotlister-log.json';
+import { FIRMAER, I_LOGGEN, listeNavn, firmaFor, aendringTekst, aabenhed, visDato, tjekStatus } from '../../lib/robot-radar.mjs';
+
+const title = 'AI Bot Radar: Who Updates Their Crawler IP Lists?';
+const description = 'See which AI companies publish IP lists for their bots, how fresh each list is, and what changed. OpenAI, Anthropic, Google, Meta and more. Free.';
+
+type Aendring = { dag: string; id: string; til: number; fra: number; antal: number; tilAdr: string[]; fraAdr: string[] };
+const L = data.lister as Record<string, { kilde: string; dato: string; hentet: string; praefikser: string[] }>;
+const log = logData as Aendring[];
+const START = '2026-12-27';
+const { seneste, bagud } = tjekStatus(tjek.tjekket);
+const ikkeLaest = bagud.filter((b: { id: string }) => I_LOGGEN.includes(b.id));
+const seneAendring = (id: string) => log.find((a) => a.id === id);
+const scene = FIRMAER.map((f) => ({ id: f.id, navn: f.navn, punkter: f.lister.map((id) => ({ dato: L[id].dato, aendret: seneAendring(id)?.dag ?? null })) }));
+const VIST = 60;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper rr-side">
+    <ToolTop slug="ai-bot-radar" beskrivelse="Which AI companies tell you where their bots come from, and how fresh is the information? The closer a dot is to the middle, the newer the list." tillid="Based on the companies' own published lists · No sign-up" />
+
+    <section class="rr" aria-label="Radar of AI bot address lists">
+      <div class="rr-skaerm">
+        <div class="rr-hoved">
+          <p class="rr-nu" id="rrNu" aria-hidden="true">12 companies on the radar</p>
+          <button type="button" class="rr-knap" id="rrPause">Pause</button>
+        </div>
+        <canvas id="rrCanvas" aria-hidden="true"></canvas>
+        <p class="rr-forklar"><span><i class="rr-prik"></i> One official list</span><span><i class="rr-prik rr-ny"></i> Addresses changed in the past 7 days</span></p>
+      </div>
+      <div class="rr-panel">
+        <div class="rr-valg" role="group" aria-label="Choose a company">
+          {FIRMAER.map((f, i) => <button type="button" class="rr-firma" data-firma={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.navn}</button>)}
+        </div>
+        <div role="status">
+        {FIRMAER.map((f, i) => (
+          <div class="rr-kort" data-kort={f.id} hidden={i !== 0}>
+            <h2>{f.navn}</h2>
+            <p>{f.hvad}.{f.note && ` ${f.note}`}</p>
+            {f.lister.length > 0 && <ul>
+              {f.lister.map((id) => {
+                const a = seneAendring(id);
+                return <li>
+                  <b>{listeNavn(id)}</b>
+                  <span>Updated {visDato(L[id].dato)} · {L[id].praefikser.length.toLocaleString('en-US')} address ranges</span>
+                  {a && <span>Last change we saw: {aendringTekst(a)}, {visDato(a.dag)}</span>}
+                  <a href={L[id].kilde} rel="noopener nofollow" aria-label={`Open the official list for ${listeNavn(id)}`}>Open the official list</a>
+                </li>;
+              })}
+            </ul>}
+          </div>
+        ))}
+        </div>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>How open is each company?</h2>
+      <p>An official address list lets you check that a bot is who it says it is. The table shows what each company publishes, not how good or bad its bots are.</p>
+      <div class="st-table-wrap" tabindex="0" role="region" aria-label="What each company publishes about its bots">
+        <table class="st-table rr-tabel">
+          <thead><tr><th>Company</th><th>Address list</th><th>Bots covered</th><th>Does the bot follow robots.txt?</th></tr></thead>
+          <tbody>
+            {FIRMAER.map((f) => {
+              const a = aabenhed(f);
+              return <tr>
+                <td>{f.navn}</td>
+                <td>{f.hvad}</td>
+                <td>{a.ukendt ? 'No official names found' : `${a.medListe} of ${a.robotter}`}</td>
+                <td>{a.ukendt ? 'Not documented' : <>{a.foelger.length > 0 && <>Yes: {a.foelger.join(', ')}. </>}{a.maaske.length > 0 && <>May not apply: {a.maaske.join(', ')}.</>}</>}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>"Bots covered" counts the bots we know by name. "May not apply" is usually a bot that fetches a page because a person asked for it. The answers come from the companies' own pages, read on {visDato(START)}.</p>
+
+      <h2 id="changes">What changed?</h2>
+      {log.length === 0
+        ? <p>No address changes seen yet. We started the log on {visDato(START)}, and new changes will appear here.</p>
+        : <>
+          <p>Address ranges added to or removed from the official lists since {visDato(START)}. Newest first.</p>
+          <ul class="rr-log">
+            {log.slice(0, VIST).map((a) => <li>
+              <time datetime={a.dag}>{visDato(a.dag)}</time>
+              <div><b>{listeNavn(a.id)}</b> ({firmaFor(a.id)?.navn}): {aendringTekst(a)}
+                <details><summary>Show addresses</summary>
+                  {a.til > 0 && <p>Added: {a.tilAdr.join(', ')}{a.til > a.tilAdr.length && ` and ${(a.til - a.tilAdr.length).toLocaleString('en-US')} more`}</p>}
+                  {a.fra > 0 && <p>Removed: {a.fraAdr.join(', ')}{a.fra > a.fraAdr.length && ` and ${(a.fra - a.fraAdr.length).toLocaleString('en-US')} more`}</p>}
+                </details>
+              </div>
+            </li>)}
+          </ul>
+        </>}
+
+      <h2>How to read the radar</h2>
+      <ul>
+        <li><b>Near the middle:</b> the company updated the list recently.</li>
+        <li><b>Near the edge:</b> the list is older. That is not always a problem, because some companies rarely change addresses.</li>
+        <li><b>No list:</b> we found no official address list for the company's bots.</li>
+      </ul>
+      <p>The dates are the companies' own. Our last check was on {visDato(seneste)}, and the page is refreshed when a list changes.{ikkeLaest.length > 0 && ` These lists could not be read that day, so we show the last version we have: ${ikkeLaest.map((b: { id: string; dag: string }) => `${listeNavn(b.id)} (${visDato(b.dag)})`).join(', ')}.`}</p>
+      <h2>What can I use it for?</h2>
+      <p>If you allow or block bots by address in a firewall, your rules get old when a list changes. Look here first, then copy the new addresses from the company's own list.</p>
+      <p>Want to know if a visit was real? Paste the address or your log in the <a href="/tools/ai-bot-verifier/">AI Bot Verifier</a>. To see which bots your site allows today, use the <a href="/tools/ai-crawler-checker/">AI Crawler Access Checker</a>.</p>
+    </div>
+  </div>
+  <script type="application/json" id="rrData" set:html={JSON.stringify(scene).replace(/</g, '\\u003c')} />
+
+  <style is:global>
+    /* Hele bredden på PC: radaren til venstre og det valgte firma til højre. På mobil ligger radaren altid øverst. */
+    .st-wrapper.rr-side { max-width: 1480px; padding-top: 30px; }
+    .rr-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .rr-side [hidden] { display: none !important; }
+    .rr { display: grid; border-radius: 20px; overflow: hidden; margin: 0 0 18px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .rr > * { min-width: 0; }
+    .rr-skaerm { padding: 10px 10px 6px; }
+    .rr-hoved { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 8px 6px; }
+    .rr-nu { margin: 0; min-height: 2.6em; display: flex; align-items: center; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .rr .rr-knap { flex: none; min-width: 76px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #1e2a52; color: #f1f5f9; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .rr-skaerm canvas { display: block; width: 100%; max-width: 700px; aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
+    .rr-forklar { margin: 0; padding: 8px 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 0.82rem; color: #cbd5e1; }
+    .rr-forklar span { display: inline-flex; align-items: center; gap: 7px; }
+    .rr-prik { width: 10px; height: 10px; border-radius: 50%; background: #34d399; }
+    .rr-prik.rr-ny { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35); }
+    .rr-panel { padding: 14px; border-top: 1px solid #2b3a68; }
+    .rr-valg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rr .rr-firma { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #52628c; background: #1a2447; color: #f1f5f9; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .rr .rr-firma:hover { background: #26335f; }
+    .rr .rr-firma[aria-pressed="true"] { background: #dbeafe; border-color: #dbeafe; color: #1e3a8a; }
+    .rr button:focus-visible, .rr a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .rr-kort { margin-top: 16px; }
+    .rr .rr-kort h2 { margin: 0 0 4px; font-size: 1.35rem; color: #f8fafc; }
+    .rr .rr-kort p { margin: 0 0 12px; line-height: 1.55; color: #dbe4f3; }
+    .rr-kort ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .rr-kort li { display: grid; gap: 3px; padding: 12px 14px; border-radius: 12px; border: 1px solid #33427a; background: #1a2447; font-size: 0.92rem; }
+    .rr-kort li b { font-size: 1rem; color: #f8fafc; }
+    .rr .rr-kort a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: #bfdbfe; font-weight: 600; text-decoration: underline; }
+    .rr-log { list-style: none; margin: 0 0 24px; padding: 0; }
+    .rr-log li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-color); overflow-wrap: anywhere; }
+    .rr-log summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
+    .rr-log p { margin: 0 0 8px; font-size: 0.9rem; }
+    @media (max-width: 640px) { .rr-skaerm { padding: 8px 6px 4px; } .rr-log li { grid-template-columns: 1fr; gap: 2px; } }
+    @media (min-width: 1000px) {
+      .rr { grid-template-columns: minmax(0, 11fr) minmax(360px, 9fr); }
+      .rr-panel { border-top: 0; border-left: 1px solid #2b3a68; padding: 22px; }
+    }
+  </style>
+
+  <script>
+    import { lavRadar } from '../../lib/radar-scene.mjs';
+    import { dageSiden, visDato } from '../../lib/robot-radar.mjs';
+
+    const $ = (id: string) => document.getElementById(id)!;
+    // Dagene regnes ud fra læserens dag, så radaren også er rigtig, når siden er bygget for nogle dage siden.
+    const idag = new Date().toISOString().slice(0, 10);
+    const firmaer = JSON.parse($('rrData').textContent!).map((f: any) => ({ ...f, punkter: f.punkter.map((p: any) => ({ dato: p.dato, dage: dageSiden(p.dato, idag), ny: p.aendret !== null && dageSiden(p.aendret, idag) <= 7 })) }));
+    const knapper = document.querySelectorAll<HTMLButtonElement>('[data-firma]');
+    const vaelg = (id: string) => {
+      knapper.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.firma === id)));
+      document.querySelectorAll<HTMLElement>('[data-kort]').forEach((k) => { k.hidden = k.dataset.kort !== id; });
+      scene.vis(id);
+    };
+    const fejer = (id: string) => {
+      const f = firmaer.find((x: any) => x.id === id);
+      const nyeste = f.punkter.map((p: any) => p.dato).sort().at(-1);
+      $('rrNu').textContent = nyeste ? `${f.navn}: newest list ${visDato(nyeste)}` : `${f.navn}: no official list per bot found`;
+    };
+    const scene = lavRadar({ canvas: $('rrCanvas'), firmaer, vaelg, fejer });
+    scene.vis(firmaer[0].id);
+    knapper.forEach((k) => k.addEventListener('click', () => vaelg(k.dataset.firma!)));
+    const pauseKnap = (p: boolean) => { $('rrPause').textContent = p ? 'Play' : 'Pause'; };
+    pauseKnap(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    $('rrPause').addEventListener('click', () => pauseKnap(scene.pause()));
+  </script>
+</MainLayout>
