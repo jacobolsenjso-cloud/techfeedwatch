@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 78 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 79 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -13,6 +13,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [AI Bot Verifier](https://techfeedwatch.com/tools/ai-bot-verifier/): Check if visits from GPTBot, ClaudeBot, Googlebot and other bots are real or fake, from one IP address or a whole server log.
 - [AI Bot Radar](https://techfeedwatch.com/tools/ai-bot-radar/): See which AI companies publish address lists for their bots, how fresh each list is, and which addresses were added or removed.
 - [Website History Checker](https://techfeedwatch.com/tools/website-history-checker/): See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.
+- [Site Passport](https://techfeedwatch.com/tools/site-passport/): Get the passport of any website: its age, which AI bots it lets in, security and search facts on one card.
 - [AI Search Clicks Checker](https://techfeedwatch.com/tools/ai-search-clicks/): See how many of your Google clicks come from AI Overviews and AI Mode, and which pages go unclicked.
 - [Hreflang Tags Generator](https://techfeedwatch.com/tools/hreflang-generator/): Generate hreflang link tags with x-default for multilingual sites, and catch invalid language and region codes.
 - [HTML Meta Tags Generator](https://techfeedwatch.com/tools/meta-tag-generator/): Build a complete set of head meta tags — title, description, canonical, robots, and more.
