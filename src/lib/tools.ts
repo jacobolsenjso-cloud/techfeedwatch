@@ -168,7 +168,7 @@ export const TOOLS: Tool[] = [
     title: 'Schema Markup Generator (JSON-LD)',
     short: 'Schema Generator',
     description:
-      'Generate valid Article, FAQ, and Breadcrumb JSON-LD structured data to earn rich results in Google.',
+      'Generate JSON-LD for articles, products, local businesses, events, organizations, apps, FAQs and breadcrumbs, with missing fields flagged.',
     category: 'seo',
     featured: true,
   },

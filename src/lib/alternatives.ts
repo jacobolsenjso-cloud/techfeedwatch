@@ -68,7 +68,7 @@ export const ALTERNATIVE_GROUPS: AlternativeGroup[] = [
     items: [
       { slug: 'serp-preview', instead: ['Yoast SEO snippet preview'], edge: 'Previews the Google result and generates the meta tags, without a WordPress plugin.' },
       { slug: 'open-graph-generator', instead: ['metatags.io'], edge: 'Generates og: and Twitter Card tags with a live social preview.' },
-      { slug: 'schema-generator', instead: ['TechnicalSEO.com Schema Markup Generator'], edge: 'Article, FAQ and Breadcrumb JSON-LD, ready to paste.' },
+      { slug: 'schema-generator', instead: ['TechnicalSEO.com Schema Markup Generator'], edge: 'Eight JSON-LD types, with missing Google fields flagged as you type.' },
       { slug: 'hreflang-generator', instead: ['Aleyda Solis’ hreflang tags generator'], edge: 'Adds x-default and catches invalid language and region codes.' },
       { slug: 'utm-builder', instead: ['Google’s Campaign URL Builder'], edge: 'Builds trackable campaign links for Google Analytics.' },
       { slug: 'xml-sitemap-generator', instead: ['XML-Sitemaps.com'], edge: 'Turns a list of URLs into a de-duplicated, escaped sitemap.xml, split at 50,000 URLs.' },
