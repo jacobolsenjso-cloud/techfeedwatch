@@ -487,6 +487,16 @@ export const TOOLS: Tool[] = [
     category: 'content',
   },
   {
+    slug: 'ai-quote-checker',
+    icon: '🔍',
+    title: 'AI Quote Checker',
+    short: 'AI Quote Checker',
+    description:
+      'Check whether the quotes and numbers in an AI answer are really in the source - PDF or text, with page numbers.',
+    category: 'content',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'ai-slop-checker',
     icon: '🧽',
     title: 'AI Slop Checker',
