@@ -260,6 +260,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'news-globe',
+    icon: '🌍',
+    title: 'News Globe',
+    short: 'News Globe',
+    description:
+      'Spin a globe of news sites, sorted by age and country, and see when each one started and who is behind it.',
+    category: 'content',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'site-passport',
     icon: '🛂',
     title: 'Site Passport',

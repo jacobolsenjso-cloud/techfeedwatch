@@ -1,0 +1,310 @@
+---
+// News Globe (27/12-2026). Data: src/data/nyhedsglobus.json (udvalgt fra Wikidata og tjekket enkeltvis) og landkort.json.
+// Logik: src/lib/nyhedsglobus.mjs. Tegning: src/lib/globus-scene.mjs. Kortet ved en prik er en kopi af mediets punkt i listen.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import data from '../../data/nyhedsglobus.json';
+import { TRIN, START_TRIN, FARVER, trinNavn, resultatTekst } from '../../lib/nyhedsglobus.mjs';
+
+const title = 'News Globe: New and Old News Sites Around the World';
+const description = 'Spin the globe to find news sites by age and country, from newspapers of the 1700s to sites started this year. See who is behind each one. Free.';
+
+const medier = data.medier;
+const iaar = new Date().getFullYear();
+const TYPE: Record<string, string> = { L: 'Local news', N: 'National news', I: 'International news', A: 'News agency', T: 'Special interest' };
+const lande = [...new Set(medier.map((m) => m.land))].sort((a, b) => a.localeCompare(b, 'en'));
+const antalI = (l: string) => medier.filter((m) => m.land === l).length;
+const tjekket = new Date(data.tjekket + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const tjekketKort = new Date(data.tjekket + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const iStart = medier.filter((m) => iaar - m.aar <= TRIN[START_TRIN]).length;
+const aeldst = medier.slice(-5).reverse();
+const nyeste = medier.slice(0, 5);
+const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m.by}, ${m.land}`);
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper ng-side">
+    <ToolTop slug="news-globe" beskrivelse={`New and old news sites around the world. Choose an age, spin the globe and see who is behind each site. ${medier.length} sites in ${lande.length} countries.`} tillid={`Checked ${tjekket} · Runs in your browser · No sign-up`} />
+
+    <section class="ng" id="ngTop" aria-label="Globe of news sites">
+      <div class="ng-valg">
+        <label class="ng-navn" for="ngAlder">Started within the last</label>
+        <input type="range" id="ngAlder" min="0" max={TRIN.length - 1} step="1" value={START_TRIN} aria-valuetext={trinNavn(START_TRIN)} />
+        <div class="ng-trin" aria-hidden="true">{TRIN.map((n, i) => <span class:list={{ valgt: i === START_TRIN }}><i style={`background:${FARVER[i]}`}></i>{n || 'All'}</span>)}</div>
+        <div class="ng-felter">
+          <div><label class="ng-navn" for="ngOrd">Search</label><input type="search" id="ngOrd" placeholder="Name or city" autocomplete="off" /></div>
+          <div><label class="ng-navn" for="ngLand">Country</label><select id="ngLand"><option value="">All countries</option>{lande.map((l) => <option value={l}>{l} ({antalI(l)})</option>)}</select></div>
+        </div>
+        <p class="ng-antal" id="ngAntal" role="status">{resultatTekst(iStart, START_TRIN, '', iaar)}</p>
+      </div>
+
+      <div class="ng-skaerm">
+        <div class="ng-flade">
+          <canvas id="ngCanvas" aria-hidden="true"></canvas>
+          <p class="ng-aar" id="ngAar" aria-hidden="true" hidden></p>
+          <div class="ng-zoom"><button type="button" id="ngInd" aria-label="Zoom in">+</button><button type="button" id="ngUd" aria-label="Zoom out" disabled>−</button></div>
+        </div>
+        <div class="ng-knapper">
+          <button type="button" class="ng-hoved" id="ngSpil">▶ Play the years</button>
+          <button type="button" id="ngTilf">Surprise me</button>
+          <button type="button" id="ngPause">Stop spinning</button>
+        </div>
+        <p class="ng-forklar">Brighter dots are newer. A number means several sites close together.</p>
+      </div>
+
+      <div class="ng-panel" id="ngPanel" tabindex="-1" role="region" aria-label="Selected news site" aria-live="polite">
+        <p class="ng-tom">Tap a dot to see who is behind the site and when it started. Or press "Surprise me".</p>
+      </div>
+      <p class="ng-eget"><i></i>Made by TechFeed Watch</p>
+    </section>
+
+    <section class="ng-liste" aria-labelledby="ngListeNavn">
+      <div class="ng-listetop">
+        <h2 id="ngListeNavn">All sites on the globe</h2>
+        <div><label class="ng-navn" for="ngSort">Sort by</label><select id="ngSort"><option value="ny">Newest first</option><option value="gl">Oldest first</option><option value="navn">Name</option></select></div>
+      </div>
+      <ul id="ngListe">
+        {medier.map((m) => (
+          <li class="ng-kort" data-id={m.id} data-aar={m.aar} data-lat={m.lat} data-lon={m.lon} data-land={m.land}>
+            <h3>{m.navn}</h3>
+            <p class="ng-sted">{sted(m)} · <b>Since {m.aar}</b></p>
+            <p class="ng-tekst">{m.tekst}</p>
+            <dl>
+              <div><dt>Behind it</dt><dd>{m.bag || 'Not found in our check'}</dd></div>
+              <div><dt>Type</dt><dd>{TYPE[m.type]}</dd></div>
+              <div><dt>Language</dt><dd>{m.sprog.join(', ')}</dd></div>
+              <div><dt>Start year from</dt><dd><a href={m.kilde} rel={m.kilde.startsWith('/') ? undefined : 'noopener nofollow'} aria-label={`${m.kildeNavn}: source for the start year of ${m.navn}`}>{m.kildeNavn}</a></dd></div>
+              <div><dt>Last checked</dt><dd>{tjekketKort}</dd></div>
+            </dl>
+            <div class="ng-handling">
+              <a class="ng-besoeg" href={m.url} rel="noopener nofollow" aria-label={`Visit ${m.navn}`}>Visit site</a>
+              <button type="button" class="ng-find" data-find={m.id} aria-label={`Show ${m.navn} on the globe`}>Show on globe</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="ng-ingen" id="ngIngen" hidden>No sites match. Try "All" years or another country.</p>
+      <button type="button" class="st-btn ng-flere" id="ngFlere" hidden>Show all</button>
+    </section>
+
+    <div class="st-info-section">
+      <h2>The oldest and the newest on our list</h2>
+      <div class="ng-to">
+        <div><h3>Oldest</h3><ol>{aeldst.map((m) => <li>{m.navn}, {m.land}: {m.aar}</li>)}</ol></div>
+        <div><h3>Newest</h3><ol>{nyeste.map((m) => <li>{m.navn}, {m.land}: {m.aar}</li>)}</ol></div>
+      </div>
+      <p>This is a selection, so older and newer news sites exist outside our list.</p>
+
+      <h2>What does the start year mean?</h2>
+      <p>It is the year the news outlet began, not the year it got a website. A newspaper from 1821 did not have a web page back then. When an outlet grew out of another one, the year can be open to discussion, so each card links to where the year comes from.</p>
+
+      <h2>How did we choose the sites?</h2>
+      <ul>
+        <li><b>First list:</b> we started with news outlets in Wikidata, an open database that anyone can edit.</li>
+        <li><b>Mix:</b> we picked from every age group and every part of the world. No country has more than 15% of the list.</li>
+        <li><b>Start year:</b> it had to match a second source: Wikipedia, the site itself or the domain registry.</li>
+        <li><b>New sites:</b> for sites from the last five years, we looked for fresh articles and for who is behind them.</li>
+        <li><b>Place:</b> a dot shows the city, or the wider area when we have no city. It is not an address.</li>
+      </ul>
+      <p>A place on the globe is not a recommendation, and we do not rate how reliable a site is. Owners and addresses can change after our check on {tjekket}.</p>
+
+      <h2>How do I check a news site I do not know?</h2>
+      <p>Look for a page that says who runs it, and see what others write about it. You can also see the age of its domain in the <a href="/tools/website-history-checker/">Website History Checker</a>, or get the public facts on one card with <a href="/tools/site-passport/">Site Passport</a>.</p>
+      <h2>Did we get something wrong?</h2>
+      <p>If a year, an owner or a link is wrong, please <a href="/contact">write to me</a> and say which site it is. I will check it and fix it.</p>
+      <p class="ng-kilder">Map: Natural Earth (public domain). First list: Wikidata (CC0).</p>
+    </div>
+  </div>
+
+  <style is:global>
+    /* PC: globussen til venstre, valg og kort til højre. Mobil: valg, globus, kort. */
+    .st-wrapper.ng-side { max-width: 1480px; padding-top: 30px; }
+    .ng-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .ng-side [hidden] { display: none !important; }
+    .ng { display: grid; gap: 14px; padding: 16px; border-radius: 20px; margin: 0 0 28px; scroll-margin-top: 80px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .ng > * { min-width: 0; }
+    .ng p { margin: 0; }
+    .ng-navn { display: block; margin: 0 0 4px; font-size: 0.86rem; font-weight: 600; }
+    .ng #ngAlder { display: block; width: 100%; height: 44px; margin: 0; accent-color: #fbbf24; cursor: pointer; }
+    .ng-trin { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+    .ng-trin span { display: grid; justify-items: center; gap: 4px; width: 26px; }
+    .ng-trin i { width: 10px; height: 10px; border-radius: 50%; }
+    .ng-trin .valgt { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; }
+    .ng-felter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+    .ng input[type="search"], .ng select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #64748b; background: #1a2447; color: #f8fafc; font: inherit; font-size: 1rem; }
+    .ng input::placeholder { color: #b6c2d9; opacity: 1; }
+    .ng .ng-antal { margin-top: 12px; font-weight: 700; color: #f8fafc; }
+    .ng-flade { position: relative; max-width: 720px; margin: 0 auto; }
+    .ng canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .ng .ng-aar { position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 12px; background: rgba(11, 21, 51, 0.85); color: #fde047; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .ng-zoom { position: absolute; right: 0; bottom: 0; display: grid; gap: 6px; }
+    .ng button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #1e2a52; color: #f1f5f9; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+    .ng button:hover { background: #2a3a70; }
+    .ng button:disabled { color: #94a3b8; border-color: #3b4a75; cursor: default; }
+    .ng .ng-zoom button { width: 44px; padding: 0; font-size: 1.3rem; }
+    .ng-knapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .ng .ng-hoved { background: #fbbf24; border-color: #fbbf24; color: #1c1917; }
+    .ng .ng-hoved:hover { background: #fcd34d; }
+    .ng .ng-forklar { margin-top: 10px; text-align: center; font-size: 0.85rem; color: #cbd5e1; }
+    .ng button:focus-visible, .ng a:focus-visible, .ng input:focus-visible, .ng select:focus-visible, .ng-panel:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .ng-panel { display: grid; align-content: start; gap: 10px; }
+    .ng .ng-tom { padding: 16px; border-radius: 14px; border: 1px dashed #52628c; line-height: 1.5; }
+    .ng .ng-panelnavn { font-weight: 700; }
+    .ng .ng-eget { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 0.9rem; font-weight: 600; }
+    .ng-eget i { width: 11px; height: 11px; transform: rotate(45deg); background: #f472b6; border: 1.5px solid #fff; }
+
+    /* Kortet: samme opmærkning i listen (sidens farver) og i panelet (mørk) */
+    .ng-kort { display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; padding: 16px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--card-bg); overflow-wrap: anywhere; }
+    .ng-side .ng-kort h3 { margin: 0 0 2px; font-size: 1.12rem; line-height: 1.3; }
+    .ng-side .ng-kort p { margin: 0 0 8px; font-size: 0.93rem; line-height: 1.5; }
+    .ng-kort dl { margin: 0 0 12px; display: grid; gap: 3px; font-size: 0.88rem; }
+    .ng-kort dl div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; }
+    .ng-kort dt { opacity: 0.85; } .ng-kort dd { margin: 0; font-weight: 600; }
+    .ng-kort dl div:has(a) { align-items: center; }
+    .ng-kort dd a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--teal-text); text-decoration: underline; }
+    .ng-handling { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .ng-kort .ng-besoeg, .ng-kort .ng-find { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 0.9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .ng-kort .ng-besoeg { background: #2563eb; border: 1px solid #2563eb; color: #fff; }
+    .ng-kort .ng-besoeg:hover { background: #1d4ed8; }
+    .ng-kort .ng-find { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); }
+    .ng-panel .ng-kort { background: #1a2447; border-color: #33427a; color: #e2e8f0; }
+    .ng-panel .ng-kort h3 { color: #f8fafc; }
+    .ng-panel .ng-kort p { color: #dbe4f3; }
+    .ng-panel .ng-kort dd a { color: #bfdbfe; }
+    .ng-panel .ng-find { display: none; }
+
+    .ng-listetop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+    .ng-listetop h2 { margin: 0; }
+    .ng-listetop select { min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font: inherit; font-size: 1rem; }
+    #ngListe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+    .ng-side .ng-flere { display: block; min-height: 48px; margin: 16px auto 0; padding: 0 24px; border-radius: 12px; font-family: inherit; }
+    .ng-liste { margin-bottom: 34px; }
+    .ng-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px 24px; }
+    @media (max-width: 640px) { .ng { padding: 12px; } }
+    @media (min-width: 1000px) {
+      .ng { grid-template-columns: minmax(0, 11fr) minmax(360px, 8fr); grid-template-rows: auto 1fr auto; column-gap: 26px; padding: 22px; }
+      .ng-skaerm { grid-column: 1; grid-row: 1 / 4; }
+      .ng-valg, .ng-panel, .ng .ng-eget { grid-column: 2; }
+      .ng-panel { max-height: 440px; overflow-y: auto; }
+    }
+  </style>
+
+  <script>
+    import kort from '../../data/landkort.json';
+    import { TRIN, trinNavn, aldersTrin, enkel, passer, resultatTekst, vektor } from '../../lib/nyhedsglobus.mjs';
+    import { lavGlobus } from '../../lib/globus-scene.mjs';
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const iaar = new Date().getFullYear(); // læserens år, så skyderen også passer efter nytår
+    const VIST = 24;
+    const EGET = { lat: 56.1, lon: 9.6 }; // midt i Danmark, ikke en adresse
+    const liste = $('ngListe'), panel = $('ngPanel');
+    const medier: any[] = [...liste.querySelectorAll<HTMLElement>('.ng-kort')].map((el) => {
+      const d = el.dataset, aar = Number(d.aar), lat = Number(d.lat), lon = Number(d.lon);
+      return { el, id: d.id, aar, lat, lon, land: d.land, navn: el.querySelector('h3')!.textContent, alder: aldersTrin(aar, iaar), v: vektor(lat, lon), soeg: enkel(['h3', '.ng-sted', '.ng-tekst'].map((s) => el.querySelector(s)!.textContent).join(' ')) };
+    });
+    const alder = $<HTMLInputElement>('ngAlder'), ord = $<HTMLInputElement>('ngOrd'), land = $<HTMLSelectElement>('ngLand'), sort = $<HTMLSelectElement>('ngSort');
+    let alle = false, vist: any[] = [], ur = 0;
+
+    const valg = () => ({ trin: Number(alder.value), land: land.value, ord: ord.value });
+    function visKort(valgte: any[], navn = '') {
+      panel.replaceChildren();
+      if (navn) { const p = document.createElement('p'); p.className = 'ng-panelnavn'; p.textContent = navn; panel.append(p); }
+      for (const m of valgte) {
+        const k = document.createElement('article');
+        k.className = 'ng-kort';
+        k.append(...[...m.el.childNodes].map((n: Node) => n.cloneNode(true)));
+        panel.append(k);
+      }
+      panel.scrollTop = 0;
+      globus.marker(valgte.map((m) => m.id));
+    }
+    const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Mobil: kortet ligger under globussen, så rul lige nok til, at det kan ses. På PC ligger det ved siden af.
+    const tilKort = () => { if (panel.getBoundingClientRect().top > innerHeight - 160) panel.scrollIntoView({ block: 'end', behavior: rolig ? 'auto' : 'smooth' }); };
+    const globus = lavGlobus({
+      canvas: $('ngCanvas'), kort, eget: EGET,
+      vaelg: (g: any) => { globus.flyv(g.lat, g.lon); visKort(g.medier, g.medier.length > 1 ? `${g.medier.length} sites close together` : ''); tilKort(); },
+      vaelgEget: () => {
+        const p = document.createElement('p');
+        p.className = 'ng-tom';
+        p.textContent = 'Made by TechFeed Watch, from Denmark. We write about tech, AI and fintech, and we made this globe.';
+        panel.replaceChildren(p); globus.marker(null); tilKort();
+      },
+    });
+
+    function tegnListe() {
+      const orden: Record<string, (a: any, b: any) => number> = { ny: (a, b) => b.aar - a.aar, gl: (a, b) => a.aar - b.aar, navn: () => 0 };
+      const r = [...vist].sort((a, b) => orden[sort.value](a, b) || a.navn.localeCompare(b.navn, 'en'));
+      const med = new Set(r.slice(0, alle ? undefined : VIST));
+      liste.append(...r.map((m) => m.el));
+      medier.forEach((m) => { m.el.hidden = !med.has(m); });
+      $('ngFlere').hidden = alle || r.length <= VIST;
+      $('ngFlere').textContent = `Show all ${r.length} sites`;
+      $('ngIngen').hidden = r.length > 0;
+    }
+    function opdater() {
+      stopSpil();
+      const v = valg();
+      vist = medier.filter((m) => passer(m, v, iaar));
+      alder.setAttribute('aria-valuetext', trinNavn(v.trin));
+      document.querySelectorAll('.ng-trin span').forEach((s, i) => s.classList.toggle('valgt', i === v.trin));
+      $('ngAntal').textContent = resultatTekst(vist.length, v.trin, v.land, iaar);
+      globus.vis(vist); tegnListe();
+    }
+
+    // Tidslinjen: prikkerne tændes år for år, fra det ældste medie til i dag
+    function stopSpil(faerdig = false) {
+      if (!ur) return;
+      clearTimeout(ur); ur = 0;
+      $('ngSpil').textContent = '▶ Play the years';
+      if (!faerdig) { $('ngAar').hidden = true; globus.vis(vist); }
+    }
+    function spil() {
+      if (ur) { stopSpil(); return; }
+      const v = { ...valg(), trin: TRIN.length - 1 };
+      const med = medier.filter((m) => passer(m, v, iaar)), aar = [...new Set(med.map((m) => m.aar))].sort((a, b) => a - b);
+      if (!aar.length) return;
+      alder.value = String(v.trin); opdater();
+      globus.marker(null);
+      $('ngAar').hidden = false; $('ngSpil').textContent = '■ Stop';
+      let i = 0;
+      const naeste = () => {
+        const nu = med.filter((m) => m.aar <= aar[i]);
+        $('ngAar').textContent = `${aar[i]}: ${nu.length}`;
+        globus.vis(nu);
+        if (++i < aar.length) ur = window.setTimeout(naeste, 150); else stopSpil(true);
+      };
+      ur = window.setTimeout(naeste, 0);
+    }
+
+    [alder, land].forEach((f) => f.addEventListener('input', () => { alle = false; $('ngAar').hidden = true; opdater(); }));
+    ord.addEventListener('input', () => { alle = false; $('ngAar').hidden = true; opdater(); });
+    land.addEventListener('change', () => { const m = vist.find((x) => x.land === land.value) || medier.find((x) => x.land === land.value); if (land.value && m) globus.flyv(m.lat, m.lon); });
+    sort.addEventListener('change', tegnListe);
+    $('ngFlere').addEventListener('click', () => {
+      const foerste = [...liste.querySelectorAll<HTMLElement>('.ng-kort')][VIST];
+      alle = true; tegnListe();
+      foerste?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
+    const find = (m: any) => { stopSpil(); globus.flyv(m.lat, m.lon); visKort([m]); };
+    liste.addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-find]')?.dataset.find;
+      if (!id) return;
+      find(medier.find((m) => m.id === id));
+      $('ngTop').scrollIntoView({ block: 'start', behavior: rolig ? 'auto' : 'smooth' });
+      panel.focus({ preventScroll: true });
+    });
+    $('ngTilf').addEventListener('click', () => { const v = vist.length ? vist : medier; find(v[Math.floor(Math.random() * v.length)]); tilKort(); });
+    $('ngSpil').addEventListener('click', spil);
+    const pauseTekst = (p: boolean) => { $('ngPause').textContent = p ? 'Start spinning' : 'Stop spinning'; };
+    pauseTekst(globus.stille);
+    $('ngPause').addEventListener('click', () => pauseTekst(globus.pause()));
+    const zoom = (n: number) => { const z = globus.zoom(n); $<HTMLButtonElement>('ngInd').disabled = z.mest; $<HTMLButtonElement>('ngUd').disabled = z.mindst; };
+    $('ngInd').addEventListener('click', () => zoom(1));
+    $('ngUd').addEventListener('click', () => zoom(-1));
+    opdater();
+  </script>
+</MainLayout>
