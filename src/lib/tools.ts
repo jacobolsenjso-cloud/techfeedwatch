@@ -320,6 +320,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-10-24',
   },
   {
+    slug: 'earnings-calculator',
+    icon: '💵',
+    title: 'Website and YouTube Earnings Calculator',
+    short: 'Earnings Calculator',
+    description:
+      'Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.',
+    category: 'seo',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'pagespeed-checker',
     icon: '🏎️',
     title: 'PageSpeed & Core Web Vitals Checker',

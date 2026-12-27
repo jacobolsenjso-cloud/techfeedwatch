@@ -1,0 +1,95 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = "Website and YouTube Earnings Calculator";
+const description = "Work out what a website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers. Shows 12 months and the views you need.";
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="earnings-calculator" beskrivelse="See what your website or YouTube channel can earn from ads, affiliate links and sponsors. You enter your own numbers, and the calculator shows the month, the year and the views you need to reach a goal." />
+
+    <div class="tf-flade">
+      <div class="st-actions" role="group" aria-label="What do you want to calculate?">
+        <button type="button" class="st-btn st-btn-primary" data-slags="web" aria-pressed="true">Website</button>
+        <button type="button" class="st-btn" data-slags="yt" aria-pressed="false">YouTube channel</button>
+      </div>
+      <p class="st-hint" style="margin-bottom:16px">The numbers below are only examples. Replace them with your own.</p>
+
+      <div class="st-grid">
+        <div class="st-field"><label for="ecViews" id="ecViewsL">Page views per month</label><input id="ecViews" type="number" inputmode="decimal" class="st-input" value="50000" min="0" step="1" /><p class="st-hint" id="ecViewsH"></p></div>
+        <div class="st-field"><label for="ecRpm" id="ecRpmL">Ad income per 1,000 page views ($)</label><input id="ecRpm" type="number" inputmode="decimal" class="st-input" value="5" min="0" step="0.01" /><p class="st-hint" id="ecRpmH"></p></div>
+        <div class="st-field"><label for="ecClick">Click an affiliate link (% of views)</label><input id="ecClick" type="number" inputmode="decimal" class="st-input" value="1" min="0" max="100" step="0.1" /><p class="st-hint">Set 0 if you have no affiliate links.</p></div>
+        <div class="st-field"><label for="ecBuy">Buy after clicking (%)</label><input id="ecBuy" type="number" inputmode="decimal" class="st-input" value="2" min="0" max="100" step="0.1" /><p class="st-hint">From your affiliate program's report.</p></div>
+        <div class="st-field"><label for="ecComm">Commission per sale ($)</label><input id="ecComm" type="number" inputmode="decimal" class="st-input" value="15" min="0" step="0.01" /></div>
+        <div class="st-field"><label for="ecFixed">Sponsors and other income per month ($)</label><input id="ecFixed" type="number" inputmode="decimal" class="st-input" value="0" min="0" step="1" /></div>
+        <div class="st-field"><label for="ecCost">Costs per month ($)</label><input id="ecCost" type="number" inputmode="decimal" class="st-input" value="30" min="0" step="1" /><p class="st-hint">Hosting, software, freelancers.</p></div>
+        <div class="st-field"><label for="ecGrowth">Growth in views per month (%)</label><input id="ecGrowth" type="number" inputmode="decimal" class="st-input" value="0" min="-100" step="0.5" /><p class="st-hint">0 is the safe choice. A minus number means falling views.</p></div>
+        <div class="st-field"><label for="ecGoal">Monthly goal after costs ($)</label><input id="ecGoal" type="number" inputmode="decimal" class="st-input" value="1000" min="0" step="1" /></div>
+      </div>
+
+      <div class="st-stats" id="ecStats"></div>
+      <div class="st-msg" id="ecGoalOut" role="status"></div>
+      <div class="st-table-wrap"><table class="st-table"><thead><tr><th>Where it comes from</th><th class="st-num">Per month</th><th class="st-num">Share</th></tr></thead><tbody id="ecKilder"></tbody></table></div>
+      <div class="st-table-wrap"><table class="st-table"><thead><tr><th>Month</th><th class="st-num">Views</th><th class="st-num">Income</th><th class="st-num">After costs</th></tr></thead><tbody id="ecRows"></tbody></table></div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>How the calculation works</h2>
+      <p>Ad income is your views divided by 1,000, times what you earn per 1,000 views. Affiliate income is views times the share who click, times the share who buy, times your commission. Sponsors and other income are added as a fixed amount. Example: 50,000 views at $5 per 1,000 is $250 from ads. If 1% click and 2% of those buy, that is 10 sales, and at $15 each they add $150.</p>
+      <h2>Where to find your own numbers</h2>
+      <ul>
+        <li><strong>Website:</strong> page views are in your analytics program. AdSense calls income per 1,000 page views "Page RPM".</li>
+        <li><strong>YouTube:</strong> views and RPM are in YouTube Studio under Analytics. Use RPM, not CPM. CPM is what advertisers pay, before YouTube takes its share. RPM is what you keep per 1,000 views.</li>
+        <li><strong>Affiliate links:</strong> your affiliate program shows clicks, sales and commission.</li>
+      </ul>
+      <p>On YouTube, RPM can already include channel memberships, Super Chat and YouTube Premium. Do not add those again under other income.</p>
+      <h2>Why we do not show average earnings</h2>
+      <p>Earnings per 1,000 views depend on the topic, the country of the visitors and the time of year. An average would look precise and still be wrong for you. If you have not earned anything yet, try a low number and a high number, and plan after the low one.</p>
+      <h2>Limits</h2>
+      <p>The result is before tax. It assumes that income per 1,000 views stays the same all year, and it does not check whether you can join an ad program. This is a calculation, not a promise of income. Everything runs in your browser, and your numbers are not sent anywhere. To see what your search traffic would cost as ads instead, use the <a href="/tools/organic-traffic-value/">Organic Traffic Value Calculator</a>.</p>
+    </div>
+  </div>
+
+  <script>
+    import { indtjening } from '../../lib/indtjening.mjs';
+    const el = (id: string) => document.getElementById(id) as HTMLElement;
+    const v = (id: string) => (el(id) as HTMLInputElement).value;
+    const helt = (n: number) => Math.round(n).toLocaleString('en-US');
+    const usd = (n: number) => {
+      const a = Math.abs(n); const cent = a < 100;
+      return (n < 0 && a >= 0.005 ? '-' : '') + '$' + a.toLocaleString('en-US', { minimumFractionDigits: cent ? 2 : 0, maximumFractionDigits: cent ? 2 : 0 });
+    };
+    let slags = 'web';
+    const TEKST: Record<string, string[]> = {
+      web: ['Page views per month', 'From your analytics program.', 'Ad income per 1,000 page views ($)', 'Called "Page RPM" in AdSense. Set 0 if you have no ads.', 'page views'],
+      yt: ['Video views per month', 'From YouTube Studio, under Analytics.', 'RPM: income per 1,000 views ($)', 'From YouTube Studio. Use RPM, not CPM.', 'video views'],
+    };
+    const run = () => {
+      const [vl, vh, rl, rh, ord] = TEKST[slags];
+      el('ecViewsL').textContent = vl; el('ecViewsH').textContent = vh; el('ecRpmL').textContent = rl; el('ecRpmH').textContent = rh;
+      const r = indtjening({ visninger: v('ecViews'), annonceRpm: v('ecRpm'), klikPct: v('ecClick'), koebPct: v('ecBuy'), provision: v('ecComm'), fast: v('ecFixed'), udgift: v('ecCost'), vaekstPct: v('ecGrowth'), maal: v('ecGoal') } as any);
+      const stat = (tal: string, tekst: string) => `<div class="st-stat"><b>${tal}</b><span>${tekst}</span></div>`;
+      el('ecStats').innerHTML = stat(usd(r.iAlt), 'income this month') + stat(usd(r.rest), 'left after costs') + stat(usd(r.aarRest), '12 months, after costs') + stat(usd(r.pr1000), `per 1,000 ${ord}, ads and affiliate`);
+      const m = r.maalVisninger; const maal = usd(Number(v('ecGoal')) || 0);
+      el('ecGoalOut').hidden = m === undefined;
+      el('ecGoalOut').textContent = m === undefined ? '' : m === null
+        ? `You cannot reach ${maal} a month with these numbers, because extra views earn nothing. Add ad income or affiliate sales.`
+        : m === 0 ? `Your fixed income already covers ${maal} a month after costs.`
+        : `To keep ${maal} a month after costs, you need about ${helt(m)} ${ord} a month.`;
+      const del = (n: number) => (r.iAlt ? Math.round((n / r.iAlt) * 100) + '%' : '–');
+      el('ecKilder').innerHTML = [['Ads', r.annoncer], ['Affiliate links', r.affiliate], ['Sponsors and other', r.fast]].map(([n, b]) => `<tr><td>${n}</td><td class="st-num">${usd(b as number)}</td><td class="st-num">${del(b as number)}</td></tr>`).join('');
+      el('ecRows').innerHTML = r.maaneder.map((x) => `<tr><td>${x.maaned}</td><td class="st-num">${helt(x.visninger)}</td><td class="st-num">${usd(x.indtaegt)}</td><td class="st-num">${usd(x.rest)}</td></tr>`).join('');
+    };
+    document.querySelectorAll<HTMLElement>('[data-slags]').forEach((b) => b.addEventListener('click', () => {
+      slags = b.dataset.slags!;
+      document.querySelectorAll<HTMLElement>('[data-slags]').forEach((x) => { x.classList.toggle('st-btn-primary', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      run();
+    }));
+    document.querySelectorAll('.tf-flade .st-input').forEach((x) => x.addEventListener('input', run));
+    run();
+  </script>
+</MainLayout>
