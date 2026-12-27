@@ -57,7 +57,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
     description:
       'Free SEO tools: SERP preview, meta tags, schema, robots.txt and AI crawler checks, sitemaps, PageSpeed and Search Console analysis. No sign-up needed.',
     intro:
-      'Everything here writes or checks the markup search engines actually read — the title Google shows, the card that appears when someone shares your link, the structured data that earns rich results. The tools run in your browser, so nothing you paste is sent anywhere - except the PageSpeed checker, which asks Google to test the address you enter.',
+      'Everything here writes or checks the markup search engines actually read — the title Google shows, the card that appears when someone shares your link, the structured data that earns rich results. Most of the tools run entirely in your browser. Four look something up online: the PageSpeed checker, Site Passport, the Website History Checker and the Video Schema Generator. Each one says on its page what is sent.',
     relatedTags: ['SEO', 'Business & Money'],
     guide: [
       "The tools here share one idea: write the markup by hand, understand it, then paste it. Generators are quicker than remembering syntax, but the fields you fill in still decide everything - a generated title tag with a weak title is weak markup, delivered efficiently. Use the SERP preview to judge the words, then the tag generators to package them.",

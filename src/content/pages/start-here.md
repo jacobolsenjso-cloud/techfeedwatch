@@ -31,7 +31,7 @@ Use it like a reference book: look the thing up, get the straight answer, and go
 
 **[Glossary](/glossary)** — {{GLOSSARY}} terms explained for someone who wants the answer in thirty seconds and the reason underneath it. Terms in articles link here automatically.
 
-**[Tools](/tools)** — {{TOOLS}} free tools. They run entirely in your browser: nothing you paste is uploaded, and nothing is stored.
+**[Tools](/tools)** — {{TOOLS}} free tools, with no sign-up. Most run entirely in your browser. The few that look something up online say so on their page.
 
 **[Trends](/trends)** — which companies, models and protocols come up most across the whole archive, with the method and its limits stated on the page.
 
