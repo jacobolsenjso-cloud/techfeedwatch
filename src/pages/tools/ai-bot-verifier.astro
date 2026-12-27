@@ -34,6 +34,20 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
     <ToolTop slug="ai-bot-verifier" beskrivelse="Any bot can call itself GPTBot. Paste an address or your server log and see which visits really come from OpenAI, Anthropic, Google and the others." tillid="Your log stays in your browser · Nothing is uploaded · No sign-up" />
 
     <div class="bv-top">
+    <section class="pk" id="pk" aria-label="Passport control for bots">
+      <div class="pk-hoved">
+        <p class="pk-tekst"><span class="pk-maerke" id="pkMaerke">Example</span> <span id="pkTekst">Every visit shows its passport</span></p>
+        <button type="button" class="pk-knap" id="pkPause">Pause</button>
+      </div>
+      <div class="pk-scene">
+        <canvas id="pkCanvas" aria-hidden="true"></canvas>
+        <div class="pk-baner" role="group" aria-label="Show only one kind of visit">
+          {BANER.map(([id, navn]) => <button type="button" class={`pk-bane pk-${id}`} data-bane={id} aria-pressed="false" disabled><b>–</b> <span>{navn}</span></button>)}
+        </div>
+      </div>
+      <p class="pk-bund"><a href="#bvResultat" id="pkNed" hidden>See the details below ↓</a><span id="pkHjaelp">Check your own visits, and watch them go through here.</span></p>
+    </section>
+
     <div class="tf-flade">
       <div class="st-field">
         <label for="bvLog">IP address or server log</label>
@@ -52,19 +66,6 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
       <div id="bvBesked" role="status"></div>
     </div>
 
-    <section class="pk" id="pk" aria-label="Passport control for bots">
-      <div class="pk-hoved">
-        <p class="pk-tekst"><span class="pk-maerke" id="pkMaerke">Example</span> <span id="pkTekst">Every visit shows its passport</span></p>
-        <button type="button" class="pk-knap" id="pkPause">Pause</button>
-      </div>
-      <div class="pk-scene">
-        <canvas id="pkCanvas" aria-hidden="true"></canvas>
-        <div class="pk-baner" role="group" aria-label="Show only one kind of visit">
-          {BANER.map(([id, navn]) => <button type="button" class={`pk-bane pk-${id}`} data-bane={id} aria-pressed="false" disabled><b>–</b> <span>{navn}</span></button>)}
-        </div>
-      </div>
-      <p class="pk-bund"><a href="#bvResultat" id="pkNed" hidden>See the details below ↓</a><span id="pkHjaelp">Check your own visits, and watch them go through here.</span></p>
-    </section>
     </div>
 
     <div class="tf-flade" id="bvResultat" hidden>
@@ -118,13 +119,15 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
   </div>
 
   <style is:global>
-    /* Hele bredden på PC: feltet til venstre og paskontrollen til højre. Under 1100 px står de under hinanden. */
+    /* Hele bredden på PC: feltet til venstre og paskontrollen til højre. Under 1100 px ligger
+       paskontrollen øverst, så den altid er synlig (Jacobs ønske 27/12-2026). */
     .st-wrapper.bv-side { max-width: 1480px; padding-top: 30px; }
     .bv-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
     .bv-top { display: grid; gap: 18px; margin: 0 0 18px; }
     .bv-top > * { margin: 0; min-width: 0; }
     @media (min-width: 1100px) {
       .bv-top { grid-template-columns: minmax(300px, 5fr) 9fr; }
+      .bv-top > .pk { order: 2; }
       #bvPunkter { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; align-items: start; }
       #bvPunkter > .st-msg, #bvPunkter > .st-hint { grid-column: 1 / -1; margin: 0; }
       .bv-side .bv-punkt { margin: 0; }
@@ -159,7 +162,7 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
     @media (max-width: 640px) {
       .pk-hoved { padding: 8px 8px 0 14px; }
       .pk-tekst { font-size: 0.86rem; }
-      .pk-scene { grid-template-columns: minmax(0, 1fr) 124px; min-height: 270px; }
+      .pk-scene { grid-template-columns: minmax(0, 1fr) 124px; min-height: 262px; }
       .pk-baner { padding: 8px 8px 8px 0; gap: 6px; }
       .pk .pk-bane { flex-wrap: wrap; column-gap: 7px; row-gap: 0; min-height: 46px; padding: 3px 8px; }
       .pk-bane b { font-size: 1.05rem; }
@@ -232,8 +235,9 @@ const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
       if (!fil && !tekst.trim()) return besked('st-warn', 'Paste an address or some log lines first, or choose a file.');
       $('bvTjek').disabled = true;
       besked('st-muted', 'Reading…');
-      // På mobil ligger scenen under knappen. Rul derned, så man kan følge med.
-      if ($('pk').getBoundingClientRect().bottom > innerHeight) $('pk').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      // På mobil ligger scenen over feltet. Rul op til den, hvis den ikke er helt synlig, så man kan følge med.
+      const plads = $('pk').getBoundingClientRect();
+      if (plads.top < 70 || plads.bottom > innerHeight) $('pk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       let samler: any, linjer = 0, afkortet = false;
       try {
         samler = lavSamler(await hentLister());
