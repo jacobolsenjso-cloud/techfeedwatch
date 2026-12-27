@@ -52,10 +52,8 @@ const schema = {
   "@type": "Article",
   "headline": title,
   "description": description,
-  // Google kræver et billede på Article. Guides har ikke deres eget og-billede
-  // som artiklerne har, så indtil de får det, peger vi på sitets delebillede —
-  // et rigtigt billede der findes, frem for et felt der mangler.
-  "image": "https://techfeedwatch.com/og-default-v3.png",
+  // Google kræver et billede på Article: guidens eget delebillede (lav-delekort.mjs).
+  "image": `https://techfeedwatch.com/delekort/guides-${guide.frontmatter.slug}.jpg`,
   // Guiderne er Jacobs egne - derfor en Person som author (artiklerne har
   // sitet som author). Navn og profiler fra src/lib/person.mjs.
   "author": forfatterRef(),
