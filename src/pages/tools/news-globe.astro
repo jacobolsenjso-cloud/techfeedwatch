@@ -34,30 +34,28 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
         <input type="range" id="ngAlder" min="0" max={TRIN.length - 1} step="1" value={START_TRIN} aria-valuetext={trinNavn(START_TRIN)} />
         <div class="ng-trin" aria-hidden="true">{TRIN.map((n, i) => <span class:list={{ valgt: i === START_TRIN }}><i style={`background:${FARVER[i]}`}></i>{n || 'All'}</span>)}</div>
         <div class="ng-felter">
-          <div><label class="ng-navn" for="ngOrd">Search</label><input type="search" id="ngOrd" placeholder="Name or city" autocomplete="off" /></div>
+          <div><label class="ng-navn" for="ngOrd">Search</label><input type="search" id="ngOrd" placeholder="Name, city" autocomplete="off" /></div>
           <div><label class="ng-navn" for="ngLand">Country</label><select id="ngLand"><option value="">All countries</option>{lande.map((l) => <option value={l}>{l} ({antalI(l)})</option>)}</select></div>
         </div>
         <p class="ng-antal" id="ngAntal" role="status">{resultatTekst(iStart, START_TRIN, '', iaar)}</p>
       </div>
 
-      <div class="ng-skaerm">
-        <div class="ng-flade">
-          <canvas id="ngCanvas" aria-hidden="true"></canvas>
-          <p class="ng-aar" id="ngAar" aria-hidden="true" hidden></p>
-          <div class="ng-zoom"><button type="button" id="ngInd" aria-label="Zoom in">+</button><button type="button" id="ngUd" aria-label="Zoom out" disabled>−</button></div>
-        </div>
-        <div class="ng-knapper">
-          <button type="button" class="ng-hoved" id="ngSpil">▶ Play the years</button>
-          <button type="button" id="ngTilf">Surprise me</button>
-          <button type="button" id="ngPause">Stop spinning</button>
-        </div>
-        <p class="ng-forklar">Brighter dots are newer. A number means several sites close together.</p>
+      <div class="ng-flade">
+        <canvas id="ngCanvas" aria-hidden="true"></canvas>
+        <p class="ng-aar" id="ngAar" aria-hidden="true" hidden></p>
+        <div class="ng-zoom"><button type="button" id="ngInd" aria-label="Zoom in">+</button><button type="button" id="ngUd" aria-label="Zoom out" disabled>−</button></div>
       </div>
+      <div class="ng-knapper">
+        <button type="button" class="ng-hoved" id="ngSpil">▶ Play years</button>
+        <button type="button" id="ngTilf">Surprise me</button>
+        <button type="button" id="ngPause">Pause</button>
+      </div>
+      <p class="ng-forklar">Tap a dot to read about a site. Brighter dots are newer. A number means several sites.</p>
+      <p class="ng-eget"><i></i>Made by TechFeed Watch</p>
 
       <div class="ng-panel" id="ngPanel" tabindex="-1" role="region" aria-label="Selected news site" aria-live="polite">
-        <p class="ng-tom">Tap a dot to see who is behind the site and when it started. Or press "Surprise me".</p>
+        <p class="ng-tom ng-start">Tap a dot to see who is behind the site and when it started. Or press "Surprise me".</p>
       </div>
-      <p class="ng-eget"><i></i>Made by TechFeed Watch</p>
     </section>
 
     <section class="ng-liste" aria-labelledby="ngListeNavn">
@@ -119,11 +117,12 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
   </div>
 
   <style is:global>
-    /* PC: globussen til venstre, valg og kort til højre. Mobil: valg, globus, kort. */
+    /* Hele det blå område skal kunne ses på én gang, så globussen (--g) følger skærmens højde.
+       PC: globus, valg og kort ved siden af hinanden. Mobil: valg, globus, knapper; kortet kommer under dem. */
     .st-wrapper.ng-side { max-width: 1480px; padding-top: 30px; }
     .ng-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
     .ng-side [hidden] { display: none !important; }
-    .ng { display: grid; gap: 14px; padding: 16px; border-radius: 20px; margin: 0 0 28px; scroll-margin-top: 80px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .ng { --g: clamp(220px, calc(100svh - 444px), 340px); display: grid; gap: 10px; padding: 16px; border-radius: 20px; margin: 0 0 28px; scroll-margin-top: 68px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
     .ng > * { min-width: 0; }
     .ng p { margin: 0; }
     .ng-navn { display: block; margin: 0 0 4px; font-size: 0.86rem; font-weight: 600; }
@@ -132,22 +131,23 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
     .ng-trin span { display: grid; justify-items: center; gap: 4px; width: 26px; }
     .ng-trin i { width: 10px; height: 10px; border-radius: 50%; }
     .ng-trin .valgt { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; }
-    .ng-felter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+    .ng-felter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
     .ng input[type="search"], .ng select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #64748b; background: #1a2447; color: #f8fafc; font: inherit; font-size: 1rem; }
     .ng input::placeholder { color: #b6c2d9; opacity: 1; }
-    .ng .ng-antal { margin-top: 12px; font-weight: 700; color: #f8fafc; }
-    .ng-flade { position: relative; max-width: 720px; margin: 0 auto; }
-    .ng canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .ng .ng-antal { margin-top: 10px; font-weight: 700; color: #f8fafc; }
+    .ng-flade { position: relative; }
+    .ng canvas { display: block; width: min(100%, var(--g)); aspect-ratio: 1; margin: 0 auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .ng .ng-aar { position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 12px; background: rgba(11, 21, 51, 0.85); color: #fde047; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
     .ng-zoom { position: absolute; right: 0; bottom: 0; display: grid; gap: 6px; }
     .ng button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #1e2a52; color: #f1f5f9; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
     .ng button:hover { background: #2a3a70; }
     .ng button:disabled { color: #94a3b8; border-color: #3b4a75; cursor: default; }
     .ng .ng-zoom button { width: 44px; padding: 0; font-size: 1.3rem; }
-    .ng-knapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .ng-knapper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ng .ng-knapper button { padding: 0 6px; line-height: 1.15; }
     .ng .ng-hoved { background: #fbbf24; border-color: #fbbf24; color: #1c1917; }
     .ng .ng-hoved:hover { background: #fcd34d; }
-    .ng .ng-forklar { margin-top: 10px; text-align: center; font-size: 0.85rem; color: #cbd5e1; }
+    .ng .ng-forklar { text-align: center; line-height: 1.4; font-size: 0.85rem; color: #cbd5e1; }
     .ng button:focus-visible, .ng a:focus-visible, .ng input:focus-visible, .ng select:focus-visible, .ng-panel:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     .ng-panel { display: grid; align-content: start; gap: 10px; }
     .ng .ng-tom { padding: 16px; border-radius: 14px; border: 1px dashed #52628c; line-height: 1.5; }
@@ -183,11 +183,21 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
     .ng-liste { margin-bottom: 34px; }
     .ng-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px 24px; }
     @media (max-width: 640px) { .ng { padding: 12px; } }
+    @media (max-width: 999px) { .ng .ng-start { display: none; } }
     @media (min-width: 1000px) {
-      .ng { grid-template-columns: minmax(0, 11fr) minmax(360px, 8fr); grid-template-rows: auto 1fr auto; column-gap: 26px; padding: 22px; }
-      .ng-skaerm { grid-column: 1; grid-row: 1 / 4; }
-      .ng-valg, .ng-panel, .ng .ng-eget { grid-column: 2; }
-      .ng-panel { max-height: 440px; overflow-y: auto; }
+      .ng { --g: clamp(340px, calc(100svh - 358px), 32vw); grid-template-columns: var(--g) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 22px; }
+      .ng-flade { grid-column: 1; grid-row: 1 / 5; }
+      .ng-valg, .ng-knapper, .ng .ng-forklar, .ng .ng-eget { grid-column: 2; }
+      .ng .ng-forklar { text-align: left; }
+      .ng .ng-eget { justify-content: flex-start; align-self: end; }
+      .ng-panel { grid-column: 1 / -1; }
+    }
+    @media (min-width: 1440px) { .ng { --g: clamp(340px, calc(100svh - 332px), 32vw); } }
+    @media (min-width: 1280px) {
+      .ng { grid-template-columns: var(--g) minmax(0, 1fr) minmax(0, 1fr); }
+      .ng-panel { grid-column: 3; grid-row: 1 / 5; max-height: var(--g); overflow-y: auto; }
+      .ng-panel .ng-kort { padding: 14px; }
+      .ng-panel .ng-kort dl div { grid-template-columns: 96px minmax(0, 1fr); }
     }
   </style>
 
@@ -259,7 +269,7 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
     function stopSpil(faerdig = false) {
       if (!ur) return;
       clearTimeout(ur); ur = 0;
-      $('ngSpil').textContent = '▶ Play the years';
+      $('ngSpil').textContent = '▶ Play years';
       if (!faerdig) { $('ngAar').hidden = true; globus.vis(vist); }
     }
     function spil() {
@@ -299,7 +309,7 @@ const sted = (m: { by: string; land: string }) => (m.by === m.land ? m.by : `${m
     });
     $('ngTilf').addEventListener('click', () => { const v = vist.length ? vist : medier; find(v[Math.floor(Math.random() * v.length)]); tilKort(); });
     $('ngSpil').addEventListener('click', spil);
-    const pauseTekst = (p: boolean) => { $('ngPause').textContent = p ? 'Start spinning' : 'Stop spinning'; };
+    const pauseTekst = (p: boolean) => { $('ngPause').textContent = p ? 'Spin' : 'Pause'; };
     pauseTekst(globus.stille);
     $('ngPause').addEventListener('click', () => pauseTekst(globus.pause()));
     const zoom = (n: number) => { const z = globus.zoom(n); $<HTMLButtonElement>('ngInd').disabled = z.mest; $<HTMLButtonElement>('ngUd').disabled = z.mindst; };
