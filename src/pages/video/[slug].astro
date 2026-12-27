@@ -11,7 +11,8 @@ import { tagSlug } from '../../lib/tags';
 import FortsaetGem from '../../components/FortsaetGem.astro';
 import OversaetKnap from '../../components/OversaetKnap.astro';
 import { compareTimes } from '../../lib/time-saved.mjs';
-import { asQuestion, faellesOrd } from '../../lib/question.mjs';
+import { asQuestion } from '../../lib/question.mjs';
+import { rangér, tag as naeste } from '../../lib/relaterede.mjs';
 import { vaerktoejTil } from '../../lib/vaerktoej.mjs';
 import { forfatterRef, udgiverRef, PERSON_TITEL, PERSON_BIO, BRAND, harJegAfsnit } from '../../lib/entitet.mjs';
 import viewHistory from '../../data/view-history.json';
@@ -261,45 +262,12 @@ const guideTilEmne = (() => {
 const afslutningEmne = tagsArray[0] || null;
 
 
-// Forrige/næste artikel INDEN FOR SAMME EMNE (13/10, Jacob): før valgtes de efter dato på tværs
-// af alle emner ("Open-source AI dual-use" ved siden af "Rust SQLite"). Nu: samme første emne,
-// sorteret efter dato (nyeste først). Har emnet kun denne ene artikel: på tværs af alle som før.
-const datoSort = (a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf();
-const foersteEmne = (v: any) => { const t = v.frontmatter.tags || v.frontmatter.tag || []; return (Array.isArray(t) ? t : [t])[0]; };
-const iSammeEmne = allVideos.filter((v: any) => !v.frontmatter.isShort && foersteEmne(v) === tagsArray[0]);
-const navEmne = !video.frontmatter.isShort && iSammeEmne.length > 1 ? tagsArray[0] : null; // Shorts: som før
-const sortedVideos = [...(navEmne ? iSammeEmne : allVideos)].sort(datoSort);
-const currentIndex = sortedVideos.findIndex((v: any) => v.file.split('/').pop().replace('.md', '') === slug);
-const nextVideo: any = currentIndex > 0 ? sortedVideos[currentIndex - 1] : null;
-const prevVideo: any = currentIndex >= 0 && currentIndex < sortedVideos.length - 1 ? sortedVideos[currentIndex + 1] : null;
-
 const onlyShorts: any[] = allVideos
   .filter((v: any) => v.frontmatter.isShort)
   .sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
 const shortIndex = onlyShorts.findIndex((v: any) => v.file.split('/').pop().replace('.md', '') === slug);
 const nextShortSlug = shortIndex < onlyShorts.length - 1 ? onlyShorts[shortIndex + 1].file.split('/').pop().replace('.md', '') : null;
 const prevShortSlug = shortIndex > 0 ? onlyShorts[shortIndex - 1].file.split('/').pop().replace('.md', '') : null;
-
-// Relaterede artikler: 6 med flest fælles emner + 2 andre med fælles emne.
-// Hvorfor: før tog vi bare de første 8 i filnavnsorden, så de samme få artikler
-// stod i boksen overalt (op til 307 sider), og 336 af 425 artikler stod aldrig
-// i nogen boks (målt 8/10 med _sim-relaterede.mjs). En fast hash af (denne side,
-// kandidat) spreder valget, men giver samme resultat ved hver bygning.
-const relHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const relKandidater = allVideos
-  .filter((v: any) => v.frontmatter.youtubeId !== youtubeId)
-  .map((v: any) => {
-    const vTags = v.frontmatter.tags || v.frontmatter.tag || [];
-    const vTagsArray = Array.isArray(vTags) ? vTags : [vTags];
-    const faelles = vTagsArray.filter((t: string) => tagsArray.includes(t)).length;
-    return { v, faelles, h: relHash(slug + '|' + v.file.split('/').pop().replace('.md', '')) };
-  })
-  .filter((k: any) => k.faelles > 0);
-const relatedVideos = [...relKandidater].sort((a: any, b: any) => (b.faelles - a.faelles) || (b.h - a.h)).slice(0, 6).map((k: any) => k.v);
-for (const k of [...relKandidater].sort((a: any, b: any) => b.h - a.h)) {
-  if (relatedVideos.length >= 8) break;
-  if (!relatedVideos.includes(k.v)) relatedVideos.push(k.v);
-}
 
 // Anbefalede artikler (kun normale videoer) til cross-promotion i desktop-Shorts - tag-match først, ellers nyeste
 const recommendPool = allVideos
@@ -315,11 +283,9 @@ const recommendPool = allVideos
 
 // "Keep reading"-boksen midt i artiklen (14/10, Jacob): 2 forslag i stedet for 3-4, valgt
 // efter samme første emne, så fælles emne, og helst artikler med AI-billede og kildeliste (de
-// bedste). Ikke forrige/næste-artiklerne, som allerede står nederst. Emne og læsetid vises,
-// så kortene ligner sitets indhold og ikke en annonce.
-const iNav = new Set([prevVideo, nextVideo].filter(Boolean).map((v: any) => v.file));
+// bedste). Emne og læsetid vises, så kortene ligner sitets indhold og ikke en annonce.
 const inlineRecs = allVideos
-  .filter((v: any) => !v.frontmatter.isShort && v.frontmatter.youtubeId !== youtubeId && !iNav.has(v.file))
+  .filter((v: any) => !v.frontmatter.isShort && v.frontmatter.youtubeId !== youtubeId)
   .map((v: any) => {
     const s = v.file.split('/').pop().replace('.md', '');
     const vt = v.frontmatter.tags || v.frontmatter.tag || [];
@@ -333,18 +299,17 @@ const inlineRecs = allVideos
   .slice(0, 2)
   .map((x: any) => ({ slug: x.s, title: x.v.frontmatter.title, emne: x.vTags[0] || '', min: x.v.frontmatter.minutesRead || 1 }));
 
-// "People also ask": tre andre artikler om samme emne, valgt efter flest fælles
-// kerneord med denne artikels eget søgespørgsmål (eller titel). Læseren får
-// spørgsmål, ikke titler — det er spørgsmålet, man genkender sig selv i.
-// Ingen fælles ord → de nyeste i emnet. Kun artikler med et rigtigt søgespørgsmål.
-const egetSpoergsmaal = video.frontmatter.targetQuestion || title;
-const peopleAlsoAsk = allVideos
-  .filter((v: any) => !v.frontmatter.isShort && v.frontmatter.targetQuestion && v.frontmatter.youtubeId !== youtubeId)
-  .filter((v: any) => { const t = v.frontmatter.tags || v.frontmatter.tag || []; return (Array.isArray(t) ? t : [t]).some((x: string) => tagsArray.includes(x)); })
-  .map((v: any) => ({ v, score: faellesOrd(egetSpoergsmaal, v.frontmatter.targetQuestion), d: new Date(v.frontmatter.date).valueOf() }))
-  .sort((a: any, b: any) => (b.score - a.score) || (b.d - a.d))
-  .slice(0, 3)
-  .map((s: any) => { const t = s.v.frontmatter.tags || s.v.frontmatter.tag || []; const first = (Array.isArray(t) ? t : [t])[0]; return { slug: s.v.file.split('/').pop().replace('.md', ''), text: asQuestion(s.v.frontmatter.targetQuestion), color: TAG_COLORS[first] || '#2563eb' }; });
+// Forslagene under artiklen (src/lib/relaterede.mjs). "People also ask" viser spørgsmål, ikke titler — det er
+// spørgsmålet, man genkender sig selv i.
+// Ingen artikel foreslås to gange på samme side. "People also ask" kræver et fælles emne (27/12).
+const somKandidat = (v: any) => { const t = v.frontmatter.tags || v.frontmatter.tag || []; return { slug: v.file.split('/').pop().replace('.md', ''), titel: v.frontmatter.title, tags: Array.isArray(t) ? t : [t], min: v.frontmatter.minutesRead || 1, spoergsmaal: v.frontmatter.targetQuestion }; };
+const rangeret: any[] = isShort ? [] : rangér({ slug, titel: title, tags: tagsArray }, allVideos.filter((v: any) => !v.frontmatter.isShort).map(somKandidat));
+const vist = new Set<string>(inlineRecs.map((r: any) => r.slug));
+const relaterede = naeste(rangeret, 6, vist); // mobil viser de 4 første (CSS)
+const peopleAlsoAsk = naeste(rangeret.filter((k: any) => k.spoergsmaal && k.antal > 0), 3, vist)
+  .map((k: any) => ({ slug: k.slug, text: asQuestion(k.spoergsmaal), color: TAG_COLORS[k.tags[0]] || '#2563eb' }));
+const upNext = naeste(rangeret, 6, vist);
+const upNextTitel = upNext.every((k: any) => k.tags.includes(primaryTag)) ? `Up next in ${primaryTag}` : 'Up next';
 
 const baseUrl = "https://techfeedwatch.com";
 const currentUrl = `${baseUrl}/video/${slug}`;
@@ -842,14 +807,13 @@ const metaDesc = rawMeta.length > 157
     .ad-label { display: block; font-size: 0.7rem; text-transform: uppercase; color: #9ca3af; letter-spacing: 1px; margin-bottom: 5px; }
 
     .tool-suggestion { background: var(--hover-bg); border-radius: 8px; padding: 20px; margin-bottom: 30px; border: 1px solid var(--border-color); }
-    .tool-suggestion h3 { margin: 0 0 12px 0; font-size: 1.1rem; }
     .tool-suggestion-link { display: block; text-decoration: none; color: var(--text-color); background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; transition: border-color 0.2s, transform 0.2s; }
     .tool-suggestion-link:hover { border-color: var(--teal-text); transform: translateY(-2px); }
     .tool-suggestion strong { display: block; margin-bottom: 5px; font-size: 1rem; }
     .tool-suggestion p { margin: 0; font-size: 0.9rem; color: #6b7280; }
     body.dark-mode .tool-suggestion p { color: #9ca3af; }
 
-    .author-box { display: flex; gap: 20px; align-items: flex-start; width: 100%; box-sizing: border-box; background: var(--hover-bg); border: 1px solid var(--border-color); border-left: 4px solid #2563eb; border-radius: 10px; padding: 28px; margin-top: 45px; margin-bottom: 30px; }
+    .author-box { display: flex; gap: 20px; align-items: flex-start; width: 100%; box-sizing: border-box; background: var(--hover-bg); border: 1px solid var(--border-color); border-left: 4px solid #2563eb; border-radius: 10px; padding: 28px; margin: 44px 0; }
     .author-box-photo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; object-position: center top; flex-shrink: 0; }
     .author-box-name { font-weight: 700; font-size: 1.15rem; margin: 0; }
     .author-box-link { color: inherit; text-decoration: none; }
@@ -873,9 +837,19 @@ const metaDesc = rawMeta.length > 157
     .author-box-mere[open] > summary { margin-bottom: 8px; }
     @media (prefers-reduced-motion: reduce) { .author-box-mere > summary::before { transition: none; } }
 
-    .related-articles { margin-top: 45px; }
-    .related-articles-title { font-size: 1.4rem; margin: 0 0 18px 0; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); }
-    .related-articles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+    /* Alt under artiklen (27/12-2026): samme overskrift og samme luft hele vejen ned. */
+    .bund-titel, .video-page-layout .faq-title, .video-page-layout .kilde-sektion h2 { font-size: 1.35rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 16px; }
+    .laes-videre { margin: 44px 0; padding: 24px; border-top: 4px solid var(--emne); border-radius: 4px 4px 14px 14px; background: color-mix(in srgb, var(--emne) 7%, var(--card-bg)); }
+    body.dark-mode .laes-videre { border-top-color: color-mix(in srgb, var(--emne) 55%, #fff); background: color-mix(in srgb, var(--emne) 16%, var(--card-bg)); }
+    .laes-videre .paa { margin: 28px 0 0; background: var(--card-bg); }
+    /* Højst 3 kolonner, så 6 kort altid giver fulde rækker (3+3 eller 2+2+2) */
+    .related-articles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(120px, calc((100% - 36px) / 3)), 1fr)); gap: 22px 18px; }
+    /* Emnefarven sidder på prikken, ikke på teksten (se .explore-chip-accent) */
+    .related-meta { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 0.78rem; font-weight: 600; line-height: 1.3; color: #4b5563; }
+    .related-emne::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--tag-accent); }
+    .related-tid { white-space: nowrap; }
+    .related-tid::before { content: '· '; }
+    body.dark-mode .related-meta { color: #c3cad5; }
 
     /* Kortene her bruger de samme klassenavne som forsiden, men de styles er
        defineret i FORSIDENS stylesheet — og et Astro-stylesheet gælder kun den
@@ -890,7 +864,15 @@ const metaDesc = rawMeta.length > 157
     .related-articles .tma-grid-title { font-size: 0.9rem; line-height: 1.45; margin: 0; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .related-articles .watch-card:hover .tma-grid-title { color: var(--teal-text); }
 
-    @media (max-width: 600px) { .related-articles-grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
+    @media (max-width: 600px) {
+      .laes-videre { margin: 36px 0; padding: 18px 14px; }
+      .related-articles-grid { grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+      .related-articles-grid .watch-card:nth-child(n+5) { display: none; } /* 4 på mobil (Jacob 27/12) */
+      .related-meta { font-size: 0.72rem; }
+      .explore-chip.explore-andre { display: none; }
+    }
+    @media (min-width: 601px) { .explore-chip.explore-alle { display: none; } }
+    @media (max-width: 900px) { .video-secondary .related-section { display: none; } }
 
     @media (max-width: 600px) {
       /* Billede og tekst side om side klemmer teksten ned i en smal søjle, og
@@ -916,8 +898,7 @@ const metaDesc = rawMeta.length > 157
       .share-cta-btn { width: 100%; justify-content: center; }
     }
 
-    .related-guides { margin-top: 40px; padding-top: 25px; border-top: 1px solid var(--border-color); margin-bottom: 40px; }
-    .related-guides-title { font-size: 1.2rem; margin: 0 0 15px 0; }
+    .related-guides { margin: 44px 0; }
     .related-guides-grid { display: flex; flex-direction: column; gap: 12px; }
     .related-guide-card { display: flex; flex-direction: column; gap: 5px; text-decoration: none; color: var(--text-color); background: var(--card-bg); border: 1px solid var(--border-color); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; transition: transform 0.2s, box-shadow 0.2s; }
     .related-guide-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04); }
@@ -930,14 +911,6 @@ const metaDesc = rawMeta.length > 157
        gul — gav den 2,15:1 mod baggrunden. Farven bliver på kanten, hvor den
        ikke skal læses. */
     .related-guide-cta { font-size: 0.85rem; font-weight: 600; color: var(--teal-text); }
-
-    .video-actions { display: flex; flex-direction: column; gap: 20px; border-top: 1px solid var(--border-color); padding-top: 25px; margin-bottom: 40px; }
-    .nav-row { display: flex; gap: 20px; }
-    .nav-card { flex: 1; background: var(--card-bg); border: 2px solid var(--border-color); padding: 15px 20px; border-radius: 8px; text-decoration: none; color: var(--text-color); transition: all 0.2s ease; display: flex; flex-direction: column; gap: 5px; box-sizing: border-box; overflow: hidden; }
-    .nav-card:hover { transform: translateY(-3px); border-color: var(--teal-text); box-shadow: 0 6px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04); }
-    .nav-label { font-size: 0.8rem; color: var(--teal-text); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-    .nav-title { font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-    .nav-card.disabled { opacity: 0.4; pointer-events: none; border-color: var(--border-color); }
 
     .related-title { font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; }
     /* People also ask — spørgsmål, ikke titler; ét klik videre til svaret */
@@ -961,7 +934,7 @@ const metaDesc = rawMeta.length > 157
     .video-secondary .duration-badge { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.8); color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
     .video-secondary .tma-grid-title { margin: 0; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-    .explore-section { margin-top: 40px; padding-top: 25px; border-top: 1px solid var(--border-color); }
+    .explore-section { margin: 44px 0 20px; }
     .explore-tags-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .explore-chip { background: var(--hover-bg); border: 1px solid var(--border-color); padding: 8px 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: var(--text-color); text-decoration: none; transition: all 0.2s ease; }
     .explore-chip:hover { background: #e2e8f0; transform: translateY(-1px); }
@@ -1591,6 +1564,12 @@ const metaDesc = rawMeta.length > 157
         {/* Indholdsfortegnelsen er flyttet op under billedet (13/10) */}
         {!videoVaek && <article class="video-content" set:html={artikelResten}></article>}
 
+        {faqs.length > 0 && <FAQ faqs={faqs} />}
+
+        {/* Kildelisten sidst (13/10) — samme udseende som artikelteksten */}
+        {kildeHtml && <section class="video-content kilde-sektion" set:html={kildeHtmlMedDato}></section>}
+
+
         {!video.frontmatter.isShort && (
           <aside class="artikel-afslutning" aria-label="More from TechFeedWatch">
             <p class="afslutning-tekst">I hope this gave you a clearer picture, but always check other sources too. Spotted an error or have a question? <a href="/contact">Write to me</a>.</p>
@@ -1748,9 +1727,30 @@ const metaDesc = rawMeta.length > 157
           })();
         </script>
 
+        {/* "Læs videre" (Jacobs ja 27/12-2026): samlet felt med emnets farve, så man ser, at artiklen er slut.
+            6 kort på computer, 4 på mobil (CSS). Forrige/næste-boksene er væk; de var også bare artikelforslag. */}
+        {(relaterede.length > 0 || peopleAlsoAsk.length > 0) && (
+        <div class="laes-videre">
+        {relaterede.length > 0 && (
+          <div class="related-articles">
+            <h2 class="bund-titel">Related articles</h2>
+            <div class="related-articles-grid">
+              {relaterede.map((r: any) => (
+                <a href={`/video/${r.slug}`} class="watch-card" style={`--tag-accent: ${TAG_COLORS[r.tags[0]] || '#2563eb'}`}>
+                  <div class="watch-card-thumb">
+                    <img src={`/kort/${r.slug}.webp`} alt="" loading="lazy" />
+                  </div>
+                  <span class="related-meta"><span class="related-emne">{r.tags[0]}</span> <span class="related-tid">{r.min} min</span></span>
+                  <h3 class="tma-grid-title">{r.titel}</h3>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         {peopleAlsoAsk.length > 0 && (
           <aside class="paa" aria-labelledby="paa-heading">
-            <h3 class="paa-title" id="paa-heading">People also ask</h3>
+            <h2 class="paa-title" id="paa-heading">People also ask</h2>
             <p class="paa-sub">Related questions answered on this site.</p>
             <ul class="paa-list">
               {peopleAlsoAsk.map((q: any) => (
@@ -1766,39 +1766,29 @@ const metaDesc = rawMeta.length > 157
           </aside>
         )}
 
-        {faqs.length > 0 && <FAQ faqs={faqs} />}
+        </div>
+        )}
 
-        {/* Kildelisten sidst (13/10) — samme udseende som artikelteksten */}
-        {kildeHtml && <section class="video-content kilde-sektion" set:html={kildeHtmlMedDato}></section>}
-
-
-        {/* 19/11-2026: Share-boksen her er fjernet - Share står nu i "Was this article helpful?"-boksen ovenfor. */}
-
-        {/* Forrige/næste artikel (13/10, Jacob): flyttet op lige efter del-boksen — det er her,
-            en læser, der er færdig, vil videre. Inden for samme emne (se navEmne øverst). */}
-        <div class="video-actions">
-          <div class="nav-row">
-            <a href={prevVideo ? `/video/${prevVideo.file.split('/').pop().replace('.md', '')}` : '#'} class={`nav-card ${!prevVideo ? 'disabled' : ''}`}>
-              <span class="nav-label">← {navEmne ? `Previous in ${navEmne}` : 'Previous article'}</span>
-              <span class="nav-title">{prevVideo ? prevVideo.frontmatter.title : 'No older articles'}</span>
-            </a>
-            <a href={nextVideo ? `/video/${nextVideo.file.split('/').pop().replace('.md', '')}` : '#'} class={`nav-card right ${!nextVideo ? 'disabled' : ''}`}>
-              <span class="nav-label">{navEmne ? `Next in ${navEmne}` : 'Next article'} →</span>
-              <span class="nav-title">{nextVideo ? nextVideo.frontmatter.title : 'No newer articles'}</span>
+        {matchedTool && (
+          <div class="tool-suggestion">
+            <h2 class="bund-titel">Try this tool</h2>
+            <a href={matchedTool.href} class="tool-suggestion-link">
+              <strong>{matchedTool.title}</strong>
+              <p>{matchedTool.description}</p>
             </a>
           </div>
-        </div>
+        )}
 
-        {allUniqueTags.length > 0 && (
-          <div class="explore-section">
-            <h3 class="related-title">Explore Topics</h3>
-            <div class="explore-tags-grid">
-              {allUniqueTags.map((t: string) => (
-                TAG_COLORS[t] ? (
-                  <a href={`/tag/${tagSlug(t)}`} class="explore-chip explore-chip-accent" style={`--tag-accent: ${TAG_COLORS[t]}`}>{t}</a>
-                ) : (
-                  <a href={`/tag/${tagSlug(t)}`} class="explore-chip">{t}</a>
-                )
+        {relatedGuides.length > 0 && (
+          <div class="related-guides">
+            <h2 class="bund-titel">Related guides</h2>
+            <div class="related-guides-grid">
+              {relatedGuides.map((g: any) => (
+                <a href={`/guides/${g.slug}`} class="related-guide-card" style={`--accent: ${TAG_COLORS[g.category] || '#2563eb'}`}>
+                  <span class="related-guide-badge">{g.category}</span>
+                  <span class="related-guide-name">{g.title}</span>
+                  <span class="related-guide-cta">Read the guide →</span>
+                </a>
               ))}
             </div>
           </div>
@@ -1829,43 +1819,15 @@ const metaDesc = rawMeta.length > 157
           </div>
         </div>
 
-        {matchedTool && (
-          <div class="tool-suggestion">
-            <h3>Try This Tool</h3>
-            <a href={matchedTool.href} class="tool-suggestion-link">
-              <strong>{matchedTool.title}</strong>
-              <p>{matchedTool.description}</p>
-            </a>
-          </div>
-        )}
-
-        {relatedGuides.length > 0 && (
-          <div class="related-guides">
-            <h2 class="related-guides-title">Related Guides</h2>
-            <div class="related-guides-grid">
-              {relatedGuides.map((g: any) => (
-                <a href={`/guides/${g.slug}`} class="related-guide-card" style={`--accent: ${TAG_COLORS[g.category] || '#2563eb'}`}>
-                  <span class="related-guide-badge">{g.category}</span>
-                  <span class="related-guide-name">{g.title}</span>
-                  <span class="related-guide-cta">Read the guide →</span>
-                </a>
+        {allUniqueTags.length > 0 && (
+          <div class="explore-section">
+            <h2 class="bund-titel">Explore topics</h2>
+            {/* Mobil: kun artiklens egne emner og et link til resten (27/12) - ellers fyldte 17 knapper en halv skærm. */}
+            <div class="explore-tags-grid">
+              {[...tagsArray.filter((t: string) => allUniqueTags.includes(t)), ...allUniqueTags.filter((t: string) => !tagsArray.includes(t))].map((t: string) => (
+                <a href={`/tag/${tagSlug(t)}`} class:list={['explore-chip', TAG_COLORS[t] && 'explore-chip-accent', !tagsArray.includes(t) && 'explore-andre']} style={TAG_COLORS[t] ? `--tag-accent: ${TAG_COLORS[t]}` : undefined}>{t}</a>
               ))}
-            </div>
-          </div>
-        )}
-
-        {recommendPool.length > 0 && (
-          <div class="related-articles">
-            <h2 class="related-articles-title">Related articles</h2>
-            <div class="related-articles-grid">
-              {recommendPool.slice(0, 8).map((r: any) => (
-                <a href={`/video/${r.slug}`} class="watch-card">
-                  <div class="watch-card-thumb">
-                    <img src={`/kort/${r.slug}.webp`} alt={r.title} loading="lazy" />
-                  </div>
-                  <h3 class="tma-grid-title">{r.title}</h3>
-                </a>
-              ))}
+              <a href="/library" class="explore-chip explore-alle">All topics →</a>
             </div>
           </div>
         )}
@@ -1916,16 +1878,17 @@ const metaDesc = rawMeta.length > 157
           })();
         </script>
 
-        {relatedVideos.length > 0 && (
+        {/* Kun computer: på mobil stod de 8 kort lige under Related articles (27/12) */}
+        {upNext.length > 0 && (
           <div class="related-section">
-            <h3 class="related-title">Up Next in {primaryTag}</h3>
+            <h2 class="related-title">{upNextTitel}</h2>
             <div class="related-grid">
-              {relatedVideos.map((rel: any) => (
-                <a href={`/video/${rel.file.split('/').pop().replace('.md', '')}`} class="watch-card">
+              {upNext.map((r: any) => (
+                <a href={`/video/${r.slug}`} class="watch-card">
                   <div class="watch-card-thumb">
-                    <img src={`/kort/${rel.file.split('/').pop().replace('.md', '')}.webp`} alt={rel.frontmatter.title} loading="lazy" />
+                    <img src={`/kort/${r.slug}.webp`} alt="" loading="lazy" />
                   </div>
-                  <h4 class="tma-grid-title">{rel.frontmatter.title}</h4>
+                  <h3 class="tma-grid-title">{r.titel}</h3>
                 </a>
               ))}
             </div>
