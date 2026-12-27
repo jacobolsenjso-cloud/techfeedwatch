@@ -14,7 +14,7 @@ const KRAV = {
   FAQPage: { p: ['mainEntity'] },
   BreadcrumbList: { p: ['itemListElement'] },
   Recipe: { p: ['name', 'image'] },
-  Event: { p: ['name', 'startDate', 'location'] },
+  Event: { p: ['name', 'startDate', 'location.address'] },
   LocalBusiness: { p: ['name', 'address'] },
   JobPosting: { p: ['title', 'description', 'datePosted', 'hiringOrganization'] },
   Organization: { a: ['name', 'url', 'logo'] },
@@ -63,7 +63,7 @@ function tjekNode(node, fund, sti, dybde = 0) {
         : { niveau: 'info', sti, tekst: `@type "${t}" is not in this checker's list. It may still be valid schema.org - check spelling.` });
     }
     if (t === 'HowTo') fund.push({ niveau: 'advarsel', sti, tekst: 'Google stopped showing HowTo rich results in 2023. The markup is harmless but earns nothing in Google.' });
-    if (t === 'FAQPage') fund.push({ niveau: 'info', sti, tekst: 'Since August 2023 Google shows FAQ rich results only for well-known government and health sites. The markup can still help other search and AI systems.' });
+    if (t === 'FAQPage') fund.push({ niveau: 'info', sti, tekst: 'Google stopped showing FAQ rich results on 7 May 2026. The markup is still valid schema.org, but it earns no FAQ box in Google.' });
     const k = KRAV[t];
     if (!k) continue;
     for (const p of k.p || []) if (!har(node, p)) fund.push({ niveau: 'fejl', sti, tekst: `${t}: required property "${p.replace('|', '" or "')}" is missing.` });

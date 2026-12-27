@@ -19,7 +19,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [PageSpeed & Core Web Vitals Checker](https://techfeedwatch.com/tools/pagespeed-checker/): Run Google PageSpeed Insights on any page: scores, real-user Core Web Vitals and the biggest time savers.
 - [robots.txt Generator](https://techfeedwatch.com/tools/robots-txt-generator/): Build a valid robots.txt with presets or custom Allow/Disallow rules and sitemaps, then copy it.
 - [robots.txt Tester](https://techfeedwatch.com/tools/robots-txt-tester/): See if a crawler may fetch a URL under your robots.txt - and the exact rule that decides, using Google's matching.
-- [Schema Markup Generator (JSON-LD)](https://techfeedwatch.com/tools/schema-generator/): Generate valid Article, FAQ, and Breadcrumb JSON-LD structured data to earn rich results in Google.
+- [Schema Markup Generator (JSON-LD)](https://techfeedwatch.com/tools/schema-generator/): Generate JSON-LD for articles, products, local businesses, events, organizations, apps, FAQs and breadcrumbs, with missing fields flagged.
 - [Schema Markup Validator (JSON-LD)](https://techfeedwatch.com/tools/schema-validator/): Check JSON-LD against Google's rich result requirements: missing properties, bad dates, wrong types.
 - [Search Console Quick Wins Finder](https://techfeedwatch.com/tools/search-console-quick-wins/): Find searches ranking 4-20 in your Search Console export and the extra clicks each could bring.
 - [SEO Traffic Forecast](https://techfeedwatch.com/tools/seo-traffic-forecast/): Forecast your clicks from Google for the next 3, 6 or 12 months from a Search Console export.

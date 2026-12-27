@@ -3,7 +3,91 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Schema Markup Generator (JSON-LD)";
-const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD for your pages. Free schema markup generator that runs in your browser — fill in and copy.";
+const description = "Free JSON-LD generator for Article, Product, Local Business, Event, Organization, Software App, FAQ and Breadcrumb. Flags missing Google fields as you type.";
+
+// Felterne til hver type. Nøglen k er feltets navn i src/lib/schema-byg.mjs.
+type Felt = { k: string; l: string; v?: string; type?: string; ph?: string; valg?: [string, string][]; hel?: boolean };
+const adresse: Felt[] = [
+  { k: 'street', l: 'Street address', v: '12 Example Street' },
+  { k: 'city', l: 'City', v: 'Austin' },
+  { k: 'region', l: 'State or region', v: 'TX' },
+  { k: 'postcode', l: 'Postal code', v: '78701' },
+  { k: 'country', l: 'Country code', v: 'US', ph: 'US' },
+];
+const lager: [string, string][] = [['InStock', 'In stock'], ['OutOfStock', 'Out of stock'], ['PreOrder', 'Pre-order'], ['', 'Leave out']];
+const stjerner: Felt[] = [
+  { k: 'rating', l: 'Average rating, 1 to 5 (real ratings only)', ph: 'Leave empty if you have none' },
+  { k: 'count', l: 'Number of ratings', ph: 'Leave empty if you have none' },
+];
+const tid = (dag: string, navn: string, aaben = '', luk = ''): Felt[] => [
+  { k: `${dag}_open`, l: `${navn}: opens`, type: 'time', v: aaben },
+  { k: `${dag}_close`, l: `${navn}: closes`, type: 'time', v: luk },
+];
+const paneler: { type: string; navn: string; felter: Felt[] }[] = [
+  { type: 'Article', navn: 'Article', felter: [
+    { k: 'headline', l: 'Headline / title', v: 'How Open Banking Is Changing Finance', hel: true },
+    { k: 'desc', l: 'Description', type: 'area', v: 'A clear explanation of open banking and what it means for consumers and businesses.', hel: true },
+    { k: 'author', l: 'Author name', v: 'Jacob Olsen' },
+    { k: 'date', l: 'Date published', type: 'date' },
+    { k: 'url', l: 'Page URL', v: 'https://techfeedwatch.com/video/example', hel: true },
+    { k: 'image', l: 'Image URL', v: 'https://techfeedwatch.com/og-default-v3.png', hel: true },
+    { k: 'pub', l: 'Publisher name', v: 'TechFeedWatch' },
+    { k: 'logo', l: 'Publisher logo URL', v: 'https://techfeedwatch.com/icon-512.png' },
+  ] },
+  { type: 'Product', navn: 'Product', felter: [
+    { k: 'name', l: 'Product name', v: 'Example Desk Lamp', hel: true },
+    { k: 'desc', l: 'Description', type: 'area', v: 'A dimmable LED desk lamp with a USB-C port.', hel: true },
+    { k: 'price', l: 'Price', v: '49.95' },
+    { k: 'currency', l: 'Currency code', v: 'USD' },
+    { k: 'stock', l: 'Availability', valg: lager },
+    { k: 'brand', l: 'Brand', v: 'Example Brand' },
+    { k: 'url', l: 'Product page URL', v: 'https://example.com/desk-lamp', hel: true },
+    { k: 'image', l: 'Image URL', v: 'https://example.com/desk-lamp.jpg', hel: true },
+    { k: 'sku', l: 'SKU (optional)', hel: true },
+    ...stjerner,
+  ] },
+  { type: 'LocalBusiness', navn: 'Local Business', felter: [
+    { k: 'name', l: 'Business name', v: 'Example Coffee', hel: true },
+    ...adresse,
+    { k: 'phone', l: 'Phone, with country code', v: '+1 512 555 0100' },
+    { k: 'url', l: 'Website URL', v: 'https://example.com', hel: true },
+    { k: 'image', l: 'Image URL', v: 'https://example.com/shop.jpg', hel: true },
+    { k: 'range', l: 'Price range (optional)', ph: '$$', hel: true },
+    ...tid('week', 'Monday to Friday', '08:00', '17:00'), ...tid('sat', 'Saturday'), ...tid('sun', 'Sunday'),
+  ] },
+  { type: 'Event', navn: 'Event', felter: [
+    { k: 'name', l: 'Event name', v: 'Example Tech Meetup', hel: true },
+    { k: 'desc', l: 'Description', type: 'area', v: 'An evening of short talks about AI tools.', hel: true },
+    { k: 'start', l: 'Start date', type: 'date' }, { k: 'start_time', l: 'Start time', type: 'time' },
+    { k: 'end', l: 'End date', type: 'date' }, { k: 'end_time', l: 'End time', type: 'time' },
+    { k: 'zone', l: 'UTC offset (optional)', ph: '-06:00' },
+    { k: 'status', l: 'Status', valg: [['EventScheduled', 'Scheduled'], ['EventCancelled', 'Cancelled'], ['EventPostponed', 'Postponed']] },
+    { k: 'venue', l: 'Venue name', v: 'Example Hall' },
+    ...adresse,
+    { k: 'price', l: 'Ticket price (0 if free)', v: '15' }, { k: 'currency', l: 'Currency code', v: 'USD' },
+    { k: 'url', l: 'Ticket page URL', v: 'https://example.com/tickets' }, { k: 'stock', l: 'Ticket availability', valg: lager },
+    { k: 'image', l: 'Image URL', v: 'https://example.com/meetup.jpg', hel: true },
+    { k: 'organizer', l: 'Organizer', v: 'Example Group', hel: true },
+  ] },
+  { type: 'Organization', navn: 'Organization', felter: [
+    { k: 'name', l: 'Organization name', v: 'Example Company', hel: true },
+    { k: 'url', l: 'Website URL', v: 'https://example.com' },
+    { k: 'logo', l: 'Logo URL', v: 'https://example.com/logo.png' },
+    { k: 'desc', l: 'Description', type: 'area', v: 'Example Company makes desk lamps.', hel: true },
+    { k: 'email', l: 'Email (optional)' }, { k: 'phone', l: 'Phone (optional)' },
+    { k: 'same', l: 'Official profiles, one URL per line', type: 'area', v: 'https://www.linkedin.com/company/example', hel: true },
+  ] },
+  { type: 'SoftwareApplication', navn: 'Software App', felter: [
+    { k: 'name', l: 'App name', v: 'Example Notes', hel: true },
+    { k: 'desc', l: 'Description', type: 'area', v: 'A note-taking app that works offline.', hel: true },
+    { k: 'category', l: 'Category', valg: ['Business', 'Design', 'Developer', 'Educational', 'Entertainment', 'Finance', 'Game', 'Health', 'Multimedia', 'Security', 'Shopping', 'Travel', 'Utilities'].map((x) => [`${x}Application`, x]) },
+    { k: 'os', l: 'Operating system', v: 'Windows, macOS' },
+    { k: 'price', l: 'Price (0 if free)', v: '0' }, { k: 'currency', l: 'Currency code', v: 'USD' },
+    { k: 'url', l: 'App page URL', v: 'https://example.com/app', hel: true },
+    ...stjerner,
+  ] },
+];
+const knapper = [...paneler.map((p) => [p.type, p.navn]), ['FAQPage', 'FAQ'], ['BreadcrumbList', 'Breadcrumb']];
 ---
 
 <MainLayout title={title} description={description}>
@@ -19,10 +103,18 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
 
     .sc-field { margin-bottom: 14px; }
     .sc-field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
-    .sc-input, .sc-area { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; box-sizing: border-box; }
+    .sc-input, .sc-area { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
     .sc-area { min-height: 70px; resize: vertical; line-height: 1.5; }
     .sc-input:focus, .sc-area:focus { outline: none; border-color: var(--teal-text); }
     .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .sc-hel { grid-column: 1 / -1; }
+    .sc-grid .sc-field { margin-bottom: 0; min-width: 0; }
+    .sc-note { font-size: 0.9rem; line-height: 1.5; margin: 0 0 14px; }
+    .sc-tjek { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 4px solid #16a34a; border-radius: 8px; font-size: 0.92rem; line-height: 1.5; }
+    .sc-tjek.er-fejl { border-left-color: #dc2626; }
+    .sc-tjek ul { margin: 8px 0 0; padding-left: 20px; }
+    .sc-tjek li { overflow-wrap: anywhere; }
 
     .sc-panel { display: none; }
     .sc-panel.active { display: block; }
@@ -40,38 +132,44 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
 
     .sc-info-section { margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--border-color); }
     .sc-info-section h2 { font-size: 1.3rem; margin: 0 0 10px 0; }
-    .sc-info-section p { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 15px 0; }
-    body.dark-mode .sc-info-section p { color: #9ca3af; }
+    .sc-info-section p, .sc-info-section li { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 15px 0; }
+    .sc-info-section li { margin-bottom: 6px; }
+    .sc-info-section a { color: var(--teal-text); }
+    body.dark-mode .sc-info-section p, body.dark-mode .sc-info-section li { color: #9ca3af; }
 
-    @media (max-width: 640px) { .sc-wrapper { padding: 20px 15px; } .sc-grid { grid-template-columns: 1fr; } .sc-row { grid-template-columns: 1fr; } .sc-del { height: auto; padding: 10px; } }
+    @media (max-width: 640px) { .sc-wrapper { padding: 20px 15px; } .sc-grid { grid-template-columns: minmax(0, 1fr); } .sc-row { grid-template-columns: 1fr; } .sc-del { height: auto; padding: 10px; } }
   </style>
 
   <div class="sc-wrapper">
     <ToolTop slug="schema-generator" beskrivelse="Create valid JSON-LD structured data for your pages. Pick a type, fill in the fields, then paste the output into your page's &lt;head&gt;." />
 
     <div class="tf-flade">
-      <div class="sc-types">
-        <button type="button" class="sc-type active" data-type="Article">Article</button>
-        <button type="button" class="sc-type" data-type="FAQPage">FAQ</button>
-        <button type="button" class="sc-type" data-type="BreadcrumbList">Breadcrumb</button>
+      <div class="sc-types" role="group" aria-label="Schema type">
+        {knapper.map(([type, navn], i) => <button type="button" class:list={['sc-type', i === 0 && 'active']} data-type={type} aria-pressed={i === 0 ? 'true' : 'false'}>{navn}</button>)}
       </div>
 
-      <div class="sc-panel active" data-panel="Article">
-        <div class="sc-field"><label for="a_headline">Headline / title</label><input class="sc-input" id="a_headline" value="How Open Banking Is Changing Finance" /></div>
-        <div class="sc-field"><label for="a_desc">Description</label><textarea class="sc-area" id="a_desc">A clear explanation of open banking and what it means for consumers and businesses.</textarea></div>
-        <div class="sc-grid">
-          <div class="sc-field"><label for="a_author">Author name</label><input class="sc-input" id="a_author" value="Jacob Olsen" /></div>
-          <div class="sc-field"><label for="a_date">Date published</label><input class="sc-input" id="a_date" type="date" /></div>
+      {paneler.map((p, i) => (
+        <div class:list={['sc-panel', i === 0 && 'active']} data-panel={p.type}>
+          <div class="sc-grid">
+            {p.felter.map((f) => {
+              const id = `${p.type}_${f.k}`;
+              return (
+                <div class:list={['sc-field', f.hel && 'sc-hel']}>
+                  <label for={id}>{f.l}</label>
+                  {f.valg
+                    ? <select class="sc-input" id={id} data-f={f.k}>{f.valg.map(([v, n]) => <option value={v}>{n}</option>)}</select>
+                    : f.type === 'area'
+                      ? <textarea class="sc-area" id={id} data-f={f.k}>{f.v}</textarea>
+                      : <input class="sc-input" id={id} data-f={f.k} type={f.type || 'text'} value={f.v} placeholder={f.ph} />}
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div class="sc-field"><label for="a_url">Page URL</label><input class="sc-input" id="a_url" value="https://techfeedwatch.com/video/example" /></div>
-        <div class="sc-field"><label for="a_image">Image URL</label><input class="sc-input" id="a_image" value="https://techfeedwatch.com/og-default-v3.png" /></div>
-        <div class="sc-grid">
-          <div class="sc-field"><label for="a_pub">Publisher name</label><input class="sc-input" id="a_pub" value="TechFeedWatch" /></div>
-          <div class="sc-field"><label for="a_logo">Publisher logo URL</label><input class="sc-input" id="a_logo" value="https://techfeedwatch.com/icon-512.png" /></div>
-        </div>
-      </div>
+      ))}
 
       <div class="sc-panel" data-panel="FAQPage">
+        <p class="sc-note">Google stopped showing FAQ boxes in search on 7 May 2026. The markup is still valid, but do not expect a visual change in Google.</p>
         <div id="faqRows"></div>
         <button type="button" class="sc-add" id="faqAdd">+ Add question</button>
       </div>
@@ -80,6 +178,8 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
         <div id="bcRows"></div>
         <button type="button" class="sc-add" id="bcAdd">+ Add breadcrumb</button>
       </div>
+
+      <div class="sc-tjek" id="scTjek"></div>
 
       <div class="sc-out-head">
         <h2>Generated JSON-LD</h2>
@@ -90,20 +190,34 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
 
     <div class="sc-info-section">
       <h2>What is schema markup and where does it go?</h2>
-      <p>Schema markup (structured data) is code that tells search engines exactly what your content means — an article, a set of FAQs, a navigation breadcrumb — rather than leaving them to guess. Google uses it to power rich results like FAQ drop-downs, breadcrumb trails, and article cards, which can improve how your listing looks and how often it gets clicked.</p>
+      <p>Schema markup (structured data) is code that tells search engines exactly what your content means - an article, a product with a price, an event with a date - rather than leaving them to guess. Google uses some types for richer listings, such as breadcrumb trails, product prices and event details.</p>
       <p>This tool outputs JSON-LD, Google's recommended format. Copy the full &lt;script&gt; block and paste it into the &lt;head&gt; of the matching page. Always make sure the markup describes content that is actually visible on that page, then validate it with Google's Rich Results Test before publishing.</p>
       <h2>The rule that gets sites in trouble</h2>
       <p>Structured data is a claim about what is on the page, and Google checks the claim. FAQ markup for questions that appear nowhere on the page, an author who does not exist, a date that does not match - these are the patterns that earn manual actions. The safe rule is mechanical: if a human cannot see it on the page, it does not belong in the markup. This generator fills in valid syntax; only you can make it true.</p>
+      <h2>Which type should you pick?</h2>
+      <ul>
+        <li><strong>Article</strong> - a news story, blog post or guide.</li>
+        <li><strong>Product</strong> - a page about one product, with a price, a review or a rating.</li>
+        <li><strong>Local Business</strong> - a shop, restaurant or office with a street address.</li>
+        <li><strong>Event</strong> - a concert, course or fair at a physical place on a set date.</li>
+        <li><strong>Organization</strong> - the company behind the site. Use it on the home page or the About page.</li>
+        <li><strong>Software App</strong> - an app or program. Google asks for a real rating or review before it shows a rich result.</li>
+        <li><strong>FAQ</strong> - questions and answers. Google no longer shows a box for these.</li>
+        <li><strong>Breadcrumb</strong> - the path from the home page to the current page.</li>
+      </ul>
+      <p>For a video, use the <a href="/tools/video-schema/">Video Schema Generator</a>. To check markup you already have, use the <a href="/tools/schema-validator/">Schema Markup Validator</a>, which follows the same rules as the check above.</p>
       <h2>Limits</h2>
-      <p>Three types are covered - Article, FAQ, Breadcrumb - because they are the ones a content site actually needs. Valid markup is also not a promise of rich results: Google shows them when it chooses, and it has been showing FAQ drop-downs to fewer and fewer sites over the years. Treat schema as making your page easier to understand, with rich results as a possible bonus, not the deal.</p>
+      <p>The check covers the fields Google lists as required, not every field in schema.org. It cannot see whether the markup matches your page. Valid markup is also not a promise of rich results: Google shows them when it chooses. Treat schema as making your page easier to understand, with rich results as a possible bonus.</p>
     </div>
   </div>
 
   <script>
+    import { byg, tilScript, tjek } from '../../lib/schema-byg.mjs';
+
     document.addEventListener('DOMContentLoaded', () => {
       let type = 'Article';
       const out = document.getElementById('scOut') as HTMLElement;
-      const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement)?.value.trim() || '';
+      const boks = document.getElementById('scTjek') as HTMLElement;
 
       const faqRows = document.getElementById('faqRows') as HTMLElement;
       const bcRows = document.getElementById('bcRows') as HTMLElement;
@@ -120,44 +234,42 @@ const description = "Generate valid Article, FAQPage and BreadcrumbList JSON-LD 
       faqRows.innerHTML = faqRow('What is open banking?', 'Open banking lets third-party providers securely access your bank data through APIs, with your consent.') + faqRow('Is open banking safe?', 'Yes — it uses regulated APIs and explicit consent, and providers must be authorised.');
       bcRows.innerHTML = bcRow('Home', 'https://techfeedwatch.com/') + bcRow('Fintech', 'https://techfeedwatch.com/tag/fintech') + bcRow('Open Banking', 'https://techfeedwatch.com/video/example');
 
-      const esc = (s: string) => s;
+      // Felterne i den valgte type. FAQ og Breadcrumb er rækker med to felter (a og b).
+      const felter = () => {
+        const panel = document.querySelector(`[data-panel="${type}"]`) as HTMLElement;
+        const f: Record<string, any> = {};
+        panel.querySelectorAll<HTMLInputElement>('[data-f]').forEach((el) => { f[el.dataset.f!] = el.value; });
+        f.rows = [...panel.querySelectorAll('.sc-row')].map((r) => {
+          const [a, b] = [...r.querySelectorAll<HTMLInputElement>('.sc-input, .sc-area')].map((el) => el.value);
+          return { a, b };
+        });
+        return f;
+      };
+
+      const visTjek = (fund: { niveau: string; tekst: string }[]) => {
+        const fejl = fund.some((x) => x.niveau === 'fejl');
+        const vis = fund.filter((x) => x.niveau !== 'info');
+        const navn = document.querySelector('.sc-type.active')?.textContent;
+        const linje = document.createElement('strong');
+        linje.textContent = fejl ? `${navn}: fix this before you use the code` : vis.length ? `${navn}: ready, but could be better` : `${navn}: no required fields are missing`;
+        boks.classList.toggle('er-fejl', fejl);
+        boks.replaceChildren(linje);
+        if (!vis.length) return;
+        const ul = document.createElement('ul');
+        vis.forEach((x) => { const li = document.createElement('li'); li.textContent = x.tekst; ul.append(li); });
+        boks.append(ul);
+      };
 
       const gen = () => {
-        let obj: any = {};
-        if (type === 'Article') {
-          obj = {
-            '@context': 'https://schema.org', '@type': 'Article',
-            headline: val('a_headline'), description: val('a_desc'),
-            image: val('a_image') ? [val('a_image')] : undefined,
-            datePublished: val('a_date') || undefined,
-            author: { '@type': 'Person', name: val('a_author') },
-            publisher: { '@type': 'Organization', name: val('a_pub'), logo: { '@type': 'ImageObject', url: val('a_logo') } },
-            mainEntityOfPage: { '@type': 'WebPage', '@id': val('a_url') },
-          };
-        } else if (type === 'FAQPage') {
-          const items: any[] = [];
-          faqRows.querySelectorAll('.sc-row').forEach((r) => {
-            const q = (r.querySelector('.faq-q') as HTMLTextAreaElement).value.trim();
-            const a = (r.querySelector('.faq-a') as HTMLTextAreaElement).value.trim();
-            if (q && a) items.push({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } });
-          });
-          obj = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items };
-        } else {
-          const items: any[] = [];
-          bcRows.querySelectorAll('.sc-row').forEach((r, i) => {
-            const n = (r.querySelector('.bc-n') as HTMLInputElement).value.trim();
-            const u = (r.querySelector('.bc-u') as HTMLInputElement).value.trim();
-            if (n) items.push({ '@type': 'ListItem', position: i + 1, name: n, item: u || undefined });
-          });
-          obj = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items };
-        }
-        const clean = JSON.parse(JSON.stringify(obj));
-        out.textContent = '<script type="application/ld+json">\n' + JSON.stringify(clean, null, 2) + '\n<\/script>';
+        const f = felter();
+        const obj = byg(type, f);
+        out.textContent = tilScript(obj);
+        visTjek(tjek(type, f, obj));
       };
 
       document.querySelectorAll('.sc-type').forEach((b) => b.addEventListener('click', () => {
         type = (b as HTMLElement).dataset.type || 'Article';
-        document.querySelectorAll('.sc-type').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.sc-type').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
         document.querySelectorAll('.sc-panel').forEach((p) => p.classList.toggle('active', (p as HTMLElement).dataset.panel === type));
         gen();
       }));
