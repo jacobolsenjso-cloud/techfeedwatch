@@ -1,6 +1,7 @@
 // node test-robot-tjek.mjs - logikken bag /tools/ai-bot-verifier (27/12-2026). Bruger faste lister, ikke de hentede.
 import fs from 'node:fs';
 import { laesIp, lavOpslag, findRobot, doem, slaaFra, lavLaeser, rigtigIp, tjekLog, ROBOTTER } from './src/lib/robot-tjek.mjs';
+import { lavUdsnit, BANER } from './src/lib/paskontrol.mjs';
 import { AI_CRAWLERE } from './src/lib/robots-match.mjs';
 let fejl = 0, antal = 0;
 const t = (navn, f, v) => { antal++; const ok = JSON.stringify(f) === JSON.stringify(v); if (!ok) { fejl++; console.log(`FEJL ${navn}\n  fik   ${JSON.stringify(f)}\n  ville ${JSON.stringify(v)}`); } };
@@ -79,6 +80,18 @@ const log = [`20.0.0.5 - - [x] "GET / HTTP/1.1" 200 1 "-" "${GPT}"`, `20.0.0.6 -
 const r = tjekLog(log, lister);
 t('tal', r.tal, { linjer: 5, laest: 4, ulaeste: 1, falsk: 1, ukendt: 0, net: 0, ok: 2, ingen: 1 });
 t('grupper', r.grupper.map((g) => [g.status, g.robot?.token || null, g.besoeg, g.ip.map((x) => x[0])]), [['falsk', 'GPTBot', 1, ['9.9.9.9']], ['ok', 'GPTBot', 2, ['20.0.0.5', '20.0.0.6']], ['ingen', null, 1, ['8.8.4.4']]]);
+
+// Paskontrollen: få prikker, men altid de rigtige tal
+{
+  const sum = (x, f) => BANER.map((s) => x.filter((y) => y.status === s).reduce((a, y) => a + y[f], 0));
+  const G = (...a) => a.map(([status, besoeg]) => ({ status, besoeg, robot: null, firma: 'X' }));
+  const mange = Array.from({ length: 90 }, (_, i) => ({ status: BANER[i % 5], besoeg: 1 + ((i * 7919) % 5000), robot: { token: 'T' + i } }));
+  for (const [navn, g] of [['få', G(['ok', 2], ['falsk', 1])], ['skæv', G(['falsk', 298788], ['net', 1])], ['mange grupper', mange]]) {
+    const u = lavUdsnit(g);
+    t('udsnit ' + navn, [sum(u, 'antal'), u.length <= 36, u.every((x) => x.antal > 0)], [sum(g, 'besoeg'), true, true]);
+  }
+  t('udsnit tomt', lavUdsnit([]), []);
+}
 
 // Må ikke fryse: lange, besværlige linjer og en stor log
 const ondt = ['"'.repeat(1e6), '\\'.repeat(1e6), '1.2.3.4 ' + '"a/1 '.repeat(2e5), ':'.repeat(1e6), '{'.repeat(1e6), ' '.repeat(1e6) + 'x', '-GPTBot'.repeat(2e5), '1.2.3.4,'.repeat(2e5), 'a:'.repeat(5e5), '#Fields: ' + ' '.repeat(1e6)];
