@@ -222,7 +222,7 @@ export async function slaaOp(p, hent, nu = Date.now()) {
   try {
     let oprettet = null, faa = null, udgaaet = '';
     if (p.oeko === 'npm') {
-      const sti = p.navn.replace('/', '%2F');
+      const sti = p.navn.replaceAll('/', '%2F');
       const r = await hent(`https://registry.npmjs.org/${sti}/latest`);
       if (r.status === 404) return vaek();
       if (!r.ok) return ukendt;
@@ -276,6 +276,22 @@ const REST = [
   [/\bin an? (?:real|production|actual)[- ]?(?:world )?(?:app|application|environment|project|code|system|scenario|implementation)?\b,? (?:you|this|use|we|it|the)|\bfor (?:demo|demonstration|simplicity|brevity)\b|\b(?:mock|dummy|fake|placeholder|hardcoded|simulated?) (?:data|response|implementation|value|values|api|result)\b|\bsimulat(?:e|es|ing) (?:an? |the )?(?:api|network|database|delay|call)\b/i, 'se', 'Not the real thing yet', 'The comment says this part is simplified or made up. Check that it does the real job.'],
   [/\b(?:TODO|FIXME|XXX|HACK)\b/, 'se', 'Unfinished work', 'A note says something still has to be done here.'],
 ];
+
+// Tomme Python-funktioner, linje for linje. Ét stort regulært udtryk kunne få browseren til at hænge (CodeQL, PR 94).
+function tommePy(kode) {
+  const ud = [], l = kode.split('\n');
+  let pos = 0;
+  for (let i = 0; i < l.length; pos += l[i].length + 1, i++) {
+    if (!/^[ \t]*(?:async[ \t]+)?def[ \t]+\w/.test(l[i])) continue;
+    if (/@(?:\w+\.)?(?:abstractmethod|overload)\b/.test(l.slice(Math.max(0, i - 3), i).join('\n'))) continue;
+    let k = i;
+    while (k < l.length - 1 && k < i + 40 && !/:[ \t]*(?:pass|\.\.\.)?[ \t]*$/.test(l[k])) k++;
+    if (/:[ \t]*(?:pass|\.\.\.)[ \t]*$/.test(l[k])) { ud.push(pos); continue; }
+    do k++; while (k < l.length && /^[\s"']*$/.test(l[k])); // tomme linjer og docstring (indholdet er tømt)
+    if (/^[ \t]+(?:pass|\.\.\.)[ \t]*$/.test(l[k] || '')) ud.push(pos);
+  }
+  return ud;
+}
 
 export function findFund(blok, laest) {
   const { sprog, tekst: t } = blok, fund = [];
@@ -333,7 +349,7 @@ export function findFund(blok, laest) {
     for (const k of kommentarer) if (/@ts-(?:nocheck|ignore)\b/.test(k.tekst)) ud('fare', 'se', 'Type checking is turned off', 'TypeScript found something here, and the check was silenced instead of fixed.', k.pos);
     for (const s of strenge) if (SQL.test(s.tekst) && ((s.tegn === '`' && /\$\{/.test(s.tekst) && !/\b(?:sql|raw)\s*$/i.test(kode.slice(Math.max(0, s.pos - 12), s.pos))) || (s.tegn !== '`' && /^\s*\+\s*[\w(]/.test(kode.slice(s.b + 1, s.b + 20))))) sql(s);
   } else {
-    find(/^[ \t]*(?:async[ \t]+)?def[ \t]+\w+[^\n]*:[ \t]*(?:\n[ \t]*(?:""[" ]*[^\n]*)?)*\n?[ \t]*(?:pass|\.\.\.)[ \t]*$/gm, 'rest', 'se', 'An empty function', 'It does nothing when it is called. Check whether something is missing.', (m) => !/@abstractmethod|@overload/.test(kode.slice(Math.max(0, m.index - 80), m.index)));
+    for (const pos of tommePy(kode)) ud('rest', 'se', 'An empty function', 'It does nothing when it is called. Check whether something is missing.', pos);
     find(/^[ \t]*raise[ \t]+NotImplementedError\b/gm, 'rest', 'se', 'Not written yet', 'This part stops with an error. That is normal in a base class, but not in finished code.');
     find(/^[ \t]*except\b[^\n]*:[ \t]*(?:\n[ \t]*)*pass\b/gm, 'fare', 'se', 'An error is hidden', 'If something goes wrong here, nobody is told. Log the error or handle it.');
     find(/^[ \t]*except[ \t]*:(?![ \t]*(?:\n[ \t]*)*pass\b)/gm, 'fare', 'se', 'Catches every error', 'This also catches Ctrl+C and typing mistakes. Name the error you expect.');

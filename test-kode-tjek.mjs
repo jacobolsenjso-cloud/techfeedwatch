@@ -74,6 +74,13 @@ t('py diverse', titler('requests.get(u, verify=False)\nsubprocess.run(c, shell=T
 t('ts-ignore', titler('// @ts-ignore\na.b();', 'js').length, 1);
 t('mønster i streng tæller ikke', titler('const s = "eval(x) // TODO";', 'js'), []);
 
+t('py tom, flere linjer', titler('def a(\n    x,\n    y=1,\n):\n    pass\ndef b(): ...\ndef c(x):\n    return x', 'py'), ['1:An empty function', '6:An empty function']);
+// Ondsindet eller skæv tekst må ikke få browseren til at hænge
+for (const [n, g] of Object.entries({ def: ['def\t0:\n""', ' \n""'], def2: ['def a(', '=[ '], except: ['except:', '\n '], except2: ['', 'except :\n'], mellemrum: ['x', ' '], tab: ['', '\t'], linjer: ['', '\n'], backtick: ['', '`${'], citat: ['', '"\''], paren: ['', '(('], slash: ['', '/ '], ord: ['', 'a'], bindestreg: ['', 'a-'], punkt: ['', 'a.'], kommentar: ['// ', 'your '], rest: ['// ', 'rest of the '], other: ['// ', 'other '], inA: ['// ', 'in a real '], noegle: ['', 'password'], noegle2: ['', 'api_key '], adresse: ['', 'a://'], adresse2: ['a://b:', 'c:'], begin: ['', '-----BEGIN '], begin2: ['-----BEGIN ', 'A '], sql: ['x = "select ', 'from '], sql2: ['x = f"insert ', 'into {'], pip: ['pip install ', 'a '], npm: ['', 'npm install a\n'], import: ['', 'import a\n'], import2: ['import ', 'a, '], from: ['', "from '"], catch: ['', 'catch ('], func: ['', 'function a('], pil: ['const a = ', '('], token: ['', 'token'], token2: ['', 'token = '], dict: ['{"dependencies":{', '"a":"1",'], req: ['', 'a\n'], req2: ['a[', 'b,'], hegn: ['', '```\n'], run: ['', '.run ('], raise: ['', 'raise '] })) for (const sp of ['auto', 'js', 'py']) {
+  const k = g[0] + g[1].repeat(Math.ceil(20000 / g[1].length)) + '!', a = performance.now(); tjekKode(k, sp); const ms = performance.now() - a;
+  t(`hurtig: ${n} ${sp} (${Math.round(ms)} ms)`, ms < 1500, true);
+}
+
 // Opslag
 t('afstand', [afstand('reqeusts', 'requests'), afstand('lodahs', 'lodash'), afstand('a', 'abc')], [1, 1, 2]);
 t('ligner', [ligner('npm', 'lodahs'), ligner('npm', 'lodash'), ligner('pypi', 'reqeusts'), ligner('npm', 'minpakke')], ['lodash', null, 'requests', null]);
