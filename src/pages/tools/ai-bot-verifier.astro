@@ -1,0 +1,341 @@
+---
+// AI Bot Verifier (27/12-2026). Loggen læses kun i browseren. Logik: src/lib/robot-tjek.mjs.
+// Adresselisterne ligger i src/data/robotlister.json (hent-robotlister.mjs) og hentes først, når der trykkes på knappen.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import data from '../../data/robotlister.json';
+
+const title = 'AI Bot Verifier: Real or Fake GPTBot, ClaudeBot';
+const description = 'Paste an IP address or a server log and see if GPTBot, ClaudeBot, Googlebot and other bots are real or fake, and how to block them. Free and private.';
+
+const L = data.lister as Record<string, { kilde: string; dato: string | null; hentet: string; praefikser: string[] }>;
+const RAEKKER: [string, string, string[]][] = [
+  ['OpenAI', 'Official list for each bot', ['gptbot', 'oai-searchbot', 'chatgpt-user']],
+  ['Anthropic', 'One official list for all its bots', ['anthropic']],
+  ['Google', 'Official lists by type of crawler', ['google', 'google-bruger', 'google-agent']],
+  ['Microsoft', 'Official list for Bingbot', ['bingbot']],
+  ['Apple', 'Official list for Applebot', ['applebot']],
+  ['Perplexity', 'Official list for each bot', ['perplexitybot', 'perplexity-user']],
+  ['Amazon', 'Official list for each bot', ['amazonbot', 'amzn-searchbot', 'amzn-user']],
+  ['Mistral', 'Official list for two of its three bots', ['mistral-user', 'mistral-index']],
+  ['DuckDuckGo', 'Official list for DuckAssistBot', ['duckassistbot']],
+  ['Common Crawl', 'Official list for CCBot', ['ccbot']],
+  ['Meta', 'Network only (AS32934, from RIPEstat)', ['meta-net']],
+  ['Grok (SpaceXSI, also known as xAI)', 'Only agents that customers build on Grok Build', ['grok-build']],
+];
+const BANER = [['ok', 'Real'], ['net', 'Partly confirmed'], ['ukendt', "Can't tell"], ['falsk', 'Likely fake'], ['ingen', 'Not on a list']];
+const hentet = Object.values(L).map((l) => l.hentet).sort()[0];
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper bv-side">
+    <ToolTop slug="ai-bot-verifier" beskrivelse="Any bot can call itself GPTBot. Paste an address or your server log and see which visits really come from OpenAI, Anthropic, Google and the others." tillid="Your log stays in your browser · Nothing is uploaded · No sign-up" />
+
+    <div class="bv-top">
+    <section class="pk" id="pk" aria-label="Passport control for bots">
+      <div class="pk-hoved">
+        <p class="pk-tekst"><span class="pk-maerke" id="pkMaerke">Example</span> <span id="pkTekst">Every visit shows its passport</span></p>
+        <button type="button" class="pk-knap" id="pkPause">Pause</button>
+      </div>
+      <div class="pk-scene">
+        <canvas id="pkCanvas" aria-hidden="true"></canvas>
+        <div class="pk-baner" role="group" aria-label="Show only one kind of visit">
+          {BANER.map(([id, navn]) => <button type="button" class={`pk-bane pk-${id}`} data-bane={id} aria-pressed="false" disabled><b>–</b> <span>{navn}</span></button>)}
+        </div>
+      </div>
+      <p class="pk-bund"><a href="#bvResultat" id="pkNed" hidden>See the details below ↓</a><span id="pkHjaelp">Check your own visits, and watch them go through here.</span></p>
+    </section>
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="bvLog">IP address or server log</label>
+        <textarea id="bvLog" class="st-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="One address, an address and a name (203.0.113.9 GPTBot), or lines from your log"></textarea>
+        <p class="st-hint">Works with Apache, Nginx, IIS, JSON and CSV logs. Paste whole lines, so the bot's name is included.</p>
+      </div>
+      <div class="st-field">
+        <label for="bvFil">Or choose a log file</label>
+        <input type="file" id="bvFil" class="st-file" accept=".log,.txt,.csv,.tsv,.json,.jsonl,.ndjson,.gz" />
+      </div>
+      <div class="st-actions">
+        <button type="button" class="st-btn st-btn-primary" id="bvTjek">Check the visits</button>
+        <button type="button" class="st-btn" id="bvEks">Try an example</button>
+        <button type="button" class="st-btn" id="bvRyd">Clear</button>
+      </div>
+      <div id="bvBesked" role="status"></div>
+    </div>
+
+    </div>
+
+    <div class="tf-flade" id="bvResultat" hidden>
+      <h2 class="bv-h2" id="bvTitel" tabindex="-1">Result</h2>
+      <p class="st-hint" id="bvOm"></p>
+      <p class="bv-filter" id="bvFilter" role="status"></p>
+      <div id="bvPunkter"></div>
+      <div class="st-actions"><button type="button" class="st-btn" id="bvKopi">Copy report</button></div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What the answers mean</h2>
+      <ul>
+        <li><b>Real:</b> the address is on the company's own list for that bot.</li>
+        <li><b>Partly confirmed:</b> the company or its network fits, but not the exact bot.</li>
+        <li><b>Can't tell:</b> there is no official list to check against, or your log shows a proxy instead of the visitor.</li>
+        <li><b>Likely fake:</b> it uses a known name, but the address is not on the company's list.</li>
+      </ul>
+      <p><b>Real does not mean harmless, and unknown does not mean harmful.</b> The check only tells you whether the name fits the address.</p>
+      <h2>Where do I find my server log?</h2>
+      <p>Look for "Access logs" or "Raw access" in your hosting panel. No log? Many security plugins and CDN dashboards show the address of a single visit. Copy it and paste it above, together with the name the bot gave.</p>
+      <p>If your site sits behind Cloudflare or another proxy, your log may show the proxy's address. The tool recognizes Cloudflare's addresses. With another proxy, make sure that you log the real visitor address, or real bots can look fake.</p>
+      <h2>Can I turn AI bots off?</h2>
+      <ul>
+        <li><b>Training bots</b>, such as GPTBot and ClaudeBot, follow a rule in robots.txt.</li>
+        <li><b>Search bots</b>, such as OAI-SearchBot, follow it too. But your pages can then disappear from the answers.</li>
+        <li><b>Assistants</b> fetch a page because a person asked. OpenAI, Perplexity, Meta and Amazon say that robots.txt may not apply to theirs.</li>
+        <li><b>Fake bots</b> do not care about robots.txt. They must be blocked in a firewall.</li>
+      </ul>
+      <p>To see which bots your robots.txt allows today, use the <a href="/tools/ai-crawler-checker/">AI Crawler Access Checker</a>.</p>
+      <h2>Which companies can be checked?</h2>
+      <div class="st-table-wrap" tabindex="0" role="region" aria-label="Companies and their address lists">
+        <table class="st-table">
+          <thead><tr><th>Company</th><th>What we check against</th><th>List dated</th></tr></thead>
+          <tbody>
+            {RAEKKER.map(([firma, hvad, ids]) => (
+              <tr>
+                <td>{firma}</td>
+                <td>{hvad}: {ids.map((id, i) => <>{i > 0 && ', '}<a href={L[id].kilde} rel="noopener nofollow">{ids.length > 1 ? `list ${i + 1}` : 'source'}</a></>)}</td>
+                <td>{[...new Set(ids.map((id) => L[id].dato || 'no date given'))].join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>We last fetched the lists on {hentet}. Companies change them, so a new address can be missing here for a while. Open the company's own list before you block something important.</p>
+      <p>We found no official crawler name or address list for the Grok chatbot. A visit that calls itself GrokBot can therefore not be confirmed.</p>
+      <h2>Is it private?</h2>
+      <p>Yes. The lists are downloaded to your browser, and your log is compared with them there. The log is never uploaded.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    /* Hele bredden på PC: feltet til venstre og paskontrollen til højre. Under 1100 px ligger
+       paskontrollen øverst, så den altid er synlig (Jacobs ønske 27/12-2026). */
+    .st-wrapper.bv-side { max-width: 1480px; padding-top: 30px; }
+    .bv-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .bv-top { display: grid; gap: 18px; margin: 0 0 18px; }
+    .bv-top > * { margin: 0; min-width: 0; }
+    @media (min-width: 1100px) {
+      .bv-top { grid-template-columns: minmax(300px, 5fr) 9fr; }
+      .bv-top > .pk { order: 2; }
+      #bvPunkter { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; align-items: start; }
+      #bvPunkter > .st-msg, #bvPunkter > .st-hint { grid-column: 1 / -1; margin: 0; }
+      .bv-side .bv-punkt { margin: 0; }
+    }
+    .bv-side [hidden] { display: none !important; }
+    #bvFil { max-width: 100%; }
+    .bv-filter { margin: 10px 0; }
+    .bv-filter:empty { display: none; }
+    #bvResultat .st-actions { margin-top: 16px; }
+
+    /* Scenen er mørk i begge temaer, så prikkerne lyser. */
+    .pk { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); scroll-margin-top: 80px; }
+    .pk-hoved { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 0 18px; }
+    .pk-tekst { margin: 0; font-weight: 600; font-size: 0.95rem; }
+    .pk-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; }
+    .pk .pk-knap { min-width: 76px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #1e2a52; color: #f1f5f9; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .pk-scene { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px; min-height: 330px; }
+    .pk-scene canvas { display: block; width: 100%; height: 100%; min-height: 0; contain: size; }
+    .pk-baner { display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; padding: 10px 14px 10px 0; }
+    .pk .pk-bane { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--pk); border-left-width: 5px; background: #1a2447; color: #f1f5f9; font: inherit; text-align: left; cursor: pointer; opacity: 1; }
+    .pk .pk-bane:disabled { cursor: default; }
+    .pk .pk-bane:not(:disabled):hover { background: #26335f; }
+    .pk .pk-bane[aria-pressed="true"] { background: #33427a; box-shadow: 0 0 0 2px var(--pk); }
+    .pk-bane b { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pk-bane span { font-size: 0.82rem; font-weight: 600; line-height: 1.2; }
+    .pk button:focus-visible, .pk a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .pk-ok { --pk: #34d399; } .pk-net { --pk: #fbbf24; } .pk-ukendt { --pk: #cbd5e1; } .pk-falsk { --pk: #fb7185; } .pk-ingen { --pk: #60a5fa; }
+    @media (prefers-reduced-motion: no-preference) { .pk-slag { animation: pk-slag 0.45s ease-out; } }
+    @keyframes pk-slag { 0% { box-shadow: 0 0 0 0 var(--pk); } 100% { box-shadow: 0 0 0 12px transparent; } }
+    .pk-bund { margin: 0; padding: 0 18px; min-height: 44px; display: flex; align-items: center; font-size: 0.88rem; color: #cbd5e1; }
+    .pk-bund a { display: inline-flex; align-items: center; min-height: 44px; color: #bfdbfe; font-weight: 700; }
+    @media (max-width: 640px) {
+      .pk-hoved { padding: 8px 8px 0 14px; }
+      .pk-tekst { font-size: 0.86rem; }
+      .pk-scene { grid-template-columns: minmax(0, 1fr) 124px; min-height: 262px; }
+      .pk-baner { padding: 8px 8px 8px 0; gap: 6px; }
+      .pk .pk-bane { flex-wrap: wrap; column-gap: 7px; row-gap: 0; min-height: 46px; padding: 3px 8px; }
+      .pk-bane b { font-size: 1.05rem; }
+      .pk-bane span { font-size: 0.75rem; }
+      .pk-bund { padding: 0 14px; }
+    }
+
+    #bvLog { min-height: 190px; }
+    @media (min-width: 1100px) { #bvLog { min-height: 236px; } }
+    .bv-h2 { scroll-margin-top: 90px; margin: 0 0 8px; font-size: 1.25rem; }
+    .bv-h2:focus { outline: none; }
+    .bv-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .bv-punkt p { margin: 8px 0 0; line-height: 1.55; }
+    .bv-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .bv-antal, .bv-ip { font-size: 0.9rem; }
+    .bv-punkt pre { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.88rem; white-space: pre-wrap; }
+  </style>
+
+  <script>
+    import { esc, lavSamler, slaaFra } from '../../lib/robot-tjek.mjs';
+    import { lavPaskontrol } from '../../lib/paskontrol.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const MAX_LINJER = 2000000;
+    let rapport = '';
+    let koersel = 0;
+    let lister: any = null;
+    const hentLister = async () => (lister ??= (await import('../../data/robotlister.json')).default.lister);
+    const besked = (klasse: string, html: string) => { $('bvBesked').innerHTML = html ? `<div class="st-msg ${klasse}">${html}</div>` : ''; };
+    // Resultatet gælder kun det, der blev tjekket. Ændres noget, fjernes det, og en igangværende læsning stopper.
+    const nulstil = () => { koersel++; $('bvResultat').hidden = true; $('bvTjek').disabled = false; besked('', ''); eksempelTekst(); scene.eksempel(); };
+    const baner: Record<string, HTMLButtonElement> = {};
+    document.querySelectorAll<HTMLButtonElement>('[data-bane]').forEach((k) => { baner[k.dataset.bane!] = k; });
+    const sceneTekst = (maerke: string, tekst: string) => { $('pkMaerke').textContent = maerke; $('pkTekst').textContent = tekst; };
+    const visNed = (klar: boolean) => { $('pkNed').hidden = !klar; $('pkHjaelp').hidden = klar; };
+    let filter = '', harAndet = false;
+    const eksempelTekst = () => { sceneTekst('Example', 'Every visit shows its passport'); visNed(false); for (const k of Object.values(baner)) { k.disabled = true; k.setAttribute('aria-pressed', 'false'); } };
+    const scene = lavPaskontrol({ canvas: $('pkCanvas'), baner, slut: () => sceneTekst('Done', 'Tap a lane to filter') });
+    const pauseKnap = (p: boolean) => { $('pkPause').textContent = p ? 'Play' : 'Pause'; };
+    pauseKnap(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    $('pkPause').addEventListener('click', () => pauseKnap(scene.pause()));
+
+    // Et tryk på en bane viser kun de besøg. Et tryk mere viser alle igen. Almindelige besøg vises kun, når man beder om det.
+    const filtrer = (ny: string) => {
+      filter = ny;
+      for (const [id, k] of Object.entries(baner)) k.setAttribute('aria-pressed', String(id === filter));
+      document.querySelectorAll<HTMLElement>('#bvPunkter [data-status]').forEach((e) => { e.hidden = filter ? e.dataset.status !== filter : e.dataset.status === 'ingen' && harAndet; });
+      $('bvFilter').innerHTML = filter ? `Showing only: <b>${esc(PILLE[filter][0])}</b>. Tap the lane again to see all.` : '';
+    };
+    for (const [id, k] of Object.entries(baner)) k.addEventListener('click', () => filtrer(filter === id ? '' : id));
+    const tal = (n: number) => n.toLocaleString('en-US');
+    const flertal = (n: number, en: string, flere: string) => `${tal(n)} ${n === 1 ? en : flere}`;
+
+    const PILLE: Record<string, [string, string]> = { falsk: ['Likely fake', 'st-pill-no'], ukendt: ["Can't tell", 'st-pill-warn'], net: ['Partly confirmed', 'st-pill-warn'], ok: ['Real', 'st-pill-ok'], ingen: ['Not on a list', 'st-pill-warn'] };
+
+    async function* bidder(fil: File | null, tekst: string) {
+      if (!fil) { for (let i = 0; i < tekst.length; i += 500000) yield tekst.slice(i, i + 500000); return; }
+      let stroem: any = fil.stream();
+      const start = new Uint8Array(await fil.slice(0, 2).arrayBuffer());
+      if (start[0] === 0x1f && start[1] === 0x8b) stroem = stroem.pipeThrough(new DecompressionStream('gzip'));
+      const laeser = stroem.pipeThrough(new TextDecoderStream()).getReader();
+      try { for (;;) { const { done, value } = await laeser.read(); if (done) return; yield value; } } finally { laeser.cancel().catch(() => {}); }
+    }
+
+    const tjek = async () => {
+      nulstil();
+      const min = koersel;
+      const fil: File | null = $('bvFil').files?.[0] || null;
+      const tekst = $('bvLog').value;
+      if (!fil && !tekst.trim()) return besked('st-warn', 'Paste an address or some log lines first, or choose a file.');
+      $('bvTjek').disabled = true;
+      besked('st-muted', 'Reading…');
+      // På mobil ligger scenen over feltet. Rul op til den, hvis den ikke er helt synlig, så man kan følge med.
+      const plads = $('pk').getBoundingClientRect();
+      if (plads.top < 70 || plads.bottom > innerHeight) $('pk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      let samler: any, linjer = 0, afkortet = false;
+      try {
+        samler = lavSamler(await hentLister());
+        let rest = '', pause = performance.now();
+        ydre: for await (const bid of bidder(fil, tekst)) {
+          const dele = (rest + bid).split(/\r\n|\n/);
+          // En enkelt "linje" uden ende må ikke vokse frit.
+          rest = (dele.pop() || '').slice(0, 1000000);
+          for (const l of dele) {
+            samler.linje(l);
+            if (++linjer >= MAX_LINJER) { afkortet = true; break ydre; }
+            if (linjer % 500 === 0 && performance.now() - pause > 60) {
+              await new Promise((r) => setTimeout(r));
+              if (min !== koersel) return;
+              sceneTekst('Reading', 'Checking every passport');
+              scene.laeser(linjer);
+              pause = performance.now();
+            }
+          }
+          if (min !== koersel) return;
+        }
+        if (!afkortet && rest) samler.linje(rest);
+      } catch {
+        if (min !== koersel) return;
+        nulstil();
+        return besked('st-err', fil ? 'The file could not be read. Choose a text log or a .gz file.' : 'The address lists could not be loaded. Check your connection and try again.');
+      }
+      if (min !== koersel) return;
+      $('bvTjek').disabled = false;
+      const { tal: t, grupper } = samler.resultat();
+      if (!t.laest) { nulstil(); return besked('st-warn', 'No IP address was found. Paste whole log lines, or an address such as 203.0.113.9.'); }
+      besked('', '');
+
+      const om = [`${flertal(t.laest, 'visit', 'visits')} read.`];
+      if (fil) om.push(`From the file ${fil.name}.`);
+      if (t.ingen) om.push(`${flertal(t.ingen, 'visit', 'visits')} did not use a bot name we know, and the address is not on any list.`);
+      if (t.ulaeste) om.push(`${flertal(t.ulaeste, 'line', 'lines')} had no address and ${t.ulaeste === 1 ? 'was' : 'were'} skipped.`);
+      if (afkortet) om.push(`Only the first ${tal(MAX_LINJER)} lines were read.`);
+      $('bvOm').textContent = om.join(' ');
+
+      const ud: string[] = [], linjerUd: string[] = [];
+      // Er alle kendte robotter "falske", er det oftere loggen end robotterne, der er noget galt med.
+      if (t.falsk >= 5 && !t.ok && !t.net) ud.push('<div class="st-msg st-warn"><b>Every known bot looks fake.</b> That can happen when your log shows the address of a proxy or CDN instead of the visitor. Check that before you block anything.</div>');
+      const vis = grupper.filter((g: any) => g.status !== 'ingen');
+      harAndet = vis.length > 0;
+      for (const g of [...vis.slice(0, 100), ...grupper.filter((g: any) => g.status === 'ingen').slice(0, 20)]) {
+        const navn = g.robot ? `${g.robot.token} (${g.robot.firma})` : g.firma || 'No known AI bot';
+        const antal = `${flertal(g.besoeg, 'visit', 'visits')} from ${flertal(g.ip.length, 'address', 'addresses')}`;
+        const vist = g.ip.slice(0, 5).map(([ip, n]: [string, number]) => (n > 1 ? `${ip} (${tal(n)})` : ip)).join(', ') + (g.ip.length > 5 ? ` and ${tal(g.ip.length - 5)} more` : '');
+        const fra = slaaFra(g.robot, g.status);
+        ud.push(`<div class="bv-punkt" data-status="${g.status}"><div class="bv-hoved"><span class="st-pill ${PILLE[g.status][1]}">${PILLE[g.status][0]}</span><b>${esc(navn)}</b><span class="bv-antal">${antal}</span></div><p>${esc(g.tekst)}</p>${g.robot && !g.robot.kontrol && g.status !== 'falsk' ? `<p><b>Purpose:</b> ${esc(g.robot.formaal)}</p>` : ''}${fra ? `<p><b>Can you turn it off?</b> ${esc(fra.tekst)}</p>${fra.regel ? `<pre>${esc(fra.regel)}</pre>` : ''}` : ''}<p class="bv-ip"><b>Address:</b> ${esc(vist)}</p></div>`);
+        if (g.status !== 'ingen' || !harAndet) linjerUd.push(`[${PILLE[g.status][0]}] ${navn}, ${antal}\n  ${g.tekst}\n  ${g.ip.slice(0, 200).map(([ip]: [string]) => ip).join(', ')}${g.ip.length > 200 ? ` and ${g.ip.length - 200} more` : ''}`);
+      }
+      if (vis.length > 100) ud.push(`<p class="st-hint">And ${tal(vis.length - 100)} more groups.</p>`);
+      if (!vis.length && t.laest > 1) ud.unshift('<div class="st-msg st-ok">No known AI bots were found in these lines.</div>');
+      $('bvPunkter').innerHTML = ud.join('');
+      rapport = ['AI Bot Verifier - techfeedwatch.com/tools/ai-bot-verifier/', om.join(' '), '', linjerUd.join('\n\n'), '', 'Real does not mean harmless, and unknown does not mean harmful.'].join('\n');
+      $('bvResultat').hidden = false;
+      for (const [id, k] of Object.entries(baner)) k.disabled = !t[id];
+      filtrer('');
+      visNed(true);
+      sceneTekst('Checking', `${flertal(t.laest, 'visit', 'visits')} at the gate`);
+      scene.vis(grupper, t);
+      // Skærmlæsere hører resultatet, men siden bliver stående ved scenen.
+      $('bvTitel').focus({ preventScroll: true });
+    };
+
+    $('bvTjek').addEventListener('click', tjek);
+    $('pkNed').addEventListener('click', (e: Event) => { e.preventDefault(); $('bvTitel').focus({ preventScroll: true }); $('bvTitel').scrollIntoView({ block: 'start' }); });
+    $('bvLog').addEventListener('input', () => { $('bvFil').value = ''; nulstil(); });
+    $('bvFil').addEventListener('change', () => { $('bvLog').value = ''; nulstil(); });
+    $('bvRyd').addEventListener('click', () => { $('bvLog').value = ''; $('bvFil').value = ''; nulstil(); $('bvLog').focus(); });
+    $('bvEks').addEventListener('click', async () => {
+      nulstil();
+      const min = koersel;
+      let l: any;
+      try { l = await hentLister(); } catch { return besked('st-err', 'The address lists could not be loaded. Check your connection and try again.'); }
+      if (min !== koersel) return;
+      const ip = (id: string) => l[id].praefikser.find((p: string) => p.includes('.')).split('/')[0];
+      const linje = (a: string, sti: string, ua: string) => `${a} - - [27/Dec/2026:10:15:02 +0000] "GET ${sti} HTTP/1.1" 200 5120 "-" "${ua}"`;
+      const GPT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +https://openai.com/gptbot)';
+      // 203.0.113.x er reserveret til eksempler og tilhører ingen.
+      $('bvFil').value = '';
+      $('bvLog').value = [
+        linje(ip('gptbot'), '/blog/', GPT),
+        linje('203.0.113.9', '/.env', GPT),
+        linje('203.0.113.9', '/wp-login.php', GPT),
+        linje(ip('anthropic'), '/about/', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)'),
+        linje(ip('meta-net'), '/blog/', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'),
+        linje('203.0.113.20', '/', 'Mozilla/5.0 (compatible; GrokBot/1.0; +https://x.ai/)'),
+        linje('203.0.113.77', '/', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0.0.0 Safari/537.36'),
+      ].join('\n');
+      tjek();
+    });
+    $('bvKopi').addEventListener('click', async () => {
+      const b = $('bvKopi');
+      try { await navigator.clipboard.writeText(rapport); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
+      setTimeout(() => { b.textContent = 'Copy report'; }, 1800);
+    });
+  </script>
+</MainLayout>
