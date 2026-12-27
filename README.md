@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 73 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 74 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -15,6 +15,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [HTML Meta Tags Generator](https://techfeedwatch.com/tools/meta-tag-generator/): Build a complete set of head meta tags — title, description, canonical, robots, and more.
 - [Meta Tag & SERP Snippet Preview](https://techfeedwatch.com/tools/serp-preview/): Preview how your page appears in Google search and generate optimized meta tags.
 - [Open Graph & Twitter Card Generator](https://techfeedwatch.com/tools/open-graph-generator/): Generate og: and Twitter Card meta tags with a live social preview for perfect link sharing.
+- [Website and YouTube Earnings Calculator](https://techfeedwatch.com/tools/earnings-calculator/): Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.
 - [Organic Traffic Value Calculator](https://techfeedwatch.com/tools/organic-traffic-value/): Put a price on your Google traffic: what the same clicks would cost as ads over 1, 3 and 5 years.
 - [PageSpeed & Core Web Vitals Checker](https://techfeedwatch.com/tools/pagespeed-checker/): Run Google PageSpeed Insights on any page: scores, real-user Core Web Vitals and the biggest time savers.
 - [robots.txt Generator](https://techfeedwatch.com/tools/robots-txt-generator/): Build a valid robots.txt with presets or custom Allow/Disallow rules and sitemaps, then copy it.
