@@ -27,14 +27,15 @@ export function lavUdsnit(grupper, maks = 36) {
 
 const EKSEMPEL = [['GPTBot', 'ok'], ['GPTBot', 'falsk'], ['ClaudeBot', 'ok'], ['Meta', 'net'], ['GrokBot', 'ukendt'], ['Googlebot', 'ok'], ['Visitor', 'ingen'], ['Googlebot', 'falsk'], ['Bingbot', 'ok']]
   .map(([navn, status]) => ({ navn, status, antal: 0 }));
-const IND = 1300, SCAN = 300, UD = 950;
+// Roligt tempo, så navnene kan læses på vej ind (Jacobs ønske 27/12-2026).
+const IND = 2800, SCAN = 450, UD = 1200;
 const blid = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 // baner: { ok: knap, ... }. Hver knap har et <b> med tallet. slut kaldes, når alle tal er på plads.
 export function lavPaskontrol({ canvas, baner, slut }) {
   const c = canvas.getContext('2d');
   const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let b = 0, h = 0, prikker = [], koe = EKSEMPEL, naeste = 0, vent = 0, takt = 620, sidst = 0, ur = 0, ramme = 0;
+  let b = 0, h = 0, prikker = [], koe = EKSEMPEL, naeste = 0, vent = 0, takt = 1150, sidst = 0, ur = 0, ramme = 0;
   let pause = rolig, synlig = true, laeser = 0, taeller = null, endelig = null, glimt = null;
 
   const skriv = (tal) => { for (const s of BANER) baner[s].querySelector('b').textContent = tal ? (tal[s] || 0).toLocaleString('en-US') : '–'; };
@@ -47,13 +48,13 @@ export function lavPaskontrol({ canvas, baner, slut }) {
     c.setTransform(t, 0, 0, t, 0, 0);
     tegn();
   };
-  const sx = () => b * (b < 420 ? 0.46 : 0.44);
+  const sx = () => b * (b < 420 ? 0.62 : 0.6);
   const baneY = (s) => { const k = baner[s].getBoundingClientRect(), r = canvas.getBoundingClientRect(); return k.top - r.top + k.height / 2; };
   const kurve = (s, t) => { // bezier fra scanneren til banens knap
     const x0 = sx(), y0 = h / 2, x1 = b, y1 = baneY(s), m = (x0 + x1) / 2, u = 1 - t;
     return [u ** 3 * x0 + 3 * u * u * t * m + 3 * u * t * t * m + t ** 3 * x1, u ** 3 * y0 + 3 * u * u * t * y0 + 3 * u * t * t * y1 + t ** 3 * y1];
   };
-  const ind = (p, t) => { const y0 = h * (0.14 + 0.18 * p.raekke), k = blid(Math.max(0, (t - 0.45) / 0.55)); return [-10 + (sx() + 10) * t, y0 + (h / 2 - y0) * k]; };
+  const ind = (p, t) => { const y0 = h * (0.19 + 0.18 * p.raekke), k = blid(Math.max(0, (t - 0.6) / 0.4)); return [-10 + (sx() + 10) * t, y0 + (h / 2 - y0) * k]; };
 
   function prik(x, y, farve, r, styrke = 1) {
     c.globalAlpha = 0.22 * styrke; c.fillStyle = farve; c.beginPath(); c.arc(x, y, r * 2.6, 0, 7); c.fill();
@@ -67,7 +68,7 @@ export function lavPaskontrol({ canvas, baner, slut }) {
     c.lineWidth = 1.5;
     for (const s of BANER) { c.strokeStyle = FARVER[s]; c.globalAlpha = 0.28; c.beginPath(); for (let i = 0; i <= 24; i++) { const [x, y] = kurve(s, i / 24); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     c.globalAlpha = 1;
-    const skrift = b < 420 ? 11 : 13;
+    const skrift = b < 420 ? 12.5 : 15, navne = [];
     c.font = `600 ${skrift}px "Inter Variable", system-ui, sans-serif`; c.textAlign = 'center';
     for (const p of prikker) {
       if (p.alder < IND) {
@@ -75,12 +76,24 @@ export function lavPaskontrol({ canvas, baner, slut }) {
         for (let i = 4; i > 0; i--) { const [x, y] = ind(p, Math.max(0, t - i * 0.022)); prik(x, y, '#93c5fd', 2.2, 0.32 - i * 0.06); }
         const [x, y] = ind(p, t);
         prik(x, y, '#dbeafe', 4.5);
-        if (p.vis && t < 0.66) { c.globalAlpha = Math.min(1, (0.66 - t) * 6); c.fillStyle = '#e2e8f0'; const navn = b < 420 && p.navn.length > 11 ? p.navn.slice(0, 10) + '…' : p.navn; c.fillText(navn, Math.max(x, c.measureText(navn).width / 2 + 6), y - 13); c.globalAlpha = 1; }
+        if (p.vis && t < 0.86) navne.push([p.navn, x, y, Math.min(1, (0.86 - t) * 8)]);
       } else if (p.alder >= IND + SCAN) {
         const t = blid(Math.min(1, (p.alder - IND - SCAN) / UD));
         for (let i = 5; i > 0; i--) { const [x, y] = kurve(p.status, Math.max(0, t - i * 0.025)); prik(x, y, FARVER[p.status], 2.6, 0.4 - i * 0.06); }
         const [x, y] = kurve(p.status, t); prik(x, y, FARVER[p.status], 5);
       }
+    }
+    // Navnene tegnes efter prikkerne på en mørk plade, så de altid kan læses.
+    // De standser foran scanneren og forkortes kun, hvis de ikke kan være der.
+    const kant = sx() - (b < 420 ? 23 : 33) - 6;
+    for (const [navn, x, y, styrke] of navne) {
+      let kort = navn;
+      while (kort.length > 4 && c.measureText(kort).width + 16 > kant - 4) kort = kort.replace(/…$/, '').slice(0, -1) + '…';
+      const br = c.measureText(kort).width + 16, hj = skrift + 10;
+      const mx = Math.max(br / 2 + 4, Math.min(x, kant - br / 2)), my = y - 12 - hj;
+      c.globalAlpha = styrke; c.fillStyle = 'rgba(30,41,82,.94)'; c.strokeStyle = 'rgba(147,197,253,.55)'; c.lineWidth = 1;
+      c.beginPath(); c.roundRect(mx - br / 2, my, br, hj, 8); c.fill(); c.stroke();
+      c.fillStyle = '#f8fafc'; c.fillText(kort, mx, my + hj / 2 + skrift * 0.35); c.globalAlpha = 1;
     }
     // Scanneren: en port med en stråle, der lyser i dommens farve.
     const x = sx(), ph = Math.min(h * 0.62, 190), pb = b < 420 ? 46 : 66, y = h / 2 - ph / 2;
@@ -108,7 +121,7 @@ export function lavPaskontrol({ canvas, baner, slut }) {
     const d = Math.min(60, nu - sidst || 16); sidst = nu; ur += d;
     vent -= d;
     if (vent <= 0 && !laeser && naeste < koe.length) {
-      prikker.push({ ...koe[naeste], alder: 0, raekke: (naeste * 2) % 5, vis: takt >= 320 || naeste % 3 === 0 });
+      prikker.push({ ...koe[naeste], alder: 0, raekke: (naeste * 2) % 5, vis: takt >= 500 || naeste % 3 === 0 });
       naeste++; vent = takt;
     }
     for (const p of prikker) {
@@ -141,11 +154,11 @@ export function lavPaskontrol({ canvas, baner, slut }) {
 
   const start = (ny, t) => { prikker = []; glimt = null; koe = ny; naeste = 0; vent = 0; takt = t; laeser = 0; };
   return {
-    eksempel() { endelig = taeller = null; start(EKSEMPEL, 620); skriv(null); if (pause) stil(); else koer(); },
+    eksempel() { endelig = taeller = null; start(EKSEMPEL, 1150); skriv(null); if (pause) stil(); else koer(); },
     laeser(n) { if (!laeser) { prikker = []; endelig = taeller = null; skriv(null); } laeser = Math.max(1, n); if (pause) tegn(); else koer(); },
     vis(grupper, tal) {
       const u = lavUdsnit(grupper);
-      start(u, Math.max(110, Math.min(600, 4200 / u.length)));
+      start(u, Math.max(180, Math.min(850, 6500 / u.length)));
       endelig = tal;
       if (pause || !synlig || document.hidden) { faerdig(); takt = 1300; if (pause) stil(); } else { taeller = {}; skriv(taeller); koer(); }
     },
