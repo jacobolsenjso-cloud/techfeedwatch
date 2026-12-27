@@ -103,7 +103,7 @@ Generate it with the [schema markup generator](/tools/schema-generator), and use
 
 Clean, readable URLs — the [slug generator](/tools/slug-generator) handles the accents and punctuation that break them. Correct meta tags, which the [meta tag generator](/tools/meta-tag-generator) will produce in full. Open Graph tags so shared links do not look broken, via the [Open Graph generator](/tools/open-graph-generator). A sane [robots.txt](/tools/robots-txt-generator). And if you publish in several languages, [hreflang tags](/tools/hreflang-generator), which are easy to get subtly and expensively wrong.
 
-Every one of those tools runs in your browser. Nothing you paste is uploaded.
+Those tools run in your browser, and nothing you paste is uploaded. The one exception is the video schema generator, which looks up the video you enter on YouTube.
 
 ## Part three: the shift to AI answers
 

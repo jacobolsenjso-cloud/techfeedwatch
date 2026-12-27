@@ -63,7 +63,7 @@ If you think the automation makes the writing less trustworthy, that is a fair t
 
 ## What else is here
 
-**Free tools.** {{TOOLS}} of them, and none is derived from anyone's video: they are built with AI, and planned, checked and maintained by me. They all run inside your browser: nothing you paste is uploaded, and nothing is stored.
+**Free tools.** {{TOOLS}} of them, and none is derived from anyone's video: they are built with AI, and planned, checked and maintained by me. Most run entirely in your browser. The few that look something up online say so on their page.
 
 **Two pages built from the site's own data.** [Trends](/trends) counts which companies, models and protocols come up most across every article. [Best of each topic](/popular) picks up to five articles to start with in each topic, ordered by how well each article's related video did against its own channel's average. Both state their method and their limits on the page, because a number without those is just a claim.
 
