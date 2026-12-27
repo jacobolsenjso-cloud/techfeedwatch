@@ -1,0 +1,204 @@
+---
+// AI Code Checker (27/12-2026). Koden læses kun i browseren og bliver aldrig kørt. Logik: src/lib/kode-tjek.mjs.
+// Kun pakkenavne sendes ud, til npm og PyPI, og først når brugeren trykker på knappen.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = 'AI Code Checker: Find Problems in AI-Written Code';
+const description = 'Paste code from ChatGPT, Claude or Copilot and find made-up packages, missing parts, exposed keys and risky lines. JavaScript, TypeScript and Python. Free.';
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="ai-code-checker" beskrivelse="Paste code an AI wrote. See which packages do not exist, where code is missing, and which lines to look at before you use it." tillid="Your code stays in your browser · Only package names are sent to npm and PyPI · No sign-up" />
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="kcKode">The code</label>
+        <textarea id="kcKode" class="st-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste code, a whole AI answer, a package.json or a requirements.txt"></textarea>
+        <p class="st-hint">If you paste a whole AI answer, only the code blocks in it are checked.</p>
+      </div>
+      <div class="st-field">
+        <label for="kcSprog">Language</label>
+        <select id="kcSprog" class="st-input">
+          <option value="auto">Detect automatically</option>
+          <option value="js">JavaScript or TypeScript</option>
+          <option value="py">Python</option>
+          <option value="json">package.json</option>
+          <option value="req">requirements.txt</option>
+        </select>
+      </div>
+      <label class="kc-valg"><input type="checkbox" id="kcOpslag" checked /> <span>Look up the package names at npm and PyPI. Turn this off if the names are private.</span></label>
+      <div class="st-actions">
+        <button type="button" class="st-btn st-btn-primary" id="kcTjek">Check the code</button>
+        <button type="button" class="st-btn" id="kcEks">Try an example</button>
+        <button type="button" class="st-btn" id="kcRyd">Clear</button>
+      </div>
+      <div id="kcBesked" role="status"></div>
+      <div id="kcResultat" hidden>
+        <h2 class="kc-h2" id="kcTitel" tabindex="-1">Result</h2>
+        <div class="st-stats" id="kcTal"></div>
+        <p class="st-hint" id="kcOm"></p>
+        <div id="kcPunkter"></div>
+        <div class="st-actions"><button type="button" class="st-btn" id="kcKopi">Copy report</button></div>
+      </div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What it looks for</h2>
+      <ul>
+        <li><b>Made-up packages.</b> AI models sometimes suggest packages that do not exist. Someone else can then register the name and fill it with harmful code. In <a href="https://www.usenix.org/system/files/usenixsecurity25-spracklen.pdf" rel="noopener">a study of 576,000 code samples</a>, at least 5.2% of the packages suggested by commercial models were made up.</li>
+        <li><b>Packages to look at.</b> Very new ones, ones hardly anyone downloads, ones marked as deprecated, and names that are close to a well-known package.</li>
+        <li><b>Missing code.</b> Notes such as "rest of the code stays the same", blanks you must fill in, empty functions, and answers that stop halfway.</li>
+        <li><b>Keys and passwords</b> written in the code. They are partly hidden in the result and in the report.</li>
+        <li><b>Risky lines.</b> Hidden errors, text run as code, database queries built from values, and connections with the security check turned off.</li>
+      </ul>
+      <h2>What it cannot do</h2>
+      <p><b>No findings does not mean the code is right or safe.</b> The tool does not run the code and does not know what it is meant to do. It looks for known patterns, so it can miss problems and can point at lines that are fine. Test the code, and have someone who knows the language read it if it matters.</p>
+      <p>A package that exists can still be harmful. The lookup tells you that the name is real, not that the package is safe.</p>
+      <h2>Does it tell whether an AI wrote the code?</h2>
+      <p>No. That cannot be done reliably today. In <a href="https://arxiv.org/abs/2411.04299" rel="noopener">a study of AI detectors on source code</a>, the authors found that the existing tools perform poorly. This tool checks the code itself instead, no matter who wrote it.</p>
+      <h2>Is it private?</h2>
+      <p>Your code is read in your browser and is never uploaded. If the lookup is on, the package names are sent straight from your browser to npm and PyPI when you press the button, and nothing else from your code. Turn the lookup off if your project uses private package names.</p>
+      <h2>Good to know</h2>
+      <ul>
+        <li>In Python, the name you import can differ from the name you install. The tool knows the common ones. For others it says "Look at it" instead of "Fix".</li>
+        <li>Private packages and packages from other sources show as not found.</li>
+        <li>Up to 60 packages are looked up at a time.</li>
+        <li>Languages other than JavaScript, TypeScript and Python are not checked.</li>
+      </ul>
+      <p>Is it an answer in words you want to check? Use the <a href="/tools/ai-quote-checker/">AI Quote Checker</a>. To see what a terminal command does, use the <a href="/tools/command-explainer/">Command Explainer</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    #kcTal { grid-template-columns: repeat(3, 1fr); }
+    #kcKode { min-height: 240px; }
+    .kc-valg { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 10px 0; line-height: 1.45; cursor: pointer; }
+    .kc-valg input { flex: none; width: 22px; height: 22px; margin: 0; }
+    .kc-h2 { scroll-margin-top: 90px; margin: 26px 0 12px; font-size: 1.25rem; }
+    .kc-h2:focus { outline: none; }
+    .kc-gruppe { margin: 22px 0 8px; font-size: 1.05rem; }
+    .kc-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .kc-punkt p { margin: 8px 0 0; line-height: 1.55; }
+    .kc-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .kc-linje { font-size: 0.9rem; }
+    .kc-punkt code { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.88rem; white-space: pre-wrap; }
+    .kc-ok { line-height: 1.7; overflow-wrap: anywhere; }
+  </style>
+
+  <script>
+    import { esc, tjekKode, slaaAlleOp, SPROG, MAX_PAKKER } from '../../lib/kode-tjek.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    let rapport = '';
+    let koersel = 0;
+    const besked = (klasse: string, html: string) => { $('kcBesked').innerHTML = html ? `<div class="st-msg ${klasse}">${html}</div>` : ''; };
+    // Resultatet gælder kun den kode, der blev tjekket. Ændres noget, fjernes det.
+    const nulstil = () => { koersel++; $('kcResultat').hidden = true; $('kcTjek').disabled = false; besked('', ''); };
+
+    const PILLE: Record<string, [string, string]> = { fejl: ['Fix', 'st-pill-no'], se: ['Look at it', 'st-pill-warn'], ukendt: ['Not checked', 'st-pill-warn'] };
+    const GRUPPER: [string, string][] = [['noegle', 'Keys and passwords'], ['rest', 'Missing or unfinished code'], ['fare', 'Risky lines']];
+    const linjer = (l: number[]) => (l.length ? `line ${l.slice(0, 5).join(', ')}${l.length > 5 ? ' and more' : ''}` : '');
+    const kort = (niveau: string, titel: string, hvor: string, tekst: string, kode = '') =>
+      `<div class="kc-punkt"><div class="kc-hoved"><span class="st-pill ${PILLE[niveau][1]}">${PILLE[niveau][0]}</span><b>${esc(titel)}</b>${hvor ? `<span class="kc-linje">${esc(hvor)}</span>` : ''}</div><p>${esc(tekst)}</p>${kode ? `<code>${esc(kode)}</code>` : ''}</div>`;
+
+    $('kcTjek').addEventListener('click', async () => {
+      nulstil();
+      const min = koersel;
+      const kode = $('kcKode').value;
+      if (!kode.trim()) return besked('st-warn', 'Paste some code first.');
+      if (kode.length > 400000) return besked('st-warn', 'This is too much at once. Paste one file at a time.');
+      const r = tjekKode(kode, $('kcSprog').value);
+      if (!r.sprog.length && !r.pakker.length) return besked('st-warn', 'No JavaScript, TypeScript or Python was found in the code blocks. Other languages are not checked.');
+      const valgt = r.pakker.slice(0, MAX_PAKKER);
+      let pakker: any[] = [];
+      const slaaOp = $('kcOpslag').checked && valgt.length > 0;
+      if (slaaOp) {
+        $('kcTjek').disabled = true;
+        besked('st-muted', `Looking up ${valgt.length} ${valgt.length === 1 ? 'package' : 'packages'}…`);
+        const hent = (u: string, o: RequestInit = {}) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) });
+        pakker = await slaaAlleOp(valgt, hent);
+        if (min !== koersel) return;
+        $('kcTjek').disabled = false;
+      }
+      besked('', '');
+
+      const alle = [...r.fund.map((f: any) => f.niveau), ...pakker.map((p) => p.status)];
+      const antal = (n: string) => alle.filter((x) => x === n).length;
+      const okPakker = pakker.filter((p) => p.status === 'ok');
+      $('kcTal').innerHTML = ([[antal('fejl'), 'to fix'], [antal('se'), 'to look at'], [slaaOp ? `${pakker.length - antal('ukendt')}/${r.pakker.length}` : '–', 'packages looked up']] as [any, string][])
+        .map(([v, l]) => `<div class="st-stat"><b>${v}</b><span>${l}</span></div>`).join('');
+      const om = [`Checked as ${r.sprog.map((s: string) => (SPROG as any)[s]).join(' and ') || 'install commands'}.`];
+      if (r.hegn) om.push('Only the code blocks were checked. Line numbers count from the top of what you pasted.');
+      if (r.sprunget.length) om.push(`Skipped: ${r.sprunget.filter(Boolean).join(', ')}.`);
+      $('kcOm').textContent = om.join(' ');
+
+      const ud: string[] = [], tekst: string[] = [];
+      const orden: Record<string, number> = { fejl: 0, se: 1, ukendt: 2 };
+      const problem = pakker.filter((p) => p.status !== 'ok').sort((a, b) => orden[a.status] - orden[b.status]);
+      const register = (p: any) => (p.oeko === 'npm' ? 'npm' : 'PyPI');
+      if (r.pakker.length) {
+        ud.push('<h3 class="kc-gruppe">Packages</h3>');
+        for (const p of problem) {
+          const hvor = `${register(p)}, ${linjer(p.linjer)}`;
+          ud.push(kort(p.status, p.navn, hvor, (p.importnavn ? `Imported as "${p.importnavn}". ` : '') + p.tekst));
+          tekst.push(`[${PILLE[p.status][0]}] ${p.navn} (${hvor}): ${p.tekst}`);
+        }
+        if (okPakker.length) ud.push(`<p class="kc-ok"><b>Found:</b> ${okPakker.map((p) => esc(p.navn)).join(', ')}</p>`);
+        if (!slaaOp) ud.push(`<p class="kc-ok"><b>Not looked up:</b> ${r.pakker.map((p: any) => esc(p.navn)).join(', ')}</p>`);
+        else if (r.pakker.length > MAX_PAKKER) ud.push(`<p class="kc-ok">Only the first ${MAX_PAKKER} of ${r.pakker.length} packages were looked up.</p>`);
+      }
+      for (const [id, navn] of GRUPPER) {
+        const f = r.fund.filter((x: any) => x.gruppe === id);
+        if (!f.length) continue;
+        ud.push(`<h3 class="kc-gruppe">${navn}</h3>`);
+        for (const x of f.slice(0, 100)) {
+          const hvor = x.linje ? linjer([x.linje]) : '';
+          ud.push(kort(x.niveau, x.titel, hvor, x.tekst, x.kode));
+          tekst.push(`[${PILLE[x.niveau][0]}] ${x.titel}${hvor ? ` (${hvor})` : ''}: ${x.tekst}\n    ${x.kode}`);
+        }
+        if (f.length > 100) ud.push(`<p class="kc-ok">And ${f.length - 100} more.</p>`);
+      }
+      if (!r.fund.length) ud.push(`<div class="st-msg st-ok">None of the known patterns were found in the code. That does not prove it is right or safe, so test it before you use it.</div>`);
+      $('kcPunkter').innerHTML = ud.join('');
+      rapport = ['AI Code Checker - techfeedwatch.com/tools/ai-code-checker/', `${antal('fejl')} to fix, ${antal('se')} to look at`, '', ...tekst, ...(okPakker.length ? ['', `Packages that exist: ${okPakker.map((p) => p.navn).join(', ')}`] : []), '', 'No findings does not mean the code is right or safe.'].join('\n');
+      $('kcResultat').hidden = false;
+      $('kcTitel').focus();
+      $('kcTitel').scrollIntoView({ block: 'start' });
+    });
+
+    $('kcKode').addEventListener('input', nulstil);
+    $('kcSprog').addEventListener('change', nulstil);
+    $('kcOpslag').addEventListener('change', nulstil);
+    $('kcRyd').addEventListener('click', () => { $('kcKode').value = ''; $('kcSprog').value = 'auto'; nulstil(); $('kcKode').focus(); });
+    $('kcEks').addEventListener('click', () => {
+      nulstil();
+      $('kcSprog').value = 'auto';
+      $('kcKode').value = [
+        "import express from 'express';",
+        "import { limitLogins } from 'express-smart-login-limiter-pro';",
+        '',
+        'const app = express();',
+        "const apiKey = 'YOUR_API_KEY';",
+        '',
+        "app.get('/user', async (req, res) => {",
+        '  try {',
+        '    const rows = await db.query(`SELECT * FROM users WHERE id = ${req.query.id}`);',
+        '    res.json(rows);',
+        '  } catch (err) {}',
+        '});',
+        '',
+        '// ... rest of the code stays the same',
+      ].join('\n');
+      $('kcTjek').click();
+    });
+    $('kcKopi').addEventListener('click', async () => {
+      const b = $('kcKopi');
+      try { await navigator.clipboard.writeText(rapport); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
+      setTimeout(() => { b.textContent = 'Copy report'; }, 1800);
+    });
+  </script>
+</MainLayout>
