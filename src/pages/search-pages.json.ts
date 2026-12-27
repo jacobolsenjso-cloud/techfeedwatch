@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { TOOLS, TOOL_CATEGORIES } from '../lib/tools';
 import { tagSlug } from '../lib/tags';
+import { VAERKTOEJ_ORD } from '../lib/vaerktoej-ord.mjs';
 
 // Søgeindeks for alt det på sitet, der IKKE er en artikel: værktøjer,
 // værktøjskategorier, glossar, guides, emnesider og de faste hovedsider.
@@ -39,7 +40,7 @@ const HOVEDSIDER = [
 
 export const GET: APIRoute = () => {
   const sider = [
-    ...TOOLS.map((t) => ({ type: 'Tool', icon: t.icon, title: t.title, text: `${t.short} ${t.description}`, desc: t.description, url: `/tools/${t.slug}/` })),
+    ...TOOLS.map((t) => ({ type: 'Tool', icon: t.icon, title: t.title, text: `${t.short} ${t.description} ${(VAERKTOEJ_ORD as Record<string, string>)[t.slug] ?? ''}`, desc: t.description, url: `/tools/${t.slug}/` })),
     ...TOOL_CATEGORIES.map((c) => ({ type: 'Tools', icon: c.icon, title: c.heading, text: `${c.name} ${c.description}`, desc: c.description, url: `/tools/${c.slug}/` })),
     ...glossar.map((g) => ({
       type: 'Glossary', icon: '📖', title: g.frontmatter.term,

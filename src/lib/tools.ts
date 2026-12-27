@@ -43,6 +43,8 @@ export interface Tool {
    * falsk. Indført 24/9-2026 med link-planen.
    */
   updated?: string;
+  /** Dagen værktøjet kom på sitet (ÅÅÅÅ-MM-DD). Giver "New" på værktøjssiden i 30 dage. */
+  added?: string;
 }
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
@@ -247,6 +249,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check if visits from GPTBot, ClaudeBot, Googlebot and other bots are real or fake, from one IP address or a whole server log.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -257,6 +260,7 @@ export const TOOLS: Tool[] = [
     description:
       'See which AI companies publish address lists for their bots, how fresh each list is, and which addresses were added or removed.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -267,6 +271,7 @@ export const TOOLS: Tool[] = [
     description:
       'Spin a globe of news sites, sorted by age and country, and see when each one started and who is behind it.',
     category: 'content',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -277,6 +282,7 @@ export const TOOLS: Tool[] = [
     description:
       'Get the passport of any website: its age, which AI bots it lets in, security and search facts on one card.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -287,6 +293,7 @@ export const TOOLS: Tool[] = [
     description:
       'See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -307,6 +314,7 @@ export const TOOLS: Tool[] = [
     description:
       'Turn old and new URLs into redirect rules for Apache, Nginx, Cloudflare, Netlify or Vercel - loops caught.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -337,6 +345,7 @@ export const TOOLS: Tool[] = [
     description:
       'See how many of your Google clicks come from AI Overviews and AI Mode, and which pages go unclicked.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -377,6 +386,7 @@ export const TOOLS: Tool[] = [
     description:
       'Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.',
     category: 'seo',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -446,6 +456,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check AI-written JavaScript or Python for made-up packages, missing code, exposed keys and risky lines.',
     category: 'developer',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -484,6 +495,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic\'s Claude Code docs - length, imports, frontmatter, secrets.',
     category: 'developer',
+    added: '2026-12-10',
     updated: '2026-12-14',
   },
   {
@@ -494,6 +506,7 @@ export const TOOLS: Tool[] = [
     description:
       'Fill in a short form and get a handoff prompt that lets a fresh Claude or ChatGPT chat carry on where a long one stopped.',
     category: 'developer',
+    added: '2026-12-17',
     updated: '2026-12-17',
   },
   // 10/12-2026 (Jacobs ja): fire værktøjer fra gennemgangen af 50 værktøjssider. Kører i browseren.
@@ -505,6 +518,7 @@ export const TOOLS: Tool[] = [
     description:
       'Test a JavaScript regular expression live: highlighted matches, capture and named groups, flags and a replace preview.',
     category: 'developer',
+    added: '2026-12-10',
     updated: '2026-12-10',
   },
   {
@@ -515,6 +529,7 @@ export const TOOLS: Tool[] = [
     description:
       'Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.',
     category: 'developer',
+    added: '2026-12-10',
     updated: '2026-12-10',
   },
   {
@@ -525,6 +540,7 @@ export const TOOLS: Tool[] = [
     description:
       'Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.',
     category: 'developer',
+    added: '2026-12-10',
     updated: '2026-12-10',
   },
   {
@@ -535,6 +551,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check if a password appears in known data breaches. Only the first 5 characters of its hash leave your browser.',
     category: 'developer',
+    added: '2026-12-10',
     updated: '2026-12-10',
   },
   // 11/12-2026 (Jacobs ja): XML- og CSS-formatter. Kører i browseren.
@@ -546,6 +563,7 @@ export const TOOLS: Tool[] = [
     description:
       'Pretty print, minify and validate XML, with the exact line and column of any error.',
     category: 'developer',
+    added: '2026-12-11',
     updated: '2026-12-11',
   },
   {
@@ -556,6 +574,7 @@ export const TOOLS: Tool[] = [
     description:
       'Beautify or minify CSS, including @media and nesting, and find a missing brace by line.',
     category: 'developer',
+    added: '2026-12-11',
     updated: '2026-12-11',
   },
   {
@@ -584,6 +603,7 @@ export const TOOLS: Tool[] = [
     description:
       'Check whether the quotes and numbers in an AI answer are really in the source - PDF or text, with page numbers.',
     category: 'content',
+    added: '2026-12-27',
     updated: '2026-12-27',
   },
   {
@@ -771,6 +791,7 @@ export const TOOLS: Tool[] = [
     description:
       'See when your Claude chat cache goes cold, what the next message costs warm or cold, and when a keep-warm ping pays off.',
     category: 'finance',
+    added: '2026-12-17',
     updated: '2026-12-22',
   },
 

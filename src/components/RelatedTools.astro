@@ -71,3 +71,19 @@ const related = [...sameCategory, ...(crossPick ? [crossPick] : [])];
     .rt-grid { grid-template-columns: 1fr; }
   }
 </style>
+
+<script>
+  // Værktøjet kommer på listen "Recently used" på /tools/, første gang man bruger det (28/12-2026)
+  import { gemBrugt } from '../lib/brugte-vaerktoejer.mjs';
+  const slug = location.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/)?.[1];
+  const side = document.getElementById('indhold');
+  if (slug && side) {
+    const brugt = (e: Event) => {
+      const t = e.target as Element;
+      if (e.isTrusted === false || t.closest('.rt-section, a, nav') || !t.closest('input, textarea, select, button, canvas, label')) return;
+      gemBrugt(slug);
+      side.removeEventListener('input', brugt); side.removeEventListener('pointerdown', brugt);
+    };
+    side.addEventListener('input', brugt); side.addEventListener('pointerdown', brugt);
+  }
+</script>

@@ -1,18 +1,28 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { TOOLS, TOOL_CATEGORIES, toolsInCategory } from '../../lib/tools';
+import { TOOLS, TOOL_CATEGORIES, toolsInCategory, type Tool } from '../../lib/tools';
+import { VAERKTOEJ_ORD } from '../../lib/vaerktoej-ord.mjs';
 
 // Værktøjer og kategorier vedligeholdes ét sted: src/lib/tools.ts.
-// Nyt værktøj skrives kun ind dér — så dukker det op her, på kategorisiden
-// og i sitemap'et af sig selv.
+// Nyt værktøj skrives kun ind dér, så dukker det op her, på kategorisiden
+// og i sitemap'et af sig selv. Søgeordene står i src/lib/vaerktoej-ord.mjs.
+//
+// 28/12-2026: søgefelt, filterknapper, "Recently used" og lave kort. Hele listen står stadig
+// i HTML'en, så siden virker uden JavaScript, og alle links kan følges. Søgning og filter viser
+// kopier af kortene i #tlFund, så rækkefølgen kan være en anden end i listen.
 
 const title = 'Free Tools';
-const description = `${TOOLS.length} free browser-based tools for SEO, content, development, media, and finance. No sign-up, no upload — everything runs on your own device.`;
+const description = `${TOOLS.length} free online tools for SEO, writing, code, PDF, images and money. Search by what you want to do. No sign-up, and most run entirely in your browser.`;
 
-const sections = TOOL_CATEGORIES.map((category) => ({
-  category,
-  tools: toolsInCategory(category.id),
-}));
+const sections = TOOL_CATEGORIES.map((category) => ({ category, tools: toolsInCategory(category.id) }));
+
+// "New" = kommet på sitet inden for 30 dage før bygningen (sitet bygges hver dag)
+const erNy = (t: Tool) => !!t.added && Date.now() - Date.parse(t.added) < 30 * 864e5;
+const nye = TOOLS.filter(erNy).length;
+const erAi = (t: Tool) => /\bAI\b|\bClaude\b|CLAUDE/.test(`${t.title} ${t.short}`);
+const ai = TOOLS.filter(erAi).length;
+const ord = VAERKTOEJ_ORD as Record<string, string>;
+const eksempler = ['make an image smaller', 'combine PDFs', 'check a password', 'compare two texts'];
 
 const listSchema = {
   '@context': 'https://schema.org',
@@ -30,75 +40,188 @@ const listSchema = {
 ---
 
 <MainLayout title={title} description={description} schema={listSchema}>
-  <style is:global>
-    .tools-wrapper { max-width: 1000px; margin: 0 auto; padding: 40px 20px; flex: 1; width: 100%; box-sizing: border-box; }
+  <div class="tl">
+    <header class="tl-top">
+      <h1>{TOOLS.length} free tools</h1>
+      <p class="tl-intro">Type what you want to do, in your own words. No sign-up. Most tools run entirely in your browser; the few that look something up online say so on their page.</p>
+      <form class="tl-soeg" id="tlForm" role="search" action="/search/" method="get">
+        <label for="tlOrd">What do you want to do?</label>
+        <div class="tl-felt">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input type="search" id="tlOrd" name="q" placeholder="Make an image smaller" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        </div>
+      </form>
+      <p class="tl-eks tl-js" hidden><span>Try:</span> {eksempler.map((e) => <button type="button" data-eks={e}>{e}</button>)}</p>
+    </header>
 
-    .tools-header { margin-bottom: 28px; }
-    .tools-header h1 { margin: 0 0 10px 0; font-size: 2rem; }
-    .tools-header p { color: #6b7280; font-size: 1.05rem; margin: 0; max-width: 68ch; line-height: 1.6; }
-    body.dark-mode .tools-header p { color: #9ca3af; }
-
-    .tools-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
-    .tools-jump a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 999px; padding: 9px 16px; font-size: 0.92rem; font-weight: 600; min-height: 44px; box-sizing: border-box; transition: border-color 0.2s ease, background 0.2s ease; }
-    .tools-jump a:hover { border-color: var(--teal-text); background: var(--hover-bg); }
-    .tools-jump-count { color: #6b7280; font-weight: 500; }
-    body.dark-mode .tools-jump-count { color: #9ca3af; }
-
-    .tools-section { margin-bottom: 52px; scroll-margin-top: 80px; }
-    .tools-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tools-section-head h2 { font-size: 1.4rem; margin: 0; }
-    .tools-section-all { font-size: 0.92rem; font-weight: 600; color: var(--teal-text); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; }
-    .tools-section-all:hover { text-decoration: underline; }
-
-    .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-    .tool-card { display: block; text-decoration: none; color: inherit; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-    .tool-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04); border-color: var(--teal-text); }
-    .tool-card-icon { font-size: 2rem; margin-bottom: 12px; display: block; }
-    .tool-card-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 8px 0; }
-    .tool-card-desc { font-size: 0.95rem; color: #6b7280; margin: 0; line-height: 1.5; }
-    body.dark-mode .tool-card-desc { color: #9ca3af; }
-
-    @media (max-width: 768px) {
-      .tools-wrapper { padding: 20px 15px; }
-      .tools-grid { grid-template-columns: 1fr; }
-      .tools-header h1 { font-size: 1.6rem; }
-      .tools-jump { margin-bottom: 32px; }
-    }
-  </style>
-
-  <div class="tools-wrapper">
-    <div class="tools-header">
-      <h1>🛠️ {TOOLS.length} Free Tools</h1>
-      <p>Small, focused tools for SEO, writing, code, media, and money. Everything runs in your browser — nothing is uploaded, and there is no sign-up.</p>
-      <p style="margin-top:10px"><a href="/tools/free-alternatives" style="color:var(--teal-text);font-weight:600">🧰 Free alternatives to Smallpdf, TinyPNG, regex101 and more →</a></p>
+    <div class="tl-filtre tl-js" role="group" aria-label="Show tools" hidden>
+      <button type="button" data-vis="" aria-pressed="true">All <span>{TOOLS.length}</span></button>
+      {nye > 0 && <button type="button" data-vis="new" aria-pressed="false">New <span>{nye}</span></button>}
+      <button type="button" data-vis="ai" aria-pressed="false">AI <span>{ai}</span></button>
+      {sections.map(({ category, tools }) => (
+        <button type="button" data-vis={category.slug} aria-pressed="false">{category.name} <span>{tools.length}</span></button>
+      ))}
     </div>
 
-    <nav class="tools-jump" aria-label="Tool categories">
-      {sections.map(({ category, tools }) => (
-        <a href={`/tools/${category.slug}`}>
-          <span aria-hidden="true">{category.icon}</span>
-          <span>{category.name}</span>
-          <span class="tools-jump-count">{tools.length}</span>
-        </a>
-      ))}
-    </nav>
+    <p class="tl-status" id="tlStatus" role="status"></p>
+    <section id="tlFundBoks" aria-labelledby="tlFundT" hidden><h2 class="tl-skjult" id="tlFundT">Matching tools</h2><div class="tl-grid" id="tlFund"></div></section>
+    <div class="tl-tom" id="tlTom" hidden>
+      <p>Try fewer or simpler words, or search the articles and guides instead.</p>
+      <a id="tlAlt" href="/search/">Search the whole site</a>
+    </div>
 
-    {sections.map(({ category, tools }) => (
-      <section class="tools-section" id={category.slug}>
-        <div class="tools-section-head">
-          <h2>{category.icon} {category.name}</h2>
-          <a class="tools-section-all" href={`/tools/${category.slug}`}>All {tools.length} {category.name} tools →</a>
-        </div>
-        <div class="tools-grid">
-          {tools.map((tool) => (
-            <a href={`/tools/${tool.slug}`} class="tool-card">
-              <span class="tool-card-icon">{tool.icon}</span>
-              <h3 class="tool-card-title">{tool.title}</h3>
-              <p class="tool-card-desc">{tool.description}</p>
-            </a>
-          ))}
-        </div>
+    <div id="tlAlle">
+      <section class="tl-sek tl-nyligt" id="tlNyligt" aria-labelledby="tlNyligtT" hidden>
+        <div class="tl-sek-top"><h2 id="tlNyligtT">Recently used</h2><button type="button" id="tlGlem">Clear</button></div>
+        <div class="tl-grid" id="tlNyligtGrid"></div>
+        <p class="tl-note">Saved only in this browser.</p>
       </section>
-    ))}
+
+      {sections.map(({ category, tools }) => (
+        <section class="tl-sek" id={category.slug}>
+          <div class="tl-sek-top">
+            <h2>{category.name}</h2>
+            <a href={`/tools/${category.slug}/`}>About these {tools.length} tools →</a>
+          </div>
+          <div class="tl-grid">
+            {tools.map((t) => (
+              <a href={`/tools/${t.slug}/`} class="tl-kort" data-id={t.slug} data-kat={category.slug} data-kort={t.short} data-ord={ord[t.slug]} data-ny={erNy(t) ? t.added : undefined} data-ai={erAi(t) ? '1' : undefined}>
+                <span class="tl-ikon" aria-hidden="true">{t.icon}</span>
+                <span class="tl-tekst">
+                  <h3>{t.title}{erNy(t) && <span class="tl-ny">New</span>}</h3>
+                  <p>{t.description}</p>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <a class="tl-alt" href="/tools/free-alternatives/">Looking for a free alternative to Smallpdf, TinyPNG or regex101? See the list →</a>
+    </div>
   </div>
+
+  <script>
+    import { lavIndeks, findVaerktoejer } from '../../lib/vaerktoejssoegning.mjs';
+    import { hentBrugte, glemBrugte } from '../../lib/brugte-vaerktoejer.mjs';
+
+    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const ord = el<HTMLInputElement>('tlOrd');
+    const kort = [...document.querySelectorAll<HTMLAnchorElement>('#tlAlle .tl-kort')];
+    const efterId = new Map(kort.map((k) => [k.dataset.id!, k]));
+    const indeks = lavIndeks(kort.map((k) => ({ id: k.dataset.id, titel: `${k.querySelector('h3')!.firstChild!.textContent} ${k.dataset.kort}`, ord: k.dataset.ord || '', desc: k.querySelector('p')!.textContent })));
+    const knapper = [...document.querySelectorAll<HTMLButtonElement>('.tl-filtre button')];
+    const kopier = (ids: string[]) => ids.map((id) => efterId.get(id)?.cloneNode(true)).filter(Boolean) as Node[];
+    let vis = '';
+
+    const passer = (k: HTMLElement) => !vis || (vis === 'new' ? !!k.dataset.ny : vis === 'ai' ? !!k.dataset.ai : k.dataset.kat === vis);
+    function tegn() {
+      const q = ord.value.trim();
+      const fundet = findVaerktoejer(q, indeks);
+      const aktiv = !!vis || fundet !== null;
+      let ids = (fundet ?? kort.map((k) => k.dataset.id!)).filter((id: string) => passer(efterId.get(id)!));
+      if (vis === 'new' && fundet === null) ids = ids.sort((a: string, b: string) => (efterId.get(b)!.dataset.ny! > efterId.get(a)!.dataset.ny! ? 1 : efterId.get(b)!.dataset.ny! < efterId.get(a)!.dataset.ny! ? -1 : 0));
+      el('tlAlle').hidden = aktiv;
+      el('tlFundBoks').hidden = !aktiv || !ids.length;
+      el('tlTom').hidden = !aktiv || !!ids.length;
+      el('tlFund').replaceChildren(...(aktiv ? kopier(ids) : []));
+      const filter = vis ? ` in ${knapper.find((b) => b.dataset.vis === vis)!.firstChild!.textContent!.trim()}` : '';
+      el('tlStatus').textContent = !aktiv ? '' : !ids.length ? `No tools found for “${q}”${filter}` : fundet === null ? '' : ids.length === 1 ? `1 tool${filter}` : `${ids.length} tools${filter}, best match first`;
+      el<HTMLAnchorElement>('tlAlt').href = `/search/?q=${encodeURIComponent(q)}`;
+      knapper.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vis === vis)));
+      // Adressen følger med, så en søgning kan deles, og tilbage-knappen husker den
+      const u = new URL(location.href);
+      q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
+      vis ? u.searchParams.set('show', vis) : u.searchParams.delete('show');
+      if (u.href !== location.href) history.replaceState(history.state, '', u);
+    }
+
+    function nyligt() {
+      const k = kopier(hentBrugte().filter((id) => efterId.has(id)).slice(0, 3));
+      el('tlNyligt').hidden = !k.length;
+      el('tlNyligtGrid').replaceChildren(...k);
+    }
+
+    document.querySelectorAll<HTMLElement>('.tl-js').forEach((e) => { e.hidden = false; });
+    ord.addEventListener('input', tegn);
+    el('tlForm').addEventListener('submit', (e) => { e.preventDefault(); ord.blur(); });
+    knapper.forEach((b) => b.addEventListener('click', () => { vis = b.dataset.vis!; tegn(); }));
+    document.querySelectorAll<HTMLButtonElement>('[data-eks]').forEach((b) => b.addEventListener('click', () => { ord.value = b.dataset.eks!; vis = ''; tegn(); }));
+    el('tlGlem').addEventListener('click', () => { glemBrugte(); nyligt(); ord.focus({ preventScroll: true }); });
+    window.addEventListener('pageshow', nyligt);
+
+    const p = new URLSearchParams(location.search);
+    ord.value = p.get('q') || '';
+    vis = knapper.some((b) => b.dataset.vis === p.get('show')) ? p.get('show')! : '';
+    nyligt();
+    if (ord.value || vis) tegn();
+  </script>
+
+  <style is:global>
+    .tl { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; flex: 1; width: 100%; box-sizing: border-box; }
+    .tl [hidden] { display: none !important; }
+    .tl-top { margin-bottom: 20px; }
+    .tl-top h1 { margin: 0 0 8px; font-size: 2.2rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; }
+    .tl-intro { margin: 0 0 22px; max-width: 66ch; line-height: 1.55; color: #4b5563; }
+    body.dark-mode .tl-intro { color: #b6bcc7; }
+    .tl-soeg label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 1.05rem; }
+    .tl-felt { position: relative; }
+    .tl-felt svg { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--teal-text); pointer-events: none; }
+    .tl-felt input { width: 100%; box-sizing: border-box; min-height: 64px; padding: 0 20px 0 56px; border-radius: 16px; border: 2px solid var(--teal-text); background: var(--card-bg); color: var(--text-color); font: inherit; font-size: 1.2rem; }
+    .tl-felt input::placeholder { color: #6b7280; opacity: 1; }
+    body.dark-mode .tl-felt input::placeholder { color: #9ca3af; }
+    .tl-felt input:focus-visible { outline: 3px solid color-mix(in srgb, var(--teal) 45%, transparent); outline-offset: 2px; }
+    .tl-eks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 6px 0 0; font-size: 0.93rem; color: #4b5563; }
+    body.dark-mode .tl-eks { color: #b6bcc7; }
+    .tl-eks button { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--teal-text); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    .tl-filtre { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tl-filtre button { min-height: 44px; padding: 0 15px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font: inherit; font-size: 0.93rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .tl-filtre button span { font-weight: 500; color: #4b5563; margin-left: 3px; }
+    body.dark-mode .tl-filtre button span { color: #b6bcc7; }
+    .tl-filtre button:hover { border-color: var(--teal-text); }
+    .tl-filtre button[aria-pressed="true"], .tl-filtre button[aria-pressed="true"] span { background: var(--btn); border-color: var(--btn); color: #fff !important; }
+
+    .tl-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .tl-status { margin: 0; font-weight: 600; }
+    .tl-status:not(:empty) { margin-bottom: 14px; }
+    .tl-tom p { margin: 0 0 6px; }
+    .tl-tom a, .tl-alt { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-weight: 600; }
+
+    .tl-sek { margin-bottom: 36px; scroll-margin-top: 80px; }
+    .tl-sek-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; margin-bottom: 8px; }
+    .tl-sek-top h2 { margin: 0; font-size: 1.3rem; }
+    .tl-sek-top a, .tl-sek-top button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--teal-text); font: inherit; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .tl-sek-top a:hover, .tl-sek-top button:hover { text-decoration: underline; }
+    .tl-note { margin: 8px 0 0; font-size: 0.87rem; color: #4b5563; }
+    body.dark-mode .tl-note { color: #b6bcc7; }
+
+    .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .tl-kort { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
+    .tl-kort:hover { border-color: var(--teal-text); }
+    .tl-kort:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .tl-ikon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--hover-bg); font-size: 1.45rem; line-height: 1; }
+    .tl-tekst { min-width: 0; }
+    .tl-kort h3 { margin: 0 0 3px; font-size: 1rem; line-height: 1.3; font-weight: 700; }
+    .tl-kort p { margin: 0; font-size: 0.89rem; line-height: 1.42; color: #4b5563; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    body.dark-mode .tl-kort p { color: #b6bcc7; }
+    .tl-ny { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #dbeafe; color: #1e3a8a; font-size: 0.74rem; font-weight: 700; vertical-align: 1px; }
+    body.dark-mode .tl-ny { background: #1e3a8a; color: #dbeafe; }
+
+    @media (max-width: 768px) {
+      .tl { padding: 18px 15px 36px; }
+      .tl-top h1 { font-size: 1.7rem; }
+      .tl-intro { font-size: 0.95rem; margin-bottom: 16px; }
+      .tl-felt input { min-height: 56px; font-size: 1.08rem; padding-left: 50px; }
+      .tl-felt svg { left: 17px; }
+      /* Filtrene ruller sidelæns i én linje i stedet for at fylde fem linjer */
+      .tl-filtre { flex-wrap: nowrap; overflow-x: auto; margin-inline: -15px; padding: 2px 15px 6px; scrollbar-width: none; }
+      .tl-filtre::-webkit-scrollbar { display: none; }
+      .tl-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .tl-kort { padding: 11px 12px; gap: 12px; align-items: center; }
+      .tl-kort p { -webkit-line-clamp: 1; }
+      .tl-sek { margin-bottom: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tl-kort { transition: none; } }
+  </style>
 </MainLayout>

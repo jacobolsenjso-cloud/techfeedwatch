@@ -65,7 +65,7 @@ Until you give consent:
 * **No analytics are loaded.** Google Analytics is not requested, executed, or given any data about your visit. It is loaded only after the consent platform confirms you have agreed to information being stored on your device.
 * **No advertising cookies are stored.** We use Google Consent Mode v2 with advertising and analytics storage set to `denied` by default, so Google's advertising script cannot write cookies to your device before you decide.
 
-Only strictly necessary storage — such as your dark-mode preference and your saved articles — is used before you decide. That information stays in your browser and is never sent to us. The one exception is if you turn on push notifications: then the topics you follow are sent with your push address (see Push Notifications below).
+Only strictly necessary storage — such as your dark-mode preference, your saved articles and the tools you used last — is used before you decide. That information stays in your browser and is never sent to us. The one exception is if you turn on push notifications: then the topics you follow are sent with your push address (see Push Notifications below).
 
 Declining does not restrict your access to any part of this Website. You can review or withdraw your consent at any time through the **Cookie settings** link in the footer, which reopens the same consent dialog.
 
