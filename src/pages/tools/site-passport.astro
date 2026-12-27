@@ -1,0 +1,249 @@
+---
+// Site Passport (27/12-2026). Logik: src/lib/site-pas.mjs. Server: functions/api/site-passport.js. Billede: src/lib/pas-billede.mjs.
+// Domænets alder og mailregel hentes af browseren selv. Forside og robots.txt læses af serverfunktionen, når der trykkes.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = 'Site Passport: Check Any Website at a Glance';
+const description = 'Type a web address and get its passport: age, which AI bots it lets in, security and search facts on one card. Free, no sign-up, save it as a picture.';
+const sider = ['Identity', 'AI visas', 'Security', 'Visibility'];
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper sp-side">
+    <ToolTop slug="site-passport" beskrivelse="Type a web address and get its passport: how old it is, which AI bots it lets in, and what it tells search engines." tillid="We read two public pages on the site when you press the button · Nothing is saved" />
+
+    <section class="sp" aria-label="Site passport">
+      <form class="sp-form" id="spForm">
+        <label for="spDomaene">Domain or web address</label>
+        <div class="sp-raekke">
+          <input id="spDomaene" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" />
+          <button type="submit" id="spLav">Issue passport</button>
+        </div>
+      </form>
+      <div id="spBesked" role="status"></div>
+      <div id="spPas">
+        <p class="sp-over"><span class="sp-maerke" id="spMaerke">Example</span> <span id="spOver"></span></p>
+        <div class="sp-faner" role="group" aria-label="Passport pages">
+          {sider.map((s, i) => <button type="button" data-side={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+        </div>
+        <div class="sp-bog" id="spBog">
+          <div class="sp-ark sp-aktiv">
+            <h2>Identity</h2>
+            <div class="sp-id">
+              <div class="sp-foto" id="spFoto" aria-hidden="true"></div>
+              <div class="sp-hvem"><p class="sp-navn" id="spNavn"></p><p class="sp-alder" id="spAlder"></p></div>
+            </div>
+            <dl id="spIdentitet"></dl>
+          </div>
+          <div class="sp-ark">
+            <h2>AI visas</h2>
+            <p class="sp-note" id="spVisumNote"></p>
+            <ul class="sp-stempler" id="spStempler"></ul>
+            <details id="spDetaljer"><summary>See every bot</summary><ul class="sp-robotter" id="spRobotter"></ul></details>
+          </div>
+          <div class="sp-ark"><h2>Security</h2><dl id="spSikkerhed"></dl></div>
+          <div class="sp-ark"><h2>Visibility</h2><dl id="spSynlighed"></dl></div>
+        </div>
+        <p class="sp-linje" id="spLinje" aria-hidden="true"></p>
+        <div class="sp-knapper">
+          <button type="button" id="spGem">Save as picture</button>
+          <button type="button" id="spDel" hidden>Share picture</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>What the stamps mean</h2>
+      <ul>
+        <li><b>Allowed:</b> robots.txt lets all the company's bots on our list read the front page.</li>
+        <li><b>Mixed:</b> some of the company's bots may read it and some may not. Open the list to see which.</li>
+        <li><b>Blocked:</b> robots.txt asks all of them to stay away from the front page.</li>
+      </ul>
+      <p>A stamp shows what the site <strong>asks for</strong>. It does not show if a bot obeys, or if a firewall stops it. Other pages on the site can have other rules. Test one page with the <a href="/tools/robots-txt-tester/">robots.txt Tester</a>.</p>
+      <h2>Is this a safety check?</h2>
+      <p>No. The passport has no score, and it does not tell you if a site is honest. A new site can be fine, and an old one can be sold. It shows plain facts you can use when you decide for yourself.</p>
+      <h2>Why are some fields empty?</h2>
+      <p>Some sites turn away tools, and some countries do not share domain dates. Then the passport says so. It never guesses. "Not found" means we did not see it on the front page or in robots.txt, not that something is wrong.</p>
+      <h2>What do you read, and what do you save?</h2>
+      <p>When you press the button, our server reads robots.txt and the front page of the site. It tells the site who it is, and it stops if robots.txt says no. Your browser asks the domain's registry for the dates and Cloudflare's DNS service for the mail rule. It also loads the site's icon from the site itself, so the site can see your IP address.</p>
+      <p>We do not save which sites you look up. The owner's name is never shown.</p>
+      <p>Want more detail? See the full timeline in the <a href="/tools/website-history-checker/">Website History Checker</a>, or test a robots.txt file line by line in the <a href="/tools/ai-crawler-checker/">AI Crawler Checker</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.sp-side { max-width: 1280px; padding-top: 30px; }
+    .sp-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .sp-side [hidden] { display: none !important; }
+    .sp { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .sp-form label { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .sp-raekke { display: flex; gap: 10px; max-width: 720px; }
+    .sp .sp-raekke input { flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: inherit; font-size: 1.05rem; }
+    .sp .sp-raekke input::placeholder { color: #5b677a; }
+    .sp .sp-raekke button, .sp #spGem { min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .sp .sp-raekke button { flex: none; }
+    .sp .sp-raekke button:disabled { background-image: none; background-color: #475569; cursor: wait; }
+    .sp input:focus-visible, .sp button:focus-visible, .sp summary:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .sp-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    .sp-over { margin: 20px 0 10px; color: #cbd5e1; overflow-wrap: anywhere; }
+    .sp-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; }
+    .sp-faner { display: none; }
+    .sp-bog { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; overflow: hidden; background: #fbf7ec; color: #1c1917; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+    .sp-ark { padding: 22px 26px; min-width: 0; border-top: 1px solid #e0d6b6; }
+    .sp-ark:nth-child(-n+2) { border-top: 0; }
+    .sp-ark:nth-child(odd) { border-right: 1px solid #d8cda9; background: linear-gradient(90deg, #fbf7ec 88%, #f1ead2); }
+    .sp-ark:nth-child(even) { background: linear-gradient(270deg, #fbf7ec 88%, #f1ead2); }
+    .sp .sp-ark h2 { margin: 0 0 14px; font-size: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase; color: #6b5a1e; }
+    .sp-id { display: flex; gap: 16px; align-items: center; margin: 0 0 14px; }
+    .sp-foto { flex: none; display: grid; place-items: center; width: 92px; height: 108px; border-radius: 10px; border: 1px solid #d8cda9; background: #1e3a8a; color: #fff; font-size: 3rem; font-weight: 800; overflow: hidden; }
+    .sp-foto img { max-width: 72px; max-height: 72px; object-fit: contain; }
+    .sp-foto:has(img) { background: #fff; }
+    .sp-hvem { min-width: 0; }
+    .sp .sp-navn { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: #111827; overflow-wrap: anywhere; }
+    .sp .sp-alder { margin: 4px 0 0; font-weight: 700; color: #1e3a8a; }
+    .sp-ark dl { margin: 0; }
+    .sp-ark dl div { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 12px; padding: 9px 0; border-top: 1px dashed #d8cda9; }
+    .sp-ark dl div:first-child { border-top: 0; }
+    .sp-ark dt { color: #57534e; font-size: 0.92rem; }
+    .sp-ark dd { margin: 0; font-weight: 600; color: #1c1917; overflow-wrap: anywhere; min-width: 0; }
+    .sp .sp-note { margin: 0 0 12px; color: #44403c; line-height: 1.45; }
+    .sp .sp-stempler, .sp .sp-robotter { list-style: none; margin: 0; padding: 0; }
+    .sp-stempler { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+    .sp-stempler li { margin: 0; padding: 9px 12px; border: 3px solid currentColor; border-radius: 10px; font-weight: 800; line-height: 1.25; }
+    .sp-stempler li:nth-child(3n+1) { transform: rotate(-1.4deg); }
+    .sp-stempler li:nth-child(3n) { transform: rotate(1.4deg); }
+    .sp-stempler span { display: block; font-size: 0.9rem; font-weight: 700; }
+    .sp-allowed { color: #0b6b45; } .sp-mixed { color: #8a4b00; } .sp-blocked { color: #a61b2b; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sp-nyt .sp-stempler li { animation: sp-stempel 0.35s ease-out both; animation-delay: calc(var(--nr) * 0.12s); }
+    }
+    @keyframes sp-stempel { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
+    .sp-ark details { margin: 14px 0 0; }
+    .sp-ark summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: #1e3a8a; text-decoration: underline; }
+    .sp-robotter li { margin: 0; padding: 7px 0; border-top: 1px dashed #d8cda9; color: #1c1917; font-size: 0.93rem; overflow-wrap: anywhere; }
+    .sp-robotter small { display: block; color: #57534e; font-size: 0.85rem; }
+    .sp .sp-linje { margin: 14px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: clamp(0.62rem, 2.4vw, 1rem); letter-spacing: 0.06em; color: #cbd5e1; overflow: hidden; white-space: nowrap; }
+    .sp-knapper { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+    .sp #spDel { min-height: 50px; padding: 0 20px; border-radius: 12px; border: 1px solid #7485b3; background: #1a2447; color: #f8fafc; font: inherit; font-weight: 700; cursor: pointer; }
+    @media (max-width: 899px) {
+      .sp-bog { grid-template-columns: 1fr; }
+      .sp-ark:not(.sp-aktiv) { display: none; }
+      .sp-ark { border: 0 !important; padding: 18px 16px; }
+      .sp-faner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 10px; }
+      .sp .sp-faner button { min-width: 0; min-height: 44px; padding: 4px; border-radius: 10px; border: 1px solid #52628c; background: #1a2447; color: #e2e8f0; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+      .sp .sp-faner button[aria-pressed="true"] { background: #fbf7ec; color: #1c1917; border-color: #fbf7ec; }
+    }
+    @media (max-width: 640px) { .sp-stempler { grid-template-columns: 1fr 1fr; gap: 10px; } .sp-stempler li { padding: 8px; font-size: 0.92rem; } .sp { padding: 16px 14px; } .sp-raekke { flex-direction: column; } .sp-faner { grid-template-columns: 1fr 1fr; } }
+  </style>
+
+  <script>
+    import { laesDomaene, kandidater, slaaOp, alder, visDato } from '../../lib/domaene-historie.mjs';
+    import { hentMailRegel, stempler, maskinlinje, FORSIDE_TEKST } from '../../lib/site-pas.mjs';
+    import { tegnPas } from '../../lib/pas-billede.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const idag = new Date().toISOString().slice(0, 10);
+    const ULAEST = 'Could not read';
+    let koersel = 0, billede: any = null;
+
+    // Al tekst fra andre sites sættes med textContent, aldrig som HTML.
+    const el = (navn: string, tekst: string, klasse = '') => { const e = document.createElement(navn); e.textContent = tekst; if (klasse) e.className = klasse; return e; };
+    const besked = (tekst = '') => $('spBesked').replaceChildren(...(tekst ? [el('p', tekst, 'sp-besked')] : []));
+    const liste = (id: string, felter: [string, string][]) => $(id).replaceChildren(...felter.map(([k, v]) => { const d = document.createElement('div'); d.append(el('dt', k), el('dd', v)); return d; }));
+    const visSide = (nr: number) => {
+      document.querySelectorAll('.sp-ark').forEach((a, i) => a.classList.toggle('sp-aktiv', i === nr));
+      document.querySelectorAll('.sp-faner button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === nr)));
+    };
+    document.querySelectorAll('.sp-faner button').forEach((b, i) => b.addEventListener('click', () => visSide(i)));
+
+    function vis(domaene: string, pas: any, reg: any, mail: string, eksempel: boolean) {
+      const f = pas.forside, laest = f.status === 'ok', r = pas.robots, robotOk = r.status !== 'fejl';
+      const fundet = (ja: boolean) => (!laest ? ULAEST : ja ? 'Yes' : 'Not found');
+      const navn = f.navn || domaene, harDato = reg.status === 'ok' && reg.oprettet && reg.oprettet <= idag;
+      const alderTekst = harDato ? `${alder(reg.oprettet, idag)} old` : 'Age not published';
+      $('spMaerke').hidden = !eksempel;
+      $('spOver').textContent = `${domaene} · issued ${visDato(idag)}`;
+      $('spNavn').textContent = navn;
+      $('spAlder').textContent = alderTekst;
+      const bogstav = (navn.match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase(), foto = $('spFoto');
+      foto.textContent = bogstav;
+      if (f.ikon) {
+        const nr = koersel, img = new Image();
+        img.alt = ''; img.referrerPolicy = 'no-referrer';
+        img.onload = () => { if (nr === koersel && img.naturalWidth > 1) foto.replaceChildren(img); };
+        img.src = f.ikon;
+      }
+      const id: [string, string][] = [
+        ['Address', laest ? f.vaert : domaene],
+        ['Registered', harDato ? visDato(reg.oprettet) : reg.status === 'ok' || reg.status === 'intet-register' ? 'Not published' : ULAEST],
+        ['Registrar', reg.registrator || (reg.status === 'ok' || reg.status === 'intet-register' ? 'Not published' : ULAEST)],
+        ['Expires', reg.udloeber ? visDato(reg.udloeber) : reg.status === 'ok' || reg.status === 'intet-register' ? 'Not published' : ULAEST],
+        ['Language', !laest ? ULAEST : f.sprog || 'Not found'],
+      ];
+      liste('spIdentitet', id);
+
+      const st = robotOk ? stempler(r.visum) : [];
+      const TEGN: any = { Allowed: '✓', Mixed: '~', Blocked: '✕' };
+      $('spVisumNote').textContent = !robotOk ? 'We could not read robots.txt, so we cannot show the stamps.' : r.status === 'ingen' ? 'The site has no robots.txt file. That means every bot may come in.' : 'What robots.txt says about the front page.';
+      $('spStempler').replaceChildren(...st.map((s: any, i: number) => { const li = el('li', s.firma, 'sp-' + s.svar.toLowerCase()); li.style.setProperty('--nr', String(i)); li.append(el('span', `${TEGN[s.svar]} ${s.svar}`)); return li; }));
+      $('spDetaljer').hidden = !st.length;
+      $('spRobotter').replaceChildren(...st.flatMap((s: any) => s.robotter.map((b: any) => { const li = el('li', `${b.ja ? '✓' : '✕'} ${b.token}: ${b.ja ? 'allowed' : 'blocked'}`); li.append(el('small', `${s.firma} · ${b.formaal}`)); return li; })));
+
+      const sikker: [string, string][] = [
+        ['Secure connection (HTTPS)', !laest ? ULAEST : f.https ? 'Yes' : 'No'],
+        ['Always secure (HSTS)', fundet(f.hsts)],
+        ['Protection against fake mail (DMARC)', mail],
+        ['Signed domain (DNSSEC)', reg.dnssec === true ? 'Yes' : reg.dnssec === false ? 'No' : reg.status === 'ok' || reg.status === 'intet-register' ? 'Not published' : ULAEST],
+      ];
+      liste('spSikkerhed', sikker);
+      const synlig: [string, string][] = [
+        ['Title', !laest ? ULAEST : f.titel || 'Not found'], ['Description', !laest ? ULAEST : f.beskrivelse || 'Not found'],
+        ['Picture for sharing', fundet(f.billede)], ['Main address (canonical)', fundet(f.kanonisk)],
+        ['Sitemap in robots.txt', !robotOk ? ULAEST : r.sitemap ? 'Yes' : 'Not found'],
+        ['Asks to stay out of search', !laest ? ULAEST : f.noindex ? 'Yes' : 'No'],
+      ];
+      if (r.signal) synlig.push(['Wishes for AI use', r.signal]);
+      liste('spSynlighed', synlig);
+      $('spLinje').textContent = maskinlinje(domaene);
+      $('spBog').classList.toggle('sp-nyt', !eksempel);
+      $('spPas').hidden = false;
+      billede = { domaene, navn, bogstav, alder: alderTekst, felter: [id[1], id[2], ['HTTPS', sikker[0][1]], ['Fake-mail rule', mail], ['Sitemap', synlig[4][1]]], stempler: st, linje: maskinlinje(domaene), dato: visDato(idag) };
+      besked(laest ? '' : (FORSIDE_TEKST as any)[f.status] || FORSIDE_TEKST.fejl);
+    }
+
+    // Eksemplet er vores eget site, aflæst 27/12-2026, så siden intet henter, før der trykkes.
+    const alleJa = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Googlebot', 'Google-Extended', 'Bingbot', 'Applebot', 'Applebot-Extended', 'meta-externalagent', 'meta-webindexer', 'meta-externalfetcher', 'CCBot'].map((token) => ({ token, ja: true }));
+    vis('techfeedwatch.com', {
+      forside: { status: 'ok', vaert: 'techfeedwatch.com', https: true, hsts: true, navn: 'TechFeedWatch', titel: 'AI, Tech, Fintech & Crypto News, Explained | TechFeedWatch', beskrivelse: 'Straight answers on AI, tech, fintech and crypto. Every article answers a question people actually search for, in plain language. New articles every week.', billede: true, ikon: '/apple-touch-icon.png?v=3', kanonisk: true, sprog: 'en', noindex: false },
+      robots: { status: 'ok', sitemap: true, signal: 'ai-train=no, search=yes, ai-input=yes', visum: alleJa },
+    }, { status: 'ok', oprettet: '2026-04-29', udloeber: '2029-04-29', registrator: 'HOSTINGER operations, UAB', dnssec: true }, 'Fake mail goes to spam', true);
+
+    $('spForm').addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+      const domaene = laesDomaene($('spDomaene').value);
+      if (!domaene) { besked('That does not look like a web address. Try something like example.com.'); $('spDomaene').focus(); return; }
+      const nr = ++koersel, knap = $('spLav');
+      knap.disabled = true; knap.textContent = 'Stamping…'; besked();
+      const [svar, reg, mail] = await Promise.all([
+        fetch('/api/site-passport', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain: domaene }), signal: AbortSignal.timeout(45000) }).then((r) => r.json()).catch(() => ({ status: 'fejl' })),
+        slaaOp(domaene), hentMailRegel(kandidater(domaene).at(-1)!),
+      ]);
+      if (nr !== koersel) return;
+      knap.disabled = false; knap.textContent = 'Issue passport';
+      if (svar.status === 'ok') { vis(domaene, svar, reg, mail, false); return; }
+      // Et gammelt pas må ikke stå under en besked om et andet site.
+      $('spPas').hidden = true;
+      besked(({ 'findes-ikke': `We found no website at ${domaene}. Check the spelling.`, travl: 'Too many passports right now. Wait a minute and try again.', ugyldig: 'That address cannot be checked. Try something like example.com.' } as any)[svar.status] || 'We could not make the passport right now. Try again in a moment.');
+    });
+
+    const fil = async () => new File([await tegnPas(billede)], `site-passport-${billede.domaene}.png`, { type: 'image/png' });
+    $('spGem').addEventListener('click', async () => {
+      try { const f = await fil(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } catch { besked('The picture could not be made in this browser.'); }
+    });
+    try { $('spDel').hidden = !navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }); } catch { /* ingen deling */ }
+    $('spDel').addEventListener('click', async () => { try { await navigator.share({ files: [await fil()], title: `Site Passport: ${billede.domaene}` }); } catch { /* fortrudt */ } });
+  </script>
+</MainLayout>

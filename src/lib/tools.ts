@@ -260,6 +260,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'site-passport',
+    icon: '🛂',
+    title: 'Site Passport',
+    short: 'Site Passport',
+    description:
+      'Get the passport of any website: its age, which AI bots it lets in, security and search facts on one card.',
+    category: 'seo',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'website-history-checker',
     icon: '⏳',
     title: 'Website History Checker',
