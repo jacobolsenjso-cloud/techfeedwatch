@@ -3,7 +3,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
 
 const title = "Keyword Idea Generator";
-const description = "Turn one seed keyword into hundreds of long-tail keyword ideas using questions, prepositions, comparisons, and intent modifiers. Free, browser-based, no login.";
+const description = "Get long-tail keyword ideas that fit your topic. Pick what your keyword is, add your audience and competitors, filter by intent, and download a CSV. Free.";
 ---
 
 <MainLayout title={title} description={description}>
@@ -13,50 +13,67 @@ const description = "Turn one seed keyword into hundreds of long-tail keyword id
     .kw-header p { color: #6b7280; margin: 0 0 26px 0; font-size: 1.05rem; }
     body.dark-mode .kw-header p { color: #9ca3af; }
 
-    .kw-bar { display: flex; gap: 10px; margin-bottom: 16px; }
-    .kw-input { flex: 1; padding: 13px 15px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; box-sizing: border-box; }
+    .kw-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .kw-felt { min-width: 0; }
+    .kw-felt label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .kw-felt small { display: block; font-size: 0.78rem; color: #6b7280; margin-top: 4px; }
+    body.dark-mode .kw-felt small { color: #9ca3af; }
+    .kw-hel { grid-column: 1 / -1; }
+    .kw-input { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+    textarea.kw-input { min-height: 76px; resize: vertical; line-height: 1.5; }
     .kw-input:focus { outline: none; border-color: var(--teal-text); }
-    .kw-go { padding: 0 22px; border-radius: 8px; border: none; background: var(--btn); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .kw-go:hover { background: var(--btn-hover); }
 
-    .kw-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .kw-count { font-size: 0.9rem; color: #6b7280; }
+    .kw-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .kw-count { font-size: 0.9rem; color: #6b7280; margin-right: auto; }
     body.dark-mode .kw-count { color: #9ca3af; }
     .kw-copyall { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--hover-bg); color: var(--text-color); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
     .kw-copyall:hover { border-color: var(--teal-text); }
+    .kw-copyall:disabled { opacity: 0.55; cursor: default; }
 
     .kw-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
     .kw-group { border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
     .kw-group-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: var(--hover-bg); font-weight: 700; font-size: 0.95rem; }
     .kw-group-copy { background: none; border: none; color: var(--teal-text); font-weight: 600; font-size: 0.8rem; cursor: pointer; min-height: 28px; padding: 0 6px; }
     .kw-list { list-style: none; margin: 0; padding: 6px 0; max-height: 320px; overflow-y: auto; }
-    .kw-list li { padding: 7px 15px; font-size: 0.92rem; border-top: 1px solid var(--border-color); cursor: pointer; }
+    .kw-list li { border-top: 1px solid var(--border-color); }
     .kw-list li:first-child { border-top: none; }
-    .kw-list li:hover { background: var(--hover-bg); color: var(--teal-text); }
+    .kw-ide { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 8px 15px; border: none; background: none; color: var(--text-color); font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    .kw-ide:hover { background: var(--hover-bg); color: var(--teal-text); }
+    .kw-ide:focus-visible { outline: 2px solid var(--teal-text); outline-offset: -2px; }
+    .kw-hensigt { flex: none; font-size: 0.75rem; color: #6b7280; }
+    body.dark-mode .kw-hensigt { color: #9ca3af; }
 
     .kw-info-section { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--border-color); }
     .kw-info-section h2 { font-size: 1.3rem; margin: 0 0 10px 0; }
     .kw-info-section p { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 15px 0; }
-    body.dark-mode .kw-info-section p { color: #9ca3af; }
+    .kw-info-section a { color: var(--teal-text); }
+    .kw-info-section li { font-size: 0.95rem; line-height: 1.6; color: #4b5563; margin: 0 0 6px 0; }
+    body.dark-mode .kw-info-section p, body.dark-mode .kw-info-section li { color: #9ca3af; }
 
     @media (max-width: 640px) {
       .kw-wrapper { padding: 20px 15px; }
-      .kw-groups { grid-template-columns: 1fr; }
+      .kw-groups, .kw-bar { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 
   <div class="kw-wrapper">
-    <ToolTop slug="keyword-idea-generator" beskrivelse="Type one seed keyword and get hundreds of long-tail ideas — grouped by questions, prepositions, comparisons, and intent modifiers. Click any idea to copy it." />
+    <ToolTop slug="keyword-idea-generator" beskrivelse="Type up to ten keywords and get long-tail ideas that fit. Tell the tool what your keyword is, add your audience and competitors, then filter by intent and download the list." />
 
     <div class="tf-flade">
       <div class="kw-bar">
-        <input type="text" id="kwInput" class="kw-input" placeholder="e.g. open banking" value="open banking" />
-        <button type="button" id="kwGo" class="kw-go">Generate</button>
+        <div class="kw-felt kw-hel"><label for="kwInput">Your keywords, one per line (up to 10)</label><textarea id="kwInput" class="kw-input" rows="2">password managers</textarea></div>
+        <div class="kw-felt"><label for="kwType">What is it?</label><select id="kwType" class="kw-input"><option value="software" selected>Software or app</option><option value="product">Physical product</option><option value="service">Service</option><option value="topic">Topic or skill</option></select><small>Leaves out ideas that make no sense, like "near me" for an app.</small></div>
+        <div class="kw-felt"><label for="kwTal">Singular or plural</label><select id="kwTal" class="kw-input"><option value="auto" selected>Detect automatically</option><option value="singular">Singular (is, does)</option><option value="plural">Plural (are, do)</option></select></div>
+        <div class="kw-felt"><label for="kwMaal">Your audience (optional)</label><input id="kwMaal" class="kw-input" value="families" placeholder="e.g. freelancers, students" /><small>Separate with commas, up to 5.</small></div>
+        <div class="kw-felt"><label for="kwKonk">Alternatives to compare with (optional)</label><input id="kwKonk" class="kw-input" value="passkeys" placeholder="e.g. a competitor's name" /><small>Separate with commas, up to 5.</small></div>
+        <div class="kw-felt"><label for="kwHensigt">Show intent</label><select id="kwHensigt" class="kw-input"><option value="">All</option><option value="Learn">Learn</option><option value="Compare">Compare</option><option value="Buy">Buy</option><option value="Fix">Fix a problem</option></select></div>
+        <div class="kw-felt"><label for="kwUden">Leave out ideas with these words</label><input id="kwUden" class="kw-input" placeholder="e.g. free, cheap" /></div>
       </div>
 
       <div class="kw-meta">
-        <span class="kw-count" id="kwCount"></span>
+        <span class="kw-count" id="kwCount" role="status"></span>
         <button type="button" id="kwCopyAll" class="kw-copyall">Copy all</button>
+        <button type="button" id="kwCsv" class="kw-copyall">Download CSV</button>
       </div>
 
       <div class="kw-groups" id="kwGroups"></div>
@@ -64,82 +81,76 @@ const description = "Turn one seed keyword into hundreds of long-tail keyword id
 
     <div class="kw-info-section">
       <h2>How to use these keyword ideas</h2>
-      <p>This tool expands a single seed keyword into long-tail variations by combining it with the question words, prepositions, comparison words, and buyer-intent modifiers that people actually type into Google. It does not show search volume — that data is licensed and paid — but it is excellent for content ideation, mapping out an article's subtopics and headings, and finding angles you had not considered.</p>
-      <p>A practical workflow: generate ideas here, pick the ones that match what your audience is trying to do, then validate the most promising ones in Google Search Console or a volume tool later. Question-style keywords ("how", "what is", "why") are especially useful for FAQ sections and featured snippets.</p>
+      <p>Start with one keyword and choose what it is. A physical product gets ideas about price, repair and where to buy. Software gets ideas about free trials, setup and alternatives. A topic gets guides, examples and mistakes to avoid. Click an idea to copy it.</p>
+      <p>Then add who you write for and what people compare your keyword with. Those ideas are often the most useful, because they are specific to you.</p>
+      <h2>What the intent labels mean</h2>
+      <ul>
+        <li><strong>Learn</strong> - the person wants an explanation. Write a guide.</li>
+        <li><strong>Compare</strong> - the person is choosing. Write a comparison or a list with clear differences.</li>
+        <li><strong>Buy</strong> - the person looks for a price or a place to buy. Use a product or pricing page.</li>
+        <li><strong>Fix</strong> - something does not work. Write a short step-by-step answer.</li>
+      </ul>
+      <p>One page can answer several ideas with the same intent. You do not need a page for each keyword. To group a list into pages, use the <a href="/tools/topic-cluster-map/">Topic Cluster Map</a>.</p>
       <h2>Where the ideas come from, honestly</h2>
-      <p>The combinations are generated locally from fixed word lists - questions, prepositions, comparisons, and modifiers - crossed with your seed. Nothing is fetched from Google or anywhere else, which is why it is instant, private, and works offline. The flip side of a combinatorial tool: some combinations will be nonsense for your topic. "Open banking near me" is not a search anyone makes. That is expected - the tool's job is to produce the full grid cheaply so a human can pick the twenty that are real. Filtering is the part that requires you.</p>
+      <p>The ideas are fixed sentence patterns filled with your words. Nothing is fetched from Google or anywhere else, so your keywords never leave your browser. The label is set by the pattern, not measured. Some ideas will still sound odd for your keyword, so read the list before you use it.</p>
       <h2>Limits</h2>
-      <p>No search volume, no difficulty score, no live suggestions - those come from paid data, and tools that show them for free are usually estimating loosely. Use this for coverage (have I thought of the angles?), use Search Console for validation (do people actually reach me this way?), and treat any volume number you did not pay for with suspicion.</p>
+      <p>There is no search volume and no difficulty score, because that data is paid for. Before you write, search for the idea in Google and look at what already ranks. If your site already gets visitors, check <a href="/tools/search-console-quick-wins/">Search Console Quick Wins</a> for searches where you are close to page one.</p>
     </div>
   </div>
 
   <script>
+    import { ideer, filtrer, tilCsv, opdel } from '../../lib/sogeideer.mjs';
+
     document.addEventListener('DOMContentLoaded', () => {
-      const input = document.getElementById('kwInput') as HTMLInputElement;
-      const groupsEl = document.getElementById('kwGroups') as HTMLDivElement;
-      const countEl = document.getElementById('kwCount') as HTMLSpanElement;
+      const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+      const grupper = el('kwGroups');
+      let vist: { tekst: string; gruppe: string; hensigt: string; soegeord: string; antalOrd: number }[] = [];
 
-      // 16/12-2026: hele spørgsmål med {s} for søgeordet. Før blev ordet bare sat efter spørgeordet,
-      // så "solar panels" gav "how to solar panels" og "when solar panels".
-      const QUESTIONS = ['what is {s}', 'what are {s}', 'how does {s} work', 'how do {s} work', 'how to use {s}', 'how to choose {s}',
-        'how much does {s} cost', 'why use {s}', 'when to use {s}', 'where to buy {s}', 'which {s} is best', 'who makes {s}',
-        'is {s} worth it', 'are {s} worth it', 'does {s} work', 'should i buy {s}', 'what is the best {s}', 'can {s} save money'];
-      const PREPOSITIONS = ['for', 'with', 'without', 'near me', 'to', 'in', 'on', 'like', 'versus', 'per'];
-      const COMPARISONS = ['vs', 'or', 'and', 'compared to', 'alternative to'];
-      const MODIFIERS_PRE = ['best', 'top', 'free', 'cheap', 'easy', 'simple', 'advanced', 'professional'];
-      const MODIFIERS_POST = ['tutorial', 'guide', 'examples', 'tips', 'tools', 'software', 'app', 'platform', 'services', 'for beginners', 'explained', 'meaning', 'review', 'pricing', 'alternatives', 'checklist', 'template', '2026'];
-
-      const build = (seed: string) => {
-        const s = seed.trim().toLowerCase().replace(/\s+/g, ' ');
-        if (!s) return [] as { title: string; items: string[] }[];
-        const uniq = (arr: string[]) => Array.from(new Set(arr));
-        return [
-          { title: 'Questions', items: uniq(QUESTIONS.map((q) => q.replace('{s}', s))) },
-          { title: 'Prepositions', items: uniq(PREPOSITIONS.map((p) => `${s} ${p}`)) },
-          { title: 'Comparisons', items: uniq(COMPARISONS.map((c) => `${s} ${c}`)) },
-          { title: 'Modifiers (before)', items: uniq(MODIFIERS_PRE.map((m) => `${m} ${s}`)) },
-          { title: 'Modifiers (after)', items: uniq(MODIFIERS_POST.map((m) => `${s} ${m}`)) },
-        ];
-      };
-
-      const copy = async (text: string, btn?: HTMLElement) => {
+      const copy = async (tekst: string, btn: HTMLElement) => {
         try {
-          await navigator.clipboard.writeText(text);
-          if (btn) { const o = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = o; }, 1500); }
+          await navigator.clipboard.writeText(tekst);
+          if (btn.dataset.gl) return;
+          btn.dataset.gl = btn.textContent || '';
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = btn.dataset.gl!; delete btn.dataset.gl; }, 1200);
         } catch (e) {}
       };
+      const lav = (tag: string, klasse: string, tekst = '') => { const n = document.createElement(tag); n.className = klasse; n.textContent = tekst; return n; };
 
-      let allFlat: string[] = [];
-
-      const render = () => {
-        const groups = build(input.value);
-        allFlat = groups.flatMap((g) => g.items);
-        countEl.textContent = allFlat.length ? `${allFlat.length} keyword ideas` : '';
-        groupsEl.innerHTML = groups.map((g) => (
-          '<div class="kw-group">' +
-            '<div class="kw-group-head"><span>' + g.title + '</span>' +
-            '<button type="button" class="kw-group-copy" data-group="' + g.title + '">Copy group</button></div>' +
-            '<ul class="kw-list">' + g.items.map((it) => '<li>' + it + '</li>').join('') + '</ul>' +
-          '</div>'
-        )).join('');
-
-        groupsEl.querySelectorAll('.kw-list li').forEach((li) => {
-          li.addEventListener('click', () => copy((li as HTMLElement).textContent || ''));
-        });
-        groupsEl.querySelectorAll('.kw-group-copy').forEach((b) => {
-          b.addEventListener('click', () => {
-            const name = (b as HTMLElement).dataset.group;
-            const g = groups.find((x) => x.title === name);
-            if (g) copy(g.items.join('\n'), b as HTMLElement);
-          });
-        });
+      const vis = () => {
+        const alle = ideer({ soegeord: el('kwInput').value, type: el('kwType').value, tal: el('kwTal').value, maalgrupper: el('kwMaal').value, konkurrenter: el('kwKonk').value });
+        vist = filtrer(alle, { hensigt: el('kwHensigt').value, uden: el('kwUden').value });
+        const forMange = opdel(el('kwInput').value, 99).length > 10 ? ' Only the first 10 keywords are used.' : '';
+        el('kwCount').textContent = !alle.length ? 'Type a keyword to start.' : `${vist.length} keyword ideas${vist.length < alle.length ? ` of ${alle.length}` : ''}.${forMange}`;
+        el('kwCopyAll').disabled = el('kwCsv').disabled = !vist.length;
+        grupper.replaceChildren(...[...new Set(vist.map((x) => x.gruppe))].map((navn) => {
+          const liste = vist.filter((x) => x.gruppe === navn);
+          const boks = lav('div', 'kw-group'); const hoved = lav('div', 'kw-group-head');
+          const knap = lav('button', 'kw-group-copy', 'Copy group') as HTMLButtonElement;
+          knap.type = 'button'; knap.setAttribute('aria-label', `Copy group: ${navn}`);
+          knap.addEventListener('click', () => copy(liste.map((x) => x.tekst).join('\n'), knap));
+          hoved.append(lav('span', '', navn), knap);
+          const ul = lav('ul', 'kw-list');
+          for (const x of liste) {
+            const li = document.createElement('li'); const b = lav('button', 'kw-ide') as HTMLButtonElement; const ord = lav('span', '', x.tekst);
+            b.type = 'button'; b.append(ord, lav('span', 'kw-hensigt', x.hensigt));
+            b.addEventListener('click', () => copy(x.tekst, ord));
+            li.append(b); ul.append(li);
+          }
+          boks.append(hoved, ul);
+          return boks;
+        }));
       };
 
-      document.getElementById('kwGo')!.addEventListener('click', render);
-      input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') render(); });
-      document.getElementById('kwCopyAll')!.addEventListener('click', (e) => copy(allFlat.join('\n'), e.currentTarget as HTMLElement));
-
-      render();
+      document.querySelectorAll('.kw-input').forEach((x) => x.addEventListener('input', vis));
+      el('kwCopyAll').addEventListener('click', () => copy(vist.map((x) => x.tekst).join('\n'), el('kwCopyAll')));
+      el('kwCsv').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + tilCsv(vist)], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'keyword-ideas.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      vis();
     });
   </script>
 </MainLayout>
