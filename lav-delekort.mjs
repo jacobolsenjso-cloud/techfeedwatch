@@ -5,6 +5,7 @@
 //   node lav-delekort.mjs                  laver kun kort, der mangler, eller hvis tekst er ændret
 //   node lav-delekort.mjs --alle           laver alle igen
 //   node lav-delekort.mjs --kun=news-globe laver kun kort med det ord i navnet
+//   node lav-delekort.mjs --fotos          tager kun fotos til /tools/ai-web-checks/ (public/ai-web-checks/), ingen kort
 //
 // Billederne ligger i public/delekort/ og skal i git. Navnet følger adressen (src/lib/delekort.mjs).
 // Glemmer man at køre scriptet, laver lav-delekort-reserve.mjs et enkelt kort under bygningen.
@@ -15,6 +16,7 @@ import sharp from 'sharp';
 import { TOOLS, TOOL_CATEGORIES, getCategory } from './src/lib/tools.ts';
 import { TAG_COLORS } from './src/lib/tags.ts';
 import { ikonSvg } from './src/lib/logo.mjs';
+import { WEB_CHECKS } from './src/lib/ai-web-checks.mjs';
 import { delekortSider, kortTekst } from './src/lib/delekort-sider.mjs';
 
 const UD = 'public/delekort', LISTE = 'delekort-tekster.json';
@@ -25,19 +27,20 @@ const vent = (ms) => new Promise((r) => setTimeout(r, ms));
 const KATEGORIFARVE = { seo: '#818cf8', content: '#f59e0b', developer: '#38bdf8', media: '#2dd4bf', finance: '#34d399' };
 
 const klik = (id) => (p) => p.evaluate((i) => document.getElementById(i).click(), id);
-const domaene = (felt, knap) => (p) => p.evaluate((f, k) => {
-  const e = document.getElementById(f); e.value = 'techfeedwatch.com';
+const domaene = (felt, knap, navn = 'techfeedwatch.com') => (p) => p.evaluate((f, k, n) => {
+  const e = document.getElementById(f); e.value = n;
   e.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById(k).click();
-}, felt, knap);
+}, felt, knap, navn);
 // felt = det element, billedet tages af; b = sidens bredde under fotoet; goer = det, der skal til for at vise et
-// resultat; videre = tag også det med, der står under elementet
+// resultat; foto = andre valg til fotoet på AI & Web Checks-siden (--fotos); ro = ventetid før fotoet; videre = tag også det med, der står under elementet
 const SKUD = {
   'tools-news-globe': { felt: '#ngCanvas', b: 620 },
+  'tools-ai-web-checks': { felt: '#ngCanvas', b: 620, sti: '/tools/news-globe/' },
   'tools-ai-bot-radar': { felt: '#rrCanvas', b: 620 },
-  'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks') },
+  'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks'), foto: { ro: 16000 } },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
   'tools-site-passport': { felt: '#spBog', b: 620, goer: domaene('spDomaene', 'spLav') },
-  'tools-website-history-checker': { felt: '#thLinje', b: 620, goer: domaene('thDomaene', 'thTjek') },
+  'tools-website-history-checker': { felt: '#thLinje', b: 620, goer: domaene('thDomaene', 'thTjek'), foto: { b: 760, ro: 14000, goer: domaene('thDomaene', 'thTjek', 'wikipedia.org') } },
   'tools-ai-quote-checker': { felt: '#qcResultat .st-stats', videre: true, b: 620, goer: klik('qcEks') },
   'tools-ai-code-checker': { felt: '#kcResultat .st-stats', videre: true, b: 620, goer: klik('kcEks') },
   'tools-ai-search-clicks': { felt: '#aiOut', b: 620, goer: klik('aiSample') },
@@ -83,7 +86,7 @@ ${foto ? `<div class="foto"><img src="data:image/png;base64,${foto}"></div>` : `
 };
 
 async function tagFoto(browser, s) {
-  const v = SKUD[s.navn];
+  const v = { ...SKUD[s.navn], ...(s.original ? SKUD[s.navn].foto : {}) };
   const p = await browser.newPage();
   try {
     // Google-scripts hentes ikke: samtykkeboksen ville ligge foran, og besøget skal ikke tælle.
@@ -91,16 +94,40 @@ async function tagFoto(browser, s) {
     p.on('request', (r) => (/google|doubleclick/.test(r.url().split('/')[2] || '') ? r.abort() : r.continue()));
     await p.setViewport({ width: v.b, height: 1100, deviceScaleFactor: 2 });
     await p.evaluateOnNewDocument(() => localStorage.setItem('theme', 'dark'));
-    await p.goto(BASE + s.sti, { waitUntil: 'load', timeout: 60000 });
+    await p.goto(BASE + (v.sti || s.sti), { waitUntil: 'load', timeout: 60000 });
     await vent(1500);
     if (v.goer) await v.goer(p);
     await p.waitForFunction((f) => { const e = document.querySelector(f); return e && e.getBoundingClientRect().height > 60; }, { timeout: 40000 }, v.felt);
     await p.evaluate((f) => document.querySelector(f).scrollIntoView({ block: 'start' }), v.felt);
-    await vent(5000);
-    await p.addStyleTag({ content: '.top-navbar,.scroll-top-btn{display:none!important}' });
+    await vent(v.ro || 5000);
+    await p.addStyleTag({ content: '.top-navbar,.scroll-top-btn,.tfw-progress{display:none!important}' });
     const r = await p.$eval(v.felt, (e, videre) => { const k = e.getBoundingClientRect(); return { x: k.x + scrollX, y: k.y + scrollY, width: k.width, height: videre ? k.width : Math.min(k.height, k.width * 1.04) }; }, !!v.videre);
     return await p.screenshot({ clip: r, captureBeyondViewport: true, encoding: 'base64' });
   } finally { await p.close(); }
+}
+
+// Fotos til AI & Web Checks-siden: samme billeder som på delekortene, i to bredder. Målene gemmes, så siden ikke hopper.
+if (process.argv.includes('--fotos')) {
+  fs.mkdirSync('public/ai-web-checks', { recursive: true });
+  const FM = 'ai-web-checks-fotos.json', maal = fs.existsSync(FM) ? JSON.parse(fs.readFileSync(FM, 'utf8')) : {};
+  const rest = WEB_CHECKS.map((o) => o.slug).filter((s) => !KUN || s.includes(KUN));
+  let daarlige = 0;
+  await Promise.all([1, 2, 3].map(async () => {
+    const browser = await puppeteer.launch({ protocolTimeout: 60000 });
+    for (let slug; (slug = rest.shift());) {
+      try {
+        const b = Buffer.from(await tagFoto(browser, { navn: `tools-${slug}`, sti: `/tools/${slug}/`, original: true }), 'base64');
+        for (const w of [1040, 560]) {
+          const i = await sharp(b).resize({ width: w }).webp({ quality: 80 }).toFile(`public/ai-web-checks/${slug}-${w}.webp`);
+          if (w === 1040) maal[slug] = [i.width, i.height];
+        }
+      } catch (e) { daarlige++; console.error(`FEJL ${slug}: ${e.message}`); }
+    }
+    await browser.close();
+  }));
+  fs.writeFileSync(FM, JSON.stringify(Object.fromEntries(Object.entries(maal).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1) + '\n');
+  console.log(`Fotos færdige, ${daarlige} fejl`);
+  process.exit(daarlige ? 1 : 0);
 }
 
 fs.mkdirSync(UD, { recursive: true });
