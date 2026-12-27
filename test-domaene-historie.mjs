@@ -1,5 +1,5 @@
 // node test-domaene-historie.mjs - tester src/lib/domaene-historie.mjs (27/12-2026). Intet net.
-import { laesDomaene, kandidater, laesSvar, slaaOp, glemListe, alder, aarstal, startAar, milepaele, begivenheder, fordel, arkivAdresse, arkivAar, visDato, sammenlign } from './src/lib/domaene-historie.mjs';
+import { LISTE, laesDomaene, kandidater, laesSvar, slaaOp, glemListe, alder, aarstal, startAar, milepaele, begivenheder, fordel, arkivAdresse, arkivAar, visDato, sammenlign } from './src/lib/domaene-historie.mjs';
 let antal = 0, fejl = 0;
 const t = (navn, fik, ville) => { antal++; if (JSON.stringify(fik) !== JSON.stringify(ville)) { fejl++; console.log('FEJL', navn, '\n  fik  ', JSON.stringify(fik), '\n  ville', JSON.stringify(ville)); } };
 
@@ -20,7 +20,7 @@ t('ejer, der også er registrator, vises ikke', laesSvar({ entities: [{ roles: [
 t('mærkelige svar', [null, {}, { events: 'x', entities: {}, nameservers: 3 }].map((x) => laesSvar(x).oprettet), [null, null, null]);
 
 // Opslag med et opdigtet net
-const net = (svarFor) => { const kald = []; const f = async (u) => { kald.push(u); if (u.includes('iana.org')) return { ok: true, json: async () => ({ services: [[['com', 'uk'], ['http://usikker.test/', 'https://reg.test']]] }) }; const s = svarFor(u); if (s === 'brud') throw new TypeError('net'); return { ok: s === 200, status: s, json: async () => svar }; }; f.kald = kald; return f; };
+const net = (svarFor) => { const kald = []; const f = async (u) => { kald.push(u); if (u === LISTE) return { ok: true, json: async () => ({ services: [[['com', 'uk'], ['http://usikker.test/', 'https://reg.test']]] }) }; const s = svarFor(u); if (s === 'brud') throw new TypeError('net'); return { ok: s === 200, status: s, json: async () => svar }; }; f.kald = kald; return f; };
 const proev = async (d, s) => { glemListe(); const f = net(s); const r = await slaaOp(d, f); return [r.status, r.domaene, f.kald.length]; };
 t('ok', await proev('www.example.com', () => 200), ['ok', 'example.com', 2]);
 t('underdomæne', await proev('news.bbc.co.uk', (u) => (u.endsWith('/bbc.co.uk') ? 200 : 404)), ['ok', 'bbc.co.uk', 3]);
