@@ -1,0 +1,182 @@
+---
+// Website History Checker (27/12-2026). Logik: src/lib/domaene-historie.mjs. Tidslinje: src/lib/tidslinje.mjs.
+// Browseren spørger domænets register direkte. Internet Archive linkes der kun til (deres vilkår: kun studier og forskning).
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = 'Website History Checker: How Old Is a Domain?';
+const description = 'See when a domain was registered, when it changed and when it expires, on a visual timeline. Then open old versions of the site. Free, no sign-up.';
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper th-side">
+    <ToolTop slug="website-history-checker" beskrivelse="Type a domain and see its life on a timeline: when it was born, when it moved, and how it looked back then." tillid="Only the domain name is sent, straight to its registry · No sign-up" />
+
+    <section class="th" aria-label="Domain timeline">
+      <form class="th-form" id="thForm">
+        <label for="thDomaene">Domain or web address</label>
+        <div class="th-raekke">
+          <input id="thDomaene" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" />
+          <button type="submit" id="thTjek">Show history</button>
+        </div>
+      </form>
+      <div id="thBesked" role="status"></div>
+      <div id="thVis">
+        <div class="th-hoved">
+          <div>
+            <p class="th-navnlinje"><span class="th-maerke" id="thMaerke">Example</span> <b id="thNavn">wikipedia.org</b></p>
+            <p class="th-alder" id="thAlder">–</p>
+            <p class="th-sammen" id="thSammen"></p>
+          </div>
+        </div>
+        <div class="th-linje" id="thLinje" aria-hidden="true"></div>
+        <dl class="th-fakta" id="thFakta"></dl>
+      </div>
+    </section>
+
+    <div class="tf-flade" id="thArkiv">
+      <h2 class="th-h2">See <span id="thArkivNavn">wikipedia.org</span> as it looked</h2>
+      <p class="st-hint">Pick a year. The Internet Archive opens in a new tab and shows the saved copy closest to July that year, if it has one.</p>
+      <div class="th-aarene" id="thAarene"></div>
+      <p class="th-foer" id="thFoer"></p>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What the dates mean</h2>
+      <ul>
+        <li><b>Registered:</b> the day the current registration started. If a domain expires and someone buys it again, the date can start over.</li>
+        <li><b>Moved to a new registrar:</b> the latest move to another company that sells domains. It does not prove a new owner.</li>
+        <li><b>Last change:</b> the latest update in the registry. It can be a renewal or a technical change, not new content on the site.</li>
+        <li><b>Expires:</b> when the registration ends, unless it is renewed. Most active sites renew automatically.</li>
+      </ul>
+      <h2>Buying a used domain?</h2>
+      <p>Open the archive for the years before the registration date. If you find copies there, the domain had an earlier life. Check what it was used for, because old links and an old reputation can follow the name.</p>
+      <p>An old domain is not a promise of good rankings. It only tells you how long the name has been registered.</p>
+      <h2>Why can some domains not be checked?</h2>
+      <p>Each ending has its own registry. Most endings, such as .com, .org, .net, .ai, .io and .uk, share their data openly. Some countries do not, for example Denmark (.dk), Germany (.de) and Sweden (.se). A few share only some of the dates. You can still open the archive for those sites.</p>
+      <h2>Where does the information come from?</h2>
+      <p>Your browser asks the domain's own registry, using RDAP, the official system for registration data. We find the right registry in <a href="https://data.iana.org/rdap/dns.json" rel="noopener nofollow">IANA's public list</a>. The registry can see your IP address and the domain you look up. We do not see or save it.</p>
+      <p>We never show the owner's name or contact details, even when a registry shares them. The old copies belong to the <a href="https://web.archive.org/" rel="noopener">Internet Archive</a>, a nonprofit library. We only link to them.</p>
+      <p>Running a site yourself? See if the AI bots that visit it are real with the <a href="/tools/ai-bot-verifier/">AI Bot Verifier</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.th-side { max-width: 1480px; padding-top: 30px; }
+    .th-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .th-side [hidden] { display: none !important; }
+    .th { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; overflow: hidden; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .th-form label { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .th-raekke { display: flex; gap: 10px; max-width: 720px; }
+    .th .th-raekke input { flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: inherit; font-size: 1.05rem; }
+    .th .th-raekke input::placeholder { color: #5b677a; }
+    .th .th-raekke button { flex: none; min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .th .th-raekke button:disabled { background-image: none; background-color: #475569; cursor: wait; }
+    .th input:focus-visible, .th button:focus-visible, .th a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .th-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    .th .th-besked a { color: #bfdbfe; text-decoration: underline; }
+    .th-hoved { margin: 20px 0 0; }
+    .th-navnlinje { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .th-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; }
+    .th .th-alder { margin: 4px 0 0; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.1; color: #fff; }
+    .th-sammen { margin: 6px 0 0; color: #cbd5e1; }
+    .th-linje { margin: 14px 0 6px; min-height: 210px; }
+    .th-svg { display: block; max-width: 100%; font-family: inherit; }
+    .th-akse { stroke: #52628c; stroke-width: 4; stroke-linecap: round; }
+    .th-streg { stroke: #7485b3; stroke-width: 1.5; }
+    .th-liv { stroke: #34d399; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1; }
+    .th-snor { fill: none; stroke: #7485b3; stroke-width: 1.5; }
+    .th-navn { fill: #f8fafc; font-size: 14px; font-weight: 700; }
+    .th-aar { fill: #cbd5e1; font-size: 13px; }
+    .th-mil .th-navn { fill: #cbd5e1; font-weight: 600; }
+    .th-mil .th-prik { fill: #a5b4fc; }
+    .th-beg .th-prik { fill: #fbbf24; stroke: #131c3a; stroke-width: 3; }
+    @media (prefers-reduced-motion: no-preference) {
+      .th-svg[data-nyt="1"] .th-liv { animation: th-liv 4s linear both; }
+      .th-svg[data-nyt="1"] .th-beg { animation: th-frem 0.5s ease-out both; animation-delay: calc(var(--th) * 4s); }
+    }
+    @keyframes th-liv { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes th-frem { from { opacity: 0; } to { opacity: 1; } }
+    .th-fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 0; }
+    .th-fakta div { padding: 12px 14px; border-radius: 12px; border: 1px solid #33427a; background: #1a2447; min-width: 0; }
+    .th-fakta dt { font-size: 0.82rem; font-weight: 600; color: #cbd5e1; }
+    .th-fakta dd { margin: 3px 0 0; font-weight: 700; color: #f8fafc; overflow-wrap: anywhere; white-space: pre-line; }
+    .th-h2 { margin: 0 0 6px; font-size: 1.25rem; overflow-wrap: anywhere; }
+    .th-aarene { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 14px 0 0; }
+    .th-aarene a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; border: 1px solid var(--border-color); color: inherit; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; }
+    .th-aarene a:hover { border-color: #2563eb; background: color-mix(in srgb, #2563eb 12%, var(--card-bg)); }
+    .th-foer { margin: 14px 0 0; line-height: 1.55; }
+    .st-wrapper.th-side .th-foer a { color: inherit; font-weight: 600; text-decoration: underline; }
+    @media (max-width: 640px) { .th { padding: 16px 14px; } .th-raekke { flex-direction: column; } .th-linje { min-height: 600px; } }
+  </style>
+
+  <script>
+    import { laesDomaene, slaaOp, alder, visDato, sammenlign, arkivAar, arkivAdresse, FOERSTE_ARKIV } from '../../lib/domaene-historie.mjs';
+    import { lavTidslinje } from '../../lib/tidslinje.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const idag = new Date().toISOString().slice(0, 10);
+    const linje = lavTidslinje($('thLinje'));
+    let koersel = 0;
+
+    // Al tekst fra registret sættes med textContent, aldrig som HTML.
+    const el = (navn: string, tekst: string) => { const e = document.createElement(navn); e.textContent = tekst; return e; };
+    const link = (href: string, tekst: string) => { const a = el('a', tekst) as HTMLAnchorElement; a.href = href; a.target = '_blank'; a.rel = 'noopener nofollow'; return a; };
+    const besked = (...dele: (string | Node)[]) => { const b = $('thBesked'); b.replaceChildren(); if (!dele.length) return; const p = document.createElement('p'); p.className = 'th-besked'; p.append(...dele); b.append(p); };
+
+    const visArkiv = (domaene: string, oprettet: string | null) => {
+      $('thArkiv').hidden = false;
+      $('thArkivNavn').textContent = domaene;
+      $('thAarene').replaceChildren(...arkivAar(oprettet, idag).map((y: number) => { const a = link(arkivAdresse(domaene, y), String(y)); a.setAttribute('aria-label', `${domaene} in ${y}, opens in a new tab`); return a; }));
+      const foer = oprettet ? Number(oprettet.slice(0, 4)) - 1 : 0;
+      $('thFoer').replaceChildren(...(foer >= FOERSTE_ARKIV ? ['Was the name used before? ', link(arkivAdresse(domaene, foer), `Look at ${foer}, before it was registered`)] : []));
+    };
+    const vis = (r: any, eksempel: boolean) => {
+      $('thMaerke').hidden = !eksempel;
+      $('thNavn').textContent = r.domaene;
+      const harDato = r.oprettet && r.oprettet <= idag;
+      $('thAlder').textContent = harDato ? `${alder(r.oprettet, idag)} old` : 'Age not published';
+      $('thSammen').textContent = harDato ? sammenlign(r.oprettet) : `The registry for .${r.endelse} does not share the registration date.`;
+      $('thLinje').hidden = !harDato;
+      $('thVis').hidden = false;
+      if (harDato) linje.vis(r, idag); else linje.ryd();
+      const fakta: [string, string][] = [
+        ['Registered', r.oprettet && visDato(r.oprettet)], ['Registered again', r.genoprettet && visDato(r.genoprettet)],
+        ['Moved to a new registrar', r.flyttet && visDato(r.flyttet)], ['Last change', r.aendret && visDato(r.aendret)],
+        ['Expires', r.udloeber && visDato(r.udloeber)], ['Registrar', r.registrator],
+        ['Name servers', r.navneservere.join('\n')], ['Signed with DNSSEC', r.dnssec === null ? '' : r.dnssec ? 'Yes' : 'No'],
+      ].filter(([, v]) => v) as [string, string][];
+      $('thFakta').replaceChildren(...fakta.map(([k, v]) => { const d = document.createElement('div'); d.append(el('dt', k), el('dd', v)); return d; }));
+      visArkiv(r.domaene, r.oprettet);
+    };
+
+    // Eksemplet er skrevet ind her, så siden intet henter, før der trykkes. Aflæst hos registret 27/12-2026.
+    vis({ domaene: 'wikipedia.org', endelse: 'org', oprettet: '2001-01-13', genoprettet: null, flyttet: '2012-03-09', aendret: '2026-12-17', udloeber: '2028-01-13', registrator: 'MarkMonitor Inc.', navneservere: [], dnssec: null }, true);
+
+    $('thForm').addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+      const domaene = laesDomaene($('thDomaene').value);
+      if (!domaene) { besked('That does not look like a domain. Try something like example.com.'); $('thDomaene').focus(); return; }
+      const nr = ++koersel;
+      $('thTjek').disabled = true; $('thTjek').textContent = 'Looking it up…'; besked();
+      const r: any = await slaaOp(domaene);
+      if (nr !== koersel) return;
+      $('thTjek').disabled = false; $('thTjek').textContent = 'Show history';
+      if (r.status === 'ok') { vis(r, false); return; }
+      // Et gammelt resultat må ikke stå under en besked om et andet domæne.
+      $('thVis').hidden = true; linje.ryd();
+      if (r.status === 'intet-register') {
+        besked(`The registry for .${r.endelse} does not share its data with tools like this one. Its own website may have a lookup: `, link(`https://www.iana.org/domains/root/db/${r.endelse}.html`, `find the .${r.endelse} registry`), '. You can still open old versions below.');
+        visArkiv(r.domaene, null);
+      } else if (r.status === 'ukendt') {
+        besked(`The registry has no registration for ${r.domaene}. Check the spelling. It may be free, but only a domain seller can confirm that.`);
+        visArkiv(r.domaene, null);
+      } else {
+        besked(r.status === 'travl' ? 'The registry gets too many questions right now. Wait a minute and try again.' : 'We could not reach the registry. Check your connection, or try again in a moment.');
+        $('thArkiv').hidden = true;
+      }
+    });
+  </script>
+</MainLayout>

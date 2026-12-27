@@ -260,6 +260,16 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'website-history-checker',
+    icon: '⏳',
+    title: 'Website History Checker',
+    short: 'Website History',
+    description:
+      'See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.',
+    category: 'seo',
+    updated: '2026-12-27',
+  },
+  {
     slug: 'schema-validator',
     icon: '🧩',
     title: 'Schema Markup Validator (JSON-LD)',
