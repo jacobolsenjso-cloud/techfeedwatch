@@ -16,6 +16,10 @@ t('ukendt sprog bruger fast orden', tolkTabel(parseCsv(`Seiten,Klicks,Impr.,X\n$
 t('byttede filer: AI-feltet', !!tolkEksport([almS], 'ai').fejl, true);
 t('byttede filer: det almindelige felt', !!tolkEksport([aiS], 'all').fejl, true);
 t('forkert fil', !!tolkEksport(['Country,Clicks,Impressions,CTR\nDenmark,1,2,50%'], 'ai').fejl, true);
+const bing = '\uFEFF"Date","Clicks","Impressions","Avg. CTR"\n"12/24/2026 12:00:00 AM","0","3","0"\n"12/25/2026 12:00:00 AM","0","3","0"';
+t('Bing-fil får en besked om Google, i begge felter', ['all', 'ai'].map((s) => tolkEksport([bing], s).fejl.includes('Bing')), [true, true]);
+t('Bing-fil med sider godtages ikke som Google', tolkEksport([`Page,Clicks,Impressions,Avg. CTR,Avg. Position\n${S}/a,1,10,10%,3`], 'all').fejl?.includes('Bing'), true);
+t('Google-filer forveksles ikke med Bing', [tolkEksport([almS, almD], 'all').fejl, tolkEksport([aiS, aiD], 'ai').fejl], [null, null]);
 t('tom fil', !!tolkEksport([''], 'ai').fejl, true);
 
 const r = sammenlign(tolkEksport([almS, almD], 'all'), tolkEksport([aiD, aiS], 'ai'), { minVisninger: 50 });

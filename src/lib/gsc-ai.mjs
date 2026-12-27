@@ -39,9 +39,15 @@ const samlet = (tabel) => {
   return { klik, visninger, ctr: klik === null || !visninger ? null : klik / visninger };
 };
 
+// Bing Webmaster Tools skriver "Avg. CTR" / "Avg. Position" og datoer som 12/25/2026 12:00:00 AM. Google gør ingen af delene.
+const erBing = ([hoved = [], foerste = []]) => hoved.some((h) => /^avg\.? (ctr|position)$/i.test(h.trim()))
+  || /^\d{1,2}\/\d{1,2}\/\d{4} \d{1,2}:\d{2}:\d{2} [AP]M$/i.test((foerste[0] || '').trim());
+
 // tekster: CSV-filernes indhold (én, hvis det var en løs CSV - flere fra en ZIP). slags: 'all' eller 'ai'.
 export function tolkEksport(tekster, slags) {
-  const tabeller = tekster.map((t) => tolkTabel(parseCsv(t))).filter((t) => t && t.data.length);
+  const raa = tekster.map((t) => parseCsv(t));
+  if (raa.some(erBing)) return { fejl: 'This file looks like it comes from Bing Webmaster Tools. This tool compares two reports from Google: open Google Search Console and choose Export → Download CSV there.' };
+  const tabeller = raa.map(tolkTabel).filter((t) => t && t.data.length);
   const sider = tabeller.find((t) => t.type === 'pages') || null;
   const datoer = tabeller.find((t) => t.type === 'dates') || null;
   if (!sider && !datoer) return { fejl: 'No pages or dates found in this file. Upload the ZIP from Search Console as it is, or just Pages.csv.' };
