@@ -1,10 +1,15 @@
 // node hent-robotlister.mjs - henter AI-firmaernes egne IP-lister til /tools/ai-bot-verifier (27/12-2026).
 // Skriver src/data/robotlister.json. Fejler en liste, beholdes den gamle udgave af netop den med sin gamle dato,
 // og scriptet slutter med fejlkode 1. Uændrede lister giver en uændret fil, så siden ikke bygges om uden grund.
+// "hentet" er den dag, vi så den udgave første gang. Hvornår vi sidst TJEKKEDE listen, står i robotlister-tjek.json.
+// Nye og fjernede adresser skrives i robotlister-log.json, som /tools/ai-bot-radar viser. Kører dagligt (hent-robotlister.yml).
 import fs from 'node:fs';
 import { laesIp } from './src/lib/robot-tjek.mjs';
+import { findAendring, laegILog } from './src/lib/robot-radar.mjs';
 
 const FIL = new URL('./src/data/robotlister.json', import.meta.url);
+const TJEK = new URL('./src/data/robotlister-tjek.json', import.meta.url);
+const LOG = new URL('./src/data/robotlister-log.json', import.meta.url);
 const G = 'https://developers.google.com/static/crawling/ipranges/';
 const A = 'https://amzndevresources.com/amazonbot/';
 // mindst: færre præfikser end det er tegn på en ødelagt hentning.
@@ -43,7 +48,10 @@ export function praefikser(id, d) {
   return d.prefixes.map((p) => p.ipv4Prefix || p.ipv6Prefix);
 }
 
-const gammel = fs.existsSync(FIL) ? JSON.parse(fs.readFileSync(FIL, 'utf8')) : { lister: {} };
+const laesJson = (fil, ellers) => (fs.existsSync(fil) ? JSON.parse(fs.readFileSync(fil, 'utf8')) : ellers);
+const gammel = laesJson(FIL, { lister: {} });
+const tjek = laesJson(TJEK, { tjekket: {} });
+const aendringer = [];
 const idag = new Date().toISOString().slice(0, 10);
 const fejl = [];
 const hentet = await Promise.all(KILDER.map(async ([id, kilde, mindst]) => {
@@ -56,10 +64,14 @@ const hentet = await Promise.all(KILDER.map(async ([id, kilde, mindst]) => {
     const daarlig = p.find((x) => { const [ip, l] = String(x).split('/'); const v = laesIp(ip); return !v || (l !== undefined && !(Number(l) >= 8 && Number(l) <= v.bits.length)); });
     if (daarlig !== undefined) throw new Error('ugyldigt præfiks: ' + daarlig);
     if (p.length < mindst) throw new Error(`kun ${p.length} præfikser`);
+    tjek.tjekket[id] = idag;
     // Kun firmaets egen dato (creationTime). Meta-data har ingen, for RIPE måler løbende.
     const dato = /^\d{4}-\d{2}-\d{2}/.exec(d.creationTime || '')?.[0] || null;
     if (foer && foer.dato === dato && JSON.stringify(foer.praefikser) === JSON.stringify(p) && foer.kilde === kilde) return [id, foer];
-    return [id, { kilde, dato, hentet: idag, praefikser: p }];
+    const ny = { kilde, dato, hentet: idag, praefikser: p };
+    const a = findAendring(id, foer, ny, idag);
+    if (a) aendringer.push(a);
+    return [id, ny];
   } catch (e) {
     fejl.push(`${id}: ${e.message}`);
     return foer ? [id, foer] : null;
@@ -68,5 +80,14 @@ const hentet = await Promise.all(KILDER.map(async ([id, kilde, mindst]) => {
 const lister = Object.fromEntries(hentet.filter(Boolean));
 fs.mkdirSync(new URL('./src/data/', import.meta.url), { recursive: true });
 fs.writeFileSync(FIL, '{"lister":{\n' + Object.entries(lister).map(([id, l]) => `${JSON.stringify(id)}:${JSON.stringify(l)}`).join(',\n') + '\n}}\n');
+// Fast rækkefølge, så filen kun ændres, når datoerne gør.
+tjek.tjekket = Object.fromEntries(KILDER.map(([id]) => [id, tjek.tjekket[id]]).filter(([, d]) => d));
+fs.writeFileSync(TJEK, JSON.stringify(tjek, null, 1) + '\n');
+const iOrden = KILDER.flatMap(([id]) => aendringer.filter((a) => a.id === id));
+if (iOrden.length || !fs.existsSync(LOG)) {
+  const log = laegILog(laesJson(LOG, []), iOrden);
+  fs.writeFileSync(LOG, '[' + (log.length ? '\n' + log.map((a) => JSON.stringify(a)).join(',\n') + '\n' : '') + ']\n');
+}
+for (const a of iOrden) console.log('ÆNDRET', a.id, '+' + a.til, '-' + a.fra);
 for (const [id, l] of Object.entries(lister)) console.log(id.padEnd(16), String(l.praefikser.length).padStart(5), l.dato || '-', l.hentet);
 if (fejl.length) { console.error('FEJL\n' + fejl.join('\n')); process.exit(1); }

@@ -11,6 +11,8 @@ t(`robotten startes 24 gange i døgnet (${robot})`, robot === 24);
 t(`omskrivningen startes 1 gang, kl. 06:37 UTC (${omskriv})`, omskriv === 1 && opgaverTil(u(6, 37)).includes('omskriv-gamle.yml'));
 t(`rapporten startes 1 gang, kl. 07:37 UTC (${rapport})`, rapport === 1 && opgaverTil(u(7, 37)).includes('daglig-rapport.yml'));
 t('intet på andre minutter', opgaverTil(u(6, 0)).length === 0 && opgaverTil(u(7, 36)).length === 0);
+let lister = 0; for (let h = 0; h < 24; h++) for (const m of [17, 37]) if (opgaverTil(u(h, m)).includes('hent-robotlister.yml')) lister++;
+t(`robotlisterne startes 1 gang, kl. 05:37 UTC (${lister})`, lister === 1 && opgaverTil(u(5, 37)).includes('hent-robotlister.yml'));
 // Kryptokurser (17/10): kun den 1. kl. 03:37 UTC - én gang om måneden.
 let kurser = 0;
 for (let d = 1; d <= 31; d++) for (let h = 0; h < 24; h++) for (const m of [17, 37]) if (opgaverTil(new Date(Date.UTC(2026, 9, d, h, m))).includes('hent-kurser.yml')) kurser++;

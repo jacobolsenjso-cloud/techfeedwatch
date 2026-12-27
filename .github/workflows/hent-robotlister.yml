@@ -1,0 +1,55 @@
+name: Hent robotlister (AI Bot Radar)
+
+# 27/12-2026 (Jacob: "Ja, byg radaren"). Henter AI-firmaernes egne IP-lister hver dag til /tools/ai-bot-radar og
+# /tools/ai-bot-verifier (hent-robotlister.mjs). Gratis, ingen nøgle, ingen AI. Startes kl. 05:37 UTC af
+# Cloudflare-Workeren "tfw-starter" (GitHubs egen tidsplan dropper kørsler).
+# Fejler én liste, gemmes de andre først, og kørslen bliver rød bagefter, så fejlen kan ses.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-skriver
+  cancel-in-progress: false
+
+jobs:
+  robotlister:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # Scriptet bruger kun Node selv - ingen npm install nødvendig.
+      - name: Hent listerne
+        id: hent
+        run: node hent-robotlister.mjs
+        continue-on-error: true
+
+      # commit.sh springer Cloudflares byg over, når kun datoen for sidste tjek er ny.
+      - name: Gem listerne (Commit & Push)
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          kode=0
+          bash .github/commit.sh "AI bot lists: daily check" src/data/robotlister.json src/data/robotlister-tjek.json src/data/robotlister-log.json || kode=$?
+          if [ "$kode" -eq 0 ]; then
+            bash .github/udgiv.sh
+          elif [ "$kode" -eq 1 ]; then
+            echo "Intet nyt."
+          else
+            exit "$kode"
+          fi
+
+      - name: Meld fejl i en liste
+        if: steps.hent.outcome == 'failure'
+        run: |
+          echo "::error::Mindst én robotliste kunne ikke hentes. De andre er gemt. Se trinnet 'Hent listerne'."
+          exit 1

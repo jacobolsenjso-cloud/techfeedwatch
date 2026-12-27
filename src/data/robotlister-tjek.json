@@ -1,0 +1,27 @@
+{
+ "tjekket": {
+  "gptbot": "2026-12-27",
+  "oai-searchbot": "2026-12-27",
+  "chatgpt-user": "2026-12-27",
+  "anthropic": "2026-12-27",
+  "perplexitybot": "2026-12-27",
+  "perplexity-user": "2026-12-27",
+  "google": "2026-12-27",
+  "google-saerlig": "2026-12-27",
+  "google-bruger": "2026-12-27",
+  "google-agent": "2026-12-27",
+  "google-kunder": "2026-12-27",
+  "bingbot": "2026-12-27",
+  "applebot": "2026-12-27",
+  "mistral-user": "2026-12-27",
+  "mistral-index": "2026-12-27",
+  "amazonbot": "2026-12-27",
+  "amzn-searchbot": "2026-12-27",
+  "amzn-user": "2026-12-27",
+  "duckassistbot": "2026-12-27",
+  "ccbot": "2026-12-27",
+  "grok-build": "2026-12-27",
+  "meta-net": "2026-12-27",
+  "cloudflare": "2026-12-27"
+ }
+}
