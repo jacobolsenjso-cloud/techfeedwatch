@@ -112,6 +112,8 @@ export function tjek(parsed, robot, input) {
 // AI-crawlere (kilde: anagram.ai "AI crawler user agent list 2026", hentet 24/10-2026,
 // suppleret med CCBot og Bingbot). "respekterer: false" = firmaet siger selv, at
 // robots.txt ikke altid gælder, fordi en bruger har bedt om siden.
+// 27/12-2026: meta-externalfetcher rettet til false ("may bypass robots.txt") og meta-webindexer tilføjet, begge efter
+// developers.facebook.com/documentation/sharing/webmasters/web-crawlers. Listen bruges også af robot-tjek.mjs.
 export const AI_CRAWLERE = [
   { token: 'GPTBot', firma: 'OpenAI', formaal: 'Training', respekterer: true },
   { token: 'OAI-SearchBot', firma: 'OpenAI', formaal: 'Search index (ChatGPT search)', respekterer: true },
@@ -127,6 +129,7 @@ export const AI_CRAWLERE = [
   { token: 'Applebot', firma: 'Apple', formaal: 'Siri, Spotlight, Safari', respekterer: true },
   { token: 'Applebot-Extended', firma: 'Apple', formaal: 'Control token: Apple model training', respekterer: true, kontrol: true },
   { token: 'meta-externalagent', firma: 'Meta', formaal: 'Training', respekterer: true },
-  { token: 'meta-externalfetcher', firma: 'Meta', formaal: 'Fetch on a user\'s request', respekterer: true },
+  { token: 'meta-webindexer', firma: 'Meta', formaal: 'Search index (Meta AI)', respekterer: true },
+  { token: 'meta-externalfetcher', firma: 'Meta', formaal: 'Fetch on a user\'s request', respekterer: false },
   { token: 'CCBot', firma: 'Common Crawl', formaal: 'Open web archive used to train many models', respekterer: true },
 ];

@@ -51,6 +51,8 @@ Disallow: /private/`;
       <p><span class="st-code">Google-Extended</span> and <span class="st-code">Applebot-Extended</span> are not crawlers you will see in your logs. They are switches: Googlebot and Applebot still crawl as usual, and these tokens tell Google and Apple whether that content may be used for their AI models. Blocking Google-Extended does not affect your ranking in Google Search.</p>
       <h2>Content signals</h2>
       <p>Some sites - including any site on Cloudflare that turned on its managed robots.txt - add a line like <span class="st-code">Content-Signal: ai-train=no, search=yes, ai-input=yes</span>. It states how the owner wants the content used: not for training, yes for search, yes as input to AI answers. It sits beside the crawl rules rather than replacing them, so a crawler can be allowed to fetch a page while the owner says it may not train on it. The checker shows the signal when it finds one.</p>
+      <h2>Is the bot in your log real?</h2>
+      <p>Any bot can use a well-known name. Check its address with the <a href="/tools/ai-bot-verifier/">AI Bot Verifier</a>.</p>
       <h2>Limits</h2>
       <p>robots.txt is a request, not a lock. Reputable companies follow it, but it cannot stop a crawler that ignores it - that takes a firewall or CDN rule. Crawler names change as companies launch new products, so the list here is dated: it was last checked in October 2026. The matching itself follows Google's published robots.txt rules, the same engine as our robots.txt Tester.</p>
     </div>

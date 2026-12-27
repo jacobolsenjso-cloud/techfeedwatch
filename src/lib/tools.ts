@@ -237,7 +237,17 @@ export const TOOLS: Tool[] = [
     description:
       'Check which AI crawlers - GPTBot, ClaudeBot, PerplexityBot, Google-Extended and more - your robots.txt allows.',
     category: 'seo',
-    updated: '2026-10-24',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'ai-bot-verifier',
+    icon: '🛂',
+    title: 'AI Bot Verifier',
+    short: 'AI Bot Verifier',
+    description:
+      'Check if visits from GPTBot, ClaudeBot, Googlebot and other bots are real or fake, from one IP address or a whole server log.',
+    category: 'seo',
+    updated: '2026-12-27',
   },
   {
     slug: 'schema-validator',
