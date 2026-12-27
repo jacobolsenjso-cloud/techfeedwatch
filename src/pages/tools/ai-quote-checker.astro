@@ -1,0 +1,230 @@
+---
+// AI Quote Checker (27/12-2026). Alt sker i browseren. Logik: src/lib/ai-quote-checker.mjs, PDF-læsning: src/lib/pdf-tekst.mjs.
+// pdf.js (ca. 1,9 MB) hentes først, når brugeren vælger en PDF.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = "AI Quote Checker: Check AI Quotes Against a PDF";
+const description = "Paste an AI answer, add the source as PDF or text, and see which quotes and numbers are really in it, with page numbers. Runs in your browser. Free.";
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="ai-quote-checker" beskrivelse="Paste an AI answer and add its source. See which quotes and numbers are really there, which are almost right, and which are nowhere to be found." />
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="qcSvar">The AI answer</label>
+        <textarea id="qcSvar" class="st-area st-prose" placeholder="Paste the answer from ChatGPT, Claude, Gemini or another AI here"></textarea>
+        <p class="st-hint">Text in quotation marks is checked as a quote. Numbers are checked one by one.</p>
+      </div>
+      <div class="st-field">
+        <label for="qcFiler">The source: PDF or text files</label>
+        <input type="file" id="qcFiler" class="st-input st-file" accept="application/pdf,.pdf,text/plain,.txt,.md,.csv" multiple />
+        <p class="st-hint">Add as many as you like. The files stay on your device.</p>
+        <ul id="qcListe" class="qc-liste"></ul>
+        <div id="qcFilBesked" role="status"></div>
+      </div>
+      <div class="st-field">
+        <label for="qcKilde">Or paste the source text</label>
+        <textarea id="qcKilde" class="st-area st-prose qc-lav" placeholder="Paste the article, report or page the answer is based on"></textarea>
+      </div>
+      <div class="st-actions">
+        <button type="button" class="st-btn st-btn-primary" id="qcTjek">Check quotes and numbers</button>
+        <button type="button" class="st-btn" id="qcEks">Try an example</button>
+        <button type="button" class="st-btn" id="qcRyd">Clear</button>
+      </div>
+      <div id="qcBesked" role="status"></div>
+      <div id="qcResultat" hidden>
+        <h2 class="qc-h2" id="qcTitel" tabindex="-1">Result</h2>
+        <div class="st-stats" id="qcTal"></div>
+        <div id="qcPunkter"></div>
+        <div class="st-actions"><button type="button" class="st-btn" id="qcKopi">Copy report</button></div>
+      </div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What a match does and does not tell you</h2>
+      <p>A match means the words or the number are in the source. <b>It does not prove that the claim is right.</b> The AI may have used a real quote to support the wrong point, or put a real number next to the wrong thing. The source itself can also be wrong. Read the lines around each match before you rely on it.</p>
+      <p>"Not found" is a reason to look, not proof of an invention. The quote may come from another document, be translated, or sit in a picture or a table the tool cannot read.</p>
+      <h2>The three results</h2>
+      <ul>
+        <li><b>Found:</b> the quote is there word for word, or the number is there with the same unit. For a PDF you also get the page, counted from the first page of the file, which can differ from the number printed on the page.</li>
+        <li><b>Almost:</b> something close is there. You see the difference, for example a missing "not", 48.6% instead of 46.8%, or a number that was rounded.</li>
+        <li><b>Not found:</b> nothing close enough is in the sources you added.</li>
+      </ul>
+      <h2>What is ignored when comparing</h2>
+      <p>Spaces, line breaks, the style of quotation marks and dashes, hyphens inside words, a capital first letter, and punctuation at the ends of a quote. These change when text is copied or printed, so they say nothing about whether a quote is real. If a quote is shortened with "…", each part is checked and the parts must come in the same order.</p>
+      <h2>Is it private?</h2>
+      <p>Yes. The comparison runs in your browser, and nothing you paste or add is uploaded. No AI is involved: it is plain text matching, so the same input always gives the same result.</p>
+      <h2>Limits</h2>
+      <ul>
+        <li><b>Scanned PDFs without text cannot be read.</b> They are pictures of pages. The tool tells you when pages have no text. Run the file through text recognition (OCR) first.</li>
+        <li>Claims written in the AI's own words are not checked, only quotes and numbers.</li>
+        <li>Numbers written as words in the answer, digits in names such as GPT-4, list numbers and page references are skipped.</li>
+        <li>A small number such as 3 turns up in most documents, so a match on it says little.</li>
+        <li>Password-protected PDFs, and some Chinese, Japanese and Korean PDFs, cannot be read. Tables and columns can come out in a different order than you see them.</li>
+      </ul>
+      <p>Want to compare two whole texts instead? Use <a href="/tools/text-diff/">Text Diff</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    #qcTal { grid-template-columns: repeat(3, 1fr); }
+    .qc-lav { min-height: 110px !important; }
+    .qc-liste { list-style: none; margin: 8px 0 0; padding: 0; }
+    .qc-liste li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+    .qc-liste span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .qc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .qc-h2 { scroll-margin-top: 90px; margin: 26px 0 12px; font-size: 1.25rem; }
+    .qc-h2:focus { outline: none; }
+    .qc-gruppe { margin: 22px 0 8px; font-size: 1.05rem; }
+    .qc-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .qc-punkt p { margin: 8px 0 0; line-height: 1.55; }
+    .qc-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .qc-kilde { border-left: 3px solid var(--border-color); padding-left: 10px; }
+    .qc-punkt mark { background: rgba(37, 99, 235, 0.16); color: inherit; border-radius: 3px; padding: 0 2px; }
+    .qc-punkt del, .qc-punkt ins { border-radius: 3px; padding: 0 3px; color: inherit; }
+    .qc-punkt del { background: rgba(220, 38, 38, 0.18); }
+    .qc-punkt ins { background: rgba(22, 163, 74, 0.2); text-decoration: none; border-bottom: 2px solid #16a34a; }
+  </style>
+
+  <script>
+    import { esc, lavKilde, tjek } from '../../lib/ai-quote-checker.mjs';
+    import { laesPdf } from '../../lib/pdf-tekst.mjs';
+    import arbejder from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    type Fil = { navn: string; sider: number; tomme: number; kilde: any };
+    let filer: Fil[] = [];
+    let rapport = '';
+    let koersel = 0;
+    let laeser = 0;
+    const pause = () => new Promise<void>((r) => setTimeout(r));
+    const besked = (id: string, klasse: string, html: string) => { $(id).innerHTML = html ? `<div class="st-msg ${klasse}">${html}</div>` : ''; };
+    const sideord = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`;
+
+    // Resultatet gælder kun det, der blev tjekket. Ændres noget, fjernes det, så et gammelt svar ikke bliver stående.
+    const nulstil = () => { koersel++; $('qcResultat').hidden = true; besked('qcBesked', '', ''); };
+    const laas = () => { $('qcTjek').disabled = laeser > 0; };
+
+    const tegnFiler = () => {
+      const ul = $('qcListe'); ul.textContent = '';
+      filer.forEach((f, i) => {
+        const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+        s.textContent = f.navn + (f.sider ? ` - ${sideord(f.sider)}` : '') + (f.tomme ? `, ${f.tomme} without text` : '');
+        b.type = 'button'; b.className = 'st-btn'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${f.navn}`);
+        b.addEventListener('click', () => { filer.splice(i, 1); nulstil(); tegnFiler(); });
+        li.append(s, b); ul.appendChild(li);
+      });
+    };
+
+    let pdfjs: any;
+    const hentPdfjs = async () => {
+      if (!pdfjs) { const m = await import('pdfjs-dist/legacy/build/pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = arbejder; pdfjs = m; }
+      return pdfjs;
+    };
+
+    let omgang = 0;
+    $('qcFiler').addEventListener('change', async () => {
+      const valgte: File[] = Array.from($('qcFiler').files || []);
+      $('qcFiler').value = '';
+      if (!valgte.length) return;
+      nulstil();
+      const min = omgang;
+      laeser++; laas();
+      const problemer: string[] = [];
+      for (const fil of valgte) {
+        const navn = `<b>${esc(fil.name)}</b>`;
+        besked('qcFilBesked', 'st-muted', `Reading ${navn}…`);
+        try {
+          let ny: Fil;
+          if (/\.pdf$/i.test(fil.name) || fil.type === 'application/pdf') {
+            let lib;
+            try { lib = await hentPdfjs(); } catch { problemer.push(`${navn}: the PDF reader could not be loaded. Check your connection and try again.`); continue; }
+            const r = await laesPdf(lib, new Uint8Array(await fil.arrayBuffer()), (i: number, n: number) => { if (min === omgang && (i % 10 === 0 || i === n)) besked('qcFilBesked', 'st-muted', `Reading ${navn}: page ${i} of ${n}…`); });
+            if (r.tomme === r.sider.length) { problemer.push(`${navn} has no text to read. It is probably a scan, which is a picture of the pages. Run it through text recognition (OCR) first.`); continue; }
+            if (r.ulaeselig) problemer.push(`${navn}: much of the text is stored in a way that cannot be read as letters. Expect quotes to be missed.`);
+            if (r.tomme) problemer.push(`${navn}: ${r.tomme} of ${r.sider.length} pages have no text and are not checked.`);
+            ny = { navn: fil.name, sider: r.sider.length, tomme: r.tomme, kilde: lavKilde(fil.name, r.sider, true) };
+          } else {
+            const tekst = await fil.text();
+            if (!tekst.trim()) { problemer.push(`${navn} is empty.`); continue; }
+            if (/\u0000/.test(tekst.slice(0, 4000))) { problemer.push(`${navn} is not a text file. Save it as PDF or plain text first.`); continue; }
+            ny = { navn: fil.name, sider: 0, tomme: 0, kilde: lavKilde(fil.name, [tekst]) };
+          }
+          if (min !== omgang) break; // brugeren trykkede Clear undervejs
+          filer.push(ny);
+          tegnFiler();
+        } catch (e: any) {
+          problemer.push(e?.name === 'PasswordException' ? `${navn} is password-protected. Remove the password first.` : `${navn} could not be read. The file may be damaged.`);
+        }
+      }
+      laeser--; laas();
+      if (min === omgang) besked('qcFilBesked', 'st-warn', problemer.join('<br>'));
+    });
+
+    const TITEL: Record<string, [string, string, string]> = {
+      nej: ['Not found', 'st-pill-no', 'Not found in your sources'],
+      naesten: ['Almost', 'st-pill-warn', 'Almost - check the difference'],
+      ordret: ['Found', 'st-pill-ok', 'Found in your sources'],
+    };
+    const hvor = (s: any) => (s ? esc(s.kilde) + (s.side ? `, page ${s.side}` : '') : '');
+    const uddrag = (s: any) => `<p class="qc-kilde">${esc(s.foer)}<mark>${esc(s.fund)}</mark>${esc(s.efter)}</p>`;
+    const forskelle = (f: any[]) => `<p>${f.map((x) => (x.type === 'lig' ? esc(x.tekst) : x.type === 'svar' ? `<del><span class="qc-sr">AI wrote: </span>${esc(x.tekst)}</del>` : `<ins><span class="qc-sr">source says: </span>${esc(x.tekst)}</ins>`)).join(' ')}</p>`;
+    const indhold = (p: any) => (p.note ? `<p>${esc(p.note)}</p>` : '')
+      + (p.forskel ? forskelle(p.forskel) : '')
+      + (p.dele ? p.dele.map((d: any) => `<p>${TITEL[d.status][0]}: “${esc(d.tekst)}”${d.sted ? ` (${hvor(d.sted)})` : ''}</p>${d.forskel ? forskelle(d.forskel) : ''}`).join('') : '')
+      + (p.sted ? uddrag(p.sted) : '');
+    const kort = (p: any) => {
+      const [navn, pille] = TITEL[p.status];
+      const tekst = p.type === 'citat' ? `“${esc(p.tekst)}”` : `${esc(p.linje.foer)}<b>${esc(p.tekst)}</b>${esc(p.linje.efter)}`;
+      return `<div class="qc-punkt"><div class="qc-hoved"><span class="st-pill ${pille}">${navn}</span><span>${p.type === 'citat' ? 'Quote' : 'Number'}${p.sted ? ` · ${hvor(p.sted)}` : ''}${p.antal > 1 ? ` · ${p.antal} places` : ''}</span></div><p>${tekst}</p>${indhold(p)}</div>`;
+    };
+
+    $('qcTjek').addEventListener('click', async () => {
+      nulstil();
+      const min = koersel;
+      const svar = $('qcSvar').value, kildetekst = $('qcKilde').value;
+      if (!svar.trim()) return besked('qcBesked', 'st-warn', 'Paste the AI answer first.');
+      if (!filer.length && !kildetekst.trim()) return besked('qcBesked', 'st-warn', 'Add the source: a PDF, a text file or pasted text.');
+      besked('qcBesked', 'st-muted', 'Checking…');
+      await pause();
+      const kilder = filer.map((f) => f.kilde);
+      if (kildetekst.trim()) kilder.push(lavKilde('Pasted text', [kildetekst]));
+      const r = await tjek(svar, kilder, pause);
+      if (min !== koersel) return;
+      if (!r.punkter.length) return besked('qcBesked', 'st-warn', 'There are no quotes or numbers in this answer to check. Ask the AI to quote its source word for word, then try again.');
+      const tomme = filer.reduce((s, f) => s + f.tomme, 0);
+      besked('qcBesked', 'st-warn', tomme && r.nej ? `${sideord(tomme)} had no text, so something marked "Not found" may be on ${tomme === 1 ? 'it' : 'them'}.` : '');
+      $('qcTal').innerHTML = [[r.ordret, 'found'], [r.naesten, 'almost'], [r.nej, 'not found']].map(([n, t]) => `<div class="st-stat"><b>${n}</b><span>${t}</span></div>`).join('');
+      $('qcPunkter').innerHTML = ['nej', 'naesten', 'ordret'].map((s) => {
+        const l = r.punkter.filter((p: any) => p.status === s);
+        return l.length ? `<h3 class="qc-gruppe">${TITEL[s][2]} (${l.length})</h3>${l.map(kort).join('')}` : '';
+      }).join('') + '<p class="st-hint">A match shows that the text is in the source, not that the claim is right.</p>';
+      rapport = [`AI Quote Checker: ${r.ordret} found, ${r.naesten} almost, ${r.nej} not found`, `Sources: ${kilder.map((k) => k.navn).join(', ')}`, '',
+        ...r.punkter.map((p: any) => `[${TITEL[p.status][0]}] ${p.type === 'citat' ? `"${p.tekst}"` : p.tekst}${p.sted ? ` - ${p.sted.kilde}${p.sted.side ? `, page ${p.sted.side}` : ''}` : ''}${p.note ? `\n    ${p.note}` : ''}${p.status === 'naesten' && p.sted ? `\n    Source: ${p.sted.fund}` : ''}`),
+        '', 'A match shows that the text is in the source, not that the claim is right.'].join('\n');
+      $('qcResultat').hidden = false;
+      $('qcTitel').focus({ preventScroll: true });
+      $('qcTitel').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    ['qcSvar', 'qcKilde'].forEach((id) => $(id).addEventListener('input', nulstil));
+    const ryd = () => { omgang++; filer = []; $('qcSvar').value = $('qcKilde').value = ''; tegnFiler(); nulstil(); besked('qcFilBesked', '', ''); };
+    $('qcRyd').addEventListener('click', ryd);
+    $('qcEks').addEventListener('click', () => {
+      ryd();
+      $('qcSvar').value = 'The city counted 1,240 cyclists a day, up 18% from the year before. The report says that "the new lane did reduce car traffic on the main street" and that "most riders were on their way to work". It calls the project "a clear win for local shops". The lane cost $2.4 million.';
+      $('qcKilde').value = 'Bike lane report (made-up example)\n\nWe counted 1,240 cyclists a day in May, up 16% from the year before. Most riders were on their way to work.\n\nThe new lane did not reduce car traffic on the main street. We have no figures yet for how local shops were affected.\n\nThe lane cost $2.4 million, including new lights at two crossings.';
+      $('qcTjek').click();
+    });
+    $('qcKopi').addEventListener('click', async () => {
+      const b = $('qcKopi');
+      try { await navigator.clipboard.writeText(rapport); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Could not copy'; }
+      setTimeout(() => { b.textContent = 'Copy report'; }, 1800);
+    });
+  </script>
+</MainLayout>
