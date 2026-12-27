@@ -1,0 +1,111 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = "301 Redirect Generator: .htaccess, Nginx, Cloudflare";
+const description = "Paste old and new URLs and get 301 redirect rules for Apache .htaccess, Nginx, Cloudflare Pages, Netlify or Vercel. Finds loops and chains first. Free.";
+const eksempel = `/old-page /new-page
+/blog/2019/my-post.html /blog/my-post
+/summer-sale /sale
+/sale /offers
+/product.php?id=5 /products/blue-shoes`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="redirect-generator" beskrivelse="Paste your old and new addresses and get redirect rules ready for your server. Loops, chains and duplicates are found before they reach your visitors." />
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="rgIn">Old address, then new address - one pair per line</label>
+        <textarea id="rgIn" class="st-area" spellcheck="false" wrap="off">{eksempel}</textarea>
+        <p class="st-hint">Paste two columns straight from a spreadsheet, or separate them with a space, comma or arrow. Full URLs work too.</p>
+      </div>
+      <div class="st-grid">
+        <div class="st-field"><label for="rgFormat">Your server</label>
+          <select id="rgFormat" class="st-select">
+            <option value="apache">Apache / LiteSpeed (.htaccess)</option>
+            <option value="nginx">Nginx</option>
+            <option value="redirects">Cloudflare Pages or Netlify (_redirects)</option>
+            <option value="vercel">Vercel (vercel.json)</option>
+          </select></div>
+        <div class="st-field"><label for="rgKode">Type</label>
+          <select id="rgKode" class="st-select">
+            <option value="301">301 - moved permanently</option>
+            <option value="302">302 - temporary</option>
+            <option value="308">308 - permanent, keeps form data</option>
+            <option value="307">307 - temporary, keeps form data</option>
+          </select></div>
+      </div>
+      <div class="st-actions">
+        <label><input type="checkbox" id="rgSkraa" checked /> Match with and without a slash at the end</label>
+        <label><input type="checkbox" id="rgDirekte" checked /> Send chains straight to the last page</label>
+      </div>
+      <div id="rgBesked" role="status"></div>
+      <div class="st-field">
+        <label for="rgUd" id="rgUdLabel">Your rules</label>
+        <textarea id="rgUd" class="st-output" readonly wrap="off" spellcheck="false"></textarea>
+        <p class="st-hint" id="rgHvor"></p>
+      </div>
+      <div class="st-actions"><button type="button" class="st-btn st-btn-primary" id="rgKopi">Copy rules</button><button type="button" class="st-btn" id="rgHent">Download file</button></div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>301 or 302?</h2>
+      <p>Use 301 when a page has moved for good. Google treats it as a signal that the new address is the one to show in search results. Use 302 when the old page is coming back, for example during a short campaign: Google follows it but does not take it as a sign that the address has changed. 308 and 307 mean the same two things, but the browser must also resend form data unchanged.</p>
+      <h2>What the checks catch</h2>
+      <ul>
+        <li><b>Loops:</b> A goes to B and B goes back to A. Visitors get "too many redirects", so those lines are left out.</li>
+        <li><b>Chains:</b> A goes to B, and B goes to C. It works, but every jump costs time. The tool sends A straight to C.</li>
+        <li><b>Conflicts:</b> the same old address listed twice with different targets.</li>
+      </ul>
+      <h2>Why the rules match the exact page</h2>
+      <p>In Apache, the short form <span class="st-code">Redirect 301 /shop /store</span> also catches everything below <span class="st-code">/shop/</span>. That surprises many people. The rules here match only the address you wrote, so each page goes where you said and nothing else moves.</p>
+      <h2>Limits</h2>
+      <p>The tool cannot see your live site, so it does not know whether the new pages exist. Wildcards such as <span class="st-code">/blog/*</span> are not supported. Addresses with a query string (<span class="st-code">?id=5</span>) work for Apache and Nginx only. Keep a copy of your current file, add the rules, and test a few old addresses afterwards.</p>
+    </div>
+  </div>
+
+  <script>
+    import { tolk, lavKode } from '../../lib/redirects.mjs';
+    const $ = (id: string) => document.getElementById(id) as any;
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+    const HVOR: Record<string, [string, string]> = {
+      apache: ['.htaccess', 'Put this at the top of the .htaccess file in your site\'s main folder. On WordPress, place it above the line "# BEGIN WordPress".'],
+      nginx: ['redirects.conf', 'Put this inside the server { } block for your site, then run "nginx -t" and reload. If a location with the same address already exists, Nginx reports a duplicate - remove one of them.'],
+      redirects: ['_redirects', 'Save this as a file named _redirects in the folder you publish. Cloudflare Pages allows 2,000 fixed rules per file. On Netlify, a rule is skipped when a file still exists at the old address.'],
+      vercel: ['vercel.json', 'Save this as vercel.json in the root of your project, or copy the "redirects" part into the file you already have.'],
+    };
+    const liste = (klasse: string, titel: string, l: any[]) => (l.length ? `<div class="st-msg ${klasse}"><strong>${titel}</strong><br>${l.slice(0, 20).map((x) => `${x.nr ? `Line ${x.nr}: ` : ''}${esc(x.tekst)}`).join('<br>')}${l.length > 20 ? `<br>… and ${l.length - 20} more` : ''}</div>` : '');
+
+    const run = () => {
+      const format = $('rgFormat').value, kode = Number($('rgKode').value);
+      const r = tolk($('rgIn').value, { skraa: $('rgSkraa').checked, direkte: $('rgDirekte').checked });
+      const k = lavKode(r.regler, format, kode);
+      const antal = r.regler.length - k.udeladt.length;
+      const adv = [...r.advarsler];
+      for (const u of k.udeladt) adv.push({ nr: u.nr, tekst: 'has a query string (?…), which this file type cannot match - left out' });
+      if (format === 'redirects' && kode > 302) adv.push({ nr: 0, tekst: `Cloudflare Pages supports ${kode}, but Netlify does not - use ${kode === 308 ? 301 : 302} there` });
+      if (format === 'redirects' && k.tekst.split('\n').length - 1 > 2000) adv.push({ nr: 0, tekst: 'That is more than the 2,000 fixed rules Cloudflare Pages allows. Turn off "with and without a slash" to halve it' });
+      $('rgBesked').innerHTML = (antal ? `<div class="st-msg st-ok"><strong>${antal} ${antal === 1 ? 'redirect' : 'redirects'} ready.</strong></div>` : '')
+        + liste('st-err', 'Left out - please fix:', r.fejl) + liste('st-warn', 'Worth knowing:', adv);
+      $('rgUd').value = k.tekst;
+      $('rgUdLabel').textContent = `Your rules (${HVOR[format][0]})`;
+      $('rgHvor').textContent = HVOR[format][1];
+      $('rgKopi').disabled = $('rgHent').disabled = !k.tekst;
+    };
+    ['rgIn', 'rgFormat', 'rgKode', 'rgSkraa', 'rgDirekte'].forEach((id) => $(id).addEventListener('input', run));
+    $('rgKopi').addEventListener('click', async () => {
+      const b = $('rgKopi');
+      try { await navigator.clipboard.writeText($('rgUd').value); b.textContent = 'Copied ✓'; } catch { $('rgUd').select(); b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { b.textContent = 'Copy rules'; }, 1800);
+    });
+    $('rgHent').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('rgUd').value], { type: 'text/plain' }));
+      a.download = HVOR[$('rgFormat').value][0]; a.click(); URL.revokeObjectURL(a.href);
+    });
+    run();
+  </script>
+</MainLayout>
