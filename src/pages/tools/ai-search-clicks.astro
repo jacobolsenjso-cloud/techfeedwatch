@@ -64,7 +64,11 @@ const description = "See how many of your Google clicks come from AI Overviews a
 
     const run = () => {
       const ud = $('aiOut');
-      if (!filer.all || !filer.ai) { ud.innerHTML = ''; return; }
+      if (!filer.all || !filer.ai) {
+        const mangler = filer.all ? 'Now add file 2: the export of the Generative AI performance report, with the same date range.' : 'Now add file 1: the export of the ordinary Search results report, with the same date range.';
+        ud.innerHTML = filer.all || filer.ai ? `<div class="st-msg st-warn" role="status">One more file needed. ${mangler}</div>` : '';
+        return;
+      }
       const r: any = sammenlign(filer.all, filer.ai, { minVisninger: Number(($('aiMin') as HTMLInputElement).value) || 0 });
       if (r.fejl) { ud.innerHTML = `<div class="st-msg st-err">${esc(r.fejl)}</div>`; return; }
       const boks = (v: string, l: string) => `<div class="st-stat"><b>${v}</b><span>${l}</span></div>`;

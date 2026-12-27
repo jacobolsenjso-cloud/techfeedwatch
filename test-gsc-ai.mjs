@@ -46,4 +46,11 @@ t('flere AI-klik end hele sitet: ingen andel', [m.andelKlik, m.sider[0].andel, m
 const n = sammenlign(tolkEksport([almS], 'all'), tolkEksport([`Top pages,Clicks,Impressions,CTR\n${S}/a,0,0,0%`], 'ai'));
 t('nul visninger giver ikke NaN', [n.ai.ctr, n.andelKlik, n.sider[0].aiCtr], [null, 0, null]);
 t('løs CSV som fil', (await laesEksport(new Blob([aiS]), 'ai')).sider.data.length, 2);
+// Mindste mulige ZIP med én tom fil, der ikke er en CSV - som en Excel-fil set indefra.
+const navn = new TextEncoder().encode('a.xml');
+const xl = new Uint8Array(30 + 5 + 46 + 5 + 22), v = new DataView(xl.buffer);
+v.setUint32(0, 0x04034b50, true); v.setUint16(26, 5, true); xl.set(navn, 30);
+v.setUint32(35, 0x02014b50, true); v.setUint16(63, 5, true); xl.set(navn, 81);
+v.setUint32(86, 0x06054b50, true); v.setUint16(96, 1, true); v.setUint32(102, 35, true);
+t('Excel-fil får en besked om CSV', (await laesEksport(new Blob([xl]), 'ai')).fejl.includes('Download CSV'), true);
 console.log(fejl ? `\n${fejl} FEJL` : '\nAlle tests bestået'); process.exit(fejl ? 1 : 0);

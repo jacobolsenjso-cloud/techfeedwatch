@@ -55,6 +55,8 @@ export async function laesEksport(fil, slags) {
   const buf = await fil.arrayBuffer();
   const b = new Uint8Array(buf.slice(0, 2));
   const tekster = b[0] === 0x50 && b[1] === 0x4b ? Object.values(await laesZip(buf)) : [new TextDecoder('utf-8').decode(buf)];
+  // En Excel-fil er også en ZIP indeni, bare uden CSV-filer.
+  if (!tekster.length) return { fejl: 'There are no CSV files in this file. If it is an Excel file, go back to Search Console and choose Export → Download CSV instead.' };
   return tolkEksport(tekster, slags);
 }
 

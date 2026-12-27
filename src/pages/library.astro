@@ -107,6 +107,7 @@ const listeSchema = {
     }
     .library-intro { font-size: 1.05rem; color: #6b7280; margin: 0 0 35px 0; max-width: 900px; }
     body.dark-mode .library-intro { color: #9ca3af; }
+    .library-intro a { color: var(--teal-text); text-decoration: underline; }
     
     .tag-section { margin-bottom: 48px; }
     .tag-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--tag-accent, var(--border-color)); flex-wrap: wrap; }
@@ -118,7 +119,8 @@ const listeSchema = {
        — den duer som tekstfarve, men ikke som baggrund under hvid tekst.
        Første forsøg gav 2,14:1 i mørk tilstand. En baggrund der bærer hvid
        tekst skal være mørk i begge tilstande. */
-    .see-all-btn { min-height: 44px; box-sizing: border-box; text-decoration: none; font-size: 0.9rem; font-weight: 600; color: #fff; background: var(--btn); border-left: 4px solid var(--tag-accent, #6b7280); padding: 8px 16px; border-radius: 20px; white-space: nowrap; transition: opacity 0.2s, transform 0.2s; }
+    /* Ingen kant i emnefarven (27/12-2026): på en rund knap bliver den til en skæv halvmåne. Prikken og stregen bærer farven. */
+    .see-all-btn { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; text-decoration: none; font-size: 0.9rem; font-weight: 600; color: #fff; background: var(--btn); padding: 8px 18px; border-radius: 20px; white-space: nowrap; transition: opacity 0.2s, transform 0.2s; }
     .see-all-btn:hover { opacity: 0.88; transform: translateX(2px); }
 
     /* Video Grid */
@@ -136,7 +138,7 @@ const listeSchema = {
     body.dark-mode .tma-grid-meta { color: #9ca3af; }
 
     /* Måneds-arkiv */
-    .archive-section { margin-top: 20px; padding-top: 40px; border-top: 1px solid var(--border-color); }
+    .archive-section { margin-top: 20px; padding-top: 40px; border-top: 1px solid var(--border-color); scroll-margin-top: 80px; }
     .archive-heading { font-size: 1.6rem; margin: 0 0 6px 0; }
     .archive-sub { font-size: 0.95rem; color: #6b7280; margin: 0 0 22px 0; }
     body.dark-mode .archive-sub { color: #9ca3af; }
@@ -158,7 +160,7 @@ const listeSchema = {
 
   <div class="library-wrapper">
     <h1 class="header-title">📚 Library</h1>
-    <p class="library-intro">Browse everything by topic below — each section shows the newest articles, and you can open the full archive for any topic. Prefer to browse by date? Jump to the month archive at the bottom.</p>
+    <p class="library-intro">Browse everything by topic below — each section shows the newest articles, and you can open the full archive for any topic. Prefer to browse by date? Jump to the <a href="#browse-by-month">month archive</a> at the bottom.</p>
     
     {tagSections.map(({ tag, videos, count }) => {
       const accent = TAG_COLORS[tag] || "#6b7280";
@@ -176,7 +178,7 @@ const listeSchema = {
                   <img src={`/kort/${video.file.split('/').pop().replace('.md', '')}.webp`} alt={video.frontmatter.title} loading="lazy" />
                 </div>
                 <div>
-                  <h2 class="tma-grid-title">{video.frontmatter.title}</h2>
+                  <h3 class="tma-grid-title">{video.frontmatter.title}</h3>
                   <SourceLine channel={visKanal(video.frontmatter)} date={video.frontmatter.date} minutesRead={video.frontmatter.minutesRead} />
                 </div>
               </a>
