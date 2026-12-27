@@ -58,7 +58,7 @@ export function lavSoegning() {
     return test;
   };
 
-  return { norm, ord, matcher };
+  return { norm, ord, matcher, afstand, loftFor };
 }
 
 // Samme kode som tekst, så layoutet kan lægge den ind i siden (window.tfwSoeg) uden et ekstra script.

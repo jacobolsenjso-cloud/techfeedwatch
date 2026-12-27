@@ -1,0 +1,35 @@
+// Søgningen på værktøjssiden. Kør: node test-vaerktoejssoegning.mjs
+import { TOOLS } from './src/lib/tools.ts';
+import { VAERKTOEJ_ORD } from './src/lib/vaerktoej-ord.mjs';
+import { lavIndeks, findVaerktoejer } from './src/lib/vaerktoejssoegning.mjs';
+
+let ok = 0; const fejl = [];
+const er = (navn, x, info = '') => { if (x) ok++; else fejl.push(`${navn} ${info}`); };
+const indeks = lavIndeks(TOOLS.map((t) => ({ id: t.slug, titel: `${t.title} ${t.short}`, ord: VAERKTOEJ_ORD[t.slug] || '', desc: t.description })));
+const find = (q) => findVaerktoejer(q, indeks);
+
+for (const t of TOOLS) er(`${t.slug} mangler søgeord i src/lib/vaerktoej-ord.mjs`, VAERKTOEJ_ORD[t.slug]);
+for (const s of Object.keys(VAERKTOEJ_ORD)) er(`${s} har søgeord, men findes ikke`, TOOLS.some((t) => t.slug === s));
+// Søger man på navnet, skal værktøjet komme først
+for (const t of TOOLS) { const r = find(t.title); er(`"${t.title}" først`, r[0] === t.slug, `fik ${r.slice(0, 3)}`); }
+for (const t of TOOLS) { const r = find(t.short); er(`"${t.short}" i top 3`, r.slice(0, 3).includes(t.slug), `fik ${r.slice(0, 4)}`); }
+// Opgaven med egne ord: skal komme først
+const OPGAVER = {
+  'make image smaller': 'image-compressor', 'reduce photo size': 'image-compressor', 'combine pdfs': 'merge-pdf', 'extract pages from pdf': 'split-pdf',
+  'count words': 'word-counter', 'how many words': 'word-counter', 'is my password hacked': 'password-leak-checker', 'strong password': 'password-generator',
+  'how old is a website': 'website-history-checker', 'compare two texts': 'text-diff', 'alphabetical order': 'sort-list', 'website speed': 'pagespeed-checker',
+  'monthly payment': 'loan-calculator', 'dollar cost averaging': 'crypto-dca-calculator', 'can i run llm locally': 'local-ai-calculator', 'srt to vtt': 'subtitle-converter',
+  'percent off': 'percentage-calculator', 'fake googlebot': 'ai-bot-verifier', 'what does this command do': 'command-explainer', 'electricity cost of my computer': 'pc-power-cost-calculator',
+  'made up quotes': 'ai-quote-checker', 'uppercase': 'case-converter', 'newspapers in the world': 'news-globe', 'how much money can i make on youtube': 'earnings-calculator',
+};
+for (const [q, s] of Object.entries(OPGAVER)) { const r = find(q); er(`"${q}"`, r[0] === s, `fik ${r.slice(0, 4)}`); }
+// Stavefejl
+for (const [q, s] of Object.entries({ 'pasword generator': 'password-generator', 'imge compresor': 'image-compressor', 'calcultor inflaton': 'inflation-calculator', 'sitmap': 'xml-sitemap-generator' })) er(`stavefejl "${q}"`, find(q)[0] === s, `fik ${find(q).slice(0, 4)}`);
+er('tom søgning viser alt', find('') === null && find('   ') === null);
+er('vrøvl giver intet', find('xyzzyq').length === 0);
+er('kun tegn viser alt', find('???') === null);
+er('søgningen er ikke for bred: "pdf"', find('pdf').length <= 4, `fik ${find('pdf')}`);
+er('mens man skriver: "comp"', find('comp').includes('image-compressor'));
+for (const f of fejl) console.error('FEJL ' + f);
+console.log(`${ok} ok, ${fejl.length} fejl`);
+process.exit(fejl.length ? 1 : 0);
