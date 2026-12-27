@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { TOOLS, TOOL_CATEGORIES, toolsInCategory, type Tool } from '../../lib/tools';
-import { ORIGINALS } from '../../lib/originals.mjs';
+import { WEB_CHECKS } from '../../lib/ai-web-checks.mjs';
 import { VAERKTOEJ_ORD } from '../../lib/vaerktoej-ord.mjs';
 
 // Værktøjer og kategorier vedligeholdes ét sted: src/lib/tools.ts.
@@ -78,14 +78,14 @@ const listSchema = {
         <p class="tl-note">Saved only in this browser.</p>
       </section>
 
-      <a class="tl-org" href="/tools/originals/">
+      <a class="tl-org" href="/tools/ai-web-checks/">
         <span class="tl-org-tekst">
-          <span class="tl-org-t">TechFeedWatch Originals</span>
-          <span>{ORIGINALS.length} tools we designed from scratch, from a globe of news sites to passport control for bots.</span>
+          <span class="tl-org-t">AI & Web Checks</span>
+          <span>{WEB_CHECKS.length} tools that help you find out: is the bot real, is the quote true, how old is the site?</span>
           <span class="tl-org-gaa" aria-hidden="true">See them all →</span>
         </span>
         <span class="tl-org-fotos" aria-hidden="true">
-          {ORIGINALS.slice(0, 3).map((o) => <img src={`/originals/${o.slug}-560.webp`} alt="" width="200" height="150" loading="lazy" />)}
+          {WEB_CHECKS.slice(0, 3).map((o) => <img src={`/ai-web-checks/${o.slug}-560.webp`} alt="" width="200" height="150" loading="lazy" />)}
         </span>
       </a>
 

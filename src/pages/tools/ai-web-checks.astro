@@ -1,22 +1,22 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { ORIGINALS } from '../../lib/originals.mjs';
+import { WEB_CHECKS } from '../../lib/ai-web-checks.mjs';
 import { findTool, TOOLS } from '../../lib/tools';
-import maal from '../../../originals-fotos.json';
+import maal from '../../../ai-web-checks-fotos.json';
 
-// TechFeedWatch Originals (Jacobs ja 28/12-2026). Listen og teksterne står i src/lib/originals.mjs,
+// AI & Web Checks (Jacobs ja 28/12-2026). Listen og teksterne står i src/lib/ai-web-checks.mjs,
 // fotoene tages af de rigtige værktøjer med "node lav-delekort.mjs --fotos".
-const alle = ORIGINALS.map((o) => {
+const alle = WEB_CHECKS.map((o) => {
   const tool = findTool(o.slug);
   const m = (maal as Record<string, number[]>)[o.slug];
-  if (!tool || !m) throw new Error(`Originals: "${o.slug}" mangler i ${tool ? 'originals-fotos.json' : 'tools.ts'}`);
+  if (!tool || !m) throw new Error(`AI & Web Checks: "${o.slug}" mangler i ${tool ? 'ai-web-checks-fotos.json' : 'tools.ts'}`);
   return { ...o, tool, b: m[0], h: m[1] };
 });
 const [foerst, ...resten] = alle;
 
-const title = 'TechFeedWatch Originals';
-const description = `${alle.length} free tools we designed from scratch: spin a globe of news sites, send bots through passport control and check what an AI told you.`;
-const srcset = (s: string) => `/originals/${s}-560.webp 560w, /originals/${s}-1040.webp 1040w`;
+const title = 'AI & Web Checks';
+const description = `${alle.length} free tools that check AI answers, bots and websites: is the bot real, is the quote true, how old is the site? No sign-up.`;
+const srcset = (s: string) => `/ai-web-checks/${s}-560.webp 560w, /ai-web-checks/${s}-1040.webp 1040w`;
 
 const listSchema = {
   '@context': 'https://schema.org',
@@ -31,13 +31,13 @@ const listSchema = {
 <MainLayout title={title} description={description} schema={listSchema}>
   <div class="og">
     <header class="og-top">
-      <h1>TechFeedWatch Originals</h1>
-      <p>Most of our tools do an everyday job. These {alle.length} are different: we came up with the idea and designed them from scratch. They look behind the news, the bots and the answers AI gives you. All free, with no sign-up.</p>
+      <h1>AI & Web Checks</h1>
+      <p>Is the bot real? Is the quote true? How old is the site? {alle.length} free tools that help you find out, with no sign-up.</p>
     </header>
 
     <article class="og-stor">
       <div class="og-foto">
-        <img src={`/originals/${foerst.slug}-1040.webp`} srcset={srcset(foerst.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={foerst.b} height={foerst.h} alt={foerst.alt} fetchpriority="high" />
+        <img src={`/ai-web-checks/${foerst.slug}-1040.webp`} srcset={srcset(foerst.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={foerst.b} height={foerst.h} alt={foerst.alt} fetchpriority="high" />
       </div>
       <div class="og-tekst">
         <p class="og-navn">{foerst.tool.title}</p>
@@ -51,7 +51,7 @@ const listSchema = {
       {resten.map((o) => (
         <article class="og-kort">
           <div class:list={['og-foto', o.hel && 'og-hel']}>
-            <img src={`/originals/${o.slug}-560.webp`} srcset={srcset(o.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={o.b} height={o.h} alt={o.alt} loading="lazy" />
+            <img src={`/ai-web-checks/${o.slug}-560.webp`} srcset={srcset(o.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={o.b} height={o.h} alt={o.alt} loading="lazy" />
           </div>
           <div class="og-tekst">
             <p class="og-navn">{o.tool.title}</p>

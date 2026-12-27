@@ -1,9 +1,9 @@
-// TechFeedWatch Originals (28/12-2026): specialværktøjerne på /tools/originals/.
+// AI & Web Checks (28/12-2026): specialværktøjerne på /tools/ai-web-checks/.
 // Listen her styrer siden, båndet på /tools/ og hvilke fotos, der tages. Den første vises stort.
 // Nyt værktøj: skriv det ind her, giv det et foto i SKUD i lav-delekort.mjs, og kør "node lav-delekort.mjs --fotos --kun=<slug>".
 // hel: true viser hele fotoet; de andre beskæres nederst, så kortene bliver lige høje.
 // Teksterne beskriver kun det, værktøjets egen side siger.
-export const ORIGINALS = [
+export const WEB_CHECKS = [
   { slug: 'news-globe', overskrift: 'Who is behind the news?', tekst: 'Spin the globe and meet new and old news sites from around the world. Pick an age, tap a dot and see who runs the site.', knap: 'Spin the globe', alt: 'A dark globe with glowing dots for news sites' },
   { slug: 'ai-bot-radar', hel: true, overskrift: 'Which AI companies show where their bots come from?', tekst: 'Each dot is a list of bot addresses. The closer to the middle, the newer the list.', knap: 'Open the radar', alt: 'A round radar screen with dots for the address lists of AI companies' },
   { slug: 'ai-bot-verifier', hel: true, overskrift: 'Is that really GPTBot?', tekst: 'Any bot can use a famous name. Paste an address or your server log and send the visitors through passport control.', knap: 'Check a bot', alt: 'A passport control desk where bots are checked' },

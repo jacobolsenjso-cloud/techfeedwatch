@@ -12,7 +12,7 @@ export const foersteSaetning = (s) => s.split(/(?<=[.!?])\s+(?=[A-Z])/)[0].trim(
 // Faste linjer: disse beskrivelser rummer antal, der ændrer sig, og ville gøre kortet forældet. '' = kun titlen.
 const LINJE = {
   tools: 'Small, focused tools for SEO, writing, code, media and money.',
-  'tools-originals': 'Free tools we designed from scratch: look behind the news, the bots and the answers AI gives you.',
+  'tools-ai-web-checks': 'Is the bot real? Is the quote true? How old is the site? Free tools that help you find out.',
   guides: 'In-depth guides to AI, tech, fintech and crypto.',
   'data-gemini-flash-price-increase': 'We ran the 2027 price on our own API calls. This is what the bill does.',
   'data-ai-api-prices': 'Input and output prices for OpenAI, Claude and Gemini models, read from each provider\'s pricing page.',

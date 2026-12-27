@@ -118,7 +118,7 @@ if (currentPath.startsWith('/video/')) {
   breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 2, "name": sectionName, "item": `https://techfeedwatch.com${currentPath}` });
 }
 
-const paaOriginals = currentPath.startsWith('/tools/originals');
+const paaChecks = currentPath.startsWith('/tools/ai-web-checks');
 
 // WebSite-schema (kun forside): giver Google mulighed for søgefelt-udvidelse (sitelinks searchbox).
 // Organisationen og personen står fra 5/11-2026 på ALLE sider (se @graph i <head>, src/lib/entitet.mjs).
@@ -974,13 +974,13 @@ const siteSchema = [
           History
         </a>
         <hr style="width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;" />
-        <a href="/tools" class={`nav-item ${currentPath.startsWith('/tools') && !paaOriginals ? 'active' : ''}`}>
+        <a href="/tools" class={`nav-item ${currentPath.startsWith('/tools') && !paaChecks ? 'active' : ''}`}>
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5.1 5.1l-8 8a2.8 2.8 0 0 1-4-4z"/><path d="m5 5 3 3"/></svg>
           Tools
         </a>
-        <a href="/tools/originals" class={`nav-item ${paaOriginals ? 'active' : ''}`}>
+        <a href="/tools/ai-web-checks" class={`nav-item ${paaChecks ? 'active' : ''}`}>
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.8 6.4.7-4.8 4.2 1.400 6.300L12 16.800 6.400 20l1.400-6.300L3 9.500l6.400-.7z"/></svg>
-          Originals
+          AI & Web Checks
         </a>
         <a href="/glossary" class={`nav-item ${currentPath.startsWith('/glossary') ? 'active' : ''}`}>
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>

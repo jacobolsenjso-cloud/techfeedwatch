@@ -34,7 +34,8 @@ const her = (side: string) => sti === side ? 'page' : sti.startsWith(side + '/')
     <svg class="shelves-pil" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
   </button>
   <div class="shelves-links">
-    <a href="/tools" aria-current={her('/tools')}>Tools</a>
+    <a href="/tools" aria-current={sti === '/tools/ai-web-checks' ? undefined : her('/tools')}>Tools</a>
+    <a href="/tools/ai-web-checks" aria-current={her('/tools/ai-web-checks')}>AI & Web Checks</a>
     <a href="/guides" aria-current={her('/guides')}>Guides</a>
     <a href="/glossary" aria-current={her('/glossary')}>Glossary</a>
   </div>
@@ -55,7 +56,7 @@ const her = (side: string) => sti === side ? 'page' : sti.startsWith(side + '/')
     </div>
     <div class="shelves-bund">
       <a href="/tools">All {TOOLS.length} free tools</a>
-      <a href="/tools/originals">Originals</a>
+      <a href="/tools/ai-web-checks">AI & Web Checks</a>
       <a href="/guides">Guides for beginners</a>
       <a href="/glossary">Glossary</a>
       <a href="/latest">Latest articles</a>
@@ -130,6 +131,11 @@ const her = (side: string) => sti === side ? 'page' : sti.startsWith(side + '/')
   }
   .shelves-menu a:focus-visible, .shelves-menu button:focus-visible { outline: 3px solid #f5b83d; outline-offset: 1px; }
 
+  /* Seks ord i bjælken: lidt tættere på små pc-skærme, så ikonerne til højre stadig kan være der */
+  @media (min-width: 901px) and (max-width: 1100px) {
+    .shelves-btn, .shelves-links a { padding: 0 7px; font-size: 0.9rem; }
+    .shelves-btn::after, .shelves-links a::after { left: 7px; right: 7px; }
+  }
   @media (max-width: 1180px) { .shelves-menu { left: 20px; } .hylde { padding: 8px; } }
   @media (max-width: 900px) {
     .shelves-links { display: none; }

@@ -5,7 +5,7 @@
 //   node lav-delekort.mjs                  laver kun kort, der mangler, eller hvis tekst er ændret
 //   node lav-delekort.mjs --alle           laver alle igen
 //   node lav-delekort.mjs --kun=news-globe laver kun kort med det ord i navnet
-//   node lav-delekort.mjs --fotos          tager kun fotos til /tools/originals/ (public/originals/), ingen kort
+//   node lav-delekort.mjs --fotos          tager kun fotos til /tools/ai-web-checks/ (public/ai-web-checks/), ingen kort
 //
 // Billederne ligger i public/delekort/ og skal i git. Navnet følger adressen (src/lib/delekort.mjs).
 // Glemmer man at køre scriptet, laver lav-delekort-reserve.mjs et enkelt kort under bygningen.
@@ -16,7 +16,7 @@ import sharp from 'sharp';
 import { TOOLS, TOOL_CATEGORIES, getCategory } from './src/lib/tools.ts';
 import { TAG_COLORS } from './src/lib/tags.ts';
 import { ikonSvg } from './src/lib/logo.mjs';
-import { ORIGINALS } from './src/lib/originals.mjs';
+import { WEB_CHECKS } from './src/lib/ai-web-checks.mjs';
 import { delekortSider, kortTekst } from './src/lib/delekort-sider.mjs';
 
 const UD = 'public/delekort', LISTE = 'delekort-tekster.json';
@@ -32,10 +32,10 @@ const domaene = (felt, knap, navn = 'techfeedwatch.com') => (p) => p.evaluate((f
   e.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById(k).click();
 }, felt, knap, navn);
 // felt = det element, billedet tages af; b = sidens bredde under fotoet; goer = det, der skal til for at vise et
-// resultat; foto = andre valg til fotoet på Originals-siden (--fotos); ro = ventetid før fotoet; videre = tag også det med, der står under elementet
+// resultat; foto = andre valg til fotoet på AI & Web Checks-siden (--fotos); ro = ventetid før fotoet; videre = tag også det med, der står under elementet
 const SKUD = {
   'tools-news-globe': { felt: '#ngCanvas', b: 620 },
-  'tools-originals': { felt: '#ngCanvas', b: 620, sti: '/tools/news-globe/' },
+  'tools-ai-web-checks': { felt: '#ngCanvas', b: 620, sti: '/tools/news-globe/' },
   'tools-ai-bot-radar': { felt: '#rrCanvas', b: 620 },
   'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks'), foto: { ro: 16000 } },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
@@ -106,11 +106,11 @@ async function tagFoto(browser, s) {
   } finally { await p.close(); }
 }
 
-// Fotos til Originals-siden: samme billeder som på delekortene, i to bredder. Målene gemmes, så siden ikke hopper.
+// Fotos til AI & Web Checks-siden: samme billeder som på delekortene, i to bredder. Målene gemmes, så siden ikke hopper.
 if (process.argv.includes('--fotos')) {
-  fs.mkdirSync('public/originals', { recursive: true });
-  const FM = 'originals-fotos.json', maal = fs.existsSync(FM) ? JSON.parse(fs.readFileSync(FM, 'utf8')) : {};
-  const rest = ORIGINALS.map((o) => o.slug).filter((s) => !KUN || s.includes(KUN));
+  fs.mkdirSync('public/ai-web-checks', { recursive: true });
+  const FM = 'ai-web-checks-fotos.json', maal = fs.existsSync(FM) ? JSON.parse(fs.readFileSync(FM, 'utf8')) : {};
+  const rest = WEB_CHECKS.map((o) => o.slug).filter((s) => !KUN || s.includes(KUN));
   let daarlige = 0;
   await Promise.all([1, 2, 3].map(async () => {
     const browser = await puppeteer.launch({ protocolTimeout: 60000 });
@@ -118,7 +118,7 @@ if (process.argv.includes('--fotos')) {
       try {
         const b = Buffer.from(await tagFoto(browser, { navn: `tools-${slug}`, sti: `/tools/${slug}/`, original: true }), 'base64');
         for (const w of [1040, 560]) {
-          const i = await sharp(b).resize({ width: w }).webp({ quality: 80 }).toFile(`public/originals/${slug}-${w}.webp`);
+          const i = await sharp(b).resize({ width: w }).webp({ quality: 80 }).toFile(`public/ai-web-checks/${slug}-${w}.webp`);
           if (w === 1040) maal[slug] = [i.width, i.height];
         }
       } catch (e) { daarlige++; console.error(`FEJL ${slug}: ${e.message}`); }
