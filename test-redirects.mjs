@@ -42,6 +42,10 @@ t('vercel', JSON.parse(kode('/a(1) /b', 'vercel', { skraa: false })), { redirect
 t('$ i målet kan ikke blive en variabel', kode('/a /b$host', 'nginx', { skraa: false }).includes('/b%24host'), true);
 for (const ond of ['/a"; /b', '/a%0Areturn /b', '/a%22 /b', '/a\\ /b', '/$x /b']) t(`farlige tegn afvises: ${ond}`, tolk(ond).regler.length, 0);
 t('citationstegn i målets søgestreng', /"[^"]*%22[^"]*"/.test(kode('/a\t/b?q=%22x', 'nginx', { skraa: false })), true);
+// Andet værn: også hvis en omvendt skråstreg slap forbi tolk(), må den ikke stå uden escape i filen.
+const raa = [{ nr: 1, stier: ['/a\\b'], rene: ['/a\\b'], query: '', til: '/c\\d' }];
+t('omvendt skråstreg escapes i apache', lavKode(raa, 'apache').tekst.split('\n')[1], 'RewriteRule "^/?a\\\\b$" "/c\\\\d" [R=301,L,NE]');
+t('omvendt skråstreg escapes i vercel', JSON.parse(lavKode(raa, 'vercel').tekst).redirects[0].source, '/a\\\\b');
 t('tom', lavKode([], 'apache').tekst, '');
 
 // Prøv Apache-mønstrene, som serveren ville: i .htaccess er den første skråstreg væk.

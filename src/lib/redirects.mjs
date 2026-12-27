@@ -84,7 +84,7 @@ export function tolk(tekst, { skraa = true, direkte = true } = {}) {
   return { regler: brugt, fejl, advarsler };
 }
 
-const regex = (s) => s.replace(/[.*+?^${}()|[\]]/g, '\\$&');
+const regex = (s) => s.replace(/[\\.*+?^${}()|[\]]/g, '\\$&');
 
 export function lavKode(regler, format, kode = 301) {
   if (!KODER.includes(kode)) throw new Error('Ukendt statuskode');
@@ -99,7 +99,7 @@ export function lavKode(regler, format, kode = 301) {
       const moenster = `^/?${regex(kort.slice(1))}${b ? '/?' : ''}$`;
       if (r.query) L.push(`RewriteCond %{QUERY_STRING} "^${regex(r.query)}$"`);
       const flag = [`R=${kode}`, 'L', 'NE']; if (r.query && !r.til.includes('?')) flag.push('QSD');
-      L.push(`RewriteRule "${moenster}" "${r.til.replace(/%/g, '\\%')}" [${flag.join(',')}]`);
+      L.push(`RewriteRule "${moenster}" "${r.til.replace(/[\\%]/g, '\\$&')}" [${flag.join(',')}]`);
     }
     return { tekst: L.join('\n') + '\n', udeladt: [] };
   }
@@ -113,7 +113,7 @@ export function lavKode(regler, format, kode = 301) {
     return { tekst: uden.flatMap((r) => r.stier.map((s) => `${s} ${r.til} ${kode}`)).join('\n') + (uden.length ? '\n' : ''), udeladt: med };
   }
   if (format === 'vercel') {
-    const redirects = uden.flatMap((r) => r.stier.map((s) => ({ source: s.replace(/[():{}*+?]/g, '\\$&'), destination: r.til, statusCode: kode })));
+    const redirects = uden.flatMap((r) => r.stier.map((s) => ({ source: s.replace(/[\\():{}*+?]/g, '\\$&'), destination: r.til, statusCode: kode })));
     return { tekst: uden.length ? JSON.stringify({ redirects }, null, 2) + '\n' : '', udeladt: med };
   }
   throw new Error('Ukendt format');
