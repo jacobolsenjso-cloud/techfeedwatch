@@ -1,6 +1,6 @@
 # Status på Jacobs tre sites
 
-Samlet 8. september 2026, opdateret 24. oktober (**version 220** — brug kun v220). Målt direkte i repoerne og på de levende sites — ikke afskrevet fra ældre dokumenter.
+Samlet 8. september 2026, opdateret 24. oktober (**version 222** — brug kun v222). Målt direkte i repoerne og på de levende sites — ikke afskrevet fra ældre dokumenter.
 
 **Sådan bruges filen:** Start en ny session med "Læs `C:\Users\jacob\techfeedwatch\HOVEDPROMPT.md` og derefter `STATUS-ALLE-SITES.md`". Hovedprompten er arbejdsformen (og har faldgrubelisten); denne fil er, hvor vi står. De ældre dokumenter (se afsnit 5) er baggrund. **Koden i repoerne er altid facit.** Afsnit 7 er dagbogen — nyeste øverst.
 
@@ -8,7 +8,7 @@ Samlet 8. september 2026, opdateret 24. oktober (**version 220** — brug kun v2
 
 **Start sådan:** læs `HOVEDPROMPT.md` først (arbejdsform og faldgrubeliste), derefter dette afsnit. **Koden er facit.** Afsnit 2–4 er baggrund og kan være forældede; dagbogen (afsnit 7) viser den sidste uge, nyeste øverst. Ældre dagbog og Bilag A ligger i `STATUS-ARKIV.md` (flyttet 14/10) — læs den kun, når en ældre beslutning skal findes. Ret dette afsnit, hver gang noget ændrer sig, og slet det, der er løst.
 
-**Seneste for techfeedwatch (26/12-2026 kl. 15:48, statusfil v220):** Links udefra, trin D: SaaSHub er offentlig og verificeret (https://www.saashub.com/techfeedwatch-tools), AlternativeTo er udfyldt og venter i den gratis kø, r/webdev, Product Hunt og Show HN er ikke postet. Ingen kode ændret. Den detaljerede status for techfeedwatch er **STATUS-TECHFEEDWATCH-v83** på Drev. **Seneste måling (21/12):** indekseret 29 → **57**, ikke indekseret 582 → **565**, sitemap **299** adresser, 5 klik, 44 eksponeringer, position 37,2, eksterne links 7 → **8** fra 6 sites (det første til andet end forsiden: /tools/ai-token-calculator/). **Åbent spørgsmål (stadig ubesvaret):** skal den ugentlige aflæsning commites direkte på `main`, mens grenen `kontrollant-vaern` er i gang? `link-serie.json` på main stoppede 16/11 (målt 21/12).
+**Seneste for techfeedwatch (28/12-2026 kl. 19:08, statusfil v222):** Ugentlig aflæsning af Search Console + links (aflæst i Jacobs Chrome, to dage efter den sidste; Googles tal er nye, fra 25.12). **Indekseringen stiger videre:** indekseret 56 → **58** (+2), højeste siden 82 den 21/9, og stigningen fra 21/12 holder tredje gang i træk; ikke indekseret 567 → **572** (+5). Det, der flyttede sig: "Registreret" +7 og "omdirigering" +1 mod "Crawlet" -3. Sitemappet 303 → **317** adresser (+14, største ugevækst siden november). Effektivitet 29/11-26/12: **6 klik** (uændret), 40 eksponeringer, 15 % klikrate, position 33,1 → **30,6** — fjerde uge i træk med bedre position. **Søjle A står helt stille:** fortsat **8** eksterne links fra de samme 6 sites, samme 2 målsider, samme 7 linktekster; trin D fra 26/12 ses endnu ikke. Googles interne stikprøve står også stille på **1.920**. Bing: Jacob er logget ind, men Backlinks viser stadig "No data available", derfor `bing: null`. **Det, Jacob bør vide:** statusfilerne fra v221 (26/12) var aldrig committet, så `git pull --rebase` fejlede i dag — de commites nu sammen med v222. **Åbent spørgsmål (sjette gang, stadig ubesvaret):** skal den ugentlige aflæsning commites direkte på `main`? Dagens commit `c257cb76` ligger på `kontrollant-vaern`.
 
 ### techfeedwatch.com — målt 24/10 kl. 13:56
 - **Live:** `6f4f7db7` (se `https://techfeedwatch.com/build.json`, målt 24/10 kl. 14:16). **456 artikler** (robot-status.json).
@@ -233,6 +233,33 @@ Google Drive: mappen "Site-status" (id `1p_AE747Jp-sXdbheiSytiO-zsLzIS3WI`). Dri
 
 ## 7. Dagbog (nyeste øverst)
 
+### 28/12-2026 kl. 19:08 - Ugentlig aflæsning af Search Console + links
+
+- **Indeksering (målt i Jacobs Chrome):** indekseret 56 → **58** (+2), ikke indekseret 567 → **572** (+5). Googles data er genberegnet: "Seneste opdatering" står på 25.12.2026 mod 21.12.2026 sidst — det er altså et nyt datasæt, ikke en gentagelse. 58 er det højeste siden de 82 den 21/9, og stigningen fra 21/12 (29 → 57) holder nu på tredje aflæsning i træk. Årsagerne summer til 572 (`serie.mjs` grøn, 18 punkter); "Serverfejl (5xx)" er fortsat ikke på listen og er skrevet som 0 for at bevare formen.
+- **Det, der flyttede sig i årsagerne:** "Registreret - endnu ikke indekseret" 224 → **231** (+7) og "Side med omdirigering" 129 → **130** (+1), mens "Crawlet - endnu ikke indekseret" faldt 95 → **92** (-3). 404 (65), Dublet-bruger (40), noindex (7), Dublet-Google (4) og robots.txt (3) står bit for bit stille. Hvorfor Registreret stiger, mens Crawlet falder, er IKKE målt.
+- **Sitemappet:** 303 → **317** adresser (+14), 32.350 bytes, målt to gange på det levende site med cache-buster, status 200, samme tal begge gange. Det er den største tilvækst på én uge siden november — robotten leverer altså igen adresser.
+- **Effektivitet (28-dages vindue 29/11-26/12):** klik 6 → **6** (uændret), eksponeringer 41 → **40** (-1), klikrate 14,6 → **15 %**, position 33,1 → **30,6**. Fjerde uge i træk med bedre position (47,7 → 41,3 → 39,8 → 37,2 → 33,1 → 30,6). Alle seks viste forespørgsler har 0 klik ("pulse of fintech" 11 af de 40 eksponeringer, var 13 af 41) — de seks klik står altså ikke på nogen af dem. Nye forespørgsler siden sidst: "techfeed" og "tech news feedcryptobuzz"; "banking tech awards usa 2026" er faldet ud.
+- **Søjle A står helt stille (anden aflæsning i træk):** eksterne links **8**, de samme 6 sites (alternativeto.net 2, github.com 2, about.me 1, facebook.com 1, pinterest.com 1, sparkable.cc 1 — aflæst 1-6 ud af 6), de samme 2 målsider (forsiden 7, /tools/ai-token-calculator/ 1) og de samme 7 linktekster i samme rækkefølge (1-7 ud af 7). Trin D fra 26/12 (SaaSHub offentlig, AlternativeTo i kø) kan altså stadig ikke ses i Search Console to dage efter.
+- **Interne links:** Googles stikprøve står helt stille på **1.920**, bit for bit samme tal og samme fordeling som 26/12 (forsiden 76, /library/ 75, /privacy-policy/ 74, /terms/ 74, /tag/business-money/ 70, tre tag-sider på 68, /tag/automation/ 67, /tools/ 67) — stadig ingen artikel i top 10, selv om sitemappet voksede +14 i samme periode. Det er en stikprøve, ikke det reelle antal.
+- **Bing:** Jacob ER logget ind denne gang — Backlinks-siden åbnede for techfeedwatch.com — men den viser fortsat "No data available", derfor `bing: null`. Jeg har ikke logget ind selv.
+- **Commit:** `c257cb76` (search-console-serie.json + link-serie.json), pushet og set på `origin/kontrollant-vaern`. Arbejdstræet står fortsat på den gren, ikke main.
+- **Lære:** `git pull --rebase` fejlede i dag ("cannot pull with rebase: You have unstaged changes") — STATUS-ALLE-SITES.md/.pdf/.docx har ligget urørt i arbejdstræet siden v221 den 26/12, altså aldrig committet. Push gik igennem alligevel, så fejlen var let at overse. Rettelsen: statusfilerne commites i samme omgang som måletallene, så arbejdstræet er rent før næste pull.
+
+
+### 26/12-2026 kl. 21:37 - Ugentlig aflæsning af Search Console + links
+
+- **Indeksering (målt i Jacobs Chrome):** indekseret 57 → **56** (-1), ikke indekseret 565 → **567** (+2). Stigningen fra 21/12 holder altså — tallet faldt ikke tilbage til de 29 fra 14/12. Googles data er genberegnet: "Seneste opdatering" står på 21.12.2026 mod 18.12.2026 sidst. Årsagerne summer til 567 (`serie.mjs` grøn, 17 punkter); "Serverfejl (5xx)" er fortsat ikke på listen og er skrevet som 0 for at bevare formen.
+- **Det, der flyttede sig i årsagerne:** "Crawlet - endnu ikke indekseret" 86 → **95** (+9) og "Registreret - endnu ikke indekseret" 223 → **224** (+1), mens "Side med omdirigering" faldt 137 → **129** (-8). 404 (65), Dublet-bruger (40), noindex (7), Dublet-Google (4) og robots.txt (3) står bit for bit stille. Hvorfor omdirigeringer falder, mens Crawlet stiger, er IKKE målt.
+- **Sitemappet:** 299 → **303** adresser (+4), 31.348 bytes, målt to gange på det levende site med cache-buster, status 200, samme tal begge gange.
+- **Effektivitet (28-dages vindue 27/11-24/12):** klik 5 → **6**, eksponeringer 44 → **41** (-3), klikrate 11,4 → **14,6 %**, position 37,2 → **33,1**. Tredje uge i træk med bedre position (47,7 → 41,3 → 39,8 → 37,2 → 33,1). Alle seks viste forespørgsler har 0 klik ("pulse of fintech" 13 af de 41 eksponeringer, var 19 af 44) — de seks klik står altså ikke på nogen af dem. Tre forespørgsler er nye siden sidst: "claude ai ecosystem", "financial kpi dashboard power bi", "banking tech awards usa 2026".
+- **Søjle A står helt stille:** eksterne links **8**, de samme 6 sites (alternativeto.net 2, github.com 2, about.me 1, facebook.com 1, pinterest.com 1, sparkable.cc 1), de samme 2 målsider (forsiden 7, /tools/ai-token-calculator/ 1) og de samme 7 linktekster i samme rækkefølge. Regnemaskinens link fra 21/12 holder — det er stadig den eneste side ud over forsiden med et eksternt link.
+- **Trin D kan endnu ikke ses:** SaaSHub blev offentlig og AlternativeTo udfyldt tidligere i dag (v220, kl. 15:48), men Search Console viser uændrede linktal seks timer efter. Det er forventeligt — Googles linkdata halter — men det er ikke målt hvornår de dukker op.
+- **Interne links:** Googles stikprøve 1.537 → **1.920** (+383), anden stigning i træk, mens sitemappet kun voksede +4. Fordelingen er bredere end før (forsiden 76, /library/ 75, /privacy-policy/ 74, /terms/ 74, /tag/business-money/ 70, tre tag-sider på 68, /tag/automation/ 67, /tools/ 67) — stadig ingen artikel i top 10. Det er en stikprøve, ikke det reelle antal.
+- **Bing:** Jacob er ikke logget ind (backlinks-adressen sender videre til /webmasters/about), derfor `bing: null` — jeg har ikke logget ind.
+- **Ikke på main (fjerde uge i træk):** arbejdstræet står på `kontrollant-vaern`, og dagens commit `8be69d79` er pushet dertil, ikke til main. Grenen ligger nu 11 commits foran main. Serien på main blev tjekket før skrivning (læren fra 14/12): main har 15 punkter med 14/12 som sidste i `search-console-serie.json` og 5 punkter med 16/11 i `link-serie.json` — ingen dublet.
+- **Lære:** ingen fejl i denne runde. Kontrollen mod `origin/main` før skrivning fandt igen intet dobbeltarbejde.
+
+
 ### 26/12-2026 kl. 15:48 - Links udefra (trin D): SaaSHub live, AlternativeTo udfyldt
 
 - **SaaSHub:** Jacob sendte "TechFeedWatch Tools" ind. Tjekket på den offentlige side: tekst, 5 kategorier, logo, 3 skærmbilleder, 5 features, platforme, 4 svar, blog og GitHub. Verificeret samme dag; fornyes hvert kvartal, næste gang omkring 26/3-2027.
@@ -240,25 +267,6 @@ Google Drive: mappen "Site-status" (id `1p_AE747Jp-sXdbheiSytiO-zsLzIS3WI`). Dri
 - **Ikke postet:** r/webdev (kun lørdage), Product Hunt (efter nytår) og Show HN (Hacker News forbyder AI-skrevet tekst, så Jacob skriver selv).
 - **Ingen kode ændret** på nogen af de tre sites. Detaljer: STATUS-TECHFEEDWATCH-v83 og OVERLEVERING-2026-12-26 på Drev.
 - **Lære:** sammenlign links og indeksering i januar med målingen 21/12 (57 indekserede, 8 eksterne links), ikke med tallene fra 14/12 (29 og 7), som overleveringen fra 22/12 brugte.
-
-
-### 21/12-2026 kl. 12:48 - Ugentlig aflæsning af Search Console + links
-
-- **Indeksering (målt i Jacobs Chrome):** indekseret 29 → **57** (+28) — den største stigning i hele serien og det højeste tal siden 82 den 21/9; ikke indekseret 582 → **565** (-17). Googles data er genberegnet: "Seneste opdatering" står på 18.12.2026 mod 11.12.2026 sidst. Årsagerne summer til 565 (`serie.mjs` grøn); "Serverfejl (5xx)" er fortsat ikke på listen og er skrevet som 0 for at bevare formen.
-- **Det, der flyttede sig i årsagerne:** "Registreret - endnu ikke indekseret" 237 → **223** (-14), "Side med omdirigering" 142 → **137** (-5), "Dublet uden kanonisk side valgt af brugeren" 41 → **40** (-1), mens "Crawlet - endnu ikke indekseret" steg 83 → **86** (+3). 404 (65), noindex (7), Dublet-Google (4) og robots.txt (3) står bit for bit stille.
-- **Sitemappet:** 292 → **299** adresser (+7), 30.817 bytes, målt to gange på det levende site med cache-buster, status 200, samme tal begge gange.
-- **Effektivitet (28-dages vindue 22/11-19/12):** klik 4 → **5**, eksponeringer 40 → **44**, klikrate 10 → **11,4 %**, position 39,8 → **37,2**. Alle fem viste forespørgsler har 0 klik ("pulse of fintech" 19 eksponeringer, "latest tech news feedcryptobuzz" 3, resten 1) — de fem klik står altså ikke på nogen af dem.
-- **Søjle A: første eksterne link til andet end forsiden i hele serien.** Eksterne links 7 → **8** (+1), og det nye peger på **/tools/ai-token-calculator/** (1 link, linktekst "official website techfeedwatch com tools ai token calcul"). Forsiden har de øvrige 7. Sites er fortsat 6, men alternativeto.net er gået 1 → **2** links til 2 målsider, så det nye link er efter alt at dømme deres — det er ikke målt, kun sammenfaldet. Linkteksterne 6 → 7.
-- **Interne links femdoblet:** Googles stikprøve 302 → **1.537** (+1.235) på syv dage, mens sitemappet kun voksede +7. Det falder sammen med den nye forside og menu (PR 18, 13/12), som lægger flere interne links på hver side. De interne links rammer nu også emnesider (/tag/automation/ 65, /tag/coding/ 65, /tag/crypto/ 64, /tag/fintech/ 64) — men stadig ingen artikel i top 10. Det er en stikprøve, ikke det reelle antal.
-- **Bing:** Jacob er ikke logget ind (backlinks-adressen sender til signup-siden), derfor `bing: null` — jeg har ikke logget ind.
-- **Ikke på main (tredje uge i træk):** arbejdstræet står på grenen `kontrollant-vaern`, og dagens commit `29d6b490` er pushet dertil, ikke til main. Grenen ligger nu 8 commits foran main, heraf tre ugentlige aflæsninger. `link-serie.json` på main stopper fortsat 16/11 (5 punkter mod grenens 9). Serien på main blev tjekket FØR det nye punkt blev skrevet (læren fra 14/12): main havde 15 punkter med 14/12 som sidste — ingen dublet.
-- **Lære:** ingen fejl i denne runde. Tjekket mod `origin/main` før skrivning, som læren fra 14/12 foreskrev, fandt intet dobbeltarbejde denne gang.
-
-
-### 19-20/10-2026 - AI Second Brain: undersøgt (Hasans metode), plan foreslået - intet kodet
-- Hasans "AI Second Brain" (learnwithhasan.com/guide/ai-second-brain) = markdown-filer i et privat GitHub-repo (identity: core/voice/beliefs + daterede vidensnoter); INGEN vektordatabase, og SimplerLLM bruges slet ikke i opskriften. Formål for Jacob: artikler der lyder som ham (Googles krav om menneskelig indsats/originalitet, åbent punkt 1/10).
-- Plan foreslået: B (lokal hjerne, testes på 2-3 artikler, Jacob dømmer) -> derefter A (hjernen kobles på robottens Gemini-prompt via privat repo - techfeedwatch-repoet er offentligt, så hjernen må IKKE ligge der). VPS-udgaven (BrainOutside, ~14 $/md.) fravalgt indtil videre.
-- NotebookLM (hedder nu "Gemini Notebook") undersøgt: god FØDEKANAL (taleoptagelser, noter, Goals-instruks op til 5.000 tegn), men ingen API til almindelige konti -> kan ikke være hjernen selv. Jacobs notebook er tom endnu; huskeliste med spørgsmål leveret i chatten. Venter på Jacobs input.
 
 
 ### Ældre dagbog og Bilag A → `STATUS-ARKIV.md`

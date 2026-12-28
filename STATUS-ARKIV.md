@@ -2,6 +2,26 @@
 
 Ældre dagbog (7/10-2026 og tilbage) og Bilag A, flyttet ordret fra `STATUS-ALLE-SITES.md` 14/10-2026. Kun historik — **koden og den aktuelle statusfil er facit**. Nyeste flytning øverst.
 
+## Flyttet 28/12-2026 (statusfil v221 → v222)
+
+### 21/12-2026 kl. 12:48 - Ugentlig aflæsning af Search Console + links
+
+- **Indeksering (målt i Jacobs Chrome):** indekseret 29 → **57** (+28) — den største stigning i hele serien og det højeste tal siden 82 den 21/9; ikke indekseret 582 → **565** (-17). Googles data er genberegnet: "Seneste opdatering" står på 18.12.2026 mod 11.12.2026 sidst. Årsagerne summer til 565 (`serie.mjs` grøn); "Serverfejl (5xx)" er fortsat ikke på listen og er skrevet som 0 for at bevare formen.
+- **Det, der flyttede sig i årsagerne:** "Registreret - endnu ikke indekseret" 237 → **223** (-14), "Side med omdirigering" 142 → **137** (-5), "Dublet uden kanonisk side valgt af brugeren" 41 → **40** (-1), mens "Crawlet - endnu ikke indekseret" steg 83 → **86** (+3). 404 (65), noindex (7), Dublet-Google (4) og robots.txt (3) står bit for bit stille.
+- **Sitemappet:** 292 → **299** adresser (+7), 30.817 bytes, målt to gange på det levende site med cache-buster, status 200, samme tal begge gange.
+- **Effektivitet (28-dages vindue 22/11-19/12):** klik 4 → **5**, eksponeringer 40 → **44**, klikrate 10 → **11,4 %**, position 39,8 → **37,2**. Alle fem viste forespørgsler har 0 klik ("pulse of fintech" 19 eksponeringer, "latest tech news feedcryptobuzz" 3, resten 1) — de fem klik står altså ikke på nogen af dem.
+- **Søjle A: første eksterne link til andet end forsiden i hele serien.** Eksterne links 7 → **8** (+1), og det nye peger på **/tools/ai-token-calculator/** (1 link, linktekst "official website techfeedwatch com tools ai token calcul"). Forsiden har de øvrige 7. Sites er fortsat 6, men alternativeto.net er gået 1 → **2** links til 2 målsider, så det nye link er efter alt at dømme deres — det er ikke målt, kun sammenfaldet. Linkteksterne 6 → 7.
+- **Interne links femdoblet:** Googles stikprøve 302 → **1.537** (+1.235) på syv dage, mens sitemappet kun voksede +7. Det falder sammen med den nye forside og menu (PR 18, 13/12), som lægger flere interne links på hver side. De interne links rammer nu også emnesider (/tag/automation/ 65, /tag/coding/ 65, /tag/crypto/ 64, /tag/fintech/ 64) — men stadig ingen artikel i top 10. Det er en stikprøve, ikke det reelle antal.
+- **Bing:** Jacob er ikke logget ind (backlinks-adressen sender til signup-siden), derfor `bing: null` — jeg har ikke logget ind.
+- **Ikke på main (tredje uge i træk):** arbejdstræet står på grenen `kontrollant-vaern`, og dagens commit `29d6b490` er pushet dertil, ikke til main. Grenen ligger nu 8 commits foran main, heraf tre ugentlige aflæsninger. `link-serie.json` på main stopper fortsat 16/11 (5 punkter mod grenens 9). Serien på main blev tjekket FØR det nye punkt blev skrevet (læren fra 14/12): main havde 15 punkter med 14/12 som sidste — ingen dublet.
+- **Lære:** ingen fejl i denne runde. Tjekket mod `origin/main` før skrivning, som læren fra 14/12 foreskrev, fandt intet dobbeltarbejde denne gang.
+
+
+### 19-20/10-2026 - AI Second Brain: undersøgt (Hasans metode), plan foreslået - intet kodet
+- Hasans "AI Second Brain" (learnwithhasan.com/guide/ai-second-brain) = markdown-filer i et privat GitHub-repo (identity: core/voice/beliefs + daterede vidensnoter); INGEN vektordatabase, og SimplerLLM bruges slet ikke i opskriften. Formål for Jacob: artikler der lyder som ham (Googles krav om menneskelig indsats/originalitet, åbent punkt 1/10).
+- Plan foreslået: B (lokal hjerne, testes på 2-3 artikler, Jacob dømmer) -> derefter A (hjernen kobles på robottens Gemini-prompt via privat repo - techfeedwatch-repoet er offentligt, så hjernen må IKKE ligge der). VPS-udgaven (BrainOutside, ~14 $/md.) fravalgt indtil videre.
+- NotebookLM (hedder nu "Gemini Notebook") undersøgt: god FØDEKANAL (taleoptagelser, noter, Goals-instruks op til 5.000 tegn), men ingen API til almindelige konti -> kan ikke være hjernen selv. Jacobs notebook er tom endnu; huskeliste med spørgsmål leveret i chatten. Venter på Jacobs input.
+
 ## Flyttet 21/12-2026 (statusfil v218 → v219)
 
 ### 14/12-2026 kl. 11:09 - Ugentlig aflæsning af Search Console + links
