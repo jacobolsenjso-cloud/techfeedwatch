@@ -34,6 +34,10 @@ er('kun opdateringer', laesListe(tabel([['A', 'D.A', '1', '2', 'winget'], ['B', 
 er('ikke kun opdateringer', laesListe(t).kunOpdateringer, false);
 er('tom', laesListe('  \n ').status, 'tom');
 er('winget mangler', laesListe("winget : The term 'winget' is not recognized as the name of a cmdlet").status, 'ingen-winget');
+// Kommandoen selv sat ind i stedet for listen (set live 28/12-2026)
+for (const t of ["winget list | Set-Clipboard", "  winget list\n", "PS C:\\Users\\demo> winget list | Set-Clipboard", "winget upgrade"]) er(`kommando: ${t.trim()}`, laesListe(t).status, "kommando");
+er("fejl med kommandoen gentaget", laesListe("winget : The term 'winget' is not recognized\nAt line:1 char:1\n+ winget list | Set-Clipboard").status, "ingen-winget");
+er("fejl der begynder med kommandoen", laesListe("winget list | Set-Clipboard\nwinget : The term 'winget' is not recognized").status, "ingen-winget");
 er('anden tekst', laesListe('hello world').status, 'ukendt');
 er('kun overskrift', laesListe(tabel([])).status, 'ingen-raekker');
 
