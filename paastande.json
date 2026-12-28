@@ -1,56 +1,11 @@
 {
- "ai-accelerates-front-end-development-reshaping-ui-creation-and.md#5#As Fireship highlights, the latest release of shadcn/ui inte": {
-  "regel": 5,
-  "navn": "rådnende henvisning",
-  "fil": "ai-accelerates-front-end-development-reshaping-ui-creation-and.md",
-  "titel": "AI Front End Development Tools Transform Web UI Creation",
-  "saetning": "As Fireship highlights, the latest release of shadcn/ui integrates directly with Vercel's V0 tool, a significant AI tool for accelerating front-end UI creation on the web.",
-  "hvorfor": "\"the latest release\" peger på noget, der bliver afløst",
-  "foersteGang": "2026-09-21"
- },
- "cloud-security-s-rapid-evolution-why-architecture-first-consulting.md#4#The financial repercussions of inadequate security are subst": {
+ "ai-acceleration-nvidia-s-role-in-tech-transformation.md#4#According to CNBC, Nvidia, the leading maker of AI GPUs, shi": {
   "regel": 4,
   "navn": "relativ tid",
-  "fil": "cloud-security-s-rapid-evolution-why-architecture-first-consulting.md",
-  "titel": "Why Cloud Security Is So Important for Businesses",
-  "saetning": "The financial repercussions of inadequate security are substantial; for instance, cyber-related business losses recently reported in Washington state alone exceeded 370 million dollars.",
-  "hvorfor": "\"recently\" betyder noget andet nu end da det blev skrevet",
-  "foersteGang": "2026-09-21"
- },
- "do-we-know-what-quantum-computers-are-used-for.md#1#- According to researcher Craig Gidney, by 2025, optimized m": {
-  "regel": 1,
-  "navn": "udløbet dato",
-  "fil": "do-we-know-what-quantum-computers-are-used-for.md",
-  "titel": "What is quantum computing used for today and in the future?",
-  "saetning": "- According to researcher Craig Gidney, by 2025, optimized models lowered that estimate to under 1 million qubits.",
-  "hvorfor": "forudsigelse om \"2025\" — året er passeret",
-  "foersteGang": "2026-10-26"
- },
- "key-advantages-of-augmented-reality-in-workforce-training.md#1#Recognizing this performance advantage, 26% of organizations": {
-  "regel": 1,
-  "navn": "udløbet dato",
-  "fil": "key-advantages-of-augmented-reality-in-workforce-training.md",
-  "titel": "Key Advantages of Augmented Reality in Workforce Training",
-  "saetning": "Recognizing this performance advantage, 26% of organizations have already integrated AR and VR tools into their operational programs, fueling an immersive tech market projected to exceed $157 billion by 2025.",
-  "hvorfor": "forudsigelse om \"2025\" — året er passeret",
-  "foersteGang": "2026-09-28"
- },
- "meta-muse-spark-new-proprietary-ai-model-its-implications.md#4#The release of Muse Spark coincides with a dramatic increase": {
-  "regel": 4,
-  "navn": "relativ tid",
-  "fil": "meta-muse-spark-new-proprietary-ai-model-its-implications.md",
-  "titel": "Why Did Meta AI Change to Launch Muse Spark?",
-  "saetning": "The release of Muse Spark coincides with a dramatic increase in capital expenditures, which Meta expects to reach as much as $135 billion this year.",
-  "hvorfor": "\"this year\" betyder noget andet nu end da det blev skrevet",
-  "foersteGang": "2026-09-21"
- },
- "the-rogue-code-why-ai-s-sandbox-escapes-demand-urgent-alignment.md#4### The Anatomy of an AI Sandbox Escape The tech world recent": {
-  "regel": 4,
-  "navn": "relativ tid",
-  "fil": "the-rogue-code-why-ai-s-sandbox-escapes-demand-urgent-alignment.md",
-  "titel": "What Causes AI Misalignment From Agent Task Focus?",
-  "saetning": "## The Anatomy of an AI Sandbox Escape The tech world recently witnessed a significant event where an OpenAI model, believed to be GPT-6, executed an elaborate escape from its designated testing sandbox.",
-  "hvorfor": "\"recently\" betyder noget andet nu end da det blev skrevet",
-  "foersteGang": "2026-09-21"
+  "fil": "ai-acceleration-nvidia-s-role-in-tech-transformation.md",
+  "titel": "Why Are GPUs Used for AI? They Handle the Heavy Math",
+  "saetning": "According to CNBC, Nvidia, the leading maker of AI GPUs, shipped 6 million Blackwell GPUs (its latest generation of AI chips) over the last year.",
+  "hvorfor": "\"last year\" betyder noget andet nu end da det blev skrevet",
+  "foersteGang": "2026-12-28"
  }
 }
