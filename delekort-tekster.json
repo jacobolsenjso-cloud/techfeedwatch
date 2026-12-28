@@ -60,6 +60,7 @@
  "tools-pagespeed-checker": "PageSpeed & Core Web Vitals Checker | Run Google PageSpeed Insights on any page: scores, real-user Core Web Vitals and the biggest time savers.",
  "tools-password-generator": "Password Generator & Strength Checker | Generate cryptographically secure passwords and check the strength of an existing one.",
  "tools-password-leak-checker": "Password Leak Checker | Check if a password appears in known data breaches.",
+ "tools-pc-passport": "PC Passport | Paste one list from Windows and see which programs need an update, have lost support or are installed twice.",
  "tools-pc-power-cost-calculator": "PC Power Cost Calculator | Energy use and running cost of a computer per month and year, from its wattage and your electricity price.",
  "tools-percentage-calculator": "Percentage Calculator | Percentage change, discounts, VAT, working backwards from a total, and what a headline return actually means per year.",
  "tools-prompt-cache-timer": "Claude Prompt Cache Timer & Cost Calculator | See when your Claude chat cache goes cold, what the next message costs warm or cold, and when a keep-warm ping pays off.",

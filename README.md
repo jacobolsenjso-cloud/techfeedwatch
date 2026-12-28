@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 81 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 82 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -67,6 +67,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Merge PDF Files](https://techfeedwatch.com/tools/merge-pdf/): Combine several PDF files into one, in the order you choose. Runs in your browser; nothing is uploaded.
 - [Password Generator & Strength Checker](https://techfeedwatch.com/tools/password-generator/): Generate cryptographically secure passwords and check the strength of an existing one.
 - [Password Leak Checker](https://techfeedwatch.com/tools/password-leak-checker/): Check if a password appears in known data breaches. Only the first 5 characters of its hash leave your browser.
+- [PC Passport](https://techfeedwatch.com/tools/pc-passport/): Paste one list from Windows and see which programs need an update, have lost support or are installed twice.
 - [PC Power Cost Calculator](https://techfeedwatch.com/tools/pc-power-cost-calculator/): Energy use and running cost of a computer per month and year, from its wattage and your electricity price.
 - [Quantum Speed-up Calculator](https://techfeedwatch.com/tools/quantum-speedup-calculator/): How the state space grows with each qubit, and how many steps Grover’s search needs versus an ordinary computer.
 - [Random File Generator](https://techfeedwatch.com/tools/random-file-generator/): Generate a dummy file of an exact size, random bytes or zeros, for testing upload limits and storage.
