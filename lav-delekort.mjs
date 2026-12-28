@@ -40,6 +40,7 @@ const SKUD = {
   'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks'), foto: { ro: 16000 } },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
   'tools-site-passport': { felt: '#spBog', b: 620, goer: domaene('spDomaene', 'spLav') },
+  'tools-why-wont-it-install': { felt: '#irKort', b: 1000 },
   'tools-pc-passport': { felt: '#ppBog', b: 620 },
   'tools-website-history-checker': { felt: '#thLinje', b: 620, goer: domaene('thDomaene', 'thTjek'), foto: { b: 760, ro: 14000, goer: domaene('thDomaene', 'thTjek', 'wikipedia.org') } },
   'tools-ai-quote-checker': { felt: '#qcResultat .st-stats', videre: true, b: 620, goer: klik('qcEks') },

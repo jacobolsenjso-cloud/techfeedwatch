@@ -286,6 +286,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'why-wont-it-install',
+    icon: '📦',
+    title: "Why Won't It Install?",
+    short: "Why Won't It Install?",
+    description:
+      'Paste a Windows install error and see where it got stuck, with one repair step at a time.',
+    category: 'developer',
+    added: '2026-12-28',
+    updated: '2026-12-28',
+  },
+  {
     slug: 'pc-passport',
     icon: '💻',
     title: 'PC Passport',

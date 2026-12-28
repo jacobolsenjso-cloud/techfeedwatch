@@ -17,6 +17,7 @@ for (const t of TOOLS) { const r = find(t.short); er(`"${t.short}" i top 3`, r.s
 const OPGAVER = {
   'make image smaller': 'image-compressor', 'reduce photo size': 'image-compressor', 'combine pdfs': 'merge-pdf', 'extract pages from pdf': 'split-pdf',
   'count words': 'word-counter', 'how many words': 'word-counter', 'is my password hacked': 'password-leak-checker', 'strong password': 'password-generator',
+  'install error 1603': 'why-wont-it-install', 'windows error code': 'why-wont-it-install',
   'windows programs out of date': 'pc-passport', 'end of life software': 'pc-passport',
   'how old is a website': 'website-history-checker', 'compare two texts': 'text-diff', 'alphabetical order': 'sort-list', 'website speed': 'pagespeed-checker',
   'monthly payment': 'loan-calculator', 'dollar cost averaging': 'crypto-dca-calculator', 'can i run llm locally': 'local-ai-calculator', 'srt to vtt': 'subtitle-converter',

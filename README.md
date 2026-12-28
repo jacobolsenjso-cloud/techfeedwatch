@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 82 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 83 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -78,6 +78,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Storage Space Calculator](https://techfeedwatch.com/tools/storage-calculator/): How many photos, videos or songs fit on a drive or card, and why 1 TB shows as 931 GB in Windows.
 - [Text Diff Checker](https://techfeedwatch.com/tools/text-diff/): Compare two texts and see exactly what was added, removed, or changed, line by line.
 - [Upload & Download Time Calculator](https://techfeedwatch.com/tools/upload-time-calculator/): How long a file takes to upload or download at your connection speed, with a realistic efficiency setting.
+- [Why Won't It Install?](https://techfeedwatch.com/tools/why-wont-it-install/): Paste a Windows install error and see where it got stuck, with one repair step at a time.
 - [XML Formatter & Validator](https://techfeedwatch.com/tools/xml-formatter/): Pretty print, minify and validate XML, with the exact line and column of any error.
 
 ### Video & Image
