@@ -406,6 +406,30 @@
         "position": 33.1
       },
       "note": "Syttende aflaesning, fem dage efter den sekstende. Googles tal er fra 21.12.2026 (\"Seneste opdatering\", mod 18.12.2026 sidst). Stigningen fra 21/12 holder stort set: indekseret 57 -> 56 (-1), altsaa ikke et tilbagefald til de 29 fra 14/12. Ikke indekseret 565 -> 567 (+2). Det, der flyttede sig: \"Crawlet - endnu ikke indekseret\" 86 -> 95 (+9) og \"Registreret - endnu ikke indekseret\" 223 -> 224 (+1), mens \"Side med omdirigering\" faldt 137 -> 129 (-8). \"Ikke fundet (404)\" (65), \"Dublet uden kanonisk side valgt af brugeren\" (40), noindex (7), Dublet-Google (4) og robots.txt (3) staar bit for bit stille. Aarsagerne summer til 567. Sitemappet har 303 adresser (299 -> 303, +4), maalt to gange paa det levende site med cache-buster, status 200, 31.348 bytes begge gange. Validering uaendret fra 21/12: \"Mislykkedes\" for omdirigering og Crawlet, \"Godkendt\" for Registreret og robots.txt, \"Ikke startet\" for 404, Dublet-bruger, noindex og Dublet-Google. Soegekonsollen viser 8 aarsager; \"Serverfejl (5xx)\" er ikke paa listen og er skrevet som 0 for at bevare formen. Effektiviteten i det rullende 28-dages vindue (27/11-24/12): klik 5 -> 6 (+1), eksponeringer 44 -> 41 (-3), klikrate 11,4 -> 14,6 %, position 37,2 -> 33,1. Alle seks viste forespoergsler har 0 klik; \"pulse of fintech\" har 13 af de 41 eksponeringer (var 19 af 44), \"latest tech news feedcryptobuzz\" 3, de fire andre 1 - heraf tre nye forespoergsler siden sidst (\"claude ai ecosystem\", \"financial kpi dashboard power bi\", \"banking tech awards usa 2026\"). De seks klik staar altsaa ikke paa nogen af de viste forespoergsler. Jeg har IKKE maalt hvorfor omdirigeringer falder mens Crawlet stiger - det staar der kun, at det skete."
+    },
+    {
+      "dato": "2026-12-28",
+      "adresser": 317,
+      "indekseret": 58,
+      "ikkeIndekseret": 572,
+      "aarsager": {
+        "Registreret - endnu ikke indekseret": 231,
+        "Side med omdirigering": 130,
+        "Crawlet - endnu ikke indekseret": 92,
+        "Ikke fundet (404)": 65,
+        "Dublet uden kanonisk side valgt af brugeren": 40,
+        "Webadressen blev ekskluderet af tagget noindex": 7,
+        "Dublet, Google valgte en anden kanonisk side": 4,
+        "Blokeret af robots.txt": 3,
+        "Serverfejl (5xx)": 0
+      },
+      "effektivitet": {
+        "klik": 6,
+        "eksponeringer": 40,
+        "klikrate": 15,
+        "position": 30.6
+      },
+      "note": "Attende aflaesning, to dage efter den syttende. Googles tal er fra 25.12.2026 (\"Seneste opdatering\", mod 21.12.2026 sidst) - altsaa et nyt datasaet, ikke en gentagelse. Indekseret 56 -> 58 (+2), hoejeste siden 82 den 21/9; stigningen fra 21/12 (29 -> 57) holder nu paa tredje aflaesning i traek. Ikke indekseret 567 -> 572 (+5). Det, der flyttede sig: \"Registreret - endnu ikke indekseret\" 224 -> 231 (+7) og \"Side med omdirigering\" 129 -> 130 (+1), mens \"Crawlet - endnu ikke indekseret\" faldt 95 -> 92 (-3). \"Ikke fundet (404)\" (65), \"Dublet uden kanonisk side valgt af brugeren\" (40), noindex (7), Dublet-Google (4) og robots.txt (3) staar bit for bit stille. Aarsagerne summer til 572. Sitemappet har 317 adresser (303 -> 317, +14), maalt to gange paa det levende site med cache-buster, status 200, 32.350 bytes begge gange - stoerste ugevaekst siden november. Validering uaendret fra 21/12 og 26/12: \"Mislykkedes\" for omdirigering og Crawlet, \"Godkendt\" for Registreret og robots.txt, \"Ikke startet\" for 404, Dublet-bruger, noindex og Dublet-Google. Soegekonsollen viser 8 aarsager; \"Serverfejl (5xx)\" er ikke paa listen og er skrevet som 0 for at bevare formen. Effektiviteten i det rullende 28-dages vindue (29/11-26/12): klik 6 -> 6 (uaendret), eksponeringer 41 -> 40 (-1), klikrate 14,6 -> 15 %, position 33,1 -> 30,6. Alle seks viste forespoergsler har 0 klik; \"pulse of fintech\" har 11 af de 40 eksponeringer (var 13 af 41), \"tech news feedcryptobuzz\" 2, de fire andre 1 - \"techfeed\" og \"tech news feedcryptobuzz\" er nye siden sidst, mens \"banking tech awards usa 2026\" er faldet ud. De seks klik staar altsaa ikke paa nogen af de viste forespoergsler. Jeg har IKKE maalt hvilke sider der er kommet ind i indekset - kun at tallet steg."
     }
   ]
 }
