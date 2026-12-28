@@ -60,5 +60,6 @@ const kald = (krop, h = { Origin: 'https://techfeedwatch.com' }, metode = 'POST'
 t('adgang', [await kald('', {}, 'GET'), await kald('{}', {}), await kald('{}', { Origin: 'https://ond.com' }), await kald('ikke json'), await kald('{"domain":"127.0.0.1"}'), await kald('{"domain":"x.local"}')], [405, 403, 403, 400, 400, 400]);
 const mange = []; for (let i = 0; i < 12; i++) mange.push(await kald('{}', { Origin: 'https://techfeedwatch.com', 'CF-Connecting-IP': '1.2.3.4' }));
 t('loft', [mange.filter((x) => x === 400).length, mange.filter((x) => x === 429).length], [10, 2]);
+t('İ forskubber ikke teksten', laesHoved('<title>İİİİİİİİ</title><style></style><meta name="description" content="D">', 'https://a.com/').beskrivelse, 'D');
 console.log(fejl ? `${fejl} FEJL af ${antal}` : `alt OK (${antal} test)`);
 process.exit(fejl ? 1 : 0);
