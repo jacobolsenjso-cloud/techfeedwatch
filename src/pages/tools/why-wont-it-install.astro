@@ -1,0 +1,239 @@
+---
+// Why won't it install? (28/12-2026). Logik og koder: src/lib/installationsrute.mjs. Billede: src/lib/installationsrute-billede.mjs.
+// Beskeden forlader aldrig browseren, og den kommer hverken med i billedet eller i noten til support.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { STOP, KILDER, EKSEMPLER, KODER } from '../../lib/installationsrute.mjs';
+
+const title = "Why Won't It Install? Windows Error Code Help";
+const description = 'Paste the error from a Windows program, winget or Windows Update. See where the install got stuck, and get one repair step at a time. Free and private.';
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper ir-side">
+    <ToolTop slug="why-wont-it-install" beskrivelse="Paste the error message. See where your install got stuck, and what to try first." tillid="Your message stays in this browser · Nothing is uploaded or saved" />
+
+    <section class="ir" id="ir" aria-label="Find out where the install stopped">
+      <form class="ir-form" id="irForm">
+        <label class="ir-trin" for="irTekst">Paste the error code or the whole message</label>
+        <textarea id="irTekst" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Example: Error 1714 or 0x80070643"></textarea>
+        <div class="ir-knapper">
+          <button type="submit" class="ir-knap">Find where it stopped</button>
+          <span class="ir-proev">Or try an example:</span>
+          {EKSEMPLER.map(([navn], i) => <button type="button" class="ir-knap ir-to" data-eksempel={i}>{navn}</button>)}
+        </div>
+      </form>
+      <div id="irBesked" role="status"></div>
+
+      <div id="irSvar">
+        <div id="irKort">
+          <p class="ir-over"><span class="ir-maerke" id="irMaerke">Example</span> <span id="irOver">A made-up install</span></p>
+          <ol class="ir-rute" id="irRute">
+            {STOP.map((s, i) => <li><button type="button" data-stop={i}><span class="ir-prik" aria-hidden="true">{i + 1}</span><span class="ir-navn">{s.navn}</span><span class="ir-skjult"></span></button></li>)}
+          </ol>
+          <div id="irKaede" class="ir-kaede"></div>
+        </div>
+        <p class="ir-lille">No code? Tap the stop that looks most like your problem.</p>
+        <div class="ir-ark">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="irHvor" tabindex="-1"></h2>
+            <p id="irHvad"></p>
+            <p class="ir-nr" id="irNr"></p>
+            <p class="ir-titel" id="irTitel"></p>
+            <p id="irTrin"></p>
+          </div>
+          <div class="ir-kode" id="irKode" hidden><code id="irKommando"></code><button type="button" class="ir-knap ir-lys" id="irKopi">Copy</button></div>
+          <p id="irLink" hidden><a rel="noopener"></a></p>
+          <div class="ir-knapper" id="irValg">
+            <button type="button" class="ir-knap" id="irNaeste">Still stuck, next step</button>
+            <button type="button" class="ir-knap ir-lys" id="irVirker">It works now</button>
+            <button type="button" class="ir-knap ir-lys" id="irTilbage">Back</button>
+          </div>
+          <p class="ir-kilde" id="irKilde"></p>
+        </div>
+        <div class="ir-knapper">
+          <button type="button" class="ir-knap ir-to" id="irNote">Copy note for support</button>
+          <button type="button" class="ir-knap ir-to" id="irGem">Save route as picture</button>
+          <button type="button" class="ir-knap ir-to" id="irDel" hidden>Share picture</button>
+        </div>
+        <p class="ir-lille">The note and the picture only hold the codes, the stop and the steps you tried. Your pasted text is never part of them.</p>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>Which errors does it know?</h2>
+      <p>{KODER.size} codes from three places: setup files (Windows Installer), Microsoft's <code>winget</code> tool and Windows Update. If it does not know a code, it says so. It does not guess. Blue screens are not included, because they are not install errors.</p>
+      <h2>Why is the last code often the cause?</h2>
+      <p>One failure is often reported several times. <code>0x80070643</code> and <code>1603</code> are the same error, and both only say that the install failed. The code further inside the message usually says why. That is why it helps to paste all of it.</p>
+      <h2>What do the six stops mean?</h2>
+      <ul>
+        {STOP.map((s) => <li><b>{s.navn}:</b> {s.hvad}</li>)}
+      </ul>
+      <p>The stops are our own way to show an install. Microsoft explains what each code means, and we have placed the codes on the route. Some codes do not say where it went wrong. Then no stop is marked.</p>
+      <h2>Will the steps always work?</h2>
+      <p>No. The explanation follows Microsoft's lists, but the same code can have several causes. The easy steps come first. We never ask you to edit the registry, delete files in the Windows folder or turn off your protection.</p>
+      <h2>Where do I find the whole message?</h2>
+      <p>Look for <b>Details</b>, <b>More info</b> or <b>View log</b> in the setup window. For Windows Update, open Settings, Windows Update, Update history. In many Windows error boxes you can press <b>Ctrl + C</b> to copy the text.</p>
+      <h2>Where does it come from?</h2>
+      <p>We read these Microsoft pages on December 28, 2026, and wrote the text ourselves: {Object.values(KILDER).map(([navn, url], i, a) => <>{i > 0 && (i === a.length - 1 ? ' and ' : ', ')}<a href={url} rel="noopener">{navn}</a></>)}.</p>
+      <p>Want to see which programs on your PC need an update? Try <a href="/tools/pc-passport/">PC Passport</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.ir-side { max-width: 1280px; padding-top: 30px; }
+    .ir-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .ir-side [hidden] { display: none !important; }
+    .ir { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .ir .ir-trin { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .ir textarea { display: block; width: 100%; box-sizing: border-box; min-height: 110px; margin: 0; padding: 12px 14px; resize: vertical; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: 1rem/1.45 ui-monospace, Consolas, monospace; }
+    .ir textarea::placeholder { color: #5b677a; }
+    .ir-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+    .ir .ir-knap { min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .ir .ir-knap.ir-to { border: 1px solid #7485b3; background-image: none; background-color: #1a2447; color: #f8fafc; font-weight: 600; }
+    .ir .ir-knap.ir-lys { border: 1px solid #64748b; background-image: none; background-color: #fff; color: #0f172a; }
+    .ir button:focus-visible, .ir textarea:focus-visible, .ir a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .ir h2:focus { outline: none; }
+    .ir-proev { color: #cbd5e1; margin-left: 6px; }
+    .ir-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    #irKort { isolation: isolate; margin: 0 -10px; padding: 10px; }
+    #irSvar { scroll-margin-top: 84px; margin-top: 22px; }
+    .ir .ir-over { margin: 0 0 14px; color: #cbd5e1; }
+    .ir-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; }
+    .ir .ir-rute { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .ir .ir-rute li { position: relative; margin: 0; padding: 0; }
+    .ir .ir-rute li + li::before { content: ''; position: absolute; top: 34px; right: 50%; width: 100%; height: 6px; background: #52628c; }
+    .ir .ir-rute li.ir-ok::before, .ir .ir-rute li.ir-her::before { background: #34d399; }
+    .ir .ir-rute button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 12px; background: transparent; color: #e2e8f0; font: inherit; font-weight: 500; line-height: 1.25; cursor: pointer; }
+    .ir .ir-rute button:hover .ir-navn { text-decoration: underline; }
+    .ir-prik { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: #1a2447; border: 3px solid #7485b3; color: #f1f5f9; font-size: 1.25rem; font-weight: 800; }
+    .ir-ok .ir-prik { background: #065f46; border-color: #34d399; color: #fff; }
+    .ir-her .ir-prik { background: #fbbf24; border-color: #fbbf24; color: #422006; box-shadow: 0 0 0 7px rgba(251, 191, 36, 0.25); }
+    .ir .ir-rute .ir-her button { color: #fde68a; font-weight: 800; }
+    .ir-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ir-kaede { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+    .ir-kaede:empty { display: none; }
+    .ir-led { flex: 1 1 210px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #52628c; background: #0b1227; color: #cbd5e1; line-height: 1.4; }
+    .ir-led b { display: block; color: #f8fafc; font: 700 1.05rem ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .ir-led small { display: block; font-size: 0.82rem; }
+    .ir-led.ir-aarsag { border: 2px solid #fbbf24; color: #fef3c7; }
+    .ir .ir-lille { margin: 14px 0 0; font-size: 0.92rem; line-height: 1.45; color: #cbd5e1; }
+    .ir .ir-ark { margin: 14px 0 0; padding: 20px 24px; border-radius: 16px; background: #fff; color: #0f172a; }
+    .ir .ir-ark h2 { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.25; color: #0f172a; scroll-margin-top: 90px; }
+    .ir .ir-ark p { margin: 0; color: #1e293b; line-height: 1.5; }
+    .ir .ir-ark .ir-nr { margin-top: 16px; font-size: 0.92rem; font-weight: 700; color: #4338ca; }
+    .ir .ir-ark .ir-titel { font-size: 1.15rem; font-weight: 700; color: #0f172a; }
+    .ir .ir-ark a { display: inline-flex; align-items: center; min-height: 44px; color: #1d4ed8; text-decoration: underline; }
+    .ir .ir-ark .ir-kilde { margin-top: 8px; font-size: 0.9rem; color: #475569; }
+    .ir-kode { display: flex; gap: 8px; margin: 10px 0 0; }
+    .ir .ir-kode code { flex: 1; min-width: 0; display: flex; align-items: center; padding: 10px 14px; border-radius: 12px; background: #0b1227; color: #f8fafc; font: 600 0.95rem ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: no-preference) { .ir-nyt .ir-her .ir-prik { animation: ir-bump 0.45s ease-out both; } }
+    @keyframes ir-bump { 0% { translate: -26px 0; } 60% { translate: 5px 0; } 100% { translate: 0 0; } }
+    @media (max-width: 760px) {
+      .ir { padding: 16px 14px; }
+      .ir .ir-rute { grid-template-columns: 1fr; }
+      .ir .ir-rute li + li::before { top: -50%; right: auto; left: 27px; width: 6px; height: 100%; }
+      .ir .ir-rute button { flex-direction: row; gap: 14px; padding: 6px 4px; text-align: left; }
+      .ir-prik { width: 46px; height: 46px; }
+      .ir .ir-ark { padding: 18px 16px; }
+      .ir-knapper .ir-knap { flex: 1 1 100%; }
+      .ir-proev { flex: 1 1 100%; margin: 6px 0 0; }
+      .ir-kode { flex-direction: column; }
+      .ir-led { flex-basis: 100%; }
+      @keyframes ir-bump { 0% { translate: 0 -20px; } 60% { translate: 0 4px; } 100% { translate: 0 0; } }
+    }
+  </style>
+
+  <script>
+    import { STOP, KILDER, EKSEMPLER, laesBesked, fraStop, supportNote } from '../../lib/installationsrute.mjs';
+    import { tegnRute } from '../../lib/installationsrute-billede.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    let r: any, trin = 0, faerdig = false;
+
+    // Alt fra beskeden sættes med textContent, aldrig som HTML.
+    const el = (navn: string, tekst = '', klasse = '') => { const e = document.createElement(navn); e.textContent = tekst; if (klasse) e.className = klasse; return e; };
+    const besked = (tekst = '') => $('irBesked').replaceChildren(...(tekst ? [el('p', tekst, 'ir-besked')] : []));
+
+    function tegn() {
+      const t = r.trin[trin], ukendt = r.stop === null && !faerdig, naaet = faerdig ? 6 : r.stop ?? -1;
+      document.querySelectorAll('#irRute li').forEach((li, i) => {
+        const ok = i < naaet, her = i === naaet;
+        li.className = ok ? 'ir-ok' : her ? 'ir-her' : '';
+        li.querySelector('.ir-prik')!.textContent = ok ? '✓' : her ? '!' : ukendt ? '?' : String(i + 1);
+        li.querySelector('.ir-skjult')!.textContent = ok ? ', done' : her ? ', stuck here' : '';
+      });
+      $('irKaede').replaceChildren(...r.koder.map((k: any) => {
+        const d = el('div', '', `ir-led${k === r.aarsag && !k.generel ? ' ir-aarsag' : ''}`);
+        d.append(el('b', k.vist || 'From the text'), el('span', k.hvad));
+        if (k.vist && k.vist !== k.kode && /^\d+$/.test(k.kode)) d.append(el('small', `Same as Windows error ${k.kode}`));
+        if (k === r.aarsag && !k.generel && r.koder.length > 1) d.append(el('small', 'Most likely the cause'));
+        return d;
+      }));
+      $('irHvor').textContent = faerdig ? 'Delivered' : ukendt ? (r.aarsag.generel ? "We can't tell where it stopped" : 'It stopped on the way') : `Stuck at: ${STOP[r.stop].navn}`;
+      $('irHvad').textContent = faerdig ? 'Good. The program is in place.' : r.aarsag ? r.aarsag.hvad + (r.aarsag.generel ? ' Paste the rest of the message if you have more.' : '') : STOP[r.stop].hvad;
+      $('irNr').textContent = faerdig ? '' : `Step ${trin + 1} of ${r.trin.length}`;
+      $('irTitel').textContent = faerdig ? '' : t.t;
+      $('irTrin').textContent = faerdig ? '' : t.d;
+      $('irKode').hidden = faerdig || !t.kommando;
+      $('irKommando').textContent = t.kommando ?? '';
+      $('irLink').hidden = faerdig || !t.link;
+      if (t.link) { const a = $('irLink').firstElementChild; a.href = t.link; a.textContent = t.linkTekst; }
+      $('irNaeste').hidden = faerdig || trin === r.trin.length - 1;
+      $('irVirker').hidden = faerdig;
+      $('irTilbage').hidden = !faerdig && trin === 0;
+      const kilde = r.aarsag && KILDER[r.aarsag.kilde as keyof typeof KILDER];
+      $('irKilde').replaceChildren();
+      if (kilde && !faerdig) { const a: any = el('a', kilde[0]); a.href = kilde[1]; a.rel = 'noopener'; $('irKilde').append('What the code means: ', a); }
+    }
+    function vis(ny: any, over: string, eksempel = false) {
+      r = ny; trin = 0; faerdig = false;
+      $('irMaerke').hidden = !eksempel;
+      $('irOver').textContent = over;
+      tegn();
+    }
+    const animer = () => { $('irSvar').classList.remove('ir-nyt'); void $('irSvar').offsetWidth; $('irSvar').classList.add('ir-nyt'); };
+    const frem = () => { animer(); $('irSvar').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+
+    $('irForm').addEventListener('submit', (e: Event) => {
+      e.preventDefault();
+      const ny: any = laesBesked($('irTekst').value);
+      const kendte = ny.ukendte?.length ? ny.ukendte.join(', ') : '';
+      if (ny.status === 'tom') { besked('Paste the message or type the code first.'); $('irTekst').focus(); return; }
+      if (ny.status === 'ingen') { besked('We found no error code in that text. Look for a number, such as 1603 or 0x80070643. No number? Tap a stop on the route below.'); return; }
+      if (ny.status === 'ukendt') { besked(`We do not know ${kendte}. We would rather say so than guess. Paste the whole message if there is more, or tap a stop on the route below.`); return; }
+      besked(kendte ? `We do not know ${kendte}, so it is not counted.` : '');
+      vis(ny, ny.fraTekst ? 'Your install, read from the words in the message' : 'Your install');
+      frem();
+    });
+    document.querySelectorAll<HTMLElement>('[data-eksempel]').forEach((b) => b.addEventListener('click', () => {
+      const tekst = EKSEMPLER[Number(b.dataset.eksempel)][1];
+      $('irTekst').value = tekst; besked(); vis(laesBesked(tekst), 'A made-up install', true); frem();
+    }));
+    document.querySelectorAll<HTMLElement>('[data-stop]').forEach((b) => b.addEventListener('click', () => { besked(); vis(fraStop(Number(b.dataset.stop)), 'You picked this stop'); animer(); }));
+    // Fokus flyttes til overskriften, når en knap skjuler sig selv, så tastatur og skærmlæser ikke taber stedet.
+    const skift = () => { tegn(); if ((document.activeElement as HTMLElement)?.offsetParent == null || document.activeElement === document.body) $('irHvor').focus({ preventScroll: true }); };
+    $('irNaeste').addEventListener('click', () => { trin++; skift(); });
+    $('irTilbage').addEventListener('click', () => { if (faerdig) faerdig = false; else trin--; skift(); });
+    $('irVirker').addEventListener('click', () => { faerdig = true; skift(); });
+
+    const kopier = async (knap: any, tekst: string, klar: string) => {
+      const foer = knap.dataset.tekst ||= knap.textContent;
+      try { await navigator.clipboard.writeText(tekst); knap.textContent = klar; } catch { knap.textContent = 'Could not copy'; }
+      setTimeout(() => { knap.textContent = foer; }, 2500);
+    };
+    $('irKopi').addEventListener('click', () => kopier($('irKopi'), $('irKommando').textContent, 'Copied'));
+    $('irNote').addEventListener('click', () => kopier($('irNote'), supportNote(r, trin), 'Note copied'));
+
+    const fil = async () => new File([await tegnRute({ stop: r.stop, faerdig, koder: r.koder.map((k: any) => k.vist).filter(Boolean), hvad: r.aarsag?.hvad ?? STOP[r.stop].hvad })], 'install-route.png', { type: 'image/png' });
+    $('irGem').addEventListener('click', async () => {
+      try { const f = await fil(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } catch { besked('The picture could not be made in this browser.'); }
+    });
+    try { $('irDel').hidden = !navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }); } catch { /* ingen deling */ }
+    $('irDel').addEventListener('click', async () => { try { await navigator.share({ files: [await fil()], title: "Why won't it install?" }); } catch { /* fortrudt */ } });
+
+    vis(laesBesked(EKSEMPLER[0][1]), 'A made-up install', true);
+  </script>
+</MainLayout>
