@@ -46,7 +46,7 @@ const forbudt = { 'https://a.com/robots.txt': () => R('User-agent: *\nDisallow: 
 r = await hs(forbudt, 'https://a.com/p', 'a.com'); t('robots.txt følges', [r.status, r.set], ['robots-nej', ['https://a.com/robots.txt']]);
 r = await hs({ ...forbudt, 'https://a.com/robots.txt': () => R('User-agent: TechFeedWatch-Inspection\nDisallow: /', 200, { 'Content-Type': 'text/plain' }) }, 'https://a.com/q', 'a.com'); t('robots.txt kan nævne os', r.status, 'robots-nej');
 t('robots.txt nede', (await hs({ 'https://a.com/robots.txt': () => R('', 503) }, 'https://a.com/q', 'a.com')).status, 'robots-fejl');
-r = await hs({ 'https://a.com/u': til('https://b.com/') }, 'https://a.com/u', 'a.com'); t('forlader ikke sitet', [r.status, r.set.some((x) => x.includes('b.com'))], ['ud', false]);
+r = await hs({ 'https://a.com/u': til('https://b.com/') }, 'https://a.com/u', 'a.com'); t('forlader ikke sitet', [r.status, r.set.some((x) => new URL(x).hostname === 'b.com')], ['ud', false]);
 t('404 og 503', [(await hs({}, 'https://a.com/z', 'a.com')).http, (await hs({ 'https://a.com/z': () => R('', 503) }, 'https://a.com/z', 'a.com')).http], [404, 503]);
 t('ikke html', (await hs({ 'https://a.com/z': () => R('x', 200, { 'Content-Type': 'image/png' }) }, 'https://a.com/z', 'a.com')).status, 'ikke-html');
 t('ring af viderestillinger', (await hs({ 'https://a.com/z': til('https://a.com/z') }, 'https://a.com/z', 'a.com')).status, 'loekke');
