@@ -58,7 +58,7 @@ function findKolonner(linje) {
   return ud[0] === null || ud[1] === null || ud[2] === null ? null : ud;
 }
 
-// Svar: { status: 'ok', raekker, klippet, kunOpdateringer } eller { status: 'tom' | 'ingen-winget' | 'ukendt' | 'ingen-raekker' }
+// Svar: { status: 'ok', raekker, klippet, kunOpdateringer } eller { status: 'tom' | 'kommando' | 'ingen-winget' | 'ukendt' | 'ingen-raekker' }
 export function laesListe(tekst) {
   const raa = String(tekst || '').replace(/^\ufeff/, '');
   if (!raa.trim()) return { status: 'tom' };
@@ -78,6 +78,8 @@ export function laesListe(tekst) {
     if (!/^(ARP|MSIX)\\/.test(r.id) && /\s/.test(r.id)) continue;
     raekker.push(r);
   }
+  // Selve kommandoen sat ind i stedet for listen. Kun én linje: Windows' egne fejl gentager også kommandoen, men fylder flere.
+  if (!fundet && /^(PS [^>\r\n]*>\s*)?winget\s+(list|upgrade)\b[^\r\n]*$/i.test(raa.trim())) return { status: 'kommando' };
   if (!fundet) return { status: /winget/i.test(raa) && raa.length < 2000 ? 'ingen-winget' : 'ukendt' };
   if (!raekker.length) return { status: 'ingen-raekker' };
   return {
