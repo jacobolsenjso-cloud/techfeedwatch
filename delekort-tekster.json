@@ -95,6 +95,7 @@
  "tools-video-file-size-calculator": "Video File Size Calculator | How big a video file will be from its length and bitrate, with YouTube’s recommended upload bitrates as presets.",
  "tools-video-schema": "Video Schema Generator | Generate valid VideoObject JSON-LD schema markup for any YouTube video to improve SEO.",
  "tools-website-history-checker": "Website History Checker | See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.",
+ "tools-website-value-calculator": "Website Value Calculator | Work out what your website could sell for from its own profit, and see what to fix before you sell.",
  "tools-word-counter": "Word & Character Counter | Count words, characters, sentences, and paragraphs with live reading-time estimates.",
  "tools-xml-formatter": "XML Formatter & Validator | Pretty print, minify and validate XML, with the exact line and column of any error.",
  "tools-xml-sitemap-generator": "XML Sitemap Generator | Turn a list of URLs into a clean sitemap.xml - de-duplicated, escaped and split at 50,000 URLs.",

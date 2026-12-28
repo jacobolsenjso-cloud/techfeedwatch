@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 80 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 81 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -9,17 +9,14 @@ Every tool works without an account. Most do all their work in the browser, so n
 ### SEO & Metadata
 
 - [301 Redirect Generator](https://techfeedwatch.com/tools/redirect-generator/): Turn old and new URLs into redirect rules for Apache, Nginx, Cloudflare, Netlify or Vercel - loops caught.
-- [AI Crawler Access Checker](https://techfeedwatch.com/tools/ai-crawler-checker/): Check which AI crawlers - GPTBot, ClaudeBot, PerplexityBot, Google-Extended and more - your robots.txt allows.
-- [AI Bot Verifier](https://techfeedwatch.com/tools/ai-bot-verifier/): Check if visits from GPTBot, ClaudeBot, Googlebot and other bots are real or fake, from one IP address or a whole server log.
 - [AI Bot Radar](https://techfeedwatch.com/tools/ai-bot-radar/): See which AI companies publish address lists for their bots, how fresh each list is, and which addresses were added or removed.
-- [Website History Checker](https://techfeedwatch.com/tools/website-history-checker/): See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.
-- [Site Passport](https://techfeedwatch.com/tools/site-passport/): Get the passport of any website: its age, which AI bots it lets in, security and search facts on one card.
+- [AI Bot Verifier](https://techfeedwatch.com/tools/ai-bot-verifier/): Check if visits from GPTBot, ClaudeBot, Googlebot and other bots are real or fake, from one IP address or a whole server log.
+- [AI Crawler Access Checker](https://techfeedwatch.com/tools/ai-crawler-checker/): Check which AI crawlers - GPTBot, ClaudeBot, PerplexityBot, Google-Extended and more - your robots.txt allows.
 - [AI Search Clicks Checker](https://techfeedwatch.com/tools/ai-search-clicks/): See how many of your Google clicks come from AI Overviews and AI Mode, and which pages go unclicked.
 - [Hreflang Tags Generator](https://techfeedwatch.com/tools/hreflang-generator/): Generate hreflang link tags with x-default for multilingual sites, and catch invalid language and region codes.
 - [HTML Meta Tags Generator](https://techfeedwatch.com/tools/meta-tag-generator/): Build a complete set of head meta tags — title, description, canonical, robots, and more.
 - [Meta Tag & SERP Snippet Preview](https://techfeedwatch.com/tools/serp-preview/): Preview how your page appears in Google search and generate optimized meta tags.
 - [Open Graph & Twitter Card Generator](https://techfeedwatch.com/tools/open-graph-generator/): Generate og: and Twitter Card meta tags with a live social preview for perfect link sharing.
-- [Website and YouTube Earnings Calculator](https://techfeedwatch.com/tools/earnings-calculator/): Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.
 - [Organic Traffic Value Calculator](https://techfeedwatch.com/tools/organic-traffic-value/): Put a price on your Google traffic: what the same clicks would cost as ads over 1, 3 and 5 years.
 - [PageSpeed & Core Web Vitals Checker](https://techfeedwatch.com/tools/pagespeed-checker/): Run Google PageSpeed Insights on any page: scores, real-user Core Web Vitals and the biggest time savers.
 - [robots.txt Generator](https://techfeedwatch.com/tools/robots-txt-generator/): Build a valid robots.txt with presets or custom Allow/Disallow rules and sitemaps, then copy it.
@@ -28,10 +25,14 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Schema Markup Validator (JSON-LD)](https://techfeedwatch.com/tools/schema-validator/): Check JSON-LD against Google's rich result requirements: missing properties, bad dates, wrong types.
 - [Search Console Quick Wins Finder](https://techfeedwatch.com/tools/search-console-quick-wins/): Find searches ranking 4-20 in your Search Console export and the extra clicks each could bring.
 - [SEO Traffic Forecast](https://techfeedwatch.com/tools/seo-traffic-forecast/): Forecast your clicks from Google for the next 3, 6 or 12 months from a Search Console export.
+- [Site Passport](https://techfeedwatch.com/tools/site-passport/): Get the passport of any website: its age, which AI bots it lets in, security and search facts on one card.
 - [Topic Cluster Map](https://techfeedwatch.com/tools/topic-cluster-map/): Group the searches you appear for into topics and see which need a new article or an update.
 - [URL Slug Generator](https://techfeedwatch.com/tools/slug-generator/): Turn any title into a clean, SEO-friendly URL slug — lowercase, hyphenated, accent-free.
 - [UTM Campaign URL Builder](https://techfeedwatch.com/tools/utm-builder/): Build trackable campaign links with UTM parameters for Google Analytics.
 - [Video Schema Generator](https://techfeedwatch.com/tools/video-schema/): Generate valid VideoObject JSON-LD schema markup for any YouTube video to improve SEO.
+- [Website and YouTube Earnings Calculator](https://techfeedwatch.com/tools/earnings-calculator/): Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.
+- [Website History Checker](https://techfeedwatch.com/tools/website-history-checker/): See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.
+- [Website Value Calculator](https://techfeedwatch.com/tools/website-value-calculator/): Work out what your website could sell for from its own profit, and see what to fix before you sell.
 - [XML Sitemap Generator](https://techfeedwatch.com/tools/xml-sitemap-generator/): Turn a list of URLs into a clean sitemap.xml - de-duplicated, escaped and split at 50,000 URLs.
 
 ### Content & Writing
@@ -41,6 +42,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Find and Replace](https://techfeedwatch.com/tools/find-and-replace/): Replace text across a whole block at once, with whole-word matching, case matching and regular expressions.
 - [Keyword Density Analyzer](https://techfeedwatch.com/tools/keyword-density/): See the most-used words and phrases in your text with their density percentage — a classic on-page SEO check.
 - [Keyword Idea Generator](https://techfeedwatch.com/tools/keyword-idea-generator/): Get long-tail keyword ideas that fit your topic, audience and competitors, sorted by intent, with CSV download.
+- [News Globe](https://techfeedwatch.com/tools/news-globe/): Spin a globe of news sites, sorted by age and country, and see when each one started and who is behind it.
 - [Readability Checker](https://techfeedwatch.com/tools/readability-checker/): Score your text with Flesch Reading Ease and grade level to keep your writing clear and accessible.
 - [Remove Duplicate Lines](https://techfeedwatch.com/tools/remove-duplicate-lines/): Strip repeated lines from a list, with control over whether capitalisation and stray spaces count as a difference.
 - [Remove Empty Lines](https://techfeedwatch.com/tools/remove-empty-lines/): Delete blank lines — including the ones holding only a space or tab — or collapse runs of them down to one.
@@ -49,8 +51,8 @@ Every tool works without an account. Most do all their work in the browser, so n
 
 ### Developer Tools
 
-- [AI Code Checker](https://techfeedwatch.com/tools/ai-code-checker/): Check AI-written JavaScript or Python for made-up packages, missing code, exposed keys and risky lines.
 - [AI Chat Handoff Prompt Generator](https://techfeedwatch.com/tools/handoff-prompt-generator/): Fill in a short form and get a handoff prompt that lets a fresh Claude or ChatGPT chat carry on where a long one stopped.
+- [AI Code Checker](https://techfeedwatch.com/tools/ai-code-checker/): Check AI-written JavaScript or Python for made-up packages, missing code, exposed keys and risky lines.
 - [Base64 & URL Encoder/Decoder](https://techfeedwatch.com/tools/encoder-decoder/): Encode and decode text as Base64 or URL-safe strings, with full UTF-8 support.
 - [Can My Computer Run This AI Model?](https://techfeedwatch.com/tools/local-ai-calculator/): Check whether a local AI model fits in your graphics card or system memory, from its size and quantization.
 - [Case Converter](https://techfeedwatch.com/tools/case-converter/): Convert text between UPPERCASE, Title Case, camelCase, snake_case, kebab-case and more.

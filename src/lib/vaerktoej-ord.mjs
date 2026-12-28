@@ -28,6 +28,7 @@ export const VAERKTOEJ_ORD = {
   'topic-cluster-map': 'content plan group keywords topical authority internal linking search console gsc',
   'organic-traffic-value': 'what is my seo worth ads cost google ads value of traffic money cpc',
   'earnings-calculator': 'how much money can i make adsense blog income youtube income rpm cpm affiliate sponsor revenue',
+  'website-value-calculator': 'how much is my website worth sell my site valuation price blog business multiple profit flip selling',
   'pagespeed-checker': 'website speed test slow site loading time lcp cls inp performance faster website lighthouse',
   'keyword-idea-generator': 'find keywords long tail blog post ideas what to write about topics research',
   'remove-duplicate-lines': 'dedupe unique list delete repeated rows clean list doubles same lines',

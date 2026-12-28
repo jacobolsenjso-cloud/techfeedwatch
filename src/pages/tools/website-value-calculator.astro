@@ -1,0 +1,139 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { GANGETAL, GANGETAL_TJEKKET, GANGETAL_KILDE, GANGE_MIN, GANGE_MAX, MINDSTE_AARSOVERSKUD, TJEKLISTE } from '../../lib/sitevaerdi.mjs';
+
+const title = "Website Value Calculator";
+const description = "Work out what your website could sell for, from its own profit. See a price range, what $100 more a month adds, and what to fix before you sell.";
+const dato = new Date(GANGETAL_TJEKKET).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const [lav, midt, hoej] = GANGETAL;
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="website-value-calculator" beskrivelse="See what your website could sell for, based on the profit it makes. You enter your own numbers and get a price range, not a guess from a web address." />
+
+    <div class="tf-flade">
+      <p class="st-hint" style="margin-bottom:16px">The numbers below are only examples. Replace them with your own average for the last 12 months.</p>
+      <div class="st-grid">
+        <div class="st-field"><label for="svInd">Income per month ($)</label><input id="svInd" type="number" inputmode="decimal" class="st-input" value="2500" min="0" step="1" /><p class="st-hint">Ads, affiliate links, sales, sponsors.</p></div>
+        <div class="st-field"><label for="svUd">Costs per month ($)</label><input id="svUd" type="number" inputmode="decimal" class="st-input" value="500" min="0" step="1" /><p class="st-hint">Everything the site pays for, also your own pay.</p></div>
+        <div class="st-field"><label for="svLoen">Your own pay in those costs, per month ($)</label><input id="svLoen" type="number" inputmode="decimal" class="st-input" value="0" min="0" step="1" /><p class="st-hint">Added back, because a buyer does not take it over.</p></div>
+        <div class="st-field"><label for="svEngang">One-time costs in the last 12 months ($)</label><input id="svEngang" type="number" inputmode="decimal" class="st-input" value="0" min="0" step="1" /><p class="st-hint">Such as a redesign. The total, not per month.</p></div>
+      </div>
+
+      <div class="st-field">
+        <label for="svGange">Multiple: <output id="svGangeUd" for="svGange">{midt.gange}</output> times yearly profit</label>
+        <input id="svGange" class="sv-skyder" type="range" min={GANGE_MIN} max={GANGE_MAX} step="0.1" value={midt.gange} />
+        <div class="sv-ender" aria-hidden="true"><span>{GANGE_MIN}x</span><span>{GANGE_MAX}x</span></div>
+      </div>
+      <div class="st-actions" role="group" aria-label="Use an average multiple">
+        {GANGETAL.map((t) => <button type="button" class:list={['st-btn', { 'st-btn-primary': t.id === midt.id }]} data-gange={t.gange} aria-pressed={String(t.id === midt.id)}>{t.navn} {t.gange}x</button>)}
+      </div>
+
+      <div id="svTal">
+        <div class="st-stats" id="svStats"></div>
+        <div class="sv-soejler" id="svSoejler"></div>
+      </div>
+      <div class="st-msg" id="svBesked" role="status" hidden></div>
+
+      <h2 class="sv-h2">Ready to sell?</h2>
+      <p class="st-hint" style="margin-bottom:10px">Tick what is true for your site. These points can move the multiple up or down.</p>
+      <div class="sv-liste">
+        {TJEKLISTE.map((t) => <label class="sv-punkt"><input type="checkbox" data-punkt={t.id} /><span>{t.tekst}</span></label>)}
+      </div>
+      <div class="sv-svar">
+        <div><h3>Your strengths</h3><ul id="svJa"></ul></div>
+        <div><h3>Work on this first</h3><ul id="svNej"></ul></div>
+      </div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>How the calculation works</h2>
+      <p>Value = profit over the last 12 months × a multiple. Profit is income minus costs. Your own pay and one-time costs are added back, because a new owner does not take them over. Example: $2,500 in income and $500 in costs is {usd(24000)} in profit a year. At {midt.gange} times profit, that is {usd(24000 * midt.gange)}.</p>
+      <h2>Where the multiples come from</h2>
+      <p>The three averages are from <a href={GANGETAL_KILDE} target="_blank" rel="noopener">Empire Flippers</a>, a marketplace for online businesses. They show what businesses sold for there over the past 12 months: {lav.gange} times yearly profit for distressed businesses, {midt.gange} for typical ones and {hoej.gange} for premium ones. We read them on {dato}. They cover all kinds of online businesses, not only websites.</p>
+      <p>Other marketplaces have other averages. Flippa publishes its own in its <a href="https://flippa.com/blog/digital-ma-insights-h1-2026/" target="_blank" rel="noopener">report for the first half of 2026</a>. Move the slider to try any multiple from {GANGE_MIN} to {GANGE_MAX}.</p>
+      <h2>What if the site makes no profit?</h2>
+      <p>Then this method cannot give a number, because there is nothing to multiply. A site without profit can still be sold for its domain, content or visitors, but that price is agreed between buyer and seller.</p>
+      <h2>Why we do not ask for your web address</h2>
+      <p>A web address does not show what a site earns. A tool that only asks for the address has to guess the income, and the income decides the price.</p>
+      <h2>Limits</h2>
+      <p>This is an estimate, not a professional valuation or an offer. Empire Flippers asks for at least {usd(MINDSTE_AARSOVERSKUD)} in profit a year before it lists a business, so the averages say less about smaller sites. Fees and tax are not included. Everything runs in your browser, and your numbers are not sent anywhere. Not sure what your site earns? Start with the <a href="/tools/earnings-calculator/">Earnings Calculator</a>. To see what your search visitors would cost as ads, use the <a href="/tools/organic-traffic-value/">Organic Traffic Value Calculator</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .sv-skyder { display: block; width: 100%; height: 44px; margin: 0; accent-color: #2563eb; cursor: pointer; }
+    .sv-ender { display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7280; }
+    body.dark-mode .sv-ender { color: #9ca3af; }
+    .sv-soejler { display: grid; gap: 10px; margin: 0 0 18px; }
+    .sv-raekke { display: grid; grid-template-columns: 130px 1fr minmax(110px, auto); align-items: center; gap: 12px; font-size: 0.92rem; }
+    .sv-raekke b { text-align: right; font-variant-numeric: tabular-nums; }
+    .sv-spor { height: 14px; border-radius: 7px; background: color-mix(in srgb, #2563eb 12%, var(--card-bg)); overflow: hidden; }
+    .sv-spor i { display: block; height: 100%; border-radius: 7px; background: #64748b; }
+    .sv-din .sv-spor i { background: linear-gradient(90deg, #2563eb, #6d28d9); }
+    .sv-din { font-weight: 700; }
+    .sv-h2 { font-size: 1.2rem; margin: 26px 0 4px; }
+    .sv-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+    .sv-punkt { display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.92rem; line-height: 1.4; cursor: pointer; }
+    .sv-punkt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #2563eb; }
+    .sv-punkt:has(input:checked) { border-color: #2563eb; }
+    .sv-svar { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .sv-svar h3 { font-size: 1rem; margin: 0 0 6px; }
+    .sv-svar ul { margin: 0; padding-left: 20px; font-size: 0.92rem; line-height: 1.5; }
+    .sv-svar li { margin-bottom: 6px; }
+    @media (max-width: 640px) {
+      .sv-liste, .sv-svar { grid-template-columns: 1fr; }
+      .sv-raekke { grid-template-columns: 1fr auto; gap: 4px 12px; }
+      .sv-raekke .sv-spor { grid-column: 1 / -1; grid-row: 2; }
+    }
+  </style>
+
+  <script>
+    import { sitevaerdi, TJEKLISTE } from '../../lib/sitevaerdi.mjs';
+    const el = (id: string) => document.getElementById(id) as HTMLElement;
+    const v = (id: string) => (el(id) as HTMLInputElement).value;
+    const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
+    const knapper = document.querySelectorAll<HTMLElement>('[data-gange]');
+    const run = () => {
+      const r = sitevaerdi({ indtaegt: v('svInd'), udgift: v('svUd'), loen: v('svLoen'), engang: v('svEngang'), gange: v('svGange') } as any);
+      const g = String(Number(r.gange.toFixed(1)));
+      el('svGangeUd').textContent = g;
+      (el('svGange') as HTMLInputElement).setAttribute('aria-valuetext', `${g} times yearly profit`);
+      knapper.forEach((b) => { const paa = b.dataset.gange === g; b.classList.toggle('st-btn-primary', paa); b.setAttribute('aria-pressed', String(paa)); });
+
+      const har = r.vaerdi !== null;
+      el('svTal').hidden = !har;
+      if (har) {
+        const stat = (tal: string, tekst: string) => `<div class="st-stat"><b>${tal}</b><span>${tekst}</span></div>`;
+        const aar = r.tilbagebetaling / 12;
+        el('svStats').innerHTML = stat(usd(r.vaerdi!), `estimated value at ${g}x`) + stat(usd(r.overskud), 'profit in 12 months')
+          + stat('+' + usd(r.ekstraVaerdi), 'value from $100 more profit a month') + stat(`${r.tilbagebetaling} months`, `for a buyer to earn it back (${aar.toFixed(1)} years)`);
+        const raekker = [...r.typer.map((t) => ({ navn: `${t.navn} ${t.gange}x`, vaerdi: t.vaerdi!, din: false })), { navn: `Yours ${g}x`, vaerdi: r.vaerdi!, din: true }];
+        const top = Math.max(...raekker.map((x) => x.vaerdi));
+        el('svSoejler').innerHTML = raekker.map((x) => `<div class="sv-raekke${x.din ? ' sv-din' : ''}"><span>${x.navn}</span><span class="sv-spor" aria-hidden="true"><i style="width:${(x.vaerdi / top) * 100}%"></i></span><b>${usd(x.vaerdi)}</b></div>`).join('');
+      }
+      const besked = !har ? 'With these numbers there is no profit, so this method cannot give a value. Check your costs, or add back your own pay and one-time costs.'
+        : r.forMeget ? 'Your own pay and one-time costs are higher than your total costs. We only added back what the site has spent. Check that both are included in the costs.'
+        : r.lille ? 'Your profit is under $24,000 a year. The averages come from larger businesses, so the real price can be further away from these numbers.' : '';
+      // Skriv kun, når teksten er ny, så skærmlæsere ikke gentager den ved hvert tastetryk
+      if (el('svBesked').textContent !== besked) el('svBesked').textContent = besked;
+      el('svBesked').hidden = !besked;
+      el('svBesked').classList.toggle('st-warn', !!besked);
+    };
+    const liste = () => {
+      const sat = new Set([...document.querySelectorAll<HTMLInputElement>('[data-punkt]:checked')].map((x) => x.dataset.punkt));
+      const li = (a: string[], tom: string) => (a.length ? a : [tom]).map((t) => `<li>${t}</li>`).join('');
+      el('svJa').innerHTML = li(TJEKLISTE.filter((t) => sat.has(t.id)).map((t) => t.ja), 'Tick a point above to see it here.');
+      el('svNej').innerHTML = li(TJEKLISTE.filter((t) => !sat.has(t.id)).map((t) => t.nej), 'Nothing on this list. Keep your numbers up to date.');
+    };
+    knapper.forEach((b) => b.addEventListener('click', () => { (el('svGange') as HTMLInputElement).value = b.dataset.gange!; run(); }));
+    document.querySelectorAll('.tf-flade .st-input, #svGange').forEach((x) => x.addEventListener('input', run));
+    document.querySelectorAll('[data-punkt]').forEach((x) => x.addEventListener('change', liste));
+    run(); liste();
+  </script>
+</MainLayout>

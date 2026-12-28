@@ -21,6 +21,7 @@ const OPGAVER = {
   'monthly payment': 'loan-calculator', 'dollar cost averaging': 'crypto-dca-calculator', 'can i run llm locally': 'local-ai-calculator', 'srt to vtt': 'subtitle-converter',
   'percent off': 'percentage-calculator', 'fake googlebot': 'ai-bot-verifier', 'what does this command do': 'command-explainer', 'electricity cost of my computer': 'pc-power-cost-calculator',
   'made up quotes': 'ai-quote-checker', 'uppercase': 'case-converter', 'newspapers in the world': 'news-globe', 'how much money can i make on youtube': 'earnings-calculator',
+  'how much is my website worth': 'website-value-calculator', 'sell my website': 'website-value-calculator', 'what is my seo worth': 'organic-traffic-value',
 };
 for (const [q, s] of Object.entries(OPGAVER)) { const r = find(q); er(`"${q}"`, r[0] === s, `fik ${r.slice(0, 4)}`); }
 // Stavefejl
