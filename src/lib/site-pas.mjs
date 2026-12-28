@@ -33,9 +33,9 @@ export function passer(moenster, sti) {
   const sidst = dele.at(-1);
   return ende ? sti.length - sidst.length >= p && sti.endsWith(sidst) : sti.indexOf(sidst, p) >= 0;
 }
-export function maaVi(robots, sti) {
+export function maaVi(robots, sti, navn = VORES_NAVN) {
   let v = null;
-  for (const g of vaelgGrupper(robots, VORES_NAVN).grupper) for (const r of g.regler) {
+  for (const g of vaelgGrupper(robots, navn).grupper) for (const r of g.regler) {
     if (r.sti && passer(r.sti, sti) && (!v || r.sti.length > v.sti.length || (r.sti.length === v.sti.length && r.type === 'allow'))) v = r;
   }
   return !v || v.type === 'allow';
@@ -50,7 +50,7 @@ export const afkod = (s) => String(s).replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|
 export const ren = (s, maks = 300) => { const t = afkod(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/ {2,}/g, ' ').trim(); return t.length > maks ? t.slice(0, maks - 1).trimEnd() + '…' : t; };
 
 // Læser et mærke fra "<" og giver navn, felter og slutsted. Går tegn for tegn, så ">" inde i anførselstegn er i orden.
-function laesMaerke(html, fra) {
+export function laesMaerke(html, fra) {
   let i = fra + 1;
   const start = i;
   while (i < html.length && /[a-z0-9]/i.test(html[i])) i++;
