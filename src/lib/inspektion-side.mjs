@@ -1,6 +1,6 @@
 // Læser én side for /tools/website-inspection (29/12-2026). Bruges kun af functions/api/website-inspection.js og testen.
 // Skal være hurtig: Cloudflares gratis plan giver 10 ms regnetid pr. kald. Derfor ét gennemløb uden regulære udtryk på hele siden.
-import { laesMaerke, afkod, ren } from './site-pas.mjs';
+import { laesMaerke, afkod, ren, smaa } from './site-pas.mjs';
 
 export const AGENT_NAVN = 'TechFeedWatch-Inspection';
 export const AGENT = `${AGENT_NAVN}/1.0 (+https://techfeedwatch.com/tools/website-inspection/)`;
@@ -12,7 +12,7 @@ export const sammeSite = (a, b) => a.replace(/^www\./, '') === b.replace(/^www\.
 
 // Filer og adresser, der ikke er almindelige sider, eller som gør noget, når de åbnes.
 const FIL = /\.(?:jpe?g|png|gif|webp|avif|svg|ico|css|m?js|json|xml|txt|pdf|zip|gz|rar|7z|exe|msi|dmg|apk|mp[34]|m4[av]|webm|mov|avi|wav|ogg|docx?|xlsx?|pptx?|csv|epub|ics|rss|atom|woff2?|ttf)$/i;
-const HANDLING = /(?:^|[/?&=_-])(?:logout|log-out|signout|sign-out|add-to-cart|add_to_cart|remove_item|unsubscribe|delete|replytocom|wp-login|wp-admin|wp-json|cdn-cgi)(?:[/?&=.]|$)/i;
+const HANDLING = /(?:^|[/?&=])(?:logout|log-out|signout|sign-out|add-to-cart|add_to_cart|remove_item|unsubscribe|delete|replytocom|wp-login|wp-admin|wp-json|cdn-cgi)(?:[/?&=.]|$)/i;
 /** Gør et link til en ren adresse på samme site, eller null. */
 export function rensLink(raa, base, vaert) {
   let u;
@@ -42,7 +42,7 @@ const lukker = (html, lille, navn, fra) => { const s = lille.indexOf('</' + navn
 
 export function laesSide(html, adresse, afkortet = false) {
   const ud = { titel: null, beskrivelse: null, h1: 0, kanonisk: null, noindex: false, billeder: 0, udenAlt: 0, links: [], tomSide: false, afkortet };
-  const lille = html.toLowerCase(), vaert = new URL(adresse).hostname, links = new Set();
+  const lille = smaa(html), vaert = new URL(adresse).hostname, links = new Set();
   let base = adresse, i = 0, tekst = 0, scripts = 0, iKrop = false;
   while (i < html.length) {
     const n = html.indexOf('<', i);
@@ -66,6 +66,7 @@ export function laesSide(html, adresse, afkortet = false) {
     if (navn === 'body') { iKrop = true; i = efter(html, e); continue; }
     const m = laesMaerke(html, n), f = m.felter;
     i = m.slut;
+    if (navn === 'a' || navn === 'img') iKrop = true;
     if (navn === 'a') { if (f.href && links.size < MAKS_LINKS) { const l = rensLink(f.href, base, vaert); if (l) links.add(l); } }
     else if (navn === 'img') { if (f.width !== '1' && f.height !== '1') { ud.billeder++; if (f.alt === undefined && f['aria-hidden'] !== 'true' && f.role !== 'presentation' && f.role !== 'none') ud.udenAlt++; } }
     else if (navn === 'base') { if (f.href) try { base = new URL(afkod(f.href), adresse).href; } catch { /* ugyldig base */ } }

@@ -49,6 +49,9 @@ const kode = (n) => (n > 31 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) ? St
 export const afkod = (s) => String(s).replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]{2,8}));/gi, (hel, ti, hex, navn) => (ti ? kode(Number(ti)) : hex ? kode(parseInt(hex, 16)) : TEGN[navn.toLowerCase()] ?? hel));
 export const ren = (s, maks = 300) => { const t = afkod(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/ {2,}/g, ' ').trim(); return t.length > maks ? t.slice(0, maks - 1).trimEnd() + '…' : t; };
 
+// Små bogstaver med samme længde. "İ" bliver til to tegn i toLowerCase(), og så peger alle steder i teksten forkert (fundet 29/12-2026).
+export const smaa = (s) => { const l = s.toLowerCase(); return l.length === s.length ? l : s.replace(/[A-Z]+/g, (x) => x.toLowerCase()); };
+
 // Læser et mærke fra "<" og giver navn, felter og slutsted. Går tegn for tegn, så ">" inde i anførselstegn er i orden.
 export function laesMaerke(html, fra) {
   let i = fra + 1;
@@ -77,7 +80,7 @@ export function laesMaerke(html, fra) {
 const adresse = (raa, base) => { try { const u = new URL(afkod(raa).trim(), base); return u.protocol === 'https:' && u.href.length < 2000 ? u.href : null; } catch { return null; } };
 export function laesHoved(html, base) {
   const ud = { titel: null, beskrivelse: null, navn: null, billede: false, ikon: null, kanonisk: false, sprog: null, noindex: false };
-  const lille = html.toLowerCase();
+  const lille = smaa(html);
   let i = 0, ikonVaegt = -1;
   while ((i = html.indexOf('<', i)) >= 0) {
     if (lille.startsWith('<!--', i)) { const s = html.indexOf('-->', i + 4); if (s < 0) break; i = s + 3; continue; }

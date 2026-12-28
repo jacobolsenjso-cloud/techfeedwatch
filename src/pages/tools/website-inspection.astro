@@ -1,0 +1,307 @@
+---
+// Website Inspection (29/12-2026). Køen, reglerne og grænsen på 5 om dagen: src/lib/inspektion.mjs. Serveren: functions/api/website-inspection.js.
+// Alt fra fremmede sites sættes med textContent, aldrig som HTML.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { REGLER, MAKS_RUM, PR_DAG } from '../../lib/inspektion.mjs';
+
+const title = 'Website Inspection: Free Site Audit, No Sign-Up';
+const description = `Walk through your website room by room. Finds broken links, hidden pages and missing titles on up to ${MAKS_RUM} pages, with how to fix each one. Free.`;
+const regler = (alvor: string) => Object.values(REGLER).filter((r: any) => r.alvor === alvor);
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper wi-side">
+    <ToolTop slug="website-inspection" beskrivelse="Your website is a house, and every page is a room. See which doors are locked, which rooms are dark, and what to fix first." tillid="Our server reads the pages for you · The report is not saved · No sign-up" />
+
+    <section class="wi" id="wi" aria-label="Inspect a website">
+      <form class="wi-form" id="wiForm">
+        <label class="wi-trin" for="wiAdr">Website address</label>
+        <div class="wi-raek">
+          <input id="wiAdr" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="your-website.com" />
+          <button type="submit" class="wi-knap" id="wiStart">Start inspection</button>
+          <button type="button" class="wi-knap wi-to" id="wiStop" hidden>Stop</button>
+        </div>
+        <p class="wi-lille"><b id="wiKvote">{PR_DAG} of {PR_DAG} free inspections left today</b> · Up to {MAKS_RUM} pages each · Takes about a minute</p>
+      </form>
+      <div id="wiBesked" role="status"></div>
+      <div id="wiGang" hidden><label for="wiBar" id="wiGangTekst"></label><progress id="wiBar" max={MAKS_RUM} value="0"></progress></div>
+
+      <div id="wiSvar">
+        <div id="wiKort">
+          <div class="wi-tag" aria-hidden="true"></div>
+          <div class="wi-mur">
+            <p class="wi-skilt"><span class="wi-maerke" id="wiMaerke">Example</span> <span id="wiVaert">example-bakery.com</span></p>
+            <ul class="wi-rum" id="wiRum" aria-label="Rooms"></ul>
+          </div>
+          <ul class="wi-tal" id="wiTal" aria-label="Result"></ul>
+        </div>
+        <p class="wi-lille" id="wiFlere" hidden></p>
+        <p class="wi-lille">Tap a room to see what we found there.</p>
+        <div class="wi-ark" id="wiArk">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="wiNavn"></h2>
+            <p class="wi-adr"><a id="wiLink" rel="nofollow noopener noreferrer" target="_blank"></a></p>
+          </div>
+          <div id="wiFund"></div>
+        </div>
+        <h2 class="wi-over">What to fix, most important first</h2>
+        <div id="wiRapport"></div>
+        <div class="wi-knapper">
+          <button type="button" class="wi-knap wi-to" id="wiKopi">Copy fix list</button>
+          <button type="button" class="wi-knap wi-to" id="wiCsv">Save report (CSV)</button>
+          <button type="button" class="wi-knap wi-to" id="wiGem">Save picture</button>
+          <button type="button" class="wi-knap wi-to" id="wiDel" hidden>Share picture</button>
+        </div>
+        <p class="wi-lille">The picture only shows the web address and the numbers. Want to know how fast a page is? Use the <a href="/tools/pagespeed-checker/">PageSpeed Checker</a>.</p>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>What does the inspection look for?</h2>
+      <p><b>Fix first</b> means visitors or search engines may not get in:</p>
+      <ul>{regler('ret').map((r: any) => <li><b>{r.billede}:</b> {r.navn.toLowerCase()}</li>)}</ul>
+      <p><b>Worth a look</b> means the page works, but something could be clearer:</p>
+      <ul>{regler('se').map((r: any) => <li><b>{r.billede}:</b> {r.navn.toLowerCase()}</li>)}</ul>
+      <p>There is no overall score. A page can be hidden or point to another page on purpose, and only you know that.</p>
+      <h2>Why {PR_DAG} inspections a day?</h2>
+      <p>Our server opens every page for you, and we have a fixed number of free visits a day. {PR_DAG} inspections each leaves room for more people. The count starts over at midnight UTC. An inspection that cannot open your front page is not counted.</p>
+      <h2>How does it find the pages?</h2>
+      <p>It starts at your front page and follows links on the same website. If there is room left, it adds pages from your sitemap. It stops at {MAKS_RUM} pages. Links to other websites, PDFs and other files are not checked.</p>
+      <h2>Why could a page not be checked?</h2>
+      <p>Some websites turn robots away, and some pages answer too slowly. We follow <code>robots.txt</code>, so we stay out of pages that ask robots to. To let us in, allow <code>TechFeedWatch-Inspection</code>. We show these rooms as "not checked" and do not guess.</p>
+      <h2>What if my pages are built in the browser?</h2>
+      <p>We read the page as your server sends it, and do not run its scripts. If a page is almost empty until scripts have run, we say so. Then we cannot see its headings and links.</p>
+      <h2>What do you save?</h2>
+      <p>The web address is sent to our server, which opens the pages and sends the findings back to you. We do not save the address or the report. To slow down misuse, the server briefly counts requests under a scrambled code made from your IP address. It also remembers a website's <code>robots.txt</code> for up to five minutes, so it does not ask for it again for every page. Your browser saves how many inspections you have used today. Close the tab, and the inspection stops.</p>
+      <h2>May I inspect a website I do not own?</h2>
+      <p>Yes. It only opens public pages, two at a time, and changes nothing. For facts about a site's age, security and AI bots, try <a href="/tools/site-passport/">Site Passport</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.wi-side { max-width: 1280px; padding-top: 30px; }
+    .wi-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .wi-side [hidden] { display: none !important; }
+    .wi { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .wi .wi-trin { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .wi-raek { display: flex; flex-wrap: wrap; gap: 10px; }
+    .wi .wi-raek input { flex: 1 1 260px; min-width: 0; min-height: 52px; box-sizing: border-box; margin: 0; padding: 0 16px; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: inherit; font-size: 1.1rem; }
+    .wi .wi-raek input::placeholder { color: #5b677a; }
+    .wi-knapper { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+    .wi .wi-knap { min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .wi .wi-knap.wi-to { border: 1px solid #7485b3; background-image: none; background-color: #1a2447; color: #f8fafc; font-weight: 600; }
+    .wi button:focus-visible, .wi input:focus-visible, .wi a:focus-visible, .wi summary:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .wi .wi-lille { margin: 12px 0 0; font-size: 0.92rem; line-height: 1.45; color: #cbd5e1; }
+    .wi .wi-lille b { color: #f1f5f9; }
+    .wi .wi-lille a { display: inline-block; padding: 12px 0; margin: -12px 0; color: #bfdbfe; text-decoration: underline; }
+    .wi-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    #wiGang { margin: 16px 0 0; }
+    #wiGang label { display: block; margin: 0 0 6px; color: #f1f5f9; font-weight: 600; overflow-wrap: anywhere; }
+    #wiGang progress { display: block; width: 100%; height: 12px; accent-color: #34d399; }
+    #wiSvar { margin-top: 24px; scroll-margin-top: 84px; }
+    #wiKort { max-width: 880px; margin: 0 auto; padding: 10px 0; }
+    .wi-tag { position: relative; height: clamp(64px, 11vw, 150px); background: #9f4a63; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .wi-mur { margin: 0 clamp(8px, 2.5vw, 34px); padding: 14px; background: #22305c; border: 1px solid #3d4f86; border-top: 0; }
+    .wi .wi-skilt { margin: 0 0 12px; text-align: center; font-size: 1.15rem; font-weight: 700; color: #f8fafc; overflow-wrap: anywhere; }
+    .wi-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; vertical-align: 2px; }
+    .wi .wi-rum { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+    .wi .wi-rum li { margin: 0; padding: 0; min-width: 0; }
+    .wi .wi-rum button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 78px; padding: 6px; border: 2px solid transparent; border-radius: 8px 8px 4px 4px; background: #1a2447; color: #cbd5e1; font: inherit; font-size: 0.86rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+    .wi-rum button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wi-rum button .wi-tegn { font-size: 1.15rem; font-weight: 800; }
+    .wi .wi-rum .wi-fin, .wi-tal .wi-fin i { background: #fef3c7; color: #422006; }
+    .wi .wi-rum .wi-se, .wi-tal .wi-se i { background: #fdba74; color: #431407; }
+    .wi .wi-rum .wi-ret, .wi-tal .wi-ret i { background: #b91c1c; color: #fff; }
+    .wi .wi-rum .wi-ikke, .wi-tal .wi-ikke i { background: #334155; color: #e2e8f0; }
+    .wi .wi-rum .wi-koe, .wi .wi-rum .wi-igang { border: 2px dashed #52628c; }
+    .wi .wi-rum .wi-igang { border-color: #34d399; color: #fff; }
+    .wi .wi-rum button[aria-pressed='true'] { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .wi .wi-tal { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 16px 0 0; padding: 0; color: #e2e8f0; }
+    .wi .wi-tal li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; }
+    .wi-tal i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; font-style: normal; font-weight: 800; }
+    .wi-tal b { font-size: 1.25rem; color: #fff; }
+    .wi .wi-ark, .wi .wi-punkt { background: #fff; color: #0f172a; border-radius: 16px; }
+    .wi .wi-ark { margin: 14px 0 0; padding: 20px 24px; }
+    .wi .wi-ark h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; color: #0f172a; overflow-wrap: anywhere; }
+    .wi .wi-ark p { margin: 0; color: #1e293b; line-height: 1.5; overflow-wrap: anywhere; }
+    .wi .wi-ark a, .wi .wi-punkt a { display: inline-flex; align-items: center; min-height: 44px; color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+    .wi .wi-et { margin: 12px 0 0; padding: 12px 0 0 14px; border-left: 5px solid #f59e0b; }
+    .wi .wi-et.wi-roed { border-left-color: #b91c1c; }
+    .wi .wi-et h3 { margin: 0 0 4px; font-size: 1.1rem; color: #0f172a; }
+    .wi-et h3 small { font-size: 0.86rem; font-weight: 500; color: #475569; }
+    .wi .wi-et ul, .wi .wi-punkt ul { margin: 4px 0; padding: 0; list-style: none; }
+    .wi .wi-et li, .wi .wi-punkt li { margin: 0; padding: 0; color: #1e293b; overflow-wrap: anywhere; }
+    .wi .wi-over { margin: 26px 0 10px; font-size: 1.35rem; color: #f8fafc; }
+    .wi .wi-punkt { margin: 0 0 8px; padding: 0 18px; border-left: 6px solid #f59e0b; border-radius: 12px; }
+    .wi .wi-punkt.wi-roed { border-left-color: #b91c1c; }
+    .wi-punkt summary { display: flex; align-items: center; gap: 10px; min-height: 52px; font-weight: 700; cursor: pointer; list-style: none; }
+    .wi-punkt summary::-webkit-details-marker { display: none; }
+    .wi-punkt summary::after { content: '+'; margin-left: auto; font-size: 1.4rem; color: #475569; }
+    .wi-punkt[open] summary::after { content: '–'; }
+    .wi-punkt summary span { min-width: 30px; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #0f172a; text-align: center; }
+    .wi .wi-punkt p { margin: 0; color: #1e293b; line-height: 1.5; }
+    .wi .wi-punkt li button { min-height: 44px; padding: 6px 0; border: 0; background: none; color: #1d4ed8; font: inherit; text-align: left; text-decoration: underline; overflow-wrap: anywhere; cursor: pointer; }
+    .wi-punkt > :last-child { margin-bottom: 14px !important; }
+    .wi .wi-tomt { margin: 0; padding: 14px 18px; border-radius: 12px; background: #d1fae5; color: #064e3b; font-weight: 600; }
+    @media (prefers-reduced-motion: no-preference) {
+      .wi .wi-rum .wi-igang .wi-tegn { animation: wi-gaar 0.9s ease-in-out infinite alternate; }
+      .wi-taendt { animation: wi-taend 0.5s ease-out; }
+    }
+    @keyframes wi-gaar { from { translate: -10px 0; } to { translate: 10px 0; } }
+    @keyframes wi-taend { from { scale: 0.86; } to { scale: 1; } }
+    @media (max-width: 760px) {
+      .wi { padding: 16px 14px; }
+      .wi-mur { padding: 12px 8px; }
+      .wi .wi-rum { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+      .wi .wi-rum button { height: 66px; padding: 4px; font-size: 0.78rem; }
+      .wi .wi-raek .wi-knap, .wi-knapper .wi-knap { flex: 1 1 100%; }
+      .wi .wi-raek input { flex-basis: 100%; }
+      .wi .wi-ark { padding: 18px 16px; }
+      .wi .wi-tal { justify-content: flex-start; }
+    }
+  </style>
+
+  <script>
+    import { REGLER, IKKE_TJEKKET, EKSEMPEL, PR_DAG, MAKS_RUM, inspicer, tilstand, tael, rapport, rumNavn, sti, rettelseListe, tilCsv, brugtIDag, taelOp } from '../../lib/inspektion.mjs';
+    import { tegnHus } from '../../lib/inspektion-billede.mjs';
+    import { laesDomaene } from '../../lib/domaene-historie.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const TEGN: Record<string, string> = { ret: '!', se: '?', fin: '✓', ikke: '–', koe: '…', igang: '🤖' };
+    const ORD: Record<string, string> = { ret: 'fix first', se: 'worth a look', fin: 'fine', ikke: 'not checked', koe: 'waiting', igang: 'being inspected' };
+    let rum: any[] = EKSEMPEL, vaert = 'example-bakery.com', eksempel = true, valgt = EKSEMPEL[3].url, selvValgt = false, stoppet = false, iGang = false;
+
+    const el = (navn: string, tekst = '', klasse = '') => { const e = document.createElement(navn) as any; e.textContent = tekst; if (klasse) e.className = klasse; return e; };
+    const besked = (tekst = '') => $('wiBesked').replaceChildren(...(tekst ? [el('p', tekst, 'wi-besked')] : []));
+    const lager = { getItem: (k: string) => localStorage.getItem(k), setItem: (k: string, v: string) => localStorage.setItem(k, v) };
+    const kvote = () => { const n = PR_DAG - brugtIDag(lager); $('wiKvote').textContent = `${n} of ${PR_DAG} free inspections left today`; return n; };
+    const udlink = (adresse: string, tekst = adresse) => { const a = el('a', tekst); a.href = adresse; a.target = '_blank'; a.rel = 'nofollow noopener noreferrer'; return a; };
+
+    // Rummene genbruges mellem opdateringer, så fokus og animation ikke forsvinder, mens tjekket kører.
+    const knapper = new Map<string, HTMLElement>();
+    function tegnRum() {
+      const nu = new Set<string>();
+      rum.forEach((r, i) => {
+        nu.add(r.url);
+        let li = knapper.get(r.url);
+        if (!li) {
+          li = el('li') as HTMLElement;
+          const b = el('button'); b.type = 'button'; b.append(el('span', '', 'wi-tegn'), el('span', rumNavn(r.url)));
+          b.firstChild.setAttribute('aria-hidden', 'true');
+          b.addEventListener('click', () => { valgt = r.url; selvValgt = true; tegnRum(); tegnValgt(); if (matchMedia('(max-width: 760px)').matches) $('wiArk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+          li.append(b); knapper.set(r.url, li);
+        }
+        const b = li.firstElementChild as any, t = tilstand(r);
+        if (b.dataset.t !== t) { b.className = `wi-${t}${b.dataset.t === 'igang' ? ' wi-taendt' : ''}`; b.dataset.t = t; b.firstChild.textContent = TEGN[t]; b.setAttribute('aria-label', `${rumNavn(r.url)}, ${sti(r.url)}: ${ORD[t]}`); b.title = sti(r.url); }
+        b.setAttribute('aria-pressed', String(r.url === valgt));
+        if ($('wiRum').children[i] !== li) $('wiRum').insertBefore(li, $('wiRum').children[i] || null);
+      });
+      for (const [u, li] of knapper) if (!nu.has(u)) { li.remove(); knapper.delete(u); }
+      const n: any = tael(rum);
+      $('wiTal').replaceChildren(...['ret', 'se', 'fin', 'ikke'].filter((k) => k !== 'ikke' || n.ikke).map((k) => { const li = el('li', '', `wi-${k}`), i = el('i', TEGN[k]); i.setAttribute('aria-hidden', 'true'); li.append(i, el('b', String(n[k])), el('span', ({ ret: 'Fix first', se: 'Worth a look', fin: 'Fine', ikke: 'Not checked' } as any)[k])); return li; }));
+    }
+    let vistValgt = '';
+    function tegnValgt() {
+      const r = rum.find((x) => x.url === valgt) || rum[0];
+      if (!r) return;
+      const t = tilstand(r), aftryk = JSON.stringify([r.url, r.status, r.fund, eksempel]);
+      if (aftryk === vistValgt) return; // intet nyt: behold fokus og lad skærmlæseren være i fred
+      vistValgt = aftryk;
+      $('wiNavn').textContent = rumNavn(r.url);
+      $('wiLink').textContent = r.url;
+      if (eksempel) $('wiLink').removeAttribute('href'); else $('wiLink').href = r.url;
+      const ud: any[] = (r.fund || []).map((f: any) => {
+        const regel = (REGLER as any)[f.id], d = el('div', '', `wi-et${regel.alvor === 'ret' ? ' wi-roed' : ''}`), h = el('h3', regel.navn + ' ');
+        h.append(el('small', regel.billede)); d.append(h, el('p', f.hvad));
+        if (f.mere.length) { const ul = el('ul'); for (const u of f.mere.slice(0, 5)) { const li = el('li'); li.append(eksempel ? el('span', u) : udlink(u)); ul.append(li); } if (f.mere.length > 5) ul.append(el('li', `and ${f.mere.length - 5} more`)); d.append(ul); }
+        const p = el('p'); p.append(el('b', 'How to fix: '), regel.ret); d.append(p);
+        if (regel.link) { const a = el('a', regel.link[1]); a.href = regel.link[0]; d.append(a); }
+        return d;
+      });
+      if (!ud.length) ud.push(el('p', t === 'fin' ? 'Nothing to fix was found in this room.' : t === 'ikke' ? (IKKE_TJEKKET as any)[r.status] : 'This room is waiting to be inspected.'));
+      if (r.data?.tomSide) ud.push(el('p', 'This page is almost empty until its scripts run, so we could not see its headings and links.'));
+      if (r.data?.afkortet) ud.push(el('p', 'This page is very long. We only read the first part.'));
+      $('wiFund').replaceChildren(...ud);
+    }
+    function tegnRapport() {
+      const p = rapport(rum);
+      $('wiRapport').replaceChildren(...(p.length ? p.map((x: any) => {
+        const d = el('details', '', `wi-punkt${x.alvor === 'ret' ? ' wi-roed' : ''}`), s = el('summary'), ul = el('ul');
+        s.append(el('span', String(x.rum.length)), x.navn); d.append(s, el('p', x.ret));
+        for (const r of x.rum) { const li = el('li'), b = el('button', sti(r.url)); b.type = 'button'; b.addEventListener('click', () => { valgt = r.url; selvValgt = true; tegnRum(); tegnValgt(); $('wiArk').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); li.append(b); ul.append(li); }
+        d.append(ul); return d;
+      }) : [el('p', iGang ? 'The report fills in as rooms are inspected.' : 'Nothing to fix was found on the pages we could check.', 'wi-tomt')]));
+    }
+    function tegn(ogRapport = true) {
+      $('wiMaerke').hidden = !eksempel; $('wiVaert').textContent = vaert;
+      if (!selvValgt && !eksempel) valgt = (rum.find((r) => tilstand(r) === 'ret') || rum.find((r) => tilstand(r) === 'se') || rum[0])?.url;
+      tegnRum(); tegnValgt(); if (ogRapport) tegnRapport();
+    }
+    const koerer = (ja: boolean) => { iGang = ja; $('wiStart').hidden = ja; $('wiStop').hidden = !ja; $('wiGang').hidden = !ja; $('wiAdr').readOnly = ja; for (const id of ['wiKopi', 'wiCsv', 'wiGem', 'wiDel']) $(id).disabled = ja; };
+
+    const FORSIDE: Record<string, string> = {
+      ...IKKE_TJEKKET,
+      'robots-nej': "This website's robots.txt asks robots to stay out, so we did not go in. If it is your site, allow TechFeedWatch-Inspection.",
+      'robots-fejl': 'The website did not answer, or its robots.txt could not be read, so we did not go in. Check the spelling, or try again later.',
+      'intet-svar': 'The website did not answer. Check the spelling, and try again.',
+      lukket: 'We could not find that website on the open internet. Check the spelling.',
+      ugyldig: 'That does not look like a public website address. Try something like your-website.com.',
+      loekke: 'The front page keeps redirecting and never opens.', 'ikke-html': 'The front page is not a normal web page, so there is nothing to walk through.',
+      http: 'The front page did not open for our robot', nok: 'You have used a lot of inspections in a short time. Try again in an hour.',
+      nede: 'The inspector is not available right now. Try again later today or tomorrow.', travl: 'The inspector is busy right now. Try again in a minute.', fejl: 'The inspector is not available right now. Try again later today or tomorrow.',
+    };
+    async function kald(krop: any) {
+      const r = await fetch('/api/website-inspection', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(krop), signal: AbortSignal.timeout(45000) });
+      return r.json(); // er dagens kvote brugt, kommer der ikke JSON, og så er det en fejl
+    }
+    $('wiForm').addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+      if (iGang) return;
+      const d = laesDomaene($('wiAdr').value);
+      if (!d) { besked($('wiAdr').value.trim() ? FORSIDE.ugyldig : 'Type a website address first.'); $('wiAdr').focus(); return; }
+      if (kvote() <= 0) { besked(`You have used your ${PR_DAG} free inspections for today. The count starts over at midnight UTC.`); return; }
+      besked(); koerer(true); stoppet = false; let talt = false;
+      $('wiGangTekst').textContent = `Knocking on the door of ${d}`; $('wiBar').removeAttribute('value');
+      $('wiStop').focus();
+      let svar: any;
+      try {
+        svar = await inspicer(d, {
+          kald, stop: () => stoppet,
+          vis: (ny: any[], info: any) => {
+            if (!talt) { talt = true; taelOp(lager); kvote(); eksempel = false; selvValgt = false; vaert = info.hjemme; knapper.clear(); $('wiRum').replaceChildren(); $('wiFlere').hidden = true; }
+            rum = ny;
+            const n: any = tael(rum), klar = rum.length - n.koe - n.igang;
+            $('wiGangTekst').textContent = `Inspected ${klar} of ${rum.length} rooms so far`;
+            $('wiBar').max = Math.max(rum.length, 1); $('wiBar').value = klar;
+            tegn(false); $('wiRapport').replaceChildren(el('p', 'The report is ready when the last room has been inspected.', 'wi-tomt'));
+          },
+        });
+      } catch { svar = { status: 'fejl', rum: [] }; }
+      const havdeFokus = document.activeElement === $('wiStop');
+      koerer(false);
+      if (havdeFokus) $('wiStart').focus({ preventScroll: true });
+      if (!talt) { besked(stoppet ? 'The inspection was stopped.' : (FORSIDE[svar.status] || FORSIDE.fejl) + (svar.status === 'http' ? ` (it answered ${svar.http}). It may work fine for visitors.` : '')); return; }
+      if (svar.rum.length) rum = svar.rum;
+      tegn();
+      const n: any = tael(rum), hvor = `${rum.length} ${rum.length === 1 ? 'room' : 'rooms'}`;
+      besked(svar.status === 'ok' ? `Done. ${hvor} inspected: ${n.ret} to fix first, ${n.se} worth a look.` : `${svar.status === 'stoppet' ? 'Stopped.' : svar.status === 'nok' ? 'The inspection stopped early, because you have used a lot in a short time.' : 'The inspection stopped early, because the inspector is not available right now.'} The report covers the ${hvor} we got to.`);
+      $('wiFlere').hidden = !svar.flere;
+      $('wiFlere').textContent = svar.flere ? `We found at least ${svar.flere} more ${svar.flere === 1 ? 'address' : 'addresses'} that we did not inspect. One inspection covers up to ${MAKS_RUM} pages.` : '';
+    });
+    $('wiStop').addEventListener('click', () => { stoppet = true; $('wiGangTekst').textContent = 'Stopping after the rooms we are in'; });
+
+    const kortSvar = (knap: any, tekst: string) => { const foer = (knap.dataset.tekst ||= knap.textContent); knap.textContent = tekst; setTimeout(() => { knap.textContent = foer; }, 2500); };
+    const hent = (f: File) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
+    $('wiKopi').addEventListener('click', async () => { try { await navigator.clipboard.writeText(rettelseListe(vaert, rum)); kortSvar($('wiKopi'), 'Copied'); } catch { kortSvar($('wiKopi'), 'Could not copy'); } });
+    $('wiCsv').addEventListener('click', () => hent(new File([tilCsv(rum)], `inspection-${vaert}.csv`, { type: 'text/csv' })));
+    const billede = async () => new File([await tegnHus({ vaert, vinduer: rum.map(tilstand) as any, n: tael(rum), eksempel })], `inspection-${vaert}.png`, { type: 'image/png' });
+    $('wiGem').addEventListener('click', async () => { try { hent(await billede()); } catch { besked('The picture could not be made in this browser.'); } });
+    try { $('wiDel').hidden = !navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }); } catch { /* ingen deling */ }
+    $('wiDel').addEventListener('click', async () => { try { await navigator.share({ files: [await billede()], title: 'Website Inspection' }); } catch { /* fortrudt */ } });
+
+    kvote(); tegn();
+  </script>
+</MainLayout>

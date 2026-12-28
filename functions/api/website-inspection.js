@@ -18,8 +18,9 @@ async function robotsFor(robots, oprindelse, nu = Date.now()) {
   const h = husket.get(oprindelse);
   if (h && nu - h.tid < HUSK) return h.v;
   const v = await robots(oprindelse);
-  if (husket.size > 200) husket.clear();
-  if (v.status !== 'fejl') husket.set(oprindelse, { tid: nu, v });
+  if (husket.size > 100) husket.clear();
+  // Meget store regelsæt huskes ikke, så hukommelsen (128 MB) ikke kan fyldes op.
+  if (v.status !== 'fejl' && v.regler.grupper.reduce((n, g) => n + g.regler.length + g.agenter.length, 0) < 2000) husket.set(oprindelse, { tid: nu, v });
   return v;
 }
 export const glem = () => husket.clear();
@@ -48,7 +49,7 @@ export async function hentSide(adresse, hjemme, hentRaa) {
     side.noindex ||= NOINDEX.test(g.r.headers.get('X-Robots-Tag') || '');
     // Uden "hjemme" er det det første kald, og så skal browseren også vide, hvor sitemaps ligger.
     return { status: 'ok', ...svarer, ...side, ...(hjemme ? {} : { sitemaps: (regler?.sitemaps || []).slice(0, 5) }) };
-  } catch { return { status: 'intet-svar' }; }
+  } catch (e) { return { status: e?.name === 'TimeoutError' ? 'langsom' : 'intet-svar' }; }
 }
 
 export async function hentSitemap(adresse, hjemme, hentRaa) {
@@ -78,7 +79,7 @@ export async function onRequest({ request }) {
   try { const t = await request.text(); if (t.length < 3000) d = JSON.parse(t); } catch { /* ugyldig */ }
   const u = laesAdresse(d?.side ?? d?.sitemap), hjemme = d?.hjemme ?? null;
   if (!u || (hjemme !== null && !maaNavn(hjemme)) || (d.sitemap && !hjemme) || (hjemme && !sammeSite(u.hostname, hjemme))) return svar({ status: 'ugyldig' }, 400);
-  if (await iMinuttet('site:' + u.hostname.split('.').slice(-2).join('.'), LOFTER.site)) return svar({ status: 'travl' }, 429);
+  if (await iMinuttet('site:' + u.hostname.replace(/^www\./, ''), LOFTER.site)) return svar({ status: 'travl' }, 429);
   const hent = (a, o) => fetch(a, o);
   try { return svar(d.side ? await hentSide(u.href, hjemme, hent) : await hentSitemap(u.href, hjemme, hent)); } catch { return svar({ status: 'fejl' }, 502); }
 }

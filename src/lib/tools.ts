@@ -286,6 +286,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'website-inspection',
+    icon: '🏠',
+    title: 'Website Inspection',
+    short: 'Website Inspection',
+    description:
+      'Walk through your website room by room: broken links, hidden pages and missing titles on up to 50 pages, with fixes.',
+    category: 'seo',
+    added: '2026-12-29',
+    updated: '2026-12-29',
+  },
+  {
     slug: 'why-wont-it-install',
     icon: '📦',
     title: "Why Won't It Install?",
