@@ -13,8 +13,8 @@ summary: "Apple native apps, pre-installed and deeply integrated across Apple's 
 metaDescription: "Discover what Apple native apps are, how they integrate across devices, and why their advanced features."
 targetQuestion: "what are apple native apps"
 duration: "27:27"
-viewCount: 105436
-viewsUpdated: "2026-12-25"
+viewCount: 105883
+viewsUpdated: "2026-12-28"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

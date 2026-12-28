@@ -13,8 +13,8 @@ summary: "Apple approaches artificial intelligence by embedding compact models d
 metaDescription: "Learn how Apple executes its AI strategy through on-device intelligence, Private Cloud Compute data isolation, and strategic outside partnerships."
 targetQuestion: "what is apple's ai strategy"
 duration: "7:04"
-viewCount: 2346453
-viewsUpdated: "2026-12-25"
+viewCount: 2347285
+viewsUpdated: "2026-12-28"
 thumbMax: true
 isShort: false
 recipe: 3

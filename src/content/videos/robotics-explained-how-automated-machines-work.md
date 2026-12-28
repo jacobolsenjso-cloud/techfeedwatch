@@ -13,8 +13,8 @@ summary: "Robotics is the engineering field that designs, builds, and runs physi
 metaDescription: "Discover what robotics is, how automated machines work, the essential components they use, and how global industries deploy industrial robots today."
 targetQuestion: "what is robotics"
 duration: "15:20"
-viewCount: 120
-viewsUpdated: "2026-12-25"
+viewCount: 122
+viewsUpdated: "2026-12-28"
 thumbMax: true
 isShort: false
 recipe: 3
