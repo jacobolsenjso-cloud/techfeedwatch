@@ -390,6 +390,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'website-value-calculator',
+    icon: '🏷️',
+    title: 'Website Value Calculator',
+    short: 'Website Value',
+    description:
+      'Work out what your website could sell for from its own profit, and see what to fix before you sell.',
+    category: 'seo',
+    added: '2026-12-28',
+    updated: '2026-12-28',
+  },
+  {
     slug: 'pagespeed-checker',
     icon: '🏎️',
     title: 'PageSpeed & Core Web Vitals Checker',
