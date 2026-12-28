@@ -18,6 +18,7 @@ export const VAERKTOEJ_ORD = {
   'ai-bot-radar': 'openai anthropic google bot ip ranges addresses list crawler map new ip lists',
   'news-globe': 'newspapers world map media outlets countries journalism news websites who owns',
   'site-passport': 'website report domain age security headers site info check a website summary facts about website',
+  'pc-passport': 'windows programs software out of date update checker winget list end of life support installed twice duplicate old apps computer',
   'website-history-checker': 'domain age how old is a website whois registered old version wayback archive when was site created',
   'schema-validator': 'structured data test check json ld errors rich results test',
   'redirect-generator': 'htaccess move website change url forward old links apache nginx cloudflare domain change',

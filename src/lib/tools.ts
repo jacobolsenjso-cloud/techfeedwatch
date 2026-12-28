@@ -286,6 +286,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'pc-passport',
+    icon: '💻',
+    title: 'PC Passport',
+    short: 'PC Passport',
+    description:
+      'Paste one list from Windows and see which programs need an update, have lost support or are installed twice.',
+    category: 'developer',
+    added: '2026-12-28',
+    updated: '2026-12-28',
+  },
+  {
     slug: 'website-history-checker',
     icon: '⏳',
     title: 'Website History Checker',

@@ -1,0 +1,284 @@
+---
+// PC Passport (28/12-2026). Logik: src/lib/pc-pas.mjs. Billede: src/lib/pc-pas-billede.mjs. Datoer: src/data/stoettedatoer.json.
+// Listen forlader aldrig browseren. Støttedatoerne ligger på vores eget site, så ingen andre kan se, hvilke programmer folk har.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import data from '../../data/stoettedatoer.json';
+import { windowsValg } from '../../lib/pc-pas.mjs';
+
+const title = 'PC Passport: Check Your Windows Programs';
+const description = 'Paste one list from Windows and see which programs need an update, which have lost support and which are installed twice. Free, and your list stays with you.';
+const sider = ['Identity', 'Updates', 'Support', 'Copies'];
+const valg = windowsValg(data.produkter);
+const KOMMANDO = 'winget list | Set-Clipboard';
+const datoTekst = new Date(data.aendret + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper pp-side">
+    <ToolTop slug="pc-passport" beskrivelse="Paste one list from Windows and see what needs an update, what has lost support, and what is installed twice." tillid="Your list stays in this browser · Nothing is uploaded or saved" />
+
+    <section class="pp" id="pp" aria-label="PC passport">
+      <div class="pp-andet-kort">
+        <p><b>This one needs a Windows PC.</b></p>
+        <p>The list comes from a tool inside Windows. Below is an example. Send this page to your PC and make your own passport there.</p>
+        <div class="pp-knapper">
+          <button type="button" class="pp-knap" id="ppSend">Send link to my PC</button>
+          <button type="button" class="pp-knap pp-to" id="ppHarListe">I already have a list</button>
+        </div>
+      </div>
+      <script is:inline>
+        // Kører, før resten tegnes, så siden ikke hopper på telefon og Mac.
+        if (!/Windows NT/.test(navigator.userAgent)) document.getElementById('pp').classList.add('pp-andet');
+      </script>
+
+      <form class="pp-form" id="ppForm">
+        <div>
+          <p class="pp-trin" id="ppTrin1">1. Run this in Terminal or PowerShell</p>
+          <div class="pp-kode"><code id="ppKommando">{KOMMANDO}</code><button type="button" class="pp-knap pp-to" id="ppKopi">Copy</button></div>
+          <p class="pp-lille">Press the Windows key, type <b>terminal</b> and press Enter. The line only reads your program list and puts it on the clipboard. It installs nothing.</p>
+          <label class="pp-trin" for="ppWindows">2. Pick your Windows version</label>
+          <select id="ppWindows">
+            <option value="">I do not know</option>
+            {valg.map((v) => <option value={v.id}>{v.navn}</option>)}
+          </select>
+          <p class="pp-lille">Not sure? Press the Windows key, type <b>winver</b> and press Enter.</p>
+        </div>
+        <div>
+          <label class="pp-trin" for="ppListe">3. Paste the list here</label>
+          <textarea id="ppListe" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Press Ctrl + V"></textarea>
+          <button type="submit" class="pp-knap" id="ppLav">Issue passport</button>
+        </div>
+      </form>
+      <div id="ppBesked" role="status"></div>
+
+      <div id="ppPas">
+        <p class="pp-over"><span class="pp-maerke" id="ppMaerke">Example</span> <span id="ppOver"></span></p>
+        <div class="pp-faner" role="group" aria-label="Passport pages">
+          {sider.map((s, i) => <button type="button" data-side={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+        </div>
+        <div class="pp-bog" id="ppBog">
+          <div class="pp-ark pp-aktiv">
+            <h2>Identity</h2>
+            <div class="pp-id">
+              <div class="pp-foto" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="8" width="38" height="25" rx="3" /><path d="M17 41h14M24 33v8" /></svg></div>
+              <div class="pp-hvem"><p class="pp-navn" id="ppNavn"></p><p class="pp-under" id="ppUnder"></p></div>
+            </div>
+            <div id="ppIdentitet"></div>
+          </div>
+          <div class="pp-ark"><h2>Updates</h2><div id="ppOpdateringer"></div></div>
+          <div class="pp-ark"><h2>Support</h2><div id="ppStoette"></div></div>
+          <div class="pp-ark"><h2>More than one copy</h2><div id="ppDobbelt"></div></div>
+        </div>
+        <p class="pp-linje" id="ppLinje" aria-hidden="true"></p>
+        <label class="pp-valg"><input type="checkbox" id="ppNavne" /> <span>Show program names and Windows version in the picture</span></label>
+        <div class="pp-knapper">
+          <button type="button" class="pp-knap" id="ppGem">Save as picture</button>
+          <button type="button" class="pp-knap pp-to" id="ppDel" hidden>Share picture</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>What does the command do?</h2>
+      <p><code>winget</code> is a tool from Microsoft that comes with Windows 11 and newer versions of Windows 10. <code>winget list</code> shows the programs on your PC. The second half of the line puts the list on your clipboard, so it replaces what you copied last. Nothing is installed, changed or removed.</p>
+      <p><b>Is the clipboard empty?</b> Run <code>winget list</code> on its own first. The first time, winget may ask you to accept its terms. Read them, answer, and then run the line above again.</p>
+      <h2>Why does it say "no known date"?</h2>
+      <p>Most programs have no public end date, so we say that we do not know. It does not mean that something is wrong. We only show a date when the program's exact winget ID matches a product with published dates: .NET, Node.js, Python, PowerShell, LibreOffice, VirtualBox, Blender, Wireshark and Eclipse Temurin (Java). Microsoft Office is left out, because the list does not show for sure which edition you have.</p>
+      <h2>Is every program without an update up to date?</h2>
+      <p>Not always. winget only knows the newest version of programs in its own catalog. For the rest, open the program and look there. Apps from the Microsoft Store are updated by the Store.</p>
+      <h2>Should I remove programs that are there twice?</h2>
+      <p>Not just because they are listed here. Some people keep two versions on purpose. Look at it, and decide for yourself. Shared Microsoft packages, such as Visual C++ and .NET, are often there in many versions. Other programs need them, so leave them alone.</p>
+      <h2>What happens to my list?</h2>
+      <p>It is read in your browser and is gone when you close the page. The support dates are stored on our own site, so nobody else sees which programs you have. The picture only shows numbers, unless you tick the box.</p>
+      <p>Support dates come from <a href="https://endoflife.date/" rel="noopener">endoflife.date</a> and are checked every day. They last changed on {datoTekst}. Want a passport for a website instead? Try <a href="/tools/site-passport/">Site Passport</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.pp-side { max-width: 1280px; padding-top: 30px; }
+    .pp-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .pp-side [hidden] { display: none !important; }
+    .pp { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .pp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .pp-form > div { min-width: 0; }
+    .pp .pp-trin { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .pp-kode { display: flex; gap: 8px; }
+    .pp .pp-kode code { flex: 1; min-width: 0; display: flex; align-items: center; padding: 10px 14px; border-radius: 12px; background: #0b1227; border: 1px solid #52628c; color: #f8fafc; font: 600 0.98rem ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .pp .pp-lille { margin: 8px 0 16px; font-size: 0.9rem; line-height: 1.45; color: #cbd5e1; }
+    .pp .pp-lille b { color: #f8fafc; }
+    .pp select, .pp textarea { display: block; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: inherit; }
+    .pp select { min-height: 50px; padding: 0 12px; }
+    .pp textarea { min-height: 170px; margin: 0 0 12px; padding: 12px 14px; resize: vertical; font: 0.86rem/1.45 ui-monospace, Consolas, monospace; white-space: pre; overflow: auto; }
+    .pp textarea::placeholder { color: #5b677a; }
+    .pp .pp-knap { min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .pp .pp-knap.pp-to { border: 1px solid #7485b3; background-image: none; background-color: #1a2447; color: #f8fafc; }
+    .pp button:focus-visible, .pp select:focus-visible, .pp textarea:focus-visible, .pp input:focus-visible, .pp summary:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .pp-andet-kort { display: none; }
+    .pp-andet .pp-andet-kort { display: block; }
+    .pp-andet .pp-form { display: none; }
+    .pp .pp-andet-kort p { margin: 0 0 10px; color: #e2e8f0; line-height: 1.5; }
+    .pp-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    #ppPas { scroll-margin-top: 84px; }
+    .pp-over { margin: 20px 0 10px; color: #cbd5e1; }
+    .pp-maerke { display: inline-block; margin-right: 4px; padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; }
+    .pp-faner { display: none; }
+    .pp-bog { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; overflow: hidden; background: #fbf7ec; color: #1c1917; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+    .pp-ark { padding: 22px 26px; min-width: 0; border-top: 1px solid #e0d6b6; }
+    .pp-ark:nth-child(-n+2) { border-top: 0; }
+    .pp-ark:nth-child(odd) { border-right: 1px solid #d8cda9; background: linear-gradient(90deg, #fbf7ec 88%, #f1ead2); }
+    .pp-ark:nth-child(even) { background: linear-gradient(270deg, #fbf7ec 88%, #f1ead2); }
+    .pp .pp-ark h2 { margin: 0 0 14px; font-size: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase; color: #6b5a1e; }
+    .pp-id { display: flex; gap: 16px; align-items: center; margin: 0 0 14px; }
+    .pp-foto { flex: none; display: grid; place-items: center; width: 84px; height: 98px; border-radius: 10px; background: #1e3a8a; color: #fff; }
+    .pp-hvem { min-width: 0; }
+    .pp .pp-navn { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: #111827; overflow-wrap: anywhere; }
+    .pp .pp-under { margin: 4px 0 0; font-weight: 700; color: #1e3a8a; }
+    .pp .pp-stempel { display: inline-block; margin: 0 0 10px; padding: 7px 13px; border: 3px solid currentColor; border-radius: 10px; font-weight: 800; line-height: 1.25; transform: rotate(-1.2deg); }
+    .pp .pp-roed { color: #a61b2b; } .pp .pp-gul { color: #8a4b00; } .pp .pp-groen { color: #0b6b45; }
+    .pp .pp-raekker { list-style: none; margin: 0; padding: 0; }
+    .pp .pp-raekker li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 14px; margin: 0; padding: 9px 0; border-top: 1px dashed #d8cda9; color: #1c1917; overflow-wrap: anywhere; }
+    .pp .pp-raekker li:first-child { border-top: 0; }
+    .pp .pp-raekker b { text-align: right; max-width: 230px; }
+    .pp .pp-raekker small { display: block; color: #57534e; font-size: 0.86rem; }
+    .pp .pp-note { margin: 10px 0 0; color: #44403c; font-size: 0.94rem; line-height: 1.45; }
+    .pp-ark details { margin: 6px 0 0; }
+    .pp-ark summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: #1e3a8a; text-decoration: underline; }
+    .pp-ark details .pp-raekker { max-height: 320px; overflow-y: auto; }
+    @media (prefers-reduced-motion: no-preference) { .pp-nyt .pp-stempel { animation: pp-stempel 0.35s ease-out both; } }
+    @keyframes pp-stempel { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
+    .pp .pp-linje { margin: 14px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: clamp(0.62rem, 2.4vw, 1rem); letter-spacing: 0.06em; color: #cbd5e1; overflow: hidden; white-space: nowrap; }
+    .pp .pp-valg { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 10px 0 0; color: #e2e8f0; cursor: pointer; }
+    .pp .pp-valg input { flex: none; width: 22px; height: 22px; margin: 0; }
+    .pp-knapper { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
+    @media (max-width: 899px) {
+      .pp-form { grid-template-columns: 1fr; gap: 16px; }
+      .pp-bog { grid-template-columns: 1fr; }
+      .pp-ark:not(.pp-aktiv) { display: none; }
+      .pp-ark { border: 0 !important; padding: 18px 16px; }
+      .pp-faner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 10px; }
+      .pp .pp-faner button { min-width: 0; min-height: 44px; padding: 4px; border-radius: 10px; border: 1px solid #52628c; background: #1a2447; color: #e2e8f0; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+      .pp .pp-faner button[aria-pressed="true"] { background: #fbf7ec; color: #1c1917; border-color: #fbf7ec; }
+    }
+    @media (max-width: 640px) { .pp { padding: 16px 14px; } .pp-faner { grid-template-columns: 1fr 1fr; } .pp-kode { flex-direction: column; } .pp-knapper .pp-knap { flex: 1 1 100%; } }
+  </style>
+
+  <script>
+    import data from '../../data/stoettedatoer.json';
+    import { laesListe, lavPcPas, EKSEMPEL, EKSEMPEL_WINDOWS } from '../../lib/pc-pas.mjs';
+    import { maskinlinje } from '../../lib/site-pas.mjs';
+    import { visDato } from '../../lib/domaene-historie.mjs';
+    import { tegnPcPas } from '../../lib/pc-pas-billede.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const nu = new Date();
+    const idag = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
+    const GUL = 'pp-gul', ROED = 'pp-roed', GROEN = 'pp-groen';
+    let billede: any = null;
+
+    // Alt fra listen sættes med textContent, aldrig som HTML.
+    const el = (navn: string, tekst = '', klasse = '') => { const e = document.createElement(navn); e.textContent = tekst; if (klasse) e.className = klasse; return e; };
+    const besked = (tekst = '') => $('ppBesked').replaceChildren(...(tekst ? [el('p', tekst, 'pp-besked')] : []));
+    const antal = (n: number, en: string, flere = en + 's') => `${n} ${n === 1 ? en : flere}`;
+    type Linje = [string, string, string?, string?]; // navn, svar, lille tekst, farve
+    const liste = (linjer: Linje[]) => {
+      const ul = el('ul', '', 'pp-raekker');
+      ul.append(...linjer.map(([navn, svar, lille, farve]) => { const li = el('li'), s = el('span', navn); if (lille) s.append(el('small', lille)); li.append(s); if (svar) li.append(el('b', svar, farve)); return li; }));
+      return ul;
+    };
+    const fold = (tekst: string, linjer: Linje[]) => { const d = el('details'); d.append(el('summary', tekst), liste(linjer)); return d; };
+    // De første vises, resten foldes, så et langt pas stadig kan læses.
+    const kort = (linjer: Linje[], maks = 6) => (linjer.length > maks + 1 ? [liste(linjer.slice(0, maks)), fold(`See ${linjer.length - maks} more`, linjer.slice(maks))] : linjer.length ? [liste(linjer)] : []);
+    const visSide = (nr: number) => {
+      document.querySelectorAll('.pp-ark').forEach((a, i) => a.classList.toggle('pp-aktiv', i === nr));
+      document.querySelectorAll('.pp-faner button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === nr)));
+    };
+    document.querySelectorAll('.pp-faner button').forEach((b, i) => b.addEventListener('click', () => visSide(i)));
+
+    function vis(l: any, windows: string, eksempel: boolean) {
+      const p: any = lavPcPas({ raekker: l.raekker, windows, produkter: data.produkter, idag }), w = p.windows;
+      $('ppMaerke').hidden = !eksempel;
+      $('ppOver').textContent = `${eksempel ? 'A made-up PC' : 'Your PC'} · issued ${visDato(idag)}`;
+      $('ppNavn').textContent = w ? w.kort : 'Windows PC';
+      $('ppUnder').textContent = !w ? 'Pick your Windows version to see its end date' : w.status === 'slut' ? `Support ended ${visDato(w.dato)}` : `Supported until ${visDato(w.dato)}`;
+      $('ppUnder').classList.toggle(ROED, w?.status === 'slut');
+      $('ppIdentitet').replaceChildren(liste([['Programs and apps', String(p.programmer)], ['Shared Microsoft packages', String(p.faelles)], ['Programs winget knows', String(p.kendt)]]));
+
+      const op: Linje[] = p.opdateringer.map((o: any) => [o.navn, `${o.fra} → ${o.til}`]);
+      $('ppOpdateringer').replaceChildren(
+        el('p', op.length ? `${antal(op.length, 'update')} waiting` : 'No updates found', `pp-stempel ${op.length ? GUL : GROEN}`), ...kort(op),
+        ...(p.ulaeseligVersion ? [el('p', `For ${antal(p.ulaeseligVersion, 'more program')}, winget cannot read which version you have.`, 'pp-note')] : []),
+        ...(p.udenKilde ? [el('p', `For ${antal(p.udenKilde, 'program')}, winget does not know the newest version. Check those in the program itself or in the Microsoft Store.`, 'pp-note')] : []),
+      );
+
+      const slut: Linje[] = p.slut.map((s: any) => [s.navn, s.dato ? `Ended ${visDato(s.dato)}` : 'Ended', s.faelles ? 'Shared package. A program may still need it.' : '', ROED]);
+      if (w?.status === 'slut') slut.unshift([w.kort, `Ended ${visDato(w.dato)}`, w.ekstra ? 'PCs signed up for extended updates can still get security fixes.' : '', ROED]);
+      const med: Linje[] = p.stoettet.map((s: any) => [s.navn, s.dato ? `Until ${visDato(s.dato)}` : 'Supported', '', GROEN]);
+      $('ppStoette').replaceChildren(
+        el('p', slut.length ? `${slut.length} ${slut.length === 1 ? 'has' : 'have'} lost support` : 'None found without support', `pp-stempel ${slut.length ? ROED : GROEN}`), ...kort(slut), ...kort(med, 4),
+        ...(p.udenDato.length ? [el('p', `We know no end date for ${antal(p.udenDato.length, 'program')}. That does not mean something is wrong.`, 'pp-note'), fold('See which', p.udenDato.map((n: string): Linje => [n, '']))] : []),
+      );
+
+      const dob: Linje[] = p.dobbelte.map((d: any) => [d.navn, d.detalje, d.hvorfor]);
+      $('ppDobbelt').replaceChildren(
+        el('p', dob.length ? `${dob.length} to look at` : 'None found', `pp-stempel ${dob.length ? GUL : GROEN}`), ...kort(dob),
+        ...(p.faelles ? [el('p', `${antal(p.faelles, 'shared Microsoft package')} not counted here. Many versions side by side is normal. Programs need them, so leave them.`, 'pp-note')] : []),
+      );
+
+      const linje = maskinlinje(`WINDOWS PC ${idag}`, 'PC<');
+      $('ppLinje').textContent = linje;
+      $('ppBog').classList.toggle('pp-nyt', !eksempel);
+      $('ppPas').hidden = false;
+      billede = {
+        dato: visDato(idag), linje, windows: w?.kort || '',
+        tal: [
+          { tal: op.length, tekst: op.length === 1 ? 'update waiting' : 'updates waiting', farve: op.length ? '#8a4b00' : '#0b6b45' },
+          { tal: slut.length, tekst: 'lost support', farve: slut.length ? '#a61b2b' : '#0b6b45' },
+          { tal: dob.length, tekst: 'installed twice', farve: dob.length ? '#8a4b00' : '#0b6b45' },
+          { tal: p.udenDato.length, tekst: 'no known date', farve: '#57534e' },
+        ],
+        linjer: [...slut, ...op, ...dob].map(([navn, svar]) => [navn, svar]),
+      };
+    }
+
+    vis(laesListe(EKSEMPEL), EKSEMPEL_WINDOWS, true);
+
+    const FEJL: any = {
+      tom: 'The box is empty. Run the line in step 1, then click in the box and press Ctrl + V.',
+      'ingen-winget': 'We found no program list in that text. If Windows says it does not know winget, install "App Installer" from the Microsoft Store and try again.',
+      ukendt: 'That does not look like a list from winget. Copy the line in step 1, run it in Terminal or PowerShell, and paste the result here.',
+      'ingen-raekker': 'We found the headings but no programs. Copy the whole list and try again.',
+    };
+    $('ppForm').addEventListener('submit', (e: Event) => {
+      e.preventDefault();
+      const l: any = laesListe($('ppListe').value);
+      if (l.status !== 'ok') { $('ppPas').hidden = true; besked(FEJL[l.status]); $('ppListe').focus(); return; }
+      visSide(0);
+      vis(l, $('ppWindows').value, false);
+      besked(l.klippet ? 'Some names in your list were cut off, so support dates can be missing. Use the line in step 1 to get the full list.' : l.kunOpdateringer ? 'This list only has programs with an update waiting. Use the line in step 1 to see the rest too.' : '');
+      $('ppPas').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    const kopier = async (knap: any, tekst: string, faerdig: string) => {
+      const foer = knap.dataset.tekst ||= knap.textContent;
+      try { await navigator.clipboard.writeText(tekst); knap.textContent = faerdig; } catch { knap.textContent = 'Could not copy'; }
+      setTimeout(() => { knap.textContent = foer; }, 2500);
+    };
+    $('ppKopi').addEventListener('click', () => kopier($('ppKopi'), $('ppKommando').textContent, 'Copied'));
+    $('ppSend').addEventListener('click', async () => {
+      const url = 'https://techfeedwatch.com/tools/pc-passport/';
+      if (navigator.share) { try { await navigator.share({ title: 'PC Passport', url }); return; } catch (e: any) { if (e?.name === 'AbortError') return; } }
+      kopier($('ppSend'), url, 'Link copied');
+    });
+    $('ppHarListe').addEventListener('click', () => { $('pp').classList.remove('pp-andet'); $('ppListe').focus(); });
+
+    const fil = async () => new File([await tegnPcPas({ ...billede, detaljer: $('ppNavne').checked ? { windows: billede.windows, linjer: billede.linjer } : null })], 'pc-passport.png', { type: 'image/png' });
+    $('ppGem').addEventListener('click', async () => {
+      try { const f = await fil(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } catch { besked('The picture could not be made in this browser.'); }
+    });
+    try { $('ppDel').hidden = !navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }); } catch { /* ingen deling */ }
+    $('ppDel').addEventListener('click', async () => { try { await navigator.share({ files: [await fil()], title: 'PC Passport' }); } catch { /* fortrudt */ } });
+  </script>
+</MainLayout>

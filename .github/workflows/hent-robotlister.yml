@@ -53,3 +53,31 @@ jobs:
         run: |
           echo "::error::Mindst én robotliste kunne ikke hentes. De andre er gemt. Se trinnet 'Hent listerne'."
           exit 1
+
+      # 28/12-2026: støttedatoer til /tools/pc-passport. Egne trin og eget commit, så de to hentninger ikke kan stoppe hinanden.
+      - name: Hent støttedatoer
+        id: stoette
+        if: always()
+        run: node hent-stoettedatoer.mjs
+        continue-on-error: true
+
+      - name: Gem støttedatoer (Commit & Push)
+        if: always()
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          kode=0
+          bash .github/commit.sh "PC Passport: support dates changed" src/data/stoettedatoer.json || kode=$?
+          if [ "$kode" -eq 0 ]; then
+            bash .github/udgiv.sh
+          elif [ "$kode" -eq 1 ]; then
+            echo "Intet nyt."
+          else
+            exit "$kode"
+          fi
+
+      - name: Meld fejl i støttedatoer
+        if: always() && steps.stoette.outcome == 'failure'
+        run: |
+          echo "::error::Mindst ét produkt kunne ikke hentes fra endoflife.date. De andre er gemt. Se trinnet 'Hent støttedatoer'."
+          exit 1
