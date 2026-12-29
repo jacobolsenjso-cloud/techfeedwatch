@@ -1,0 +1,252 @@
+---
+// "My tools": den besøgendes egen side (trin 3 i "værktøjer, der arbejder sammen", 29/12-2026).
+// Brugte værktøjer i rækkefølge, hvad der passer som det næste, og færdige forslag.
+// Alt ligger i browseren (src/lib/brugte-vaerktoejer.mjs). Siden er noindex ligesom History.
+import MainLayout from '../layouts/MainLayout.astro';
+import { TOOLS } from '../lib/tools';
+import { PLANER, senderTil } from '../lib/mine-vaerktoejer.mjs';
+
+const v = new Map(TOOLS.map((t) => [t.slug, t]));
+const data = JSON.stringify(TOOLS.map((t) => [t.slug, t.title, t.icon])).replace(/</g, '\\u003c');
+---
+
+<MainLayout
+  title="My tools"
+  description="The TechFeedWatch tools you have used, what fits next, and ready-made plans. Stored only in this browser and never sent to us."
+  noindex={true}
+>
+  <div class="mt" id="mt">
+    <header class="mt-top">
+      <h1 id="mtTitel" tabindex="-1">My tools</h1>
+      <p>The tools you have used, what fits next, and ready-made plans to follow. The list is saved only in this browser. We never see it.</p>
+    </header>
+    <noscript><p class="mt-tom">Your own list needs JavaScript. The plans below work without it.</p></noscript>
+    {/* Skjult, til listen er fyldt, så siden ikke hopper. Efter 3 sekunder vises den under alle omstændigheder. */}
+    <script is:inline>(function (m) { m.classList.add('mt-venter'); setTimeout(function () { m.classList.remove('mt-venter'); }, 3000); })(document.getElementById('mt'));</script>
+
+    <div class="mt-krop">
+      <p class="mt-tom" id="mtTom" hidden>You have not used any tools in this browser yet. Pick a plan below, or <a href="/tools/">see all {TOOLS.length} tools</a>. The ones you use will show up here.</p>
+
+      <section id="mtNaeste" aria-labelledby="mtNaesteT" hidden>
+        <h2 id="mtNaesteT">What fits next</h2>
+        <ul class="mt-net" id="mtForslag"></ul>
+      </section>
+
+      <section id="mtMine" aria-labelledby="mtMineT" hidden>
+        <div class="mt-linje">
+          <h2 id="mtMineT">Your tools</h2>
+          <div class="mt-valg" role="group" aria-label="Order">
+            <button type="button" id="mtSenest" aria-pressed="true">Last used</button>
+            <button type="button" id="mtMest" aria-pressed="false">Most used</button>
+          </div>
+        </div>
+        <ul class="mt-liste" id="mtListe"></ul>
+        <button type="button" class="mt-ryd" id="mtRyd">Clear the whole list</button>
+      </section>
+      <div class="mt-fortryd" id="mtBar">
+        <p id="mtBesked" role="status"></p>
+        <button type="button" id="mtFortryd" hidden>Undo</button>
+      </div>
+
+      <section id="mtPlan" aria-labelledby="mtPlanT">
+        <h2 id="mtPlanT">Ready-made plans</h2>
+        <p class="mt-under">Several tools for one job, in the order you need them. You can skip any step.</p>
+        <div class="mt-planer" id="mtPlaner">
+          {PLANER.map((p) => (
+            <article class="mt-plan" data-plan={p.id} aria-labelledby={`mtP-${p.id}`}>
+              <h3 id={`mtP-${p.id}`}>{p.titel}</h3>
+              <p class="mt-status" data-status>{p.trin.length} tools</p>
+              <ol>
+                {p.trin.map(([slug, tekst], i) => (
+                  <li data-trin={slug}>
+                    <a href={`/tools/${slug}/`}>{v.get(slug)!.title}</a>
+                    <span class="mt-maerke" data-maerke hidden></span>
+                    <span class="mt-hvad">{tekst}</span>
+                    {p.trin[i + 1] && senderTil(slug).includes(p.trin[i + 1][0]) && <span class="mt-send">Has a button that sends its result to the next step.</span>}
+                  </li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="mtData" set:html={data} />
+
+  <script>
+    import { hentBrug, glem, gendan, brugtTekst } from '../lib/brugte-vaerktoejer.mjs';
+    import { forslag, planer, sorter } from '../lib/mine-vaerktoejer.mjs';
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const alle = (JSON.parse($('mtData').textContent!) as string[][]).map(([slug, titel, ikon]) => ({ slug, titel, ikon }));
+    const kendt = new Map(alle.map((x) => [x.slug, x]));
+    const lav = (tag: string, klasse = '', tekst = '') => { const e = document.createElement(tag); if (klasse) e.className = klasse; e.textContent = tekst; return e; };
+    let mest = false, fjernet: any[] = [], tegnet = '';
+
+    // Planernes rækkefølge vælges én gang pr. besøg. Går man tilbage hertil, står de, hvor man forlod dem.
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-plan]')].map((e) => e.dataset.plan!);
+    const gemt = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'back_forward' ? history.state?.mtPlaner : null;
+    const orden: string[] = Array.isArray(gemt) && ids.every((x) => gemt.includes(x)) ? gemt : planer(hentBrug()).map((p) => p.id);
+    try { history.replaceState({ ...history.state, mtPlaner: orden }, ''); } catch { /* så huskes rækkefølgen ikke */ }
+    $('mtPlaner').append(...orden.map((x) => document.querySelector(`[data-plan="${x}"]`)!));
+
+    const kort = (slug: string, under: string) => {
+      const a = lav('a', 'mt-kort') as HTMLAnchorElement, ikon = lav('span', 'mt-ikon', kendt.get(slug)!.ikon), tekst = lav('span', 'mt-tekst');
+      a.href = `/tools/${slug}/`;
+      ikon.setAttribute('aria-hidden', 'true');
+      tekst.append(lav('span', 'mt-navn', kendt.get(slug)!.titel), lav('span', 'mt-lille', under));
+      a.append(ikon, tekst);
+      return a;
+    };
+
+    function vis() {
+      const brug = hentBrug().filter((b) => kendt.has(b.s));
+      const nyt = JSON.stringify([mest, brug.map((b) => [b.s, b.n, brugtTekst(b.t)])]);
+      if (nyt === tegnet) return; // intet at tegne om, og så beholder man sin plads
+      tegnet = nyt;
+      const fok = document.activeElement as HTMLElement | null, boks = fok?.closest('#mtForslag, #mtListe')?.id;
+      const maal = !boks ? '' : fok!.dataset.fjern ? `#${boks} [data-fjern="${fok!.dataset.fjern}"]` : `#${boks} a[href="${fok!.getAttribute('href')}"]`;
+      $('mtTom').hidden = brug.length > 0;
+      $('mtMine').hidden = !brug.length;
+
+      const naeste = forslag(brug, alle);
+      $('mtNaeste').hidden = !naeste.length;
+      $('mtForslag').replaceChildren(...naeste.map((f) => { const li = lav('li'); li.append(kort(f.slug, f.grund)); return li; }));
+
+      $('mtListe').replaceChildren(...sorter(brug, mest).map((b) => {
+        const li = lav('li'), x = lav('button', 'mt-fjern', '×') as HTMLButtonElement;
+        x.type = 'button'; x.dataset.fjern = b.s;
+        x.setAttribute('aria-label', `Remove ${kendt.get(b.s)!.titel} from the list`);
+        li.append(kort(b.s, `${brugtTekst(b.t)}${b.n > 1 ? ` · ${b.n} times` : ''}`), x);
+        return li;
+      }));
+      $('mtSenest').setAttribute('aria-pressed', String(!mest));
+      $('mtMest').setAttribute('aria-pressed', String(mest));
+      if (maal && document.activeElement !== fok) document.querySelector<HTMLElement>(maal)?.focus({ preventScroll: true });
+
+      const tid = new Map(brug.map((b) => [b.s, b.t]));
+      planer(brug, orden).forEach((p) => {
+        const plan = document.querySelector<HTMLElement>(`[data-plan="${p.id}"]`)!;
+        plan.querySelector('[data-status]')!.textContent = !p.brugt ? `${p.ialt} tools` : p.naeste < 0 ? `You have used all ${p.ialt} tools` : `You have used ${p.brugt} of ${p.ialt} tools`;
+        plan.querySelectorAll<HTMLElement>('[data-trin]').forEach((li, i) => {
+          const m = li.querySelector<HTMLElement>('[data-maerke]')!, brugt = tid.has(li.dataset.trin!), nu = p.brugt > 0 && i === p.naeste;
+          m.textContent = brugt ? `✓ ${brugtTekst(tid.get(li.dataset.trin!)!)}` : nu ? 'Next' : '';
+          m.hidden = !m.textContent;
+          m.classList.toggle('mt-nu', nu);
+        });
+      });
+      $('mt').classList.remove('mt-venter');
+    }
+
+    const melding = (tekst: string, fortryd = 'Undo') => {
+      $('mtBesked').textContent = tekst;
+      $('mtFortryd').textContent = fortryd;
+      $('mtFortryd').hidden = !fjernet.length;
+      $('mtBar').classList.toggle('mt-paa', !!tekst || !!fjernet.length);
+    };
+    const fjern = (slugs: string[], tekst: string) => {
+      const nye = glem(slugs);
+      fjernet = [...nye, ...fjernet.filter((b) => !nye.some((x: any) => x.s === b.s))]; // Undo giver alt tilbage, ikke kun det sidste
+      vis();
+      melding(tekst, fjernet.length > 1 ? 'Undo all' : 'Undo');
+    };
+    const fokus = (e?: HTMLElement | null) => e?.focus({ preventScroll: true });
+    $('mtListe').addEventListener('click', (e) => {
+      const slug = (e.target as Element).closest<HTMLElement>('[data-fjern]')?.dataset.fjern;
+      if (!slug) return;
+      const nr = [...document.querySelectorAll<HTMLElement>('[data-fjern]')].findIndex((x) => x.dataset.fjern === slug);
+      fjern([slug], `${kendt.get(slug)!.titel} is removed from the list.`);
+      const rest = document.querySelectorAll<HTMLElement>('[data-fjern]'); // bliv, hvor man var
+      fokus(rest[Math.min(nr, rest.length - 1)] || $('mtFortryd'));
+    });
+    $('mtRyd').addEventListener('click', () => { fjern(hentBrug().map((b) => b.s), 'The list is cleared.'); fokus($('mtFortryd')); });
+    $('mtFortryd').addEventListener('click', () => {
+      const foerste = fjernet.find((b) => kendt.has(b.s))?.s;
+      gendan(fjernet); fjernet = [];
+      vis();
+      melding('The list is back.');
+      document.querySelector<HTMLElement>(`[data-fjern="${foerste}"]`)?.focus();
+    });
+    // Listen er ændret et andet sted: en anden fane, eller man kommer tilbage fra et værktøj
+    const udefra = () => {
+      const foer = tegnet, plan = $('mtPlan'), rulle = document.scrollingElement!, top = plan.getBoundingClientRect().top;
+      vis();
+      if (tegnet === foer) return;
+      if (top < innerHeight * 0.6) { // man læser planerne: hold dem på samme sted, når listen ovenover vokser
+        const ryk = plan.getBoundingClientRect().top - top;
+        let r: Element = plan; while (r.parentElement && !(r.scrollHeight > r.clientHeight && /auto|scroll/.test(getComputedStyle(r).overflowY))) r = r.parentElement;
+        (r === document.body || r === document.documentElement ? rulle : r).scrollBy({ top: ryk, behavior: 'instant' }); // siden ruller ellers blødt, og så ses hoppet
+      }
+      const her = new Set(hentBrug().map((b) => b.s));
+      if (JSON.parse(foer || '[0,[]]')[1].map((x: any) => x[0]).join() !== hentBrug().filter((b) => kendt.has(b.s)).map((b) => b.s).join() || !foer) {
+        fjernet = fjernet.filter((b) => !her.has(b.s));
+        melding('', 'Undo the last removal');
+      }
+    };
+    $('mtSenest').addEventListener('click', () => { mest = false; vis(); });
+    $('mtMest').addEventListener('click', () => { mest = true; vis(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) udefra(); });
+    window.addEventListener('storage', (e) => { if (e.key === 'tfw_tools' || e.key === null) udefra(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) udefra(); });
+    vis();
+  </script>
+
+  <style is:global>
+    .mt { overflow-anchor: none; max-width: 1100px; width: 100%; margin: 0 auto; padding: 30px 20px 50px; box-sizing: border-box; }
+    .mt [hidden] { display: none; }
+    .mt-venter .mt-krop { visibility: hidden; }
+    .mt-top h1 { margin: 0 0 8px; font-size: 2.2rem; letter-spacing: -0.02em; }
+    .mt-top h1:focus { outline: none; }
+    .mt-top p, .mt-under { margin: 0; max-width: 68ch; color: #4b5563; line-height: 1.55; }
+    .mt section { margin-top: 32px; }
+    .mt h2 { margin: 0 0 12px; font-size: 1.3rem; }
+    .mt-under { margin-bottom: 16px; }
+    .mt-tom { margin: 22px 0 0; padding: 16px 18px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); line-height: 1.55; }
+    .mt-tom a { color: var(--teal-text); font-weight: 600; }
+    .mt-net, .mt-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .mt-liste li { position: relative; }
+    .mt-kort { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 64px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: inherit; text-decoration: none; }
+    .mt-liste .mt-kort { padding-right: 56px; }
+    .mt-net .mt-kort { border-left: 4px solid #1d4ed8; }
+    .mt-kort:hover { border-color: var(--teal-text); }
+    .mt a:focus-visible, .mt button:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .mt-ikon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--hover-bg); font-size: 1.25rem; line-height: 1; }
+    .mt-tekst { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+    .mt-navn { font-weight: 700; line-height: 1.3; }
+    .mt-lille, .mt-status, .mt-hvad, .mt-send { font-size: 0.88rem; line-height: 1.45; color: #4b5563; }
+    .mt-linje { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
+    .mt-linje h2 { margin: 0; }
+    .mt-valg { display: flex; gap: 6px; }
+    .mt button { font: inherit; cursor: pointer; }
+    .mt-valg button, .mt-ryd, #mtFortryd { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: var(--text-color); font-size: 0.92rem; font-weight: 600; }
+    .mt-valg button[aria-pressed='true'] { border-color: var(--btn); background: var(--btn); color: #fff; }
+    .mt-fjern { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: #4b5563; font-size: 1.4rem !important; line-height: 1; }
+    .mt-fjern:hover { background: var(--hover-bg); }
+    .mt-ryd { margin-top: 12px; }
+    /* Følger med nederst på skærmen, så beskeden og Undo kan ses fra en lang liste */
+    .mt-fortryd { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: fit-content; max-width: 100%; box-sizing: border-box; }
+    .mt-fortryd p { margin: 0; }
+    .mt-fortryd.mt-paa { margin-top: 14px; padding: 6px 8px 6px 14px; min-height: 44px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); box-shadow: 0 6px 20px rgb(0 0 0 / 0.16); }
+    .mt-planer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .mt-plan { padding: 16px 18px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--card-bg); }
+    .mt-plan h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; }
+    .mt-status { margin: 2px 0 10px; }
+    .mt-plan ol { margin: 0; padding-left: 22px; }
+    .mt-plan li { padding: 0 0 8px; }
+    .mt-plan li a { display: inline-block; padding: 11px 0; line-height: 22px; color: var(--teal-text); font-weight: 600; text-decoration: none; }
+    .mt-plan li a:hover { text-decoration: underline; }
+    .mt-hvad, .mt-send { display: block; }
+    .mt-send { font-style: italic; }
+    .mt-maerke { display: inline-block; margin-left: 6px; font-size: 0.82rem; font-weight: 600; color: #166534; }
+    .mt-maerke.mt-nu { padding: 1px 9px; border-radius: 999px; background: var(--btn); color: #fff; }
+    body.dark-mode .mt-top p, body.dark-mode .mt-under, body.dark-mode .mt-lille, body.dark-mode .mt-status, body.dark-mode .mt-hvad, body.dark-mode .mt-send, body.dark-mode .mt-fjern { color: #b6bcc7; }
+    body.dark-mode .mt-net .mt-kort { border-left-color: #8fb0ff; }
+    body.dark-mode .mt-maerke:not(.mt-nu) { color: #86efac; }
+    @media (max-width: 760px) {
+      .mt { padding: 20px 15px 40px; }
+      .mt-top h1 { font-size: 1.8rem; }
+      .mt-net, .mt-liste, .mt-planer { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</MainLayout>

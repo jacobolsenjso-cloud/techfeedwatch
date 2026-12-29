@@ -1,5 +1,5 @@
 // Test af "Pick up where you left off". Kør: node test-brugte-vaerktoejer.mjs
-import { hentBrug, hentBrugte, gemBrugt, glemBrugte, brugtTekst } from './src/lib/brugte-vaerktoejer.mjs';
+import { hentBrug, hentBrugte, gemBrugt, glemBrugte, brugtTekst, glem, gendan } from './src/lib/brugte-vaerktoejer.mjs';
 let fejl = 0, antal = 0;
 const t = (navn, fik, ville) => { antal++; const a = JSON.stringify(fik), b = JSON.stringify(ville); if (a !== b) { fejl++; console.log('FEJL', navn, '\n  fik  ', a, '\n  ville', b); } };
 const lager = new Map();
@@ -17,6 +17,15 @@ t('snavs sorteres fra', hentBrug(), [{ s: 'ok', t: 0, n: 1 }, { s: 'to', t: 5, n
 glemBrugte(); t('glemt', hentBrugte(), []);
 for (let i = 0; i < 200; i++) gemBrugt('v' + i, i + 1);
 t('loft', [hentBrugte().length, hentBrugte()[0]], [150, 'v199']);
+// Fjern et enkelt og fortryd (My tools, 29/12)
+lager.set('tfw_tools', JSON.stringify([{ s: 'a', t: 30, n: 2 }, { s: 'b', t: 20, n: 1 }, { s: 'c', t: 10, n: 1 }]));
+let vaek = glem(['b']);
+t('fjernet', [vaek, hentBrugte()], [[{ s: 'b', t: 20, n: 1 }], ['a', 'c']]);
+gendan(vaek); t('tilbage på sin plads', hentBrug(), [{ s: 'a', t: 30, n: 2 }, { s: 'b', t: 20, n: 1 }, { s: 'c', t: 10, n: 1 }]);
+vaek = glem(['a']); gemBrugt('a', 99); gendan(vaek); t('brugt igen imens', hentBrug()[0], { s: 'a', t: 99, n: 1 });
+t('findes ikke', glem(['x']), []);
+vaek = glem(hentBrugte()); t('alt fjernet', [hentBrugte(), lager.has('tfw_tools')], [[], false]);
+gendan(vaek); t('alt tilbage', hentBrugte(), ['a', 'b', 'c']); glemBrugte();
 globalThis.localStorage = { getItem() { throw new Error('spærret'); }, setItem() { throw new Error('spærret'); }, removeItem() { throw new Error('spærret'); } };
 gemBrugt('a'); glemBrugte(); t('spærret lager', hentBrugte(), []);
 const nu = new Date(2026, 11, 29, 15, 0).getTime(), M = 6e4, H = 36e5, D = 864e5;

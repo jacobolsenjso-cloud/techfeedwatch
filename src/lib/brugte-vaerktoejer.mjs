@@ -35,3 +35,18 @@ export function brugtTekst(t, nu = Date.now()) {
   if (dage < 60) return en(Math.floor(dage / 7), 'week');
   return en(Math.floor(dage / 30), 'month');
 }
+
+// Fjerner et eller flere værktøjer fra listen og giver dem tilbage, så det kan fortrydes.
+export function glem(slugs) {
+  const alle = hentBrug(), vaek = alle.filter((b) => slugs.includes(b.s));
+  if (vaek.length) skriv(alle.filter((b) => !slugs.includes(b.s)));
+  return vaek;
+}
+// Fortryd. Er et af dem brugt igen imens (fx i en anden fane), gælder det nyeste.
+export function gendan(fjernet) {
+  const nu = hentBrug(), her = new Set(nu.map((b) => b.s));
+  skriv([...nu, ...fjernet.filter((b) => !her.has(b.s))].sort((a, b) => b.t - a.t));
+}
+function skriv(liste) {
+  try { if (liste.length) localStorage.setItem(N, JSON.stringify(liste.slice(0, MAKS))); else localStorage.removeItem(N); } catch { /* spærret eller fuldt lager */ }
+}

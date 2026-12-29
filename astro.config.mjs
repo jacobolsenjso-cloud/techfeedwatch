@@ -205,11 +205,11 @@ export default defineConfig({
         const pathname = new URL(page).pathname;
         // Sider der bevidst er noindex hører ikke hjemme i sitemappet — Google
         // advarer om det i Search Console. /offline vises kun af service
-        // workeren; history og watch-later er personlige og bor i browseren.
+        // workeren; history, watch-later og my-tools er personlige og bor i browseren.
         // /search har ingen tekst uden JS. Paginering fra side 2 og frem er
         // rene lister på 130-160 ord — 40 tynde sider i indekset uden grund.
         // 16/11-2026: /godkend er Jacobs låste side (Cloudflare Access) - aldrig i sitemappet.
-        if (/^\/(offline|history|watch-later|search|godkend)\/?$/.test(pathname)) return false;
+        if (/^\/(offline|history|watch-later|my-tools|search|godkend)\/?$/.test(pathname)) return false;
         if (pathname.startsWith('/embed/')) return false; // 22/12-2026: indsæt-udgaver er noindex
         if (/\/page\/\d+\/?$/.test(pathname)) return false;
         const emne = pathname.match(/^\/tag\/([^/]+)\/?$/);

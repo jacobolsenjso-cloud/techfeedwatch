@@ -26,6 +26,7 @@ const PAGES = [
   ['search', '/search/'],
   ['watch-later', '/watch-later/'],
   ['history', '/history/'],
+  ['my-tools', '/my-tools/'],
   ['tools', '/tools/'],
   ['glossary', '/glossary/'],
   ['guides', '/guides/'],

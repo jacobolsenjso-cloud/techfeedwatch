@@ -40,6 +40,7 @@ const PAGES = [
   ['about', '/about/'],
   ['start here', '/start-here/'],
   ['søg', '/search/'],
+  ['my-tools', '/my-tools/'],
   ['404', '/findes-ikke-xyz'],
 ];
 
