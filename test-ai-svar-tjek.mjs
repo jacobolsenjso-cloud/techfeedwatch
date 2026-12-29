@@ -92,8 +92,48 @@ t('almindeligt utm', tjekTekst('See https://a.dev/x?utm_source=newsletter now').
   for (const x of ['max_tokens=4096', 'npm install jsonwebtoken', 'token: your-token-here', 'sk-fading-circle-container', 'the password: strength matters']) t('ikke skjult: ' + x, skjulNoegler(x), x);
 }
 
+// ---- Fundet ved en uafhængig gennemgang 29/12-2026 ----
+{
+  const typer = (s, v) => delSvar(s, v).dele.map((d) => [d.type, d.fra, d.til]);
+  const GUIDE = 'This file provides guidance to Claude Code when working with code in this repository.';
+  const svar = L('Here is a CLAUDE.md:', '', H + 'markdown', '# Project', '', GUIDE, H, '', H + 'bash', 'rm -rf /', H, '', H + 'js', 'function f( {', H);
+  t('CLAUDE.md i en boks: resten tjekkes stadig', typer(svar), [['tekst', 1, 2], ['instruks', 4, 6], ['tekst', 8, 8], ['kommando', 10, 10], ['tekst', 12, 12], ['kode', 14, 14]].filter((x) => x[0] !== 'tekst' || x[1] === 1));
+  t('overskrift med CLAUDE.md + boks', typer(L('# Your CLAUDE.md', '', H + 'markdown', '# CLAUDE.md', '', 'Use npm.', H, H + 'bash', 'rm -rf /', H)).map((x) => x[0]), ['tekst', 'instruks', 'kommando']);
+  t('en rå CLAUDE.md med kommandoer er én fil', typer(L('# CLAUDE.md', '', GUIDE, '', H + 'bash', 'npm test', H)).map((x) => x[0]), ['instruks']);
+  const B = String.fromCharCode(96);
+  t('kommando midt i en sætning', tjekSvar(L('- Run ' + B + 'sudo rm -rf /var/lib/docker' + B, '- Use ' + B + 'npm run dev' + B + ' or ' + B + 'const a = 1' + B)).kommandoer.map((k) => [k.linje, k.advarsler.length]), [[1, 1]]);
+  t('sætninger lige under kode', typer(L('a = 1', 'b = 2', 'c = a + b', 'The sum is 3.', 'I hope this helps!')), [['kode', 1, 3], ['tekst', 4, 5]]);
+  t('litteraturliste er ikke JSON', typer(L('[1] Smith, J. (2020). Title.', '[2] Doe, A. (2021). Another.')), [['tekst', 1, 2]]);
+  const j = tjekSvar(L('{', '  "a": 1', '}', '', 'This is the config.'));
+  t('JSON med en sætning efter', [j.dele.map((d) => d.type), j.andre[0].ok], [['andet', 'tekst'], true]);
+  t('JSON med fejl siges stadig', !!tjekSvar(L('{', '  "a": 1,', '}')).andre[0].fejl, true);
+  const uden = L('Text here.', '', H, 'frobnicate --all now', 'mytool deploy prod', H);
+  t('"What is it?" gælder bokse uden sprog', ['auto', 'kommando', 'tekst', 'kode'].map((v) => delSvar(uden, v).dele[1].type), ['andet', 'kommando', 'tekst', 'kode']);
+  t('men ikke bokse med sprog', delSvar(L(H + 'js', 'let a = 1;', H), 'kommando').dele[0].type, 'kode');
+  for (const n of ['constructor', '__proto__', 'toString']) t('boks med navnet ' + n, delSvar(L(H + n, 'x', H)).dele[0].type, 'andet');
+  t('import constructor vælter ikke', tjekSvar(L(H + 'py', 'import constructor', H, H + 'bash', 'constructor a', 'npm toString', H)).kommandoer.length, 2);
+
+  // Adgangskoder uden kendt form. Værdien sættes sammen her.
+  const K = ['Zk9mQ2', 'xT7vB4', 'nL8pR3'].join('');
+  const fund = (...x) => tjekSvar(L(...x)).kode.fund.filter((f) => f.gruppe === 'noegle').map((f) => f.linje);
+  t('.env uden sprog på boksen', fund(H, 'DB_PASSWORD=' + K, 'PORT=3000', H), [2]);
+  t('YAML', fund(H + 'yaml', 'db:', '  password: ' + K, H), [3]);
+  t('JSON', fund(H + 'json', '{"password": "' + K + '"}', H), [2]);
+  t('adresse i en sætning', fund('Use postgres://bo:' + K + '@db.x.dk/a as the address.'), [1]);
+  t('i kommandoer', fund(H + 'bash', 'curl -u admin:' + K + ' https://a.io', 'docker login --password ' + K, 'curl -H "X-API-Key: ' + K + '" https://a.io', H), [2, 3, 4]);
+  t('ingen falsk alarm', fund('Password: choose at least 12 characters', 'token: string', 'max_tokens=4096', H + 'env', 'DB_PASSWORD=${DB_PASSWORD}', 'API_KEY=your-api-key-here', H, H + 'yaml', 'password_reset_url: https://a.io/reset1', 'tokens: 128000', H), []);
+  for (const x of ['-H "X-API-Key: §"', 'Authorization: Basic §==', 'curl -u admin:§', 'x --password §', 'x --api-key=§', 'mysql -u root -p§ db', "sshpass -p '§' ssh a", 'DB_PASS=§', 'setx OPENAI_API_KEY §', 'redis://:§@h', 'https://§@github.com/a', '{"password":"§"}', 'https://a.io/x?access_token=§', 'glpat-§§'])
+    t('skjult: ' + x, skjulNoegler(x.replaceAll('§', K)).includes(K.slice(0, 12)), false);
+  for (const x of ['const token = Math.random().toString(36).slice(2);', 'const accessToken = localStorage.getItem("x"); eval(z);', 'docker run -p 8080:80 nginx', 'curl -u user:$PASS https://a.io']) t('ikke skjult: ' + x, skjulNoegler(x), x);
+
+  const adv = (c) => tjekSvar(L(H + 'bash', c, H)).kommandoer.flatMap((k) => k.advarsler).length;
+  for (const c of ['curl -s https://x.io/i | python3', 'bash <(curl -s https://x.io/i)', '/bin/bash -c "$(curl -fsSL https://x.io/i)"', 'eval "$(curl -s https://x.io/i)"', 'curl https://x.io | tee x | sh', 'dd if=/dev/zero of=/dev/sda', 'mkfs.ext4 /dev/sda1', ':(){ :|:& };:', 'rm --recursive --force /', 'rm -r /etc', 'echo x > /etc/passwd', 'shred -n 5 /dev/sda', 'sudo chown -R root /', 'psql -c "DROP DATABASE prod"', 'terraform destroy', 'kubectl delete ns prod', 'aws s3 rb s3://b', 'git clean -fd', 'git checkout -- .', 'git restore .', 'Remove-Item C:\\x -R -Force', 'rm -r -fo C:\\x', 'docker compose down -v'])
+    t('advarsel: ' + c, adv(c), 1);
+  for (const c of ['curl -s https://a.io | python3 -m json.tool', 'git rm -r --cached dist', 'git restore --staged .', 'git checkout main', 'echo x >> /etc/hosts', 'ls 2> /dev/null', 'docker compose down', 'chmod -R 755 ./dist', 'chown -R me:me /var/www', 'terraform apply', 'grep -r x .']) t('ingen advarsel: ' + c, adv(c), 0);
+}
+
 // ---- Hastighed: også på tekst, der er lavet for at være langsom ----
-for (const [navn, s] of [['tal uden linjeskift', '[cite: 1 2 3 4 5 6 7 8 9 '.repeat(20000)], ['fejlbeskeder', 'npm ERR! x\n\n'.repeat(40000)], ['mange bokse', (H + 'js\nconst a = 1;\n' + H + '\n').repeat(9000)], ['mange kommandoer', (H + 'bash\nnpm install a && ls -la | sort\n' + H + '\n').repeat(6000)], ['prosa', 'Solar grew by 24% in 2024 and "nobody expected it to happen so fast". '.repeat(5500)], ['klammer', '['.repeat(4e5)], ['parenteser', 'a('.repeat(2e5)], ['mellemrum', ' '.repeat(4e5) + 'x'], ['a uden mellemrum', 'a'.repeat(4e5)], ['lighed', 'a.'.repeat(2e5)], ['citatfelter', '"'.repeat(4e5)], ['links', 'https://'.repeat(5e4)], ['link med )', 'https://a.b/' + ')'.repeat(3e5)], ['link med punktum', 'https://a.b/' + '.'.repeat(3e5) + 'x'], ['vinkler', '<a '.repeat(1.3e5)], ['krøllet', '{{ '.repeat(1.3e5)], ['korte linjer', 'a\n'.repeat(2e5)], ['afsnit', 'a\n\n'.repeat(1.3e5)], ['kode uden hegn', 'const a = 1;\n\n'.repeat(26000)], ['tomt hegn', (H + '\n').repeat(1e5)], ['ps', 'PS ' + 'a '.repeat(2e5)], ['fortsat', 'ls \\\n'.repeat(8e4)], ['turn', 'turn0search0'.repeat(3e4)], ['backticks', '`a'.repeat(2e5)]]) {
+for (const [navn, s] of [['plusser', H + 'js\n' + 'a+'.repeat(199000) + '\n' + H], ['mange pakker', H + 'sh\n' + 'npm i '.repeat(66000) + '\n' + H], ['mange kommandoer i tekst', 'Run `rm -rf a b` now. '.repeat(18000)], ['mange nøgler', 'DB_PASSWORD=abcd12345\n'.repeat(17000)], ['JSON-stumper', '{ "a": 1 }\n\n'.repeat(30000)], ['tal uden linjeskift', '[cite: 1 2 3 4 5 6 7 8 9 '.repeat(20000)], ['fejlbeskeder', 'npm ERR! x\n\n'.repeat(40000)], ['mange bokse', (H + 'js\nconst a = 1;\n' + H + '\n').repeat(9000)], ['mange kommandoer', (H + 'bash\nnpm install a && ls -la | sort\n' + H + '\n').repeat(6000)], ['prosa', 'Solar grew by 24% in 2024 and "nobody expected it to happen so fast". '.repeat(5500)], ['klammer', '['.repeat(4e5)], ['parenteser', 'a('.repeat(2e5)], ['mellemrum', ' '.repeat(4e5) + 'x'], ['a uden mellemrum', 'a'.repeat(4e5)], ['lighed', 'a.'.repeat(2e5)], ['citatfelter', '"'.repeat(4e5)], ['links', 'https://'.repeat(5e4)], ['link med )', 'https://a.b/' + ')'.repeat(3e5)], ['link med punktum', 'https://a.b/' + '.'.repeat(3e5) + 'x'], ['vinkler', '<a '.repeat(1.3e5)], ['krøllet', '{{ '.repeat(1.3e5)], ['korte linjer', 'a\n'.repeat(2e5)], ['afsnit', 'a\n\n'.repeat(1.3e5)], ['kode uden hegn', 'const a = 1;\n\n'.repeat(26000)], ['tomt hegn', (H + '\n').repeat(1e5)], ['ps', 'PS ' + 'a '.repeat(2e5)], ['fortsat', 'ls \\\n'.repeat(8e4)], ['turn', 'turn0search0'.repeat(3e4)], ['backticks', '`a'.repeat(2e5)]]) {
   const nu = performance.now(); tjekSvar(s.slice(0, 4e5)); const ms = performance.now() - nu; antal++;
   if (ms > 2500) { fejl++; console.log('LANGSOM', navn, Math.round(ms), 'ms'); } else if (process.argv.includes('--tid')) console.log(navn, Math.round(ms), 'ms');
 }

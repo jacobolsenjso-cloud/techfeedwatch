@@ -173,6 +173,7 @@ export function ordel(linje) {
 
 const advarsler = (navn, sub, flagListe, args) => {
   const a = [];
+  if (navn === 'rm') flagListe = flagListe.map((x) => ({ '--recursive': '-r', '--force': '-f' })[x] ?? x);
   const har = (x) => flagListe.includes(x);
   if (navn === 'rm' && (har('-r') || har('-R')) && har('-f') && args.some((x) => x === '/' || x === '/*' || x === '~' || x === '*')) a.push('This deletes a whole tree without asking, and there is no undo. Double-check the path.');
   else if (navn === 'rm' && (har('-r') || har('-R')) && har('-f')) a.push('rm -rf deletes everything under the path without asking. There is no undo.');
@@ -182,6 +183,9 @@ const advarsler = (navn, sub, flagListe, args) => {
   if (navn === 'find' && har('-delete')) a.push('-delete removes every match. Run the same find without -delete first to see the list.');
   return a;
 };
+
+// Kun egne navne: en kommando, der hedder "constructor", må ikke finde noget arvet
+const slaa = (o, n) => (Object.hasOwn(o, n) ? o[n] : undefined);
 
 // Forklarer én kommando (ord fra ordel uden operatorer).
 function forklarKommando(ord) {
@@ -194,13 +198,13 @@ function forklarKommando(ord) {
   }
   if (k >= ord.length) return { dele, navn: null, kendt: true, advarsler: [] };
   const navn = ord[k].t;
-  const def = KOMMANDOER[navn];
+  const def = slaa(KOMMANDOER, navn);
   dele.push({ del: navn, type: 'kommando', tekst: def ? def.tekst : null });
   k++;
   if (def?.prefiks && k < ord.length) {
     // sudo/xargs/npx: flag til prefikset, resten er en ny kommando
     while (k < ord.length && ord[k].t.startsWith('-')) {
-      const fl = def.f[ord[k].t];
+      const fl = slaa(def.f, ord[k].t);
       dele.push({ del: ord[k].t, type: 'flag', tekst: fl ? fl.tekst : null });
       k++;
       if (fl?.vaerdi && k < ord.length) { dele.push({ del: ord[k].t, type: 'vaerdi', tekst: 'Value for the option before it.' }); k++; }
@@ -218,7 +222,7 @@ function forklarKommando(ord) {
     const t = o.t;
     if (foerSub && !t.startsWith('-')) {
       foerSub = false;
-      const sd = def.sub[t];
+      const sd = slaa(def.sub, t);
       sub = t;
       dele.push({ del: t, type: 'sub', tekst: sd ? sd.tekst : null });
       flagDef = sd ? sd.f : {};
@@ -226,7 +230,7 @@ function forklarKommando(ord) {
       continue;
     }
     if (o.citeret || !t.startsWith('-') || t === '-') {
-      const fl = flagDef[t];
+      const fl = slaa(flagDef, t);
       if (fl && !o.citeret) { dele.push({ del: t, type: 'flag', tekst: fl.tekst }); flagSet.push(t); continue; }
       dele.push({ del: t, type: 'arg', tekst: null }); args.push(t); continue;
     }
@@ -234,11 +238,11 @@ function forklarKommando(ord) {
     // --flag=værdi
     const lig = t.indexOf('=');
     if (t.startsWith('--') && lig > 0) {
-      const fl = flagDef[t.slice(0, lig)];
+      const fl = slaa(flagDef, t.slice(0, lig));
       dele.push({ del: t, type: 'flag', tekst: fl ? `${fl.tekst} Value: ${t.slice(lig + 1)}` : null }); flagSet.push(t.slice(0, lig)); continue;
     }
-    if (flagDef[t]) {
-      const fl = flagDef[t];
+    if (slaa(flagDef, t)) {
+      const fl = slaa(flagDef, t);
       dele.push({ del: t, type: 'flag', tekst: fl.tekst }); flagSet.push(t);
       if (fl.vaerdi && k + 1 < ord.length) { k++; dele.push({ del: ord[k].t, type: 'vaerdi', tekst: `Value for ${t}.` }); }
       continue;
@@ -246,10 +250,10 @@ function forklarKommando(ord) {
     // Samlede korte flag: -la = -l -a, -xzvf = -x -z -v -f
     if (!t.startsWith('--') && t.length > 2 && /^-[A-Za-z0-9]+$/.test(t)) {
       const enkelte = [...t.slice(1)].map((c) => `-${c}`);
-      if (enkelte.every((e) => flagDef[e])) {
-        const tekster = enkelte.map((e) => `${e}: ${flagDef[e].tekst}`);
+      if (enkelte.every((e) => slaa(flagDef, e))) {
+        const tekster = enkelte.map((e) => `${e}: ${slaa(flagDef, e).tekst}`);
         dele.push({ del: t, type: 'flag', tekst: tekster.join(' '), samlet: true }); flagSet.push(...enkelte);
-        const sidste = flagDef[enkelte[enkelte.length - 1]];
+        const sidste = slaa(flagDef, enkelte[enkelte.length - 1]);
         if (sidste.vaerdi && k + 1 < ord.length) { k++; dele.push({ del: ord[k].t, type: 'vaerdi', tekst: `Value for ${enkelte[enkelte.length - 1]}.` }); }
         continue;
       }

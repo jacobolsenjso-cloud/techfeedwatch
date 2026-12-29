@@ -120,14 +120,19 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     // Alt, der vises eller kopieres fra svaret, går igennem her, så en nøgle aldrig står helt
     const ren = (s: string) => skjulNoegler(s);
     const vis = (s: string) => esc(ren(s));
-    const kort = (s: string, max = 300) => (s.length > max ? s.slice(0, max) + '…' : s);
+    const klip = (s: string, max = 300) => (s.length > max ? s.slice(0, max) + '…' : s);
+    // Skjul først og klip bagefter: en halv nøgle bliver ikke genkendt og ville stå helt
+    const kort = (s: string, max = 300) => klip(ren(s), max);
+    const visKort = (s: string, max = 300) => esc(kort(s, max));
+    // En adresse med en nøgle eller et navn før @ bliver ikke til et link: nøglen ville blive sendt, og navnet kan skjule, hvor man ender
+    const sikker = (u: string) => ren(u) === u && !/^[a-z]+:\/\/[^/?#]*@/i.test(u);
     const linjetal = (l: number[]) => (l.length ? `line${l.length > 1 ? 's' : ''} ${l.slice(0, 5).join(', ')}${l.length > 5 ? ' and more' : ''}` : '');
     const spand = (d: any) => (d.fra === d.til ? `${d.fra}` : `${d.fra}–${d.til}`);
     const spande = (l: any[]) => `line${l.length > 1 || l[0].fra !== l[0].til ? 's' : ''} ${l.slice(0, 5).map(spand).join(', ')}${l.length > 5 ? ' and more' : ''}`;
     const link = (slug: string, navn: string) => `<a href="/tools/${slug}/">${navn}</a>`;
     const kortHtml = (k: Kort) => {
       const hvor = [k.hvor, linjetal(k.linjer)].filter(Boolean).join(', ');
-      return `<div class="aa-punkt"><div class="aa-hoved"><span class="st-pill ${PILLE[k.niveau][1]}">${PILLE[k.niveau][0]}</span><b>${vis(k.titel)}</b>${hvor ? `<span class="aa-linje">${esc(hvor)}</span>` : ''}</div>${k.tekst ? `<p>${vis(k.tekst)}</p>` : ''}${k.koder.slice(0, 5).map((x) => `<code>${vis(kort(x))}</code>`).join('')}</div>`;
+      return `<div class="aa-punkt"><div class="aa-hoved"><span class="st-pill ${PILLE[k.niveau][1]}">${PILLE[k.niveau][0]}</span><b>${vis(k.titel)}</b>${hvor ? `<span class="aa-linje">${esc(hvor)}</span>` : ''}</div>${k.tekst ? `<p>${vis(k.tekst)}</p>` : ''}${k.koder.slice(0, 5).map((x) => `<code>${visKort(x)}</code>`).join('')}</div>`;
     };
 
     $('aaTjek').addEventListener('click', async () => {
@@ -140,19 +145,23 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
       besked('st-muted', 'Checking…');
       await new Promise((r) => setTimeout(r, 30)); // så beskeden når at komme på skærmen ved lange svar
       if (min !== koersel) return;
-      const r: any = tjekSvar(svar, $('aaType').value);
-      const valgt = r.kode.pakker.slice(0, MAX_PAKKER);
-      const slaaOp = $('aaOpslag').checked && valgt.length > 0;
-      let pakker: any[] = [];
-      if (slaaOp) {
-        besked('st-muted', `Looking up ${flertal(valgt.length, 'package')}…`);
-        const hent = (u: string, o: RequestInit = {}) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) });
-        try { pakker = await slaaAlleOp(valgt, hent); } catch { pakker = valgt.map((p: any) => ({ ...p, status: 'ukendt', tekst: 'The lookup did not work. Try again in a moment.' })); }
-        if (min !== koersel) return;
-      }
-      $('aaTjek').disabled = false;
-      besked('', '');
-      visResultat(r, svar, pakker, slaaOp);
+      try {
+        const r: any = tjekSvar(svar, $('aaType').value);
+        const valgt = r.kode.pakker.slice(0, MAX_PAKKER);
+        const slaaOp = $('aaOpslag').checked && valgt.length > 0;
+        let pakker: any[] = [];
+        if (slaaOp) {
+          besked('st-muted', `Looking up ${flertal(valgt.length, 'package')}…`);
+          const hent = (u: string, o: RequestInit = {}) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) });
+          try { pakker = await slaaAlleOp(valgt, hent); } catch { pakker = valgt.map((p: any) => ({ ...p, status: 'ukendt', tekst: 'The lookup did not work. Try again in a moment.' })); }
+          if (min !== koersel) return;
+        }
+        visResultat(r, svar, pakker, slaaOp);
+        besked('', '');
+      } catch {
+        // Hellere sige det end at lade knappen stå og vente
+        if (min === koersel) { $('aaResultat').hidden = true; besked('st-warn', 'Something went wrong while checking. Try a smaller part of the answer.'); }
+      } finally { if (min === koersel) $('aaTjek').disabled = false; }
     });
 
     function visResultat(r: any, svar: string, pakker: any[], slaaOp: boolean) {
@@ -193,7 +202,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
       for (const x of r.andre) andre.set(x.navn, [...(andre.get(x.navn) ?? []), x]);
       const stort = (s: string) => (s.length <= 4 && /^[a-z]+$/.test(s) ? s.toUpperCase() : s[0].toUpperCase() + s.slice(1));
       for (const [navn, dele] of andre) raekke(kort(stort(navn), 40), dele, '', '');
-      ud.push(`<h3 class="aa-gruppe">What is in the answer</h3><ul class="aa-dele">${raekker.join('')}</ul>`);
+      if (raekker.length) ud.push(`<h3 class="aa-gruppe">What is in the answer</h3><ul class="aa-dele">${raekker.join('')}</ul>`);
 
       const liste = (navn: string, l: Kort[]) => {
         if (!l.length) return;
@@ -201,7 +210,13 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
         if (l.length > 100) ud.push(`<p class="aa-ok">And ${l.length - 100} more.</p>`);
         for (const k of l) tekst.push(`[${PILLE[k.niveau][0]}] ${k.titel}${k.hvor || k.linjer.length ? ` (${[k.hvor, linjetal(k.linjer)].filter(Boolean).join(', ')})` : ''}: ${k.tekst}${k.koder.slice(0, 5).map((x) => `\n    ${kort(x)}`).join('')}`);
       };
-      if (!fejl.length && !se.length) ud.push('<div class="st-msg st-ok aa-gruppe">None of the known patterns were found. That does not prove the answer is right, so check what matters to you.</div>');
+      if (!r.dele.length) ud.push('<div class="st-msg st-muted aa-gruppe">There was nothing to check.</div>');
+      else if (!fejl.length && !se.length) {
+        const mangler = ukendt.length || (!slaaOp && r.kode.pakker.length) || r.andre.some((x: any) => !x.ok);
+        ud.push(mangler
+          ? '<div class="st-msg st-muted aa-gruppe">Nothing was found, but some parts were not checked. See “Not checked” further down.</div>'
+          : '<div class="st-msg st-ok aa-gruppe">None of the known patterns were found. That does not prove the answer is right, so check what matters to you.</div>');
+      }
       liste('Fix', fejl);
       liste('Look at it', se);
 
@@ -212,7 +227,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
         ud.push('<h3 class="aa-gruppe">Look these up yourself</h3><p class="aa-ok">This tool cannot tell whether they are true. Find the source for the ones that matter.</p>');
         tekst.push('', 'Look these up yourself:');
         if (t.citater.length) {
-          ud.push(`<p class="aa-ok"><b>Quotes</b></p><ul class="aa-liste">${t.citater.slice(0, 30).map((c: any) => `<li>“${vis(kort(c.tekst))}” <span class="aa-linje">(line ${c.linje})</span></li>`).join('')}</ul>`);
+          ud.push(`<p class="aa-ok"><b>Quotes</b></p><ul class="aa-liste">${t.citater.slice(0, 30).map((c: any) => `<li>“${visKort(c.tekst)}” <span class="aa-linje">(line ${c.linje})</span></li>`).join('')}</ul>`);
           if (t.citater.length > 30) ud.push(`<p class="aa-ok">And ${t.citater.length - 30} more.</p>`);
           tekst.push(...t.citater.map((c: any) => `- "${c.tekst}" (line ${c.linje})`));
         }
@@ -221,7 +236,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
           tekst.push(`- Numbers: ${t.tal.map((x: any) => x.tekst).join(', ')}`);
         }
         if (links.length) {
-          ud.push(`<p class="aa-ok"><b>Links</b></p><ul class="aa-liste aa-links">${links.slice(0, 50).map((x: any) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow">${vis(kort(x.url, 120))}</a></li>`).join('')}</ul>`);
+          ud.push(`<p class="aa-ok"><b>Links</b></p><ul class="aa-liste aa-links">${links.slice(0, 50).map((x: any) => (sikker(x.url) ? `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow">${visKort(x.url, 120)}</a></li>` : `<li>${visKort(x.url, 120)}</li>`)).join('')}</ul>`);
           if (links.length > 50) ud.push(`<p class="aa-ok">And ${links.length - 50} more.</p>`);
           tekst.push(...links.map((x: any) => `- ${x.url}`));
         }
@@ -237,7 +252,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
         const k = r.kommandoer.slice(0, MAX_KOMMANDOER);
         ud.push(`<details class="aa-kom"><summary>What the ${r.kommandoer.length === 1 ? 'command does' : `${r.kommandoer.length} commands do`}</summary>${k.map((x: any) => {
           const kendt = x.hvad.filter((h: any) => h.tekst), ukendte = x.hvad.filter((h: any) => !h.tekst).map((h: any) => h.navn);
-          return `<div class="aa-punkt"><span class="aa-linje">Line ${x.linje}</span><code>${vis(kort(x.tekst))}</code>${kendt.map((h: any) => `<p><b>${vis(h.navn)}</b>: ${esc(h.tekst)}</p>`).join('')}${ukendte.length ? `<p>Not in our list: ${ukendte.slice(0, 5).map((n: string) => vis(kort(n, 60))).join(', ')}. Look it up before you run it.</p>` : ''}</div>`;
+          return `<div class="aa-punkt"><span class="aa-linje">Line ${x.linje}</span><code>${visKort(x.tekst)}</code>${kendt.map((h: any) => `<p><b>${vis(h.navn)}</b>: ${esc(h.tekst)}</p>`).join('')}${ukendte.length ? `<p>Not in our list: ${ukendte.slice(0, 5).map((n: string) => visKort(n, 60)).join(', ')}. Look it up before you run it.</p>` : ''}</div>`;
         }).join('')}${r.kommandoer.length > k.length ? `<p class="aa-ok">Only the first ${k.length} of ${r.kommandoer.length} commands are explained. All of them were checked for known risks.</p>` : ''}</details>`);
       }
 
@@ -258,7 +273,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
         liste('Not checked', ukendt);
         if (!ukendt.length) ud.push('<h3 class="aa-gruppe">Not checked</h3>');
         if (ej.length) ud.push(`<ul class="aa-liste">${ej.map((x) => `<li>${esc(x.replace('|kendt', ''))}${x.endsWith('|kendt') ? ` ${link('why-wont-it-install', 'Why Won’t It Install?')} may know it.` : ''}</li>`).join('')}</ul>`);
-        tekst.push('', 'Not checked:', ...ej.map((x) => `- ${x.replace('|kendt', '')}`));
+        if (ej.length) tekst.push('', 'Not checked:', ...ej.map((x) => `- ${x.replace('|kendt', '')}`));
       }
 
       $('aaPunkter').innerHTML = ud.join('');
