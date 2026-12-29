@@ -12,7 +12,7 @@ const navne = Object.hasOwn(MODTAGERE, slug) ? JSON.stringify(Object.fromEntries
 
 <style is:global>
   .sv-modtaget { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--border-color); border-left: 4px solid var(--teal-text); border-radius: 12px; background: var(--card-bg); font-size: 0.92rem; line-height: 1.5; }
-  .sv-modtaget p { margin: 0; }
+  .sv-modtaget p { margin: 0; min-height: 1.5em; }
   .sv-valg { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
   .sv-valg button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: var(--text-color); font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
   .sv-valg button:hover, .sv-valg button[aria-pressed="true"] { border-color: var(--teal-text); }
@@ -57,9 +57,10 @@ const navne = Object.hasOwn(MODTAGERE, slug) ? JSON.stringify(Object.fromEntries
     }
     (felt.closest('[class*="-flade"]') ?? felt).before(boks);
     saet(linje ? valg[0] : post.tekst);
-    p.textContent = valg.length > 1
+    // Lidt senere, så skærmlæsere når at se det tomme felt og læser beskeden op
+    setTimeout(() => { p.textContent = valg.length > 1
       ? `${valg.length} commands from ${navn}. Pick the one to explain.`
-      : `Your text from ${navn} is in the box below. It stayed in your browser.`;
+      : `Your text from ${navn} is in the box below. It stayed in your browser.`; }, 100);
     gemBrugt(slug);
   };
   // Værktøjerne gør sig klar på DOMContentLoaded, så teksten sættes først ind lige derefter.

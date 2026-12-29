@@ -27,6 +27,7 @@ export const MODTAGERE = {
 };
 
 // Hvem der sender, hvorfra og hvortil. hvad: ordet i "Send ... to". tom: hjælpetekst i feltet, som ikke er et resultat.
+// kode: feltet kan holde et helt AI-svar, og så sendes kun det, der står i kodeboksene.
 // AI Answer Checker står her ikke: den sender hver del af svaret for sig fra sin egen resultatliste.
 const TEKST = ['word-counter', 'case-converter', 'find-and-replace'];
 export const RUTER = {
@@ -35,7 +36,7 @@ export const RUTER = {
   'ai-slop-checker': { felt: '#slText', hvad: 'this text', til: ['readability-checker', 'word-counter'] },
   'keyword-density': { felt: '#kdText', hvad: 'this text', til: ['readability-checker', 'word-counter'] },
   'ai-quote-checker': { felt: '#qcSvar', hvad: 'the answer', til: ['ai-slop-checker', 'readability-checker'] },
-  'ai-code-checker': { felt: '#kcKode', hvad: 'this code', til: ['code-to-image', 'ai-token-calculator'] },
+  'ai-code-checker': { felt: '#kcKode', hvad: 'this code', kode: true, til: ['code-to-image', 'ai-token-calculator'] },
   'claude-md-checker': { felt: '#cmText', hvad: 'this file', til: ['ai-token-calculator', 'word-counter'] },
   'handoff-prompt-generator': { felt: '#hpUd', hvad: 'the prompt', tom: 'Start typing in the form', til: ['ai-token-calculator', 'word-counter'] },
   'case-converter': { felt: '#ccOutput', hvad: 'the result', til: ['word-counter', 'find-and-replace'] },
@@ -79,9 +80,25 @@ export function hent(lager, slug, nu = Date.now()) {
 }
 
 // Teksten i det eller de felter, ruten peger på. Skjulte felter er gamle resultater og tæller som tomme.
+// dataset.gl: den rigtige tekst, mens der et øjeblik står "Copied!" i stedet.
 export function laes(felter, tom = '') {
-  const t = [...felter].filter((f) => f.getClientRects().length).map((f) => ('value' in f ? f.value : f.textContent) || '').join('\n');
+  const t = [...felter].filter((f) => f.getClientRects().length).map((f) => ('value' in f ? f.value : f.dataset?.gl || f.textContent) || '').join('\n');
   return !t.trim() || (tom && t.startsWith(tom)) ? '' : t;
 }
+
+// Kun det, der står i kodeboksene. Uden bokse er det hele kode.
+const HEGN = /^\s*(?:`{3,}|~{3,})/;
+export function kunKode(tekst) {
+  let inde = false, fandt = false;
+  const blokke = [];
+  for (const l of tekst.split('\n')) {
+    if (HEGN.test(l)) { inde = !inde; if (inde) { blokke.push([]); fandt = true; } } else if (inde) blokke.at(-1).push(l);
+  }
+  const ud = blokke.map((b) => b.join('\n')).filter((b) => b.trim()).join('\n\n');
+  return fandt ? ud : tekst;
+}
+
+// Flere kodestykker får deres mærker på igen, så modtageren kan se, hvor det ene sprog slutter og det næste begynder.
+export const medHegn = (dele) => (dele.length < 2 ? dele.map((d) => d.tekst).join('') : dele.map((d) => `\`\`\`${d.sprog || ''}\n${d.tekst}\n\`\`\``).join('\n\n'));
 
 export const linjer = (tekst) => [...new Set(tekst.split(/\r?\n/).map((x) => x.trim()).filter(Boolean))];

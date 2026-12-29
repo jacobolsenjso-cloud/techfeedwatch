@@ -1,6 +1,7 @@
 // node test-send-videre.mjs - "Send videre" mellem værktøjerne (src/lib/send-videre.mjs, 29/12-2026).
 import fs from 'node:fs';
-import { gem, hent, laes, linjer, NOEGLE, HOLDBAR, MODTAGERE, RUTER } from './src/lib/send-videre.mjs';
+import { gem, hent, laes, linjer, kunKode, medHegn, NOEGLE, HOLDBAR, MODTAGERE, RUTER } from './src/lib/send-videre.mjs';
+import { tjekKode } from './src/lib/kode-tjek.mjs';
 let fejl = 0, antal = 0;
 const t = (navn, f, v = true) => { antal++; const ok = JSON.stringify(f) === JSON.stringify(v); if (!ok) { fejl++; console.log(`FEJL ${navn}\n     fik ${JSON.stringify(f)}\n     vil ${JSON.stringify(v)}`); } };
 const lager = (d = {}) => ({ d, getItem: (k) => (Object.hasOwn(d, k) ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: (k) => { delete d[k]; } });
@@ -30,6 +31,16 @@ t('skjult felt er tomt', laes([felt('gammelt', false)]), '');
 t('hjælpetekst er tom', laes([felt('Start typing in the form, or')], 'Start typing in the form'), '');
 t('flere felter bliver linjer', laes([felt('a'), felt('b')]), 'a\nb');
 t('linjer', linjer(' ls \r\n\nls\npwd\n'), ['ls', 'pwd']);
+
+t('"Copied!" sendes ikke', laes([{ textContent: 'Copied!', dataset: { gl: 'best vpn' }, getClientRects: () => [1] }]), 'best vpn');
+const H = '`'.repeat(3);
+t('kun kode uden bokse', kunKode('a\nb'), 'a\nb');
+t('kun kode fra et svar', kunKode(`Sure!\n${H}js\nlet a;\n${H}\nand\n  ${H}\nlet b;\n  ${H}\nBye`), 'let a;\n\nlet b;');
+t('uafsluttet boks', kunKode(`Hi\n${H}\nlet a;`), 'let a;');
+t('tomme bokse er intet', kunKode(`Hi\n${H}\n${H}`), '');
+t('ét stykke sendes råt', medHegn([{ tekst: 'x', sprog: 'js' }]), 'x');
+const to = medHegn([{ tekst: "const fs = require('fs');\nconsole.log(fs);", sprog: 'js' }, { tekst: 'import subprocess\nsubprocess.run(cmd, shell=True)', sprog: 'py' }]);
+t('to sprog: begge bliver tjekket', [tjekKode(to).sprog, tjekKode(to).fund.length], [['js', 'py'], 1]);
 
 // Listen skal passe med de rigtige sider: ellers trykker man på en knap, der lander i et tomt felt
 const side = (s) => fs.readFileSync(`src/pages/tools/${s}.astro`, 'utf8');

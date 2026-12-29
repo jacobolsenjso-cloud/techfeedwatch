@@ -6,7 +6,7 @@ import { RUTER } from '../lib/send-videre.mjs';
 
 interface Props { fra: string }
 const { fra } = Astro.props;
-const rute = (RUTER as Record<string, { felt: string; hvad: string; tom?: string; til: string[] }>)[fra];
+const rute = (RUTER as Record<string, { felt: string; hvad: string; tom?: string; kode?: boolean; til: string[] }>)[fra];
 if (!rute) throw new Error(`SendVidere: ingen rute fra ${fra}`);
 const til = rute.til.map((slug) => {
   const t = TOOLS.find((x) => x.slug === slug);
@@ -17,7 +17,7 @@ const indlejret = Astro.url.pathname.startsWith('/embed/');
 ---
 
 {!indlejret && (
-  <div class="sv-boks" data-sv-fra={fra} data-sv-felt={rute.felt} data-sv-tom={rute.tom} role="group" aria-labelledby="svTitel">
+  <div class="sv-boks" data-sv-fra={fra} data-sv-felt={rute.felt} data-sv-tom={rute.tom} data-sv-kode={rute.kode ? "1" : undefined} role="group" aria-labelledby="svTitel">
     <span class="sv-titel" id="svTitel">Send {rute.hvad} to</span>
     {til.map((t) => <button type="button" class="sv-knap" data-sv-til={t.slug}>{t.title} <span aria-hidden="true">→</span></button>)}
     <p class="sv-besked" role="status"></p>
@@ -25,25 +25,31 @@ const indlejret = Astro.url.pathname.startsWith('/embed/');
 )}
 
 <style is:global>
-  .sv-boks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 16px 0 24px; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
+  .sv-boks { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 16px 0 24px; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
   .sv-titel { font-weight: 700; font-size: 0.92rem; margin-right: 4px; }
   .sv-knap { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: var(--teal-text); font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; }
   .sv-knap:hover { border-color: var(--teal-text); }
   .sv-knap:focus-visible { outline: 2px solid var(--teal-text); outline-offset: 2px; }
   .sv-besked { flex-basis: 100%; margin: 0; font-size: 0.9rem; line-height: 1.5; }
-  .sv-besked:empty { display: none; }
+  /* Tom, men stadig i siden: skærmlæsere overhører en besked i et felt, der først dukker op sammen med teksten */
+  .sv-besked:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 480px) { .sv-titel { flex-basis: 100%; } }
 </style>
 
 <script>
-  import { gem, laes } from '../lib/send-videre.mjs';
+  import { gem, laes, kunKode } from '../lib/send-videre.mjs';
   document.querySelectorAll<HTMLElement>('.sv-boks').forEach((boks) => {
     const besked = boks.querySelector('.sv-besked') as HTMLElement;
+    // Beskeden er forældet, så snart man skriver eller trykker et andet sted i værktøjet
+    const glem = (e: Event) => { if (!boks.contains(e.target as Node)) besked.textContent = ''; };
+    document.addEventListener('input', glem);
+    document.addEventListener('click', glem);
     boks.addEventListener('click', (e) => {
       const knap = (e.target as Element).closest<HTMLElement>('[data-sv-til]');
       if (!knap) return;
       const til = knap.dataset.svTil!;
-      const tekst = laes(document.querySelectorAll(boks.dataset.svFelt!), boks.dataset.svTom);
+      const raa = laes(document.querySelectorAll(boks.dataset.svFelt!), boks.dataset.svTom);
+      const tekst = boks.dataset.svKode ? kunKode(raa) : raa;
       if (!tekst) { besked.textContent = 'There is nothing to send yet. Use the tool first, then send the result.'; return; }
       besked.textContent = '';
       if (gem(sessionStorageEllerNul(), { fra: boks.dataset.svFra!, til, tekst })) location.href = `/tools/${til}/`;

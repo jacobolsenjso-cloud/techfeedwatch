@@ -40,7 +40,6 @@ const extras = OPERATION_LIST.filter((o) => o.id !== op);
       <p class="tt-count" id="ttOutCount"></p>
     </div>
   </div>
-  <SendVidere fra={slug} />
 
   <div class="tt-actions">
     <button type="button" id="ttCopy" class="tt-btn tt-btn-primary">Copy result</button>
@@ -48,6 +47,7 @@ const extras = OPERATION_LIST.filter((o) => o.id !== op);
     <button type="button" id="ttSwap" class="tt-btn">Use result as input</button>
     <button type="button" id="ttClear" class="tt-btn">Clear</button>
   </div>
+  <SendVidere fra={slug} />
 
   <div class="tt-settings">
     <h2 class="tt-settings-title">{primary.label}</h2>

@@ -17,7 +17,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     <div class="tf-flade">
       <div class="st-field">
         <label for="aaSvar">The AI answer</label>
-        <textarea id="aaSvar" class="st-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the whole answer: text, code, commands or a CLAUDE.md file"></textarea>
+        <textarea id="aaSvar" class="st-area" spellcheck="false" autocapitalize="off" placeholder="Paste the whole answer: text, code, commands or a CLAUDE.md file"></textarea>
         <p class="st-hint">Use the copy button under the answer in ChatGPT, Claude or Gemini if there is one. It keeps the code blocks, so the parts are easier to tell apart.</p>
       </div>
       <div class="st-field">
@@ -85,7 +85,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     .aa-send { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--teal-text); font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; }
     .aa-send:hover { border-color: var(--teal-text); }
     .aa-sendfejl { margin: 8px 0 0; }
-    .aa-sendfejl:empty { display: none; }
+    .aa-sendfejl:empty { margin: 0; }
     .aa-links a { display: inline-flex; align-items: center; min-height: 44px; }
     #aaResultat a { color: var(--teal-text); }
     .aa-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
@@ -107,7 +107,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
 
   <script>
     import { tjekSvar, delSvar, kommandolinjer, MAX_TEGN, MAX_KOMMANDOER } from '../../lib/ai-svar-tjek.mjs';
-    import { gem } from '../../lib/send-videre.mjs';
+    import { gem, medHegn } from '../../lib/send-videre.mjs';
     import { esc, slaaAlleOp, skjulNoegler, SPROG, MAX_PAKKER } from '../../lib/kode-tjek.mjs';
     import { laesBesked } from '../../lib/installationsrute.mjs';
 
@@ -137,9 +137,10 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     const sidelink = (slug: string, navn: string) => `<a href="/tools/${slug}/">${navn}</a>`;
     // "Send videre": knappen tager selve delen med til det værktøj, der kan gå i dybden (lib/send-videre.mjs).
     // Teksten hentes først fra feltet ved trykket: resultatet må ikke bære rå tekst, for den kan indeholde en nøgle.
-    const link = (slug: string, navn: string, type: string) => `<button type="button" class="aa-send" data-sv-til="${slug}" data-sv-type="${type}">Send to ${navn} <span aria-hidden="true">→</span></button>`;
+    const link = (slug: string, navn: string, type: string) => (!delTekst(type).trim() ? '' : `<button type="button" class="aa-send" data-sv-til="${slug}" data-sv-type="${type}">Send to ${navn} <span aria-hidden="true">→</span></button>`);
     const delTekst = (type: string) => {
       const dele = (delSvar($('aaSvar').value, $('aaType').value).dele as any[]).filter((d) => d.type === type);
+      if (type === 'kode') return medHegn(dele);
       return type === 'kommando' ? dele.flatMap((d) => kommandolinjer(d.tekst)).map((k: any) => k.tekst).join('\n') : dele.map((d) => d.tekst).join('\n\n');
     };
     const kortHtml = (k: Kort) => {
