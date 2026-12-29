@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { TOOLS, TOOL_CATEGORIES, toolsInCategory, type Tool } from '../../lib/tools';
+import SenestBrugt from '../../components/SenestBrugt.astro';
 import { WEB_CHECKS } from '../../lib/ai-web-checks.mjs';
 import { VAERKTOEJ_ORD } from '../../lib/vaerktoej-ord.mjs';
 
@@ -15,7 +16,11 @@ import { VAERKTOEJ_ORD } from '../../lib/vaerktoej-ord.mjs';
 const title = 'Free Tools';
 const description = `${TOOLS.length} free online tools for SEO, writing, code, PDF, images and money. Search by what you want to do. No sign-up, and most run entirely in your browser.`;
 
-const sections = TOOL_CATEGORIES.map((category) => ({ category, tools: toolsInCategory(category.id) }));
+// Hvert afsnit har sin egen ramme og farve, og kun de første VIST kort er foldet ud (29/12-2026). Alle kort står i HTML'en.
+// Fremhævede værktøjer kommer først, så de vises uden at folde ud.
+const VIST = 6;
+const FARVER: Record<string, [string, string]> = { seo: ['#1d4ed8', '#8fb0ff'], content: ['#7e22ce', '#d0a5ff'], developer: ['#0f766e', '#5eead4'], media: ['#be185d', '#ff9ecb'], finance: ['#a16207', '#f5cc62'] };
+const sections = TOOL_CATEGORIES.map((category) => ({ category, farve: FARVER[category.id] ?? FARVER.seo, tools: toolsInCategory(category.id).sort((a, b) => Number(!!b.featured) - Number(!!a.featured)) }));
 
 // "New" = kommet på sitet inden for 30 dage før bygningen (sitet bygges hver dag)
 const erNy = (t: Tool) => !!t.added && Date.now() - Date.parse(t.added) < 30 * 864e5;
@@ -43,7 +48,7 @@ const listSchema = {
 <MainLayout title={title} description={description} schema={listSchema}>
   <div class="tl">
     <header class="tl-top">
-      <h1>{TOOLS.length} free tools</h1>
+      <h1 tabindex="-1">{TOOLS.length} free tools</h1>
       <p class="tl-intro">Type what you want to do, in your own words. No sign-up. Most tools run entirely in your browser; the few that look something up online say so on their page.</p>
       <form class="tl-soeg" id="tlForm" role="search" action="/search/" method="get">
         <label for="tlOrd">What do you want to do?</label>
@@ -71,12 +76,10 @@ const listSchema = {
       <a id="tlAlt" href="/search/">Search the whole site</a>
     </div>
 
+    {/* Uden JavaScript er alt foldet ud */}
+    <script is:inline>document.querySelector('.tl').classList.add('tl-js-til');</script>
     <div id="tlAlle">
-      <section class="tl-sek tl-nyligt" id="tlNyligt" aria-labelledby="tlNyligtT" hidden>
-        <div class="tl-sek-top"><h2 id="tlNyligtT">Recently used</h2><button type="button" id="tlGlem">Clear</button></div>
-        <div class="tl-grid" id="tlNyligtGrid"></div>
-        <p class="tl-note">Saved only in this browser.</p>
-      </section>
+      <SenestBrugt slugs={TOOLS.map((t) => t.slug)} hvad="tools" />
 
       <a class="tl-org" href="/tools/ai-web-checks/">
         <span class="tl-org-tekst">
@@ -89,15 +92,15 @@ const listSchema = {
         </span>
       </a>
 
-      {sections.map(({ category, tools }) => (
-        <section class="tl-sek" id={category.slug}>
+      {sections.map(({ category, tools, farve }) => (
+        <section class:list={['tl-sek', tools.length > VIST && 'tl-foldet']} id={category.slug} style={`--kl:${farve[0]};--km:${farve[1]}`}>
           <div class="tl-sek-top">
-            <h2>{category.name}</h2>
+            <h2><span class="tl-sek-ikon" aria-hidden="true">{category.icon}</span>{category.name}</h2>
             <a href={`/tools/${category.slug}/`}>About these {tools.length} tools →</a>
           </div>
-          <div class="tl-grid">
+          <div class="tl-grid" id={`tl-${category.slug}`}>
             {tools.map((t) => (
-              <a href={`/tools/${t.slug}/`} class="tl-kort" data-id={t.slug} data-kat={category.slug} data-kort={t.short} data-ord={ord[t.slug]} data-ny={erNy(t) ? t.added : undefined} data-ai={erAi(t) ? '1' : undefined}>
+              <a href={`/tools/${t.slug}/`} class="tl-kort" data-id={t.slug} data-titel={t.title} data-ikon={t.icon} data-kat={category.slug} data-kort={t.short} data-ord={ord[t.slug]} data-ny={erNy(t) ? t.added : undefined} data-ai={erAi(t) ? '1' : undefined}>
                 <span class="tl-ikon" aria-hidden="true">{t.icon}</span>
                 <span class="tl-tekst">
                   <h3>{t.title}{erNy(t) && <span class="tl-ny">New</span>}</h3>
@@ -106,6 +109,7 @@ const listSchema = {
               </a>
             ))}
           </div>
+          {tools.length > VIST && <button type="button" class="tl-mere" aria-expanded="false" aria-controls={`tl-${category.slug}`} data-alle={`Show all ${tools.length} tools`} hidden>Show all {tools.length} tools</button>}
         </section>
       ))}
 
@@ -115,7 +119,6 @@ const listSchema = {
 
   <script>
     import { lavIndeks, findVaerktoejer } from '../../lib/vaerktoejssoegning.mjs';
-    import { hentBrugte, glemBrugte } from '../../lib/brugte-vaerktoejer.mjs';
 
     const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const ord = el<HTMLInputElement>('tlOrd');
@@ -148,24 +151,27 @@ const listSchema = {
       if (u.href !== location.href) history.replaceState(history.state, '', u);
     }
 
-    function nyligt() {
-      const k = kopier(hentBrugte().filter((id) => efterId.has(id)).slice(0, 3));
-      el('tlNyligt').hidden = !k.length;
-      el('tlNyligtGrid').replaceChildren(...k);
-    }
+    // Fold et afsnit ud eller sammen. Ved sammenfoldning rulles op til afsnittet, så man ikke ender et tilfældigt sted.
+    document.querySelectorAll<HTMLButtonElement>('.tl-mere').forEach((b) => {
+      const sek = b.closest<HTMLElement>('.tl-sek')!;
+      b.addEventListener('click', () => {
+        const aaben = !sek.classList.toggle('tl-foldet');
+        b.setAttribute('aria-expanded', String(aaben));
+        b.textContent = aaben ? 'Show fewer' : b.dataset.alle!;
+        if (aaben) sek.querySelectorAll<HTMLElement>('.tl-kort')[6]?.focus({ preventScroll: true });
+        else sek.scrollIntoView({ block: 'start' });
+      });
+    });
 
     document.querySelectorAll<HTMLElement>('.tl-js').forEach((e) => { e.hidden = false; });
     ord.addEventListener('input', tegn);
     el('tlForm').addEventListener('submit', (e) => { e.preventDefault(); ord.blur(); });
     knapper.forEach((b) => b.addEventListener('click', () => { vis = b.dataset.vis!; tegn(); }));
     document.querySelectorAll<HTMLButtonElement>('[data-eks]').forEach((b) => b.addEventListener('click', () => { ord.value = b.dataset.eks!; vis = ''; tegn(); }));
-    el('tlGlem').addEventListener('click', () => { glemBrugte(); nyligt(); ord.focus({ preventScroll: true }); });
-    window.addEventListener('pageshow', nyligt);
 
     const p = new URLSearchParams(location.search);
     ord.value = p.get('q') || '';
     vis = knapper.some((b) => b.dataset.vis === p.get('show')) ? p.get('show')! : '';
-    nyligt();
     if (ord.value || vis) tegn();
   </script>
 
@@ -173,6 +179,7 @@ const listSchema = {
     .tl { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; flex: 1; width: 100%; box-sizing: border-box; }
     .tl [hidden] { display: none !important; }
     .tl-top { margin-bottom: 20px; }
+    .tl-top h1:focus { outline: none; }
     .tl-top h1 { margin: 0 0 8px; font-size: 2.2rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; }
     .tl-intro { margin: 0 0 22px; max-width: 66ch; line-height: 1.55; color: #4b5563; }
     body.dark-mode .tl-intro { color: #b6bcc7; }
@@ -200,13 +207,18 @@ const listSchema = {
     .tl-tom p { margin: 0 0 6px; }
     .tl-tom a, .tl-alt { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-weight: 600; }
 
-    .tl-sek { margin-bottom: 36px; scroll-margin-top: 80px; }
+    .tl-sek { --k: var(--kl); margin-bottom: 24px; padding: 14px 18px 18px; scroll-margin-top: 80px; border: 1px solid var(--border-color); border-top: 4px solid var(--k); border-radius: 18px; background: color-mix(in srgb, var(--k) 4%, var(--card-bg)); }
+    body.dark-mode .tl-sek { --k: var(--km); border-color: #2c3b61; border-top-color: var(--k); background: color-mix(in srgb, var(--k) 4%, #0f172c); }
+    .tl-sek-ikon { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: 10px; border-radius: 10px; background: color-mix(in srgb, var(--k) 16%, var(--card-bg)); font-size: 1.15rem; vertical-align: middle; }
+    .tl-js-til .tl-foldet .tl-kort:nth-child(n + 7) { display: none; }
+    .tl-mere { display: block; width: 100%; min-height: 46px; margin-top: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: var(--teal-text); font: inherit; font-weight: 650; cursor: pointer; }
+    .tl-js-til .tl-mere { display: block !important; }
+    .tl-mere:hover { border-color: var(--teal-text); }
+    body.dark-mode .tl-mere { border-color: #2c3b61; }
     .tl-sek-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; margin-bottom: 8px; }
     .tl-sek-top h2 { margin: 0; font-size: 1.3rem; }
     .tl-sek-top a, .tl-sek-top button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--teal-text); font: inherit; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; }
     .tl-sek-top a:hover, .tl-sek-top button:hover { text-decoration: underline; }
-    .tl-note { margin: 8px 0 0; font-size: 0.87rem; color: #4b5563; }
-    body.dark-mode .tl-note { color: #b6bcc7; }
 
     /* Båndet er mørkt i begge temaer, så det passer til fotoene */
     .tl-org { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; margin-bottom: 32px; padding-left: 24px; border-radius: 16px; overflow: hidden; background: #0f1733; color: #d5dbea; text-decoration: none; }
@@ -219,9 +231,10 @@ const listSchema = {
     .tl-org-fotos img { width: 170px; height: 100%; min-height: 140px; object-fit: cover; }
     .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
     .tl-kort { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
-    .tl-kort:hover { border-color: var(--teal-text); }
+    body.dark-mode .tl-kort { border-color: #2c3b61; background: #16203a; }
+    .tl .tl-kort:hover { border-color: var(--teal-text); }
     .tl-kort:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .tl-ikon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--hover-bg); font-size: 1.45rem; line-height: 1; }
+    .tl-ikon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: color-mix(in srgb, var(--k, var(--teal)) 11%, var(--card-bg)); font-size: 1.45rem; line-height: 1; }
     .tl-tekst { min-width: 0; }
     .tl-kort h3 { margin: 0 0 3px; font-size: 1rem; line-height: 1.3; font-weight: 700; }
     .tl-kort p { margin: 0; font-size: 0.89rem; line-height: 1.42; color: #4b5563; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -241,7 +254,7 @@ const listSchema = {
       .tl-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .tl-kort { padding: 11px 12px; gap: 12px; align-items: center; }
       .tl-kort p { -webkit-line-clamp: 1; }
-      .tl-sek { margin-bottom: 26px; }
+      .tl-sek { margin-bottom: 18px; padding: 8px 10px 12px; }
       .tl-org { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; margin-bottom: 24px; }
       .tl-org-tekst { padding: 14px 16px 16px; }
       .tl-org-t { font-size: 1.15rem; }
