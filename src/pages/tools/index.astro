@@ -77,7 +77,7 @@ const listSchema = {
     </div>
 
     {/* Uden JavaScript er alt foldet ud */}
-    <script is:inline>document.querySelector('.tl').classList.add('tl-js-til');</script>
+    <script is:inline>document.querySelector('.tl').classList.add('tl-js-til'); document.querySelectorAll('.tl-js').forEach((e) => { e.hidden = false; }); /* straks, så siden ikke hopper */</script>
     <div id="tlAlle">
       <SenestBrugt slugs={TOOLS.map((t) => t.slug)} hvad="tools" />
 
@@ -163,7 +163,6 @@ const listSchema = {
       });
     });
 
-    document.querySelectorAll<HTMLElement>('.tl-js').forEach((e) => { e.hidden = false; });
     ord.addEventListener('input', tegn);
     el('tlForm').addEventListener('submit', (e) => { e.preventDefault(); ord.blur(); });
     knapper.forEach((b) => b.addEventListener('click', () => { vis = b.dataset.vis!; tegn(); }));
