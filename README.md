@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 85 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 86 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -31,6 +31,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [UTM Campaign URL Builder](https://techfeedwatch.com/tools/utm-builder/): Build trackable campaign links with UTM parameters for Google Analytics.
 - [Video Schema Generator](https://techfeedwatch.com/tools/video-schema/): Generate valid VideoObject JSON-LD schema markup for any YouTube video to improve SEO.
 - [Website and YouTube Earnings Calculator](https://techfeedwatch.com/tools/earnings-calculator/): Work out what your website or YouTube channel can earn from ads, affiliate links and sponsors, using your own numbers.
+- [Website Check](https://techfeedwatch.com/tools/website-check/): Type your address once and get one list of what to fix: pages, domain, AI bots and loading time, most important first.
 - [Website History Checker](https://techfeedwatch.com/tools/website-history-checker/): See when a domain was registered, moved and changed on a visual timeline, and open old versions of the site.
 - [Website Inspection](https://techfeedwatch.com/tools/website-inspection/): Walk through your website room by room: broken links, hidden pages and missing titles on up to 50 pages, with fixes.
 - [Website Value Calculator](https://techfeedwatch.com/tools/website-value-calculator/): Work out what your website could sell for from its own profit, and see what to fix before you sell.

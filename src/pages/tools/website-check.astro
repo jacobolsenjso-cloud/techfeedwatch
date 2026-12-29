@@ -1,0 +1,291 @@
+---
+// Website Check (trin 4 i "værktøjer, der arbejder sammen", 29/12-2026). Én adresse ind, én samlet liste ud.
+// Bruger de tre tjek, vi har i forvejen: først siderne (inspektion.mjs), så forsiden og domænet (site-passport), til sidst Googles fartmåling.
+// Et ad gangen, så vi højst åbner to sider på én gang, og så vores egne besøg ikke gør Googles måling langsommere.
+// Samlingen: src/lib/website-tjek.mjs. Alt fra fremmede sites sættes med textContent, aldrig som HTML.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { MAKS_RUM, PR_DAG } from '../../lib/inspektion.mjs';
+
+const title = 'Website Check: One List of What to Fix';
+const description = `Type your address once. Pages, security, domain, AI bots and speed are checked together, and you get one list of what to fix first. Free, no sign-up.`;
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper wc-side">
+    <ToolTop slug="website-check" beskrivelse="Type your address once. We check the pages, the domain, robots.txt and the speed, and put it all in one list." tillid="Our server reads the pages, and Google tests the speed · The result is not saved · No sign-up" />
+
+    <section class="wc" id="wc" aria-label="Check a website">
+      <form class="wc-form" id="wcForm">
+        <label for="wcAdr">Website address</label>
+        <div class="wc-raek">
+          <input id="wcAdr" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="your-website.com" />
+          <button type="submit" class="wc-knap" id="wcStart">Check website</button>
+          <button type="button" class="wc-knap wc-to" id="wcStop" hidden>Stop</button>
+        </div>
+        <p class="wc-lille"><b id="wcKvote">{PR_DAG} of {PR_DAG} free checks left today</b>, shared with Website Inspection. We start at the front page and open up to {MAKS_RUM} pages. It takes about two minutes. The front page address is sent to Google for the speed test.</p>
+      </form>
+      <div id="wcBesked" role="status"></div>
+      <ol class="wc-trin" id="wcTrin" hidden>
+        <li id="wcT1"><b>Pages</b><span></span></li>
+        <li id="wcT2"><b>Domain and robots.txt</b><span></span></li>
+        <li id="wcT3"><b>Speed</b><span></span></li>
+      </ol>
+
+      <div id="wcSvar">
+        <div class="wc-hoved">
+          <h2 id="wcVaert" tabindex="-1">example-bakery.com</h2>
+          <span class="wc-maerke" id="wcMaerke">Example</span>
+          <ul class="wc-tal" id="wcTal" aria-label="Result"></ul>
+        </div>
+        <div id="wcLister"></div>
+        <div class="wc-knapper" id="wcKnapper"><button type="button" class="wc-knap wc-to" id="wcKopi">Copy fix list</button></div>
+      </div>
+    </section>
+
+    <div class="st-info-section">
+      <h2>What does it check?</h2>
+      <p>It does the work of three of our tools in one go, and removes what they would tell you twice:</p>
+      <ul>
+        <li><b>Pages:</b> broken links, server errors, hidden pages, titles, descriptions, headings and alt text on up to {MAKS_RUM} pages.</li>
+        <li><b>Domain and robots.txt:</b> when the domain expires, which AI bots may come in, and protection against fake mail.</li>
+        <li><b>Speed:</b> how fast the front page is on a phone, measured by Google.</li>
+      </ul>
+      <p>It also compares the answers. For example, a page can ask Google not to show it, while robots.txt stops Google from ever reading that request.</p>
+      <h2>Why is there no score?</h2>
+      <p>One number hides what is wrong. A page can also be hidden on purpose, and only you know that. So you get a list, with the most important first.</p>
+      <h2>What is never checked?</h2>
+      <p>We do not check links to other websites, PDFs and other files, the speed of other pages than the front page, or speed on a computer. We read what robots.txt says, not whether bots obey it. We cannot tell you if a website is honest or safe to buy from.</p>
+      <h2>Why could something not be checked?</h2>
+      <p>Some websites turn robots away, answer slowly, or build their pages with scripts, which we do not run. Then we say "not checked" and do not guess. We follow <code>robots.txt</code>. To let us in, allow <code>TechFeedWatch-Inspection</code> and <code>TechFeedWatch-Passport</code>. If robots.txt keeps us off the front page, or we cannot tell, we do not send Google there either.</p>
+      <h2>Why {PR_DAG} checks a day?</h2>
+      <p>Our server opens every page for you, and we have a fixed number of free visits a day. The {PR_DAG} checks are shared with <a href="/tools/website-inspection/">Website Inspection</a>, because both open the same pages. The count starts over at midnight UTC. A check that cannot open your front page is not counted.</p>
+      <h2>Where does the address go?</h2>
+      <p>To our server, which opens the pages and sends the findings back to you. To Google PageSpeed Insights, through our server. Your browser also asks the domain registry for the dates, and Cloudflare's DNS service for the mail rule. We do not save the address or the result. To slow down misuse, our server briefly counts requests under a scrambled code made from your IP address. It also remembers a website's <code>robots.txt</code> for up to five minutes, so it does not ask for it again for every page. Your browser saves how many checks you have used today.</p>
+      <h2>Which tool goes deeper?</h2>
+      <p>See every page as a room in <a href="/tools/website-inspection/">Website Inspection</a>. Get a card with the main facts in <a href="/tools/site-passport/">Site Passport</a>. Test other pages, or a computer, in <a href="/tools/pagespeed-checker/">PageSpeed Checker</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .st-wrapper.wc-side { max-width: 1000px; padding-top: 30px; }
+    .wc-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    .wc-side [hidden] { display: none !important; }
+    .wc { margin: 0 0 18px; padding: 20px 22px; border-radius: 20px; color: #e2e8f0; background-color: #131c3a; background-image: linear-gradient(135deg, #0f1c3f 0%, #131c3a 45%, #251a4d 100%); border: 1px solid #2b3a68; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.16); }
+    .wc label { display: block; margin: 0 0 6px; font-weight: 600; color: #f1f5f9; }
+    .wc-raek { display: flex; flex-wrap: wrap; gap: 10px; }
+    .wc .wc-raek input { flex: 1 1 260px; min-width: 0; min-height: 52px; box-sizing: border-box; margin: 0; padding: 0 16px; border-radius: 12px; border: 1px solid #64748b; background: #fff; color: #0f172a; font: inherit; font-size: 1.1rem; }
+    .wc .wc-raek input::placeholder { color: #5b677a; }
+    .wc .wc-knap { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .wc .wc-knap.wc-to { border: 1px solid #7485b3; background-image: none; background-color: #1a2447; color: #f8fafc; font-weight: 600; }
+    .wc button:focus-visible, .wc input:focus-visible, .wc a:focus-visible, .wc summary:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    .wc h2:focus { outline: none; }
+    .wc .wc-lille { margin: 12px 0 0; font-size: 0.92rem; line-height: 1.5; color: #cbd5e1; }
+    .wc .wc-lille b { color: #f1f5f9; }
+    .wc-besked { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #fbbf24; background: #2a2440; color: #fef3c7; line-height: 1.5; overflow-wrap: anywhere; }
+    .wc .wc-trin { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+    .wc .wc-trin li { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 10px 14px; border-radius: 10px; border-left: 5px solid #52628c; background: #1a2447; color: #cbd5e1; }
+    .wc .wc-trin li b { min-width: 190px; color: #f8fafc; }
+    .wc .wc-trin .wc-igang { border-left-color: #60a5fa; }
+    .wc .wc-trin .wc-klar { border-left-color: #34d399; }
+    .wc .wc-trin .wc-nej { border-left-color: #fbbf24; }
+    #wcSvar { margin-top: 26px; }
+    .wc-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .wc .wc-hoved h2 { margin: 0; font-size: 1.45rem; line-height: 1.25; color: #f8fafc; overflow-wrap: anywhere; min-width: 0; }
+    .wc-maerke { padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-size: 0.8rem; font-weight: 700; }
+    .wc .wc-tal { flex: 1 1 100%; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 0; padding: 0; }
+    .wc .wc-tal li { margin: 0; padding: 12px 14px; border-radius: 12px; background: #1a2447; border-top: 5px solid #64748b; color: #cbd5e1; font-size: 0.95rem; line-height: 1.3; }
+    .wc .wc-tal b { display: block; font-size: 1.7rem; line-height: 1.15; color: #fff; }
+    .wc .wc-tal .wc-ret { border-top-color: #f87171; }
+    .wc .wc-tal .wc-se { border-top-color: #fbbf24; }
+    .wc .wc-tal .wc-fin { border-top-color: #34d399; }
+    .wc .wc-over { margin: 26px 0 10px; font-size: 1.25rem; color: #f8fafc; }
+    .wc .wc-punkt { margin: 0 0 8px; padding: 0 18px; border-left: 6px solid #f59e0b; border-radius: 12px; background: #fff; color: #0f172a; }
+    .wc .wc-punkt.wc-roed { border-left-color: #b91c1c; }
+    .wc .wc-punkt.wc-graa { border-left-color: #64748b; }
+    .wc-punkt summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; box-sizing: border-box; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; overflow-wrap: anywhere; }
+    .wc-punkt summary::-webkit-details-marker { display: none; }
+    .wc-punkt summary::after { content: '+'; margin-left: auto; font-size: 1.4rem; color: #475569; }
+    .wc-punkt[open] summary::after { content: '–'; }
+    .wc-punkt summary small { flex: none; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; color: #0f172a; font-size: 0.82rem; font-weight: 600; }
+    .wc .wc-punkt p { margin: 0 0 8px; color: #1e293b; line-height: 1.5; overflow-wrap: anywhere; }
+    .wc .wc-punkt ul { margin: 0 0 8px; padding: 0; list-style: none; }
+    .wc .wc-punkt li { margin: 0; padding: 4px 0; color: #1e293b; line-height: 1.45; overflow-wrap: anywhere; }
+    .wc .wc-punkt li ul { margin: 0; padding-left: 14px; border-left: 2px solid #cbd5e1; }
+    .wc .wc-punkt a { display: inline-flex; align-items: center; min-height: 44px; color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+    .wc-punkt > :last-child { margin-bottom: 14px !important; }
+    .wc .wc-tomt { margin: 0; padding: 14px 18px; border-radius: 12px; background: #d1fae5; color: #064e3b; font-weight: 600; }
+    .wc-fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+    .wc-fakta > div { padding: 14px 18px; border-radius: 12px; background: #fff; }
+    .wc .wc-fakta h3 { margin: 0 0 6px; font-size: 1.02rem; color: #0f172a; }
+    .wc-fakta dl { margin: 0; }
+    .wc-fakta dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid #e2e8f0; }
+    .wc-fakta dt { color: #475569; font-size: 0.93rem; overflow-wrap: anywhere; min-width: 0; }
+    .wc-fakta dd { margin: 0; color: #0f172a; font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; min-width: 0; }
+    .wc-knapper { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+    @media (max-width: 760px) {
+      .wc { padding: 16px 14px; }
+      .wc .wc-raek .wc-knap, .wc-knapper .wc-knap { flex: 1 1 100%; }
+      .wc .wc-raek input { flex-basis: 100%; }
+      .wc .wc-tal { grid-template-columns: 1fr 1fr; }
+      .wc .wc-punkt { padding: 0 14px; }
+      .wc .wc-trin li b { min-width: 100%; }
+    }
+  </style>
+
+  <script>
+    import { PR_DAG, noegle, inspicer, tael, brugtIDag, taelOp } from '../../lib/inspektion.mjs';
+    import { laesDomaene, kandidater, slaaOp } from '../../lib/domaene-historie.mjs';
+    import { hentMailRegel } from '../../lib/site-pas.mjs';
+    import { saml, somTekst, ingenFart, efterStop, START_FEJL, EKSEMPEL_SVAR, EKSEMPEL_VAERT } from '../../lib/website-tjek.mjs';
+
+    // Samme Worker som PageSpeed Checker (cloudflare/pagespeed/worker.mjs)
+    const FART = 'https://tfw-pagespeed.jacobolsenjso.workers.dev/run';
+    const $ = (id: string) => document.getElementById(id) as any;
+    const el = (navn: string, tekst = '', klasse = '') => { const e = document.createElement(navn) as any; e.textContent = tekst; if (klasse) e.className = klasse; return e; };
+    const besked = (tekst = '') => $('wcBesked').replaceChildren(...(tekst ? [el('p', tekst, 'wc-besked')] : []));
+    const lager = { getItem: (k: string) => localStorage.getItem(k), setItem: (k: string, v: string) => localStorage.setItem(k, v) };
+    const kvote = () => { const n = PR_DAG - brugtIDag(lager); $('wcKvote').textContent = `${n} of ${PR_DAG} free checks left today`; return n; };
+    const flertal = (n: number, en: string) => `${n} ${n === 1 ? en : en + 's'}`;
+    let svar: any = EKSEMPEL_SVAR, vaert = EKSEMPEL_VAERT, eksempel = true, iGang = false, stoppet = false, afbryd = new AbortController();
+
+    // ---------- Visning ----------
+    const VIS = 5;
+    const adresse = (u: string) => { if (eksempel) return el('span', u); const a = el('a', u); a.href = u; a.target = '_blank'; a.rel = 'nofollow noopener noreferrer'; return a; };
+    const steder = (l: any[]) => {
+      const ul = el('ul');
+      for (const s of l.slice(0, VIS)) {
+        const li = el('li'); li.append(adresse(s.url));
+        if (s.hvad) li.append(el('p', s.hvad));
+        if (s.mere?.length) { const u2 = el('ul'); for (const m of s.mere.slice(0, 3)) { const x = el('li'); x.append(adresse(m)); u2.append(x); } if (s.mere.length > 3) u2.append(el('li', `and ${s.mere.length - 3} more`)); li.append(u2); }
+        ul.append(li);
+      }
+      if (l.length > VIS) ul.append(el('li', `and ${l.length - VIS} more. The copied list has them all.`));
+      return ul;
+    };
+    const boks = (id: string, titel: string, klasse: string, antal: number) => {
+      const d = el('details', '', `wc-punkt ${klasse}`), s = el('summary'); d.dataset.id = id;
+      s.append(el('span', titel)); if (antal > 1) s.append(el('small', `${antal} pages`)); d.append(s); return d;
+    };
+    function punkt(p: any) {
+      const d = boks(p.id, p.titel, p.alvor === 'ret' ? 'wc-roed' : '', p.steder.length);
+      if (p.tekst) d.append(el('p', p.tekst));
+      const ret = el('p'); ret.append(el('b', 'How to fix: '), p.ret); d.append(ret);
+      if (p.link) { const a = el('a', p.link[1]); a.href = p.link[0]; d.append(a); }
+      if (p.steder.length) d.append(steder(p.steder));
+      return d;
+    }
+    function tegn() {
+      // Listen tegnes om, når et nyt svar kommer. Det, man har åbnet, og det, man står på, skal blive, som det var.
+      const boksen = $('wcLister'), aabne = new Set([...boksen.querySelectorAll('details[open]')].map((d: any) => d.dataset.id));
+      const paa = (document.activeElement as any)?.closest?.('#wcLister details')?.dataset.id;
+      $('wcVaert').textContent = vaert; $('wcMaerke').hidden = !eksempel;
+      const tal: [string, number, string][] = [['wc-ret', svar.ret.length, 'to fix first'], ['wc-se', svar.se.length, 'worth a look'], ['wc-fin', svar.antal, svar.antal === 1 ? 'page read' : 'pages read'], ['', svar.ikke.length, 'not checked']];
+      $('wcTal').replaceChildren(...tal.map(([k, n, t]) => { const li = el('li', '', k); li.append(el('b', String(n)), t); return li; }));
+      const ud: any[] = [];
+      if (svar.ret.length) ud.push(el('h2', 'Fix first', 'wc-over'), ...svar.ret.map(punkt));
+      if (svar.se.length) ud.push(el('h2', 'Worth a look', 'wc-over'), ...svar.se.map(punkt));
+      if (!svar.ret.length && !svar.se.length) ud.push(el('h2', 'What to fix', 'wc-over'), el('p', iGang ? 'Nothing found on the pages so far.' : 'Nothing to fix was found in what we could check.', 'wc-tomt'));
+      if (svar.fakta.length) {
+        const g = el('div', '', 'wc-fakta');
+        for (const x of svar.fakta) { const d = el('div'), dl = el('dl'); for (const [k, v] of x.felter) { const r = el('div'); r.append(el('dt', k), el('dd', v)); dl.append(r); } d.append(el('h3', x.navn), dl); g.append(d); }
+        ud.push(el('h2', 'Good to know', 'wc-over'), g);
+      }
+      if (svar.ikke.length) ud.push(el('h2', 'Not checked', 'wc-over'), ...svar.ikke.map((x: any) => { const d = boks('ikke:' + x.titel + x.tekst, x.titel, 'wc-graa', 0); d.append(el('p', x.tekst)); if (x.steder.length) d.append(steder(x.steder)); return d; }));
+      boksen.replaceChildren(...ud);
+      for (const d of boksen.querySelectorAll('details')) { if (aabne.has(d.dataset.id)) d.open = true; if (paa && d.dataset.id === paa) d.querySelector('summary').focus({ preventScroll: true }); }
+    }
+    const trin = (nr: number, klasse: string, tekst: string) => { $('wcT' + nr).className = klasse; $('wcT' + nr).lastElementChild.textContent = tekst; };
+    const koerer = (ja: boolean) => { iGang = ja; $('wcStart').hidden = ja; $('wcStop').hidden = !ja; $('wcAdr').readOnly = ja; };
+
+    // ---------- De tre kald ----------
+    const signal = (ms: number) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms), stop = () => { clearTimeout(t); c.abort(); }; if (afbryd.signal.aborted) stop(); else afbryd.signal.addEventListener('abort', stop, { once: true }); return c.signal; };
+    const post = async (sti: string, krop: any, ms = 45000) => (await fetch(sti, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(krop), signal: signal(ms) })).json();
+    async function hentFart(url: string) {
+      if (stoppet) return { fejl: 'You stopped the check.' };
+      try {
+        const r = await fetch(`${FART}?url=${encodeURIComponent(url)}&strategy=mobile`, { signal: signal(60000) });
+        const d = await r.json().catch((e: any) => { if (e?.name === 'AbortError') throw e; return null; });
+        if (r.ok && d) return d;
+        return { fejl: r.status === 429 ? 'The free limit for Google’s speed test is reached. Try again later.' : 'Google could not test the front page right now.' };
+      } catch (e: any) { return { fejl: stoppet ? 'You stopped the check.' : e?.name === 'AbortError' ? 'Google did not answer within a minute.' : 'We could not reach the speed test.' }; }
+    }
+    // Slaaop og mailregel svarer altid. Stopper man, venter vi ikke på dem.
+    const ellerStop = (loefte: Promise<any>, ved: any) => new Promise<any>((r) => { loefte.then(r, () => r(ved)); if (afbryd.signal.aborted) r(ved); else afbryd.signal.addEventListener('abort', () => r(ved), { once: true }); });
+
+    $('wcForm').addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+      if (iGang) return;
+      const d = laesDomaene($('wcAdr').value);
+      if (!d) { besked($('wcAdr').value.trim() ? START_FEJL.ugyldig : 'Type a website address first.'); $('wcAdr').focus(); return; }
+      if (kvote() <= 0) { besked(`You have used your ${PR_DAG} free checks for today. They are shared with Website Inspection. The count starts over at midnight UTC.`); return; }
+      stoppet = false; afbryd = new AbortController(); koerer(true);
+      besked(`Checking ${d}. The page results come first.`);
+      $('wcSvar').hidden = true; $('wcTrin').hidden = false;
+      trin(1, 'wc-igang', 'Opening the front page'); trin(2, '', 'Waiting'); trin(3, '', 'Waiting');
+      $('wcStop').focus();
+      const idag = new Date().toISOString().slice(0, 10);
+      let talt = false, sider: any; const afbrudte = new Set<string>();
+      try {
+        sider = await inspicer(d, {
+          kald: (krop: any) => post('/api/website-inspection', krop).catch((fejl) => { if (stoppet && krop.side) afbrudte.add(noegle(krop.side)); throw fejl; }), stop: () => stoppet,
+          vis: (rum: any[]) => {
+            if (!talt) { talt = true; taelOp(lager); kvote(); }
+            const n: any = tael(rum);
+            trin(1, 'wc-igang', stoppet ? 'Stopping' : `Read ${rum.length - n.koe - n.igang} of ${rum.length} found so far`);
+          },
+        });
+      } catch { sider = { status: 'fejl', rum: [] }; }
+      const slut = (tekst: string) => { const fokus = document.activeElement === $('wcStop'); koerer(false); besked(tekst); return fokus; };
+      if (!talt || !sider.rum.length) {
+        $('wcTrin').hidden = true;
+        if (slut(stoppet ? 'The check was stopped.' : (START_FEJL as any)[sider.status] || START_FEJL.fejl)) $('wcStart').focus();
+        return;
+      }
+      if (stoppet) sider = efterStop(sider, afbrudte);
+      const forside = sider.rum[0].url, hjemme = sider.hjemme, uw = (h: string) => h.replace(/^www\./, '');
+      // Fører adressen videre til et andet site, handler hele listen om det site, også domænets datoer.
+      const videre = uw(hjemme) === uw(d) ? '' : `${d} sends visitors on to ${hjemme}, so we checked ${hjemme}. `;
+      vaert = sider.hjemme; eksempel = false;
+      const data: any = { sider, idag, mailDomaene: kandidater(hjemme).at(-1) }, vis = () => { svar = saml(data); tegn(); };
+      trin(1, sider.status === 'ok' ? 'wc-klar' : 'wc-nej', `${flertal(sider.rum.length, 'page')}${sider.status === 'ok' ? '' : ', then stopped'}`);
+      $('wcLister').replaceChildren(); $('wcSvar').hidden = false; $('wcKnapper').hidden = true; vis();
+      if (videre) besked(`${videre}The rest of the results are on the way.`);
+
+      const STOP = { status: 'stoppet' };
+      if (stoppet) { data.pas = data.reg = STOP; data.mail = 'stoppet'; trin(2, 'wc-nej', 'Not checked'); }
+      else {
+        trin(2, 'wc-igang', 'Asking the website and the domain registry');
+        [data.pas, data.reg, data.mail] = await Promise.all([
+          post('/api/site-passport', { domain: hjemme }).catch(() => ({ status: stoppet ? 'stoppet' : 'fejl' })),
+          ellerStop(slaaOp(hjemme), STOP), ellerStop(hentMailRegel(data.mailDomaene), 'stoppet'),
+        ]);
+        const godt = data.pas.status === 'ok' && data.reg.status === 'ok';
+        trin(2, godt ? 'wc-klar' : 'wc-nej', godt ? 'Done' : 'Done, but not everything could be read');
+        vis();
+      }
+
+      const nej = stoppet ? null : ingenFart(data.pas);
+      if (nej) data.fart = { fejl: nej };
+      else { if (!stoppet) trin(3, 'wc-igang', 'Google is testing the front page. This usually takes 15-40 seconds'); data.fart = await hentFart(forside); }
+      trin(3, data.fart.fejl ? 'wc-nej' : 'wc-klar', data.fart.fejl ? 'Not checked' : 'Done');
+      const fokus = slut('');
+      vis();
+      besked(`${stoppet ? 'Stopped.' : 'Done.'} ${videre}${svar.ret.length} to fix first, ${svar.se.length} worth a look, ${svar.ikke.length} not checked.`);
+      $('wcKnapper').hidden = false;
+      if (fokus) $('wcVaert').focus({ preventScroll: true });
+    });
+    $('wcStop').addEventListener('click', () => { stoppet = true; afbryd.abort(); });
+    $('wcKopi').addEventListener('click', async () => {
+      const k = $('wcKopi');
+      try { await navigator.clipboard.writeText(somTekst(vaert, svar)); k.textContent = 'Copied'; } catch { k.textContent = 'Could not copy'; }
+      setTimeout(() => { k.textContent = 'Copy fix list'; }, 2500);
+    });
+
+    kvote();
+    tegn();
+    window.addEventListener('pageshow', () => { kvote(); });
+  </script>
+</MainLayout>

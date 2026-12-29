@@ -286,6 +286,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'website-check',
+    icon: '🧭',
+    title: 'Website Check',
+    short: 'Website Check',
+    description:
+      'Type your address once and get one list of what to fix: pages, domain, AI bots and loading time, most important first.',
+    category: 'seo',
+    added: '2026-12-29',
+    updated: '2026-12-29',
+  },
+  {
     slug: 'website-inspection',
     icon: '🏠',
     title: 'Website Inspection',
