@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 
 const title = "JSON Formatter & Validator";
 const description = "Format, minify, and validate JSON online. Paste your JSON and instantly get pretty-printed output, a minified version, or a clear error message if it's invalid.";
@@ -79,6 +80,7 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
         </div>
       </aside>
     </div>
+    <SendVidere fra="json-formatter" />
 
     <div class="jf-code-wrapper" id="jfCodeWrapper">
       <div class="jf-code-header">
@@ -183,8 +185,8 @@ const description = "Format, minify, and validate JSON online. Paste your JSON a
 
       let ventetid: ReturnType<typeof setTimeout> | undefined;
       input.addEventListener('input', () => { clearTimeout(ventetid); ventetid = setTimeout(check, 250); });
-      formatBtn.addEventListener('click', () => process('format'));
-      minifyBtn.addEventListener('click', () => process('minify'));
+      formatBtn.addEventListener('click', () => { clearTimeout(ventetid); process('format'); });
+      minifyBtn.addEventListener('click', () => { clearTimeout(ventetid); process('minify'); });
 
       clearBtn.addEventListener('click', () => {
         input.value = '';

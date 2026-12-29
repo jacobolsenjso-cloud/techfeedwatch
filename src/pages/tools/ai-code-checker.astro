@@ -3,6 +3,7 @@
 // Kun pakkenavne sendes ud, til npm og PyPI, og først når brugeren trykker på knappen.
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = 'AI Code Checker: Find Problems in AI-Written Code';
@@ -45,6 +46,7 @@ const description = 'Paste code from ChatGPT, Claude or Copilot and find made-up
         <div class="st-actions"><button type="button" class="st-btn" id="kcKopi">Copy report</button></div>
       </div>
     </div>
+    <SendVidere fra="ai-code-checker" />
 
     <div class="st-info-section">
       <h2>What it looks for</h2>

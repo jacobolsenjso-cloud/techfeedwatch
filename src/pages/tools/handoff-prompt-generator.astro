@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 
 // Skabelonen følger de overleveringer, der bruges på selve sitet (fx 17/12-2026):
 // mål, ønsker, status, regler, filer, løste fejl, næste skridt. Alt kører i browseren.
@@ -140,6 +141,7 @@ const description = "Fill in a short form and get a handoff prompt that lets a f
         </div>
       </aside>
     </div>
+    <SendVidere fra="handoff-prompt-generator" />
 
     <!-- Mobil: svævende token-tal i højre side (Googles cookie-knap sidder til venstre). Tryk ruller ned til Copy prompt. -->
     <button type="button" id="hpPille" class="hp-pille" hidden aria-label="Show the handoff prompt and Copy"><b id="hpPilleTal">~0</b> tokens <span aria-hidden="true">↓ Copy</span></button>

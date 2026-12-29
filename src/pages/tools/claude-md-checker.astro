@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 import { KILDER, TJEKKET, GRAENSER } from '../../lib/claude-md-tjek.mjs';
 
 // Jacobs ja 10/12-2026. Reglerne bor i src/lib/claude-md-tjek.mjs (test-claude-md-tjek.mjs) og er læst
@@ -113,6 +114,7 @@ const eksempel = `# Project rules
         </div>
       </aside>
     </div>
+    <SendVidere fra="claude-md-checker" />
 
     <h2 class="cm-resultat-titel" id="cmResultatTitel" tabindex="-1">All checks</h2>
     <div id="cmResult" class="cm-list" aria-live="polite"></div>

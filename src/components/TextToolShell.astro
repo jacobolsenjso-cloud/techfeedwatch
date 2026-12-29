@@ -3,6 +3,7 @@
 // `op`; resten — felter, kæde-panel, tællere, kopiér, hent — er ens overalt.
 import { OPERATIONS, OPERATION_LIST } from '../lib/text-ops';
 import ToolTop from './ToolTop.astro';
+import SendVidere from './SendVidere.astro';
 
 interface Props {
   op: string;
@@ -39,6 +40,7 @@ const extras = OPERATION_LIST.filter((o) => o.id !== op);
       <p class="tt-count" id="ttOutCount"></p>
     </div>
   </div>
+  <SendVidere fra={slug} />
 
   <div class="tt-actions">
     <button type="button" id="ttCopy" class="tt-btn tt-btn-primary">Copy result</button>

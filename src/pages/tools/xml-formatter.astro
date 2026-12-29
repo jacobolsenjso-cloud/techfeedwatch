@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { GRAENSER } from '../../lib/xml-formater.mjs';
@@ -54,6 +55,7 @@ const eksempel = `<?xml version="1.0" encoding="UTF-8"?><feed><title>TechFeed Wa
       <label for="fxOut" class="st-label">Result</label>
       <textarea id="fxOut" class="st-output fx-out" readonly spellcheck="false" wrap="off"></textarea>
     </div>
+    <SendVidere fra="xml-formatter" />
 
     <div class="st-info-section">
       <h2>What the validator checks</h2>

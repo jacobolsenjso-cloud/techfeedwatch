@@ -82,7 +82,11 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     .aa-dele li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding: 6px 16px; overflow-wrap: anywhere; }
     .aa-dele li + li { border-top: 1px solid var(--border-color); }
     .aa-dele span { padding: 8px 0; line-height: 1.5; min-width: 0; }
-    .aa-dele a, .aa-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .aa-send { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--teal-text); font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; }
+    .aa-send:hover { border-color: var(--teal-text); }
+    .aa-sendfejl { margin: 8px 0 0; }
+    .aa-sendfejl:empty { display: none; }
+    .aa-links a { display: inline-flex; align-items: center; min-height: 44px; }
     #aaResultat a { color: var(--teal-text); }
     .aa-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
     .aa-punkt p { margin: 8px 0 0; line-height: 1.55; }
@@ -102,7 +106,8 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
   </style>
 
   <script>
-    import { tjekSvar, MAX_TEGN, MAX_KOMMANDOER } from '../../lib/ai-svar-tjek.mjs';
+    import { tjekSvar, delSvar, kommandolinjer, MAX_TEGN, MAX_KOMMANDOER } from '../../lib/ai-svar-tjek.mjs';
+    import { gem } from '../../lib/send-videre.mjs';
     import { esc, slaaAlleOp, skjulNoegler, SPROG, MAX_PAKKER } from '../../lib/kode-tjek.mjs';
     import { laesBesked } from '../../lib/installationsrute.mjs';
 
@@ -129,7 +134,14 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
     const linjetal = (l: number[]) => (l.length ? `line${l.length > 1 ? 's' : ''} ${l.slice(0, 5).join(', ')}${l.length > 5 ? ' and more' : ''}` : '');
     const spand = (d: any) => (d.fra === d.til ? `${d.fra}` : `${d.fra}–${d.til}`);
     const spande = (l: any[]) => `line${l.length > 1 || l[0].fra !== l[0].til ? 's' : ''} ${l.slice(0, 5).map(spand).join(', ')}${l.length > 5 ? ' and more' : ''}`;
-    const link = (slug: string, navn: string) => `<a href="/tools/${slug}/">${navn}</a>`;
+    const sidelink = (slug: string, navn: string) => `<a href="/tools/${slug}/">${navn}</a>`;
+    // "Send videre": knappen tager selve delen med til det værktøj, der kan gå i dybden (lib/send-videre.mjs).
+    // Teksten hentes først fra feltet ved trykket: resultatet må ikke bære rå tekst, for den kan indeholde en nøgle.
+    const link = (slug: string, navn: string, type: string) => `<button type="button" class="aa-send" data-sv-til="${slug}" data-sv-type="${type}">Send to ${navn} <span aria-hidden="true">→</span></button>`;
+    const delTekst = (type: string) => {
+      const dele = (delSvar($('aaSvar').value, $('aaType').value).dele as any[]).filter((d) => d.type === type);
+      return type === 'kommando' ? dele.flatMap((d) => kommandolinjer(d.tekst)).map((k: any) => k.tekst).join('\n') : dele.map((d) => d.tekst).join('\n\n');
+    };
     const kortHtml = (k: Kort) => {
       const hvor = [k.hvor, linjetal(k.linjer)].filter(Boolean).join(', ');
       return `<div class="aa-punkt"><div class="aa-hoved"><span class="st-pill ${PILLE[k.niveau][1]}">${PILLE[k.niveau][0]}</span><b>${vis(k.titel)}</b>${hvor ? `<span class="aa-linje">${esc(hvor)}</span>` : ''}</div>${k.tekst ? `<p>${vis(k.tekst)}</p>` : ''}${k.koder.slice(0, 5).map((x) => `<code>${visKort(x)}</code>`).join('')}</div>`;
@@ -194,15 +206,15 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
       const af = (n: string) => r.dele.filter((d: any) => d.type === n);
       const raekker: string[] = [];
       const raekke = (navn: string, dele: any[], ekstra: string, hoejre: string) => raekker.push(`<li><span><b>${esc(navn)}</b>, ${spande(dele)}${ekstra ? ` (${esc(ekstra)})` : ''}</span>${hoejre}</li>`);
-      if (af('kode').length) raekke('Code', af('kode'), [...new Set(af('kode').map((d: any) => (SPROG as any)[d.sprog]).filter(Boolean))].join(', '), link('ai-code-checker', 'AI Code Checker'));
-      if (af('kommando').length) raekke('Commands', af('kommando'), '', link('command-explainer', 'Command Explainer'));
-      if (af('instruks').length) raekke('Instruction file', af('instruks'), '', link('claude-md-checker', 'CLAUDE.md Checker'));
-      if (af('tekst').length) raekke('Text', af('tekst'), t.ord ? flertal(t.ord, 'word') : '', link('ai-quote-checker', 'AI Quote Checker'));
+      if (af('kode').length) raekke('Code', af('kode'), [...new Set(af('kode').map((d: any) => (SPROG as any)[d.sprog]).filter(Boolean))].join(', '), link('ai-code-checker', 'AI Code Checker', 'kode'));
+      if (af('kommando').length) raekke('Commands', af('kommando'), '', link('command-explainer', 'Command Explainer', 'kommando'));
+      if (af('instruks').length) raekke('Instruction file', af('instruks'), '', link('claude-md-checker', 'CLAUDE.md Checker', 'instruks'));
+      if (af('tekst').length) raekke('Text', af('tekst'), t.ord ? flertal(t.ord, 'word') : '', link('ai-quote-checker', 'AI Quote Checker', 'tekst'));
       const andre = new Map<string, any[]>();
       for (const x of r.andre) andre.set(x.navn, [...(andre.get(x.navn) ?? []), x]);
       const stort = (s: string) => (s.length <= 4 && /^[a-z]+$/.test(s) ? s.toUpperCase() : s[0].toUpperCase() + s.slice(1));
       for (const [navn, dele] of andre) raekke(kort(stort(navn), 40), dele, '', '');
-      if (raekker.length) ud.push(`<h3 class="aa-gruppe">What is in the answer</h3><ul class="aa-dele">${raekker.join('')}</ul>`);
+      if (raekker.length) ud.push(`<h3 class="aa-gruppe">What is in the answer</h3><ul class="aa-dele">${raekker.join('')}</ul><p class="aa-sendfejl" role="status"></p>`);
 
       const liste = (navn: string, l: Kort[]) => {
         if (!l.length) return;
@@ -244,7 +256,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
 
       if (t?.fraser.length) {
         const f = t.fraser.slice(0, 20).map((x: any) => `${x.tekst}${x.antal > 1 ? ` (${x.antal} times)` : ''}`);
-        ud.push(`<h3 class="aa-gruppe">Wording</h3><p class="aa-ok">AI uses these words a lot. They are not wrong, but you may want plainer ones: ${f.map((x: string) => esc(x)).join(', ')}${t.fraser.length > 20 ? ` and ${t.fraser.length - 20} more` : ''}. The ${link('ai-slop-checker', 'AI Slop Checker')} shows where they are.</p>`);
+        ud.push(`<h3 class="aa-gruppe">Wording</h3><p class="aa-ok">AI uses these words a lot. They are not wrong, but you may want plainer ones: ${f.map((x: string) => esc(x)).join(', ')}${t.fraser.length > 20 ? ` and ${t.fraser.length - 20} more` : ''}. The ${sidelink('ai-slop-checker', 'AI Slop Checker')} shows where they are.</p>`);
         tekst.push('', `Words AI uses a lot: ${f.join(', ')}`);
       }
 
@@ -272,7 +284,7 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
       if (ukendt.length || ej.length) {
         liste('Not checked', ukendt);
         if (!ukendt.length) ud.push('<h3 class="aa-gruppe">Not checked</h3>');
-        if (ej.length) ud.push(`<ul class="aa-liste">${ej.map((x) => `<li>${esc(x.replace('|kendt', ''))}${x.endsWith('|kendt') ? ` ${link('why-wont-it-install', 'Why Won’t It Install?')} may know it.` : ''}</li>`).join('')}</ul>`);
+        if (ej.length) ud.push(`<ul class="aa-liste">${ej.map((x) => `<li>${esc(x.replace('|kendt', ''))}${x.endsWith('|kendt') ? ` ${sidelink('why-wont-it-install', 'Why Won’t It Install?')} may know it.` : ''}</li>`).join('')}</ul>`);
         if (ej.length) tekst.push('', 'Not checked:', ...ej.map((x) => `- ${x.replace('|kendt', '')}`));
       }
 
@@ -317,6 +329,15 @@ const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, 
         'Let me know if you would like a version with Redis!',
       ].join('\n');
       $('aaTjek').click();
+    });
+    $('aaPunkter').addEventListener('click', (e: Event) => {
+      const knap = (e.target as Element).closest<HTMLElement>('[data-sv-til]');
+      if (!knap) return;
+      const til = knap.dataset.svTil!;
+      let lager: any = null;
+      try { lager = window.sessionStorage; } catch { /* spærret lager */ }
+      if (gem(lager, { fra: 'ai-answer-checker', til, tekst: delTekst(knap.dataset.svType!) })) location.href = `/tools/${til}/`;
+      else document.querySelector('.aa-sendfejl')!.textContent = 'Your browser could not pass this part on. Copy it and paste it in the next tool.';
     });
     $('aaKopi').addEventListener('click', async () => {
       const b = $('aaKopi');

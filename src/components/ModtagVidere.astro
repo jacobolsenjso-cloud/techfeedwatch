@@ -1,0 +1,68 @@
+---
+// Modtagerdelen af "Send videre" (SendVidere.astro). Ligger på alle værktøjssider, men gør kun noget, når der er sendt en tekst hertil.
+// Navnene sendes med som data, så hele værktøjslisten ikke skal ned i browseren.
+import { TOOLS } from '../lib/tools';
+import { MODTAGERE } from '../lib/send-videre.mjs';
+interface Props { slug: string }
+const { slug } = Astro.props;
+const navne = Object.hasOwn(MODTAGERE, slug) ? JSON.stringify(Object.fromEntries(TOOLS.map((t) => [t.slug, t.title]))) : '';
+---
+
+{navne && <div id="svModtag" data-slug={slug} data-navne={navne} hidden></div>}
+
+<style is:global>
+  .sv-modtaget { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--border-color); border-left: 4px solid var(--teal-text); border-radius: 12px; background: var(--card-bg); font-size: 0.92rem; line-height: 1.5; }
+  .sv-modtaget p { margin: 0; }
+  .sv-valg { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
+  .sv-valg button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: var(--text-color); font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  .sv-valg button:hover, .sv-valg button[aria-pressed="true"] { border-color: var(--teal-text); }
+</style>
+
+<script>
+  import { hent, linjer, MODTAGERE } from '../lib/send-videre.mjs';
+  import { gemBrugt } from '../lib/brugte-vaerktoejer.mjs';
+
+  const modtag = () => {
+    const kilde = document.getElementById('svModtag');
+    if (!kilde) return;
+    const slug = kilde.dataset.slug!;
+    let post: { fra: string; tekst: string } | null = null;
+    try { post = hent(window.sessionStorage, slug); } catch { /* spærret lager */ }
+    if (!post) return;
+    const { felt: id, linje } = (MODTAGERE as Record<string, { felt: string; linje?: boolean }>)[slug];
+    const felt = document.getElementById(id) as HTMLTextAreaElement | HTMLInputElement | null;
+    if (!felt) return;
+    const saet = (t: string) => { felt.value = t; felt.dispatchEvent(new Event('input', { bubbles: true })); };
+
+    const navne = JSON.parse(kilde.dataset.navne!);
+    const navn = Object.hasOwn(navne, post.fra) ? navne[post.fra] : 'the last tool';
+    const valg = linje ? linjer(post.tekst) : [];
+    const boks = document.createElement('div');
+    boks.className = 'sv-modtaget';
+    const p = document.createElement('p');
+    p.setAttribute('role', 'status');
+    boks.append(p);
+    if (valg.length > 1) {
+      const liste = document.createElement('div');
+      liste.className = 'sv-valg';
+      valg.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = v;
+        b.setAttribute('aria-pressed', String(i === 0));
+        b.addEventListener('click', () => { liste.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); saet(v); });
+        liste.append(b);
+      });
+      boks.append(liste);
+    }
+    (felt.closest('[class*="-flade"]') ?? felt).before(boks);
+    saet(linje ? valg[0] : post.tekst);
+    p.textContent = valg.length > 1
+      ? `${valg.length} commands from ${navn}. Pick the one to explain.`
+      : `Your text from ${navn} is in the box below. It stayed in your browser.`;
+    gemBrugt(slug);
+  };
+  // Værktøjerne gør sig klar på DOMContentLoaded, så teksten sættes først ind lige derefter.
+  if (document.readyState === 'complete') modtag();
+  else document.addEventListener('DOMContentLoaded', () => setTimeout(modtag, 0));
+</script>
