@@ -18,6 +18,7 @@ export const VAERKTOEJ_ORD = {
   'ai-bot-radar': 'openai anthropic google bot ip ranges addresses list crawler map new ip lists',
   'news-globe': 'newspapers world map media outlets countries journalism news websites who owns',
   'site-passport': 'website report domain age security headers site info check a website summary facts about website',
+  'website-check': 'check my whole website at once full website check everything in one list what is wrong with my website test my site complete report',
   'website-inspection': 'site audit seo audit website checker broken links dead links 404 finder crawl whole site noindex missing titles duplicate descriptions alt text website health test',
   'why-wont-it-install': 'windows error code lookup installer setup failed 1603 1714 1612 1618 0x80070643 msi winget windows update stuck cannot install program fix',
   'pc-passport': 'windows programs software out of date update checker winget list end of life support installed twice duplicate old apps computer',

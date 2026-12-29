@@ -35,9 +35,9 @@ export const PLANER = [
     ['xml-sitemap-generator', 'Put the address on your sitemap.'],
   ] },
   { id: 'own-site', titel: 'Check your own website', trin: [
-    ['site-passport', 'Get the main facts about the site on one card.'],
-    ['website-inspection', 'Find broken links and missing titles.'],
-    ['pagespeed-checker', 'See how fast a page is.'],
+    ['website-check', 'Get one list of what to fix first.'],
+    ['website-inspection', 'Fixed something? Walk through the pages again.'],
+    ['pagespeed-checker', 'See how fast your other pages are.'],
     ['ai-crawler-checker', 'See which AI bots your robots.txt lets in.'],
   ] },
   { id: 'buy-site', titel: 'Look into a website before you buy it', trin: [
