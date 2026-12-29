@@ -229,10 +229,11 @@ const sider = ['Identity', 'AI visas', 'Security', 'Visibility'];
       if (!domaene) { besked('That does not look like a web address. Try something like example.com.'); $('spDomaene').focus(); return; }
       const nr = ++koersel, knap = $('spLav');
       knap.disabled = true; knap.textContent = 'Stamping…'; besked();
-      const [svar, reg, mail] = await Promise.all([
-        fetch('/api/site-passport', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain: domaene }), signal: AbortSignal.timeout(45000) }).then((r) => r.json()).catch(() => ({ status: 'fejl' })),
-        slaaOp(domaene), hentMailRegel(kandidater(domaene).at(-1)!),
-      ]);
+      // Begge svarer altid og kaster aldrig. Findes sitet ikke, ventes der ikke på dem.
+      const resten = Promise.all([slaaOp(domaene), hentMailRegel(kandidater(domaene).at(-1)!)]);
+      const svar = await fetch('/api/site-passport', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain: domaene }), signal: AbortSignal.timeout(45000) }).then((r) => r.json()).catch(() => ({ status: 'fejl' }));
+      if (nr !== koersel) return;
+      const [reg, mail] = svar.status === 'ok' ? await resten : [];
       if (nr !== koersel) return;
       knap.disabled = false; knap.textContent = 'Issue passport';
       if (svar.status === 'ok') { vis(domaene, svar, reg, mail, false); return; }

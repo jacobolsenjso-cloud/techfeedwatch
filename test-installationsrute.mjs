@@ -54,6 +54,18 @@ er('eksempel 2', laesBesked(EKSEMPLER[1][1]).stop, 2);
 er('eksempel 3', laesBesked(EKSEMPLER[2][1]).stop, 0);
 er('1603 i Windows Update', laesBesked('Windows Update KB5012345 failed 0x80070643').trin === OPSKRIFTER.opdatering, true);
 er('1603 uden Windows Update', laesBesked('Example App failed 0x80070643').trin === OPSKRIFTER.generel, true);
+// Fremskridt er ikke fejl, og Windows' egen log og positive tital skal kendes (29/12-2026)
+for (const s of ['Installing update. Status: 32%', 'Status: 32 %', 'Status 5 percent', 'status: 5 of 10 files copied', 'Status: 5 out of 10', 'Download result: 5 files', 'Status: 32 MB']) er('fremskridt: ' + s, koder(s), []);
+er('fremskridt og fejl', koder('Status: 32%\nError 1618'), ['1618']);
+er('ægte fejl efter ord', [koder('System error 32'), koder('Error 5: Access is denied'), koder('error 32 file in use'), koder('status 1603, 5 of 10')], [['32'], ['5'], ['32'], ['1603']]);
+er('MainEngineThread', koder('=== MainEngineThread is returning 1603'), ['1603']);
+er('positivt tital', [koder('Setup error code 2147944003'), koder('2147944003'), koder('failed (2147944003)')], [['1603'], ['1603'], ['1603']]);
+er('ukendt tital efter ord', laesBesked('Installer failed with exit code: 3221225781').ukendte, ['3221225781']);
+er('andre lange tal', koder('Order 2147944099, call 4512345678, error 1735468800, time 1735468800'), []);
+for (const s of ['Status: 5 filer', 'Status: 5 Dateien', 'Status: 5 fichiers', 'Status: 5 sur 10', 'Status: 32 pour cent', 'Status: 5 / 10', 'Status: 12 ms', 'Status: 1 update', 'Status: 5 s']) er('fremskridt: ' + s, koder(s), []);
+er('to koder med skråstreg', koder('Error 1612/1603'), ['1612']);
+er('telefonnummer efter fejlord', koder('Error: 3125551234. Status: 3000000000. Fejl 2155551234'), []);
+er('kode før dato og skråstreg', [koder('Installation failed with status 1603 on 2024-05-01'), koder('The installer returned status 1603 on 12/05/2024'), koder('Error status 1618/1603')].map((x) => x[0]), ['1603', '1603', '1618']);
 er('System Error 5', laesBesked('Error 1310. Error writing to file. System error 5.').aarsag.kode, '5');
 const lang = laesBesked('Error 1714. ' + ['1303', '1304', '1305', '1306', '1307'].map((k) => `Error ${k}.`).join(' ') + ' Error 1603.');
 er('lang log', [lang.koder.length <= 4, lang.koder.includes(lang.aarsag)], [true, true]);

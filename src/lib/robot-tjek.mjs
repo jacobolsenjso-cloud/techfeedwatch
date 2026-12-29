@@ -213,25 +213,225 @@ function celler(l, skille) {
 }
 
 const ren = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-const IP_FELT = ['cfconnectingip', 'trueclientip', 'clientip', 'cip', 'realip', 'xrealip', 'remoteip', 'remoteaddr', 'remoteaddress', 'remotehost', 'ipaddress', 'sourceip', 'srcip', 'ip', 'address', 'host'];
+const IP_FELT = ['cfconnectingip', 'trueclientip', 'clientip', 'clienthost', 'cip', 'realip', 'xrealip', 'remoteip', 'remoteaddr', 'remoteaddress', 'remotehost', 'ipaddress', 'sourceipaddress', 'sourceip', 'srcip', 'ip', 'address', 'host'];
 const UA_FELT = ['clientrequestuseragent', 'useragent', 'httpuseragent', 'csuseragent', 'requestuseragent', 'ua', 'agent', 'crawler', 'bot', 'name'];
 const XFF_FELT = ['xforwardedfor', 'httpxforwardedfor', 'forwardedfor'];
 const vaelg = (felter, navne) => { for (const n of navne) if (felter.has(n) && felter.get(n)) return felter.get(n); return ''; };
 
-function flad(o, ud = new Map(), dybde = 0) {
+// medLister = false springer lister med ting over, for de kan være andre besøg.
+// server = vi er inde i "host" eller "server". Dens adresse er serverens egen og bruges kun, hvis der ikke er andre.
+const SERVER = /^(?:host|server|destination|observer|kubernetes)$/;
+function flad(o, ud = new Map(), dybde = 0, medLister = true, server = false) {
   if (dybde > 5) return ud;
   for (const [k, v] of Object.entries(o)) {
-    if (Array.isArray(v) ? typeof v[0] === 'string' : typeof v !== 'object') { const n = ren(k); if (!ud.has(n)) ud.set(n, String(Array.isArray(v) ? v[0] : v)); }
-    else if (v) flad(v, ud, dybde + 1);
+    // Elastic: "user_agent": {"name":"Other","original":"GPTBot/1.3"}
+    if (erTing(v) && typeof v.original === 'string' && ren(k) === 'useragent' && !ud.has('useragent')) ud.set('useragent', v.original);
+    // Hoveder som [{"name":"User-Agent","value":"…"}] (AWS WAF)
+    if (Array.isArray(v) && v[0] && typeof v[0] === 'object') {
+      const par = v.map((x) => (x && typeof x === 'object' ? [x.name ?? x.Name, x.value ?? x.Value] : []));
+      if (par.every(([n, x]) => typeof n === 'string' && typeof x === 'string')) { for (const [n, x] of par) if (!ud.has(ren(n))) ud.set(ren(n), x); continue; }
+    }
+    if (Array.isArray(v) ? typeof v[0] === 'string' : typeof v !== 'object') { const m = ren(k), n = server && (m === 'ip' || m === 'address') ? 'host' : m; if (!ud.has(n)) ud.set(n, String(Array.isArray(v) ? v[0] : v)); }
+    else if (v && (medLister || !Array.isArray(v))) flad(v, ud, dybde + 1, medLister, SERVER.test(ren(k)));
   }
   return ud;
 }
 const fraFelter = (f) => ({ ip: vaelg(f, IP_FELT), ua: vaelg(f, UA_FELT), xff: vaelg(f, XFF_FELT) });
 
+// ---------- JSON over flere linjer eller mange besøg på én linje (29/12-2026) ----------
+// Går tegn for tegn og afleverer ét besøg ad gangen, så en stor fil ikke skal fortolkes på én gang.
+const JSON_START = /^\s*(?:\{\s*(?:["}]|$)|\[\s*(?:[{"\]]|$))/;
+// Sådan kan en linje inde i pænt opstillet JSON begynde. Alt andet betyder, at vi er ude af JSON igen.
+const JSON_LINJE = /^\s*(?:$|["{}[\],:]|(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)*[\s,\]}]*$)/;
+const MAX_JSON = 30000000, STOR = 5000000;
+// post(tekst) får hvert helt besøg eller hver indpakning. klippet(tekst) får det, der ikke blev lukket.
+// stort(tekst) får en meget lang indpakning undervejs, tager de færdige besøg ud og giver resten tilbage.
+function lavJsonLaeser(post, klippet, stort) {
+  let stak = [], streng = false, spring = false, ydre = null, laengde = 0, graense = STOR, tager = false, start = null, eget = null, sidst = '', liste = false, jsonLinje = false;
+  const gem = (s) => { laengde += s.length; if (laengde <= MAX_JSON) ydre.push(s); else ydre = []; };
+  const slip = () => { const s = laengde > MAX_JSON ? '' : ydre.join(''), t = tager; ydre = null; laengde = 0; graense = STOR; tager = false; start = null; eget = null; return [s, t]; };
+  const forfra = () => { if (ydre) klippet(...slip()); stak = []; liste = false; streng = false; spring = false; };
+  const gaa = (l) => {
+    let fra = 0;
+    const slut = (i) => { gem(l.slice(fra, i + 1)); post(...slip()); };
+    for (let i = 0; i < l.length; i++) {
+      if (spring) { spring = false; continue; }
+      const c = l[i], bund = liste ? 1 : 0;
+      if (streng) { if (c === '\\') spring = true; else if (c === '"') { streng = false; if (ydre && stak.length === bund) slut(i); } continue; }
+      if (c === '"') { if (!stak.length) continue; streng = true; if (!ydre) { ydre = []; fra = i; } }
+      else if (c === '{' || c === '[') {
+        if (!ydre) {
+          if (!stak.length && c === '[') { if (!l.slice(0, i).trim()) { liste = true; stak.push(c); } continue; }
+          ydre = []; fra = i;
+          start = l.slice(0, i).trim() ? null : { indryk: i, alene: !l.slice(i + 1).trim() };
+        }
+        stak.push(c);
+      } else if (c === '}' || c === ']') {
+        stak.pop();
+        if (!ydre) { liste = false; continue; }
+        if (stak.length === bund) slut(i);
+      }
+    }
+    if (!ydre) return;
+    gem(l.slice(fra));
+    if (laengde > graense && laengde <= MAX_JSON) {
+      const rest = stort(ydre.join(''), laengde > MAX_JSON / 2);
+      if (rest !== null) { ydre = [rest]; laengde = rest.length; tager = true; }
+      graense = Math.max(STOR, laengde * 2);
+    }
+  };
+  // Begynder der et nyt besøg, selv om det forrige ikke er lukket?
+  const nytBesoeg = (l) => {
+    if (!ydre || !/^\s*\{/.test(l)) return false;
+    if (sidst === '}') return true; // inde i JSON ville der stå et komma imellem
+    if (!start || start.alene || l.indexOf('{') !== start.indryk) return false;
+    return stak.at(-1) !== '[' || (eget ??= hovedErBesoeg(ydre.join('')));
+  };
+  return {
+    // fortsat = teksten er næste bid af samme linje. Svarer true, når linjen er JSON og dermed er læst.
+    linje(l, fortsat, ikkeListe) {
+      if (!fortsat || !jsonLinje) {
+        if (stak.length && (streng || nytBesoeg(l) || !JSON_LINJE.test(l))) forfra(); // det forrige besøg var klippet over
+        jsonLinje = stak.length > 0 || (JSON_START.test(l) && !(ikkeListe && /^\s*\[/.test(l)));
+        if (ydre) gem('\n');
+      }
+      if (jsonLinje) { gaa(l); sidst = l.slice(-200).trimEnd().at(-1) || sidst; }
+      return jsonLinje;
+    },
+    er: (l) => stak.length > 0 || JSON_START.test(l),
+    forfra,
+  };
+}
+// Finder de åbne parenteser i en tekst, der ikke er slut, og de hele ting, der ligger i dem.
+function aabne(t) {
+  const ud = [];
+  let streng = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (streng) { if (c === '\\') i++; else if (c === '"') streng = false; }
+    else if (c === '"') streng = true;
+    else if (c === '{' || c === '[') { if (c === '{' && ud.length) ud.at(-1).ting = true; ud.push({ c, fra: i, boern: [], ting: false }); }
+    else if ((c === '}' || c === ']') && ud.length) { const f = ud.pop(); if (ud.length) ud.at(-1).boern.push({ fra: f.fra, til: i + 1, c: f.c, ting: f.ting }); }
+  }
+  return ud;
+}
+const tolk = (s) => { try { return JSON.parse(s); } catch { return null; } };
+// Er den åbne parentes nr. i selv et besøg med adresse og robot, før dens første liste med ting?
+function erEget(t, a, i) {
+  for (let j = i; j < a.length; j++) {
+    const p = a[j].c === '[' ? a[j].fra : a[j].boern.find((b) => b.c === '[' && b.ting)?.fra;
+    if (p !== undefined) { const o = tolk(t.slice(a[i].fra, p) + 'null' + '}'.repeat(j - i + (a[j].c === '[' ? 0 : 1))); if (!erTing(o)) return false; const egen = udenLister(o); return egetBesoeg(egen) && !a.slice(i).some((x) => x.c === '[' && !VEJ.test(/"([^"]*)"\s*:\s*$/.exec(t.slice(Math.max(0, x.fra - 80), x.fra))?.[1] || '') && x.boern.some((b) => { const y = tolk(t.slice(b.fra, b.til)); return erTing(y) && andre(besoeg([y], 1), egen); })); }
+  }
+  return false;
+}
+const hovedErBesoeg = (t) => { const a = aabne(t); return a.length > 0 && a[0].c === '{' && erEget(t, a, 0); };
+// Klippet over: giver de hele besøg, og om et besøg gik tabt. null = der var ingen.
+function redBesoeg(t) {
+  const a = aabne(t), ud = [];
+  let taget = -1, skaaret = -1;
+  for (let i = 0; i < a.length; i++) {
+    const f = a[i];
+    if (f.c === '{') { if (i && a[i - 1].c === '[') skaaret = i; if (erEget(t, a, i)) { skaaret = i; break; } }
+    const l = f.boern.flatMap((b) => {
+      const o = tolk(t.slice(b.fra, b.til)), v = erTing(o) ? besoeg(o, 1) : [];
+      return f.c === '[' ? v : b.c === '[' ? (v.some(harIp) ? v : []) : v.filter((x) => x.staerk);
+    });
+    if (l.some(harIp)) { ud.push(l); taget = i; }
+  }
+  const staerke = ud.filter((l) => l.some((x) => x.staerk));
+  return ud.length ? { besoeg: (staerke.length ? staerke : ud).flat(), tabt: skaaret > taget } : null;
+}
+// Meget lang indpakning: tag de færdige besøg ud af listerne, og sæt null i stedet.
+function tagBesoeg(t, alle, tael) {
+  const a = aabne(t);
+  let ud = '', fra = 0, fundet = false;
+  for (let i = 0; i < a.length; i++) {
+    const f = a[i];
+    if (f.c === '{') { if (erEget(t, a, i)) break; continue; }
+    if (!f.boern.length) continue;
+    const l = f.boern.flatMap((b) => { const o = tolk(t.slice(b.fra, b.til)); return erTing(o) ? besoeg(o, 1) : []; });
+    if (!l.some((x) => harIp(x) && (alle || x.staerk))) continue;
+    l.forEach(tael); fundet = true;
+    ud += t.slice(fra, f.boern[0].fra) + 'null'; fra = f.boern.at(-1).til;
+  }
+  return fundet ? ud + t.slice(fra) : null;
+}
+const erTing = (x) => x !== null && typeof x === 'object';
+const harIp = (p) => [p.ip, ...(p.xff || '').split(',')].some((x) => laesIp(x));
+const ligUa = (s) => /\/\s?\d|bot|crawler|spider|mozilla/i.test(s);
+// staerk = har både en adresse og et felt til robottens navn. "name" kan være navnet på hvad som helst og tæller kun, hvis det ligner.
+const UA_KLAR = UA_FELT.filter((x) => x !== 'name');
+const udenLister = (o) => { const f = flad(o, new Map(), 0, false), p = fraFelter(f); return { ...p, staerk: harIp(p) && (UA_KLAR.some((n) => f.has(n)) || ligUa(p.ua)) }; };
+const PRIVAT_IP = /^(?:10\.|127\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
+const egetBesoeg = (p) => p.staerk && !!p.ua && [p.ip, ...(p.xff || '').split(',')].some((x) => laesIp(x) && !PRIVAT_IP.test(x.trim()));
+// En liste med tekster: ["1.2.3.4","GPTBot"] er ét besøg, ["1.2.3.4","5.6.7.8"] er to.
+function fraTekster(l) {
+  const t = l.filter((x) => typeof x === 'string'), ip = t.filter((x) => laesIp(x));
+  if (ip.length === 1 && !t.some((x) => x !== ip[0] && laesIp(x.trim().split(/[\s,;]/)[0]))) { const ua = t.filter((x) => x !== ip[0]).join(' '); return [{ ip: ip[0], ua, xff: '', staerk: ligUa(ua) }]; }
+  return t.map((x) => lavLaeser()(x)).filter((p) => p && laesIp(p.ip)).map((p) => ({ ...p, staerk: ligUa(p.ua) }));
+}
+// Docker, CloudWatch og andre pakker den rigtige loglinje ind i et felt.
+function fraLoglinje(o, kunWeb) {
+  for (const navn of ['log', 'message', 'msg', 'line', 'textPayload']) {
+    if (typeof o[navn] !== 'string' || (kunWeb && !/ HTTP\/\d/.test(o[navn]))) continue;
+    const r = lavLaeser()(o[navn]);
+    if (r && harIp(r)) return [{ ...r, staerk: ligUa(r.ua), linje: true }];
+  }
+  return null;
+}
+const adresse = (p) => laesIp([...(p.xff || '').split(','), p.ip].find((x) => laesIp(x)) || '')?.tekst;
+// Lister, der viser vejen for ét besøg og ikke flere besøg.
+const VEJ = /hop|chain|upstream|prox|trace|forward|via/i;
+// Besøg i en liste med en anden offentlig adresse end indpakningens egen.
+const andre = (l, egen) => l.some((x) => x.iListe && egetBesoeg(x) && adresse(x) !== adresse(egen));
+// {"a":{besøg},"b":{besøg}}: mindst to ting, der hver er et besøg. Samme adresse og robot to steder er ét besøg, og svaret fra en server er ikke et.
+const IKKE_BESOEG = /^(?:host|server|destination|observer|resp|response|responseheaders|origin|upstream|backend)$/;
+function medNoegler(o, dybde) {
+  const ting = Object.entries(o).filter(([k, x]) => erTing(x) && !Array.isArray(x) && !IKKE_BESOEG.test(ren(k))).map(([, x]) => x);
+  if (ting.length > 1) {
+    const set = new Set(), s = ting.filter((x) => { const f = flad(x, new Map(), 0, false), p = fraFelter(f), n = `${adresse(p)}|${p.ua}`; if (!harIp(p) || !UA_KLAR.some((y) => f.has(y)) || set.has(n)) return false; set.add(n); return true; });
+    if (s.length > 1) return s;
+  }
+  if (dybde < 3) for (const x of ting) { const s = medNoegler(x, dybde + 1); if (s) return s; }
+  return null;
+}
+// Et besøg, eller en indpakning med besøgene indeni.
+function besoeg(o, dybde = 0) {
+  if (Array.isArray(o)) return (o.some((x) => typeof x === 'string') ? fraTekster(o) : o.filter(erTing).flatMap((x) => besoeg(x, dybde + 1))).map((p) => ({ ...p, iListe: true }));
+  const egen = udenLister(o);
+  const selv = () => { const p = fraFelter(flad(o)); return harIp(egen) ? { ip: egen.ip, ua: egen.ua || p.ua, xff: egen.xff || p.xff, staerk: egen.staerk } : p; };
+  if (dybde > 6) return [selv()];
+  const flere = medNoegler(o, 0);
+  if (flere) return flere.flatMap((x) => besoeg(x, dybde + 1));
+  const par = Object.entries(o).filter(([, v]) => erTing(v)), ting = par.map(([, v]) => v);
+  if (egetBesoeg(egen) && !ting.some((v) => Array.isArray(v) || Object.values(v).some(Array.isArray))) return [selv()];
+  const inde = par.map(([k, v]) => { const l = besoeg(v, dybde + 1); l.vej = VEJ.test(k); return l; }).filter((l) => l.some(harIp));
+  if (egetBesoeg(egen)) { const l = inde.filter((x) => !x.vej && andre(x, egen)).flat(); return l.length ? l : [selv()]; }
+  const staerke = inde.filter((l) => l.some((x) => x.staerk));
+  if (harIp(egen)) {
+    // Adressen kan være serverens egen. Så er besøgene dem i listen eller i loglinjen.
+    const l = staerke.filter((x) => x.some((y) => y.staerk && (y.iListe || y.linje))).flat();
+    if (l.length) return l;
+    const linje = !egen.staerk && fraLoglinje(o, true);
+    if (linje) return linje;
+    const adresser = !egen.ua && !egen.xff ? ting.filter(Array.isArray).flatMap(fraTekster) : []; // {"ip":["1.2.3.4","5.6.7.8"]}
+    if (adresser.length > 1) return adresser;
+    const offentlige = egen.staerk || !PRIVAT_IP.test(egen.ip) ? [] : inde.filter((x) => x.some((y) => y.iListe && laesIp(y.ip) && !PRIVAT_IP.test(y.ip))).flat();
+    return offentlige.length ? offentlige : [selv()];
+  }
+  const l = (staerke.length ? staerke : inde).flat();
+  if (l.length && ligUa(egen.ua) && !l.some((x) => x.ua)) {
+    // {"bot":"GPTBot","visits":[{"ip":…},…]} er mange besøg, men "hops" og "chain" er vejen for ét.
+    return inde.some((x) => x.vej) ? [selv()] : l.map((p) => ({ ...p, ua: egen.ua, staerk: true }));
+  }
+  if (l.length) return l;
+  return fraLoglinje(o, false) || [selv()];
+}
+
 // Laver en læser, der husker overskrifter mellem linjerne (CSV og IIS).
 export function lavLaeser() {
   let hoved = null, skille = '', w3c = null;
-  return (raa) => {
+  const laes = (raa) => {
     const l = raa.slice(0, MAX_LINJE).trim();
     if (!l) return null;
     if (l.startsWith('#')) { if (/^#fields:/i.test(l)) w3c = l.slice(8).trim().split(/\s+/).map(ren); return null; }
@@ -243,7 +443,7 @@ export function lavLaeser() {
     if (l[0] === '{' || (l[0] === '[' && l[1] === '{')) {
       try { const o = JSON.parse(l.replace(/,$/, '')); return fraFelter(flad(Array.isArray(o) ? o[0] : o)); } catch { return { ip: '', ua: '' }; }
     }
-    if (l === '[' || l === ']') return null;
+    if (/^[[\]{},\s]+$/.test(l)) return null; // kun parenteser: rester af en liste
     if (hoved) { const c = celler(l, skille); return fraFelter(new Map(hoved.map((n, i) => [n, c[i]]))); }
     const foerste = l.split(/[\s,;]/, 1)[0].replace(/^"|"$/g, '');
     if (!laesIp(foerste)) {
@@ -269,6 +469,8 @@ export function lavLaeser() {
     if (/\bHTTP\/\d/.test(l) || / (GET|POST|HEAD) /.test(l)) return { ip, ua: '' };
     return { ip, ua: ip ? l.slice(l.indexOf(ip) + ip.length).replace(/^[\s,;"]+|"$/g, '') : '' };
   };
+  laes.harHoved = () => !!(hoved || w3c);
+  return laes;
 }
 
 // Hvilken adresse er den besøgendes? Fra højre springes egne proxyer og Cloudflare over. Venstre side kan den besøgende selv finde på.
@@ -284,27 +486,42 @@ const ORDEN = { falsk: 0, ukendt: 1, net: 2, ok: 3, ingen: 4 };
 export function lavSamler(lister) {
   const opslag = lavOpslag(lister), laes = lavLaeser(), husket = new Map(), grupper = new Map();
   const tal = { linjer: 0, laest: 0, ulaeste: 0, falsk: 0, ukendt: 0, net: 0, ok: 0, ingen: 0 };
+  const tael = (p) => {
+    if (!p) return;
+    tal.linjer++;
+    const n = `${p.ip}|${p.xff || ''}|${p.ua}`;
+    let d = husket.get(n);
+    if (d === undefined) {
+      const ip = rigtigIp(p.ip, p.xff, opslag);
+      d = ip ? { ...doem(ip, p.ua, opslag, lister), ip: ip.tekst } : null;
+      if (husket.size < 200000) husket.set(n, d);
+    }
+    if (!d) { tal.ulaeste++; return; }
+    tal.laest++; tal[d.status]++;
+    const k = `${d.status}|${d.robot?.token || ''}|${d.tekst}`;
+    let g = grupper.get(k);
+    if (!g) grupper.set(k, g = { status: d.status, robot: d.robot, firma: d.firma, tekst: d.tekst, besoeg: 0, ip: new Map() });
+    g.besoeg++;
+    g.ip.set(d.ip, (g.ip.get(d.ip) || 0) + 1);
+  };
+  const ulaeselig = () => tael({ ip: '', ua: '' });
+  const json = lavJsonLaeser((s, tager) => {
+    const o = tolk(s);
+    if (o === null) ulaeselig();
+    else if (typeof o === 'string') tael(laes(o));
+    else besoeg(o).filter((p) => !tager || p.iListe).forEach(tael);
+  }, (s, tager) => {
+    const r = redBesoeg(s);
+    if (r) { r.besoeg.forEach(tael); if (r.tabt) ulaeselig(); return; }
+    // Ellers læses de linjer, der kan læses hver for sig.
+    const l = tager || hovedErBesoeg(s) ? [] : s.split('\n').map((x) => lavLaeser()(x)).filter((p) => p && laesIp(p.ip));
+    if (l.length) l.forEach(tael); else ulaeselig();
+  }, (s, alle) => tagBesoeg(s, alle, tael));
   return {
-    linje(raa) {
-      const p = laes(raa);
-      if (!p) return;
-      tal.linjer++;
-      const n = `${p.ip}|${p.xff || ''}|${p.ua}`;
-      let d = husket.get(n);
-      if (d === undefined) {
-        const ip = rigtigIp(p.ip, p.xff, opslag);
-        d = ip ? { ...doem(ip, p.ua, opslag, lister), ip: ip.tekst } : null;
-        if (husket.size < 200000) husket.set(n, d);
-      }
-      if (!d) { tal.ulaeste++; return; }
-      tal.laest++; tal[d.status]++;
-      const k = `${d.status}|${d.robot?.token || ''}|${d.tekst}`;
-      let g = grupper.get(k);
-      if (!g) grupper.set(k, g = { status: d.status, robot: d.robot, firma: d.firma, tekst: d.tekst, besoeg: 0, ip: new Map() });
-      g.besoeg++;
-      g.ip.set(d.ip, (g.ip.get(d.ip) || 0) + 1);
-    },
-    resultat: () => ({ tal, grupper: [...grupper.values()].map((g) => ({ ...g, ip: [...g.ip.entries()].sort((a, b) => b[1] - a[1]) })).sort((a, b) => ORDEN[a.status] - ORDEN[b.status] || b.besoeg - a.besoeg) }),
+    // fortsat = næste bid af samme linje. Kun JSON må deles i bidder (erJson).
+    linje(raa, fortsat = false) { if (!json.linje(raa, fortsat, laes.harHoved())) tael(laes(raa)); },
+    erJson: (raa) => json.er(raa),
+    resultat: () => (json.forfra(), { tal, grupper: [...grupper.values()].map((g) => ({ ...g, ip: [...g.ip.entries()].sort((a, b) => b[1] - a[1]) })).sort((a, b) => ORDEN[a.status] - ORDEN[b.status] || b.besoeg - a.besoeg) }),
   };
 }
 export function tjekLog(tekst, lister) {

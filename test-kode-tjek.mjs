@@ -102,5 +102,31 @@ t('pypi tom', (await op('pypi', 'aaa', { [P + 'aaa/json']: svar(200, { releases:
 t('pypi kendt bruger HEAD', (await op('pypi', 'numpy', { ['HEAD ' + P + 'numpy/json']: svar(200) }))[0], 'ok');
 t('gættet import er kun "se"', (await op('pypi', 'minfil', { [P + 'minfil/json']: svar(404) }, true))[0], 'se');
 { const u = []; const r = await slaaAlleOp(Array.from({ length: 9 }, (_, i) => ({ oeko: 'npm', navn: 'x' + i })), async () => svar(404), (a) => u.push(a)); t('alle i rækkefølge', [r.map((x) => x.navn).join(''), u.length], ['x0x1x2x3x4x5x6x7x8', 9]); }
+
+// Kommandoer over flere linjer, flag med værdi og færre falske alarmer (29/12-2026)
+{ const p = (s, sp = 'auto') => tjekKode(s, sp).pakker.map((x) => [x.navn, x.linjer]), f = (s, sp = 'auto') => tjekKode(s, sp).fund.map((x) => x.titel);
+  const N = String.fromCharCode(10), H = '\x60\x60\x60', bash = (s) => H + 'bash' + N + s + N + H, TO = [['express', [3]], ['lodash', [4]]];
+  t('npm over flere linjer', [p(bash('npm install \\\n  express \\\n  lodash')), p(bash('npm install \\\r\n  express \\\r\n  lodash'))], [TO, TO]);
+  t('PowerShell og cmd over flere linjer', [p(H + 'powershell\nnpm install \x60\n  express \x60\n  lodash\n' + H), p(bash('npm install ^\n  express ^\n  lodash'))], [TO, TO]);
+  t('uden hegn', p('npm install \\\n  express \\\n  lodash'), [['express', [2]], ['lodash', [3]]]);
+  t('pip over flere linjer', p(bash('pip install \\\n  flask \\\n  requests\necho hej')), [['flask', [3]], ['requests', [4]]]);
+  t('kommando i en python-celle', p('!pip install \\\n  flask\nimport os\nx = 1\n', 'py'), [['flask', [2]]]);
+  t('næste linje uden tegn er ikke med', p(bash('npm install express\nlodash')), [['express', [2]]]);
+  t('flag med værdi', [p(bash('poetry add --group dev pytest')), p(bash('uv add --optional web flask')), p(bash('pip install --python-version 3.12 flask')), p(bash('npm install --tag beta express -w app')), p(bash('pnpm add -w express'))].map((x) => x.map((y) => y[0])), [['pytest'], ['flask'], ['flask'], ['express'], ['express']]);
+  const falsk = ['sk-fading-circle-container', 'sk-folding-cube-animation', 'sk-chasing-dot-before-wrapper-2', 'sk-learn-pipeline-helper-x'];
+  t('css-navne er ikke nøgler', falsk.map((x) => f('const a = "' + x + '";', 'js').length), [0, 0, 0, 0]);
+  const TAL = 'a1B2c3D4e5F6g7H8i9J0', HEX = '0123456789abcdef'.repeat(2);
+  t('nøgler findes stadig', ['sk-' + TAL + TAL, 'sk-proj-' + TAL + '-' + TAL, 'sk-svcacct-' + TAL, 'sk-' + HEX, 'sk-or-v1-' + HEX].map((x) => f('const a = "' + x + '";', 'js')), Array(5).fill(['This looks like an OpenAI-style API key']));
+  t('sikker yaml over flere linjer', [f('import yaml\nd = yaml.load(\n    open(p),\n    Loader=yaml.SafeLoader,\n)\n', 'py'), f('import yaml\nd = yaml.load(f, Loader=yaml.CSafeLoader)\n', 'py')], [[], []]);
+  t('usikker yaml', [f('import yaml\nd = yaml.load(\n    f,\n)\ne = yaml.SafeLoader\n', 'py'), f('import yaml\nd = yaml.load(f)  # SafeLoader\n', 'py'), f('import yaml\nd = yaml.load(f, Loader=yaml.UnsafeLoader)\n', 'py')], [['Unsafe reading of YAML'], ['Unsafe reading of YAML'], ['Unsafe reading of YAML']]);
+  { const a = performance.now(); tjekKode('sk-a-'.repeat(4000), 'js'); tjekKode('yaml.load('.repeat(20000), 'py'); tjekKode('npm install \\\n'.repeat(20000), 'sh'); const ms = performance.now() - a; t('fart på lange tekster', ms < 4000 || ms, true); } }
+// Fundet af kontrollanter, der prøvede at bryde rettelserne
+{ const p = (s) => tjekKode('\x60\x60\x60bash\n' + s + '\n\x60\x60\x60', 'auto').pakker.map((x) => [x.navn, x.linjer]);
+  t('kommando efter && og ny linje', [p('cd my-app && \\\n  npm install express cors'), p('sudo apt-get update && \\\n  pip install requests'), p('NODE_ENV=dev \\\nnpm install express'), p('npm install a && \\\n  npm install \\\n  b')], [[['express', [3]], ['cors', [3]]], [['requests', [3]]], [['express', [3]]], [['a', [2]], ['b', [4]]]]);
+  t('samme flag i to værktøjer', [p('poetry add --optional numpy'), p('uv add --optional web numpy'), p('bun add -c bunfig.toml react')], [[['numpy', [2]]], [['numpy', [2]]], [['react', [2]]]]);
+  const uuid = 'sk-' + ['12ab34cd', '56ef', '78ab', '90cd', '1234567890ab'].join('-');
+  t('nøgle i små grupper', tjekKode('// ' + uuid, 'js').fund.map((x) => x.titel), ['This looks like an OpenAI-style API key']);
+  t('linjenumre følger teksten', ['\n\neval(x)', 'eval(x)', '\n\neval(x)'].map((s) => tjekKode(s, 'js').fund[0].linje), [3, 1, 3]); }
+t('pakker, der hedder som et værktøj', ['pip install --upgrade \\\n  pip \\\n  setuptools \\\n  wheel', 'pip install \\\n  flask \\\n  pip \\\n  requests', 'npm install -g \\\n  yarn \\\n  typescript'].map((s) => tjekKode('\x60\x60\x60bash\n' + s + '\n\x60\x60\x60', 'auto').pakker.map((x) => x.navn)), [['pip', 'setuptools', 'wheel'], ['flask', 'pip', 'requests'], ['yarn', 'typescript']]);
 console.log(fejl ? `${fejl} FEJL af ${antal}` : `alt OK (${antal} test)`);
 process.exit(fejl ? 1 : 0);

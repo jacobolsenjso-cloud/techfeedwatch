@@ -51,6 +51,7 @@ t('404 og 503', [(await hs({}, 'https://a.com/z', 'a.com')).http, (await hs({ 'h
 t('ikke html', (await hs({ 'https://a.com/z': () => R('x', 200, { 'Content-Type': 'image/png' }) }, 'https://a.com/z', 'a.com')).status, 'ikke-html');
 t('ring af viderestillinger', (await hs({ 'https://a.com/z': til('https://a.com/z') }, 'https://a.com/z', 'a.com')).status, 'loekke');
 t('X-Robots-Tag', (await hs({ 'https://a.com/z': () => R('<h1>x', 200, { 'X-Robots-Tag': 'noindex' }) }, 'https://a.com/z', 'a.com')).noindex, true);
+t('X-Robots-Tag til en anden robot', (await hs({ 'https://a.com/z': () => R('<h1>x', 200, { 'X-Robots-Tag': 'otherbot: noindex' }) }, 'https://a.com/z', 'a.com')).noindex, false);
 t('brud og langsom', [(await hs({ 'https://a.com/z': new Error('x') }, 'https://a.com/z', 'a.com')).status, (await hs({ 'https://a.com/z': Object.assign(new Error('t'), { name: 'TimeoutError' }) }, 'https://a.com/z', 'a.com')).status], ['intet-svar', 'langsom']);
 for (const [n, dns] of [['privat', '10.0.0.5'], ['lokal', '127.0.0.1'], ['metadata', '169.254.169.254']]) { r = await hs({ 'https://a.com/': god }, 'https://a.com/', null, { 'a.com': dns }); t(`lukket net: ${n}`, [r.status, r.set], ['lukket', []]); }
 for (const l of ['http://127.0.0.1/', 'http://a.com:22/', 'file:///etc/passwd', 'http://x.internal/']) { r = await hs({ 'https://a.com/': til(l) }); t(`viderestilling til ${l}`, [r.status, r.set.length], ['lukket', 2]); }

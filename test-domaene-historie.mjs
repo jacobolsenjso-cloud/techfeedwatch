@@ -26,8 +26,8 @@ t('ok', await proev('www.example.com', () => 200), ['ok', 'example.com', 2]);
 t('underdomæne', await proev('news.bbc.co.uk', (u) => (u.endsWith('/bbc.co.uk') ? 200 : 404)), ['ok', 'bbc.co.uk', 3]);
 t('findes ikke', await proev('example.com', () => 404), ['ukendt', 'example.com', 2]);
 t('travlt', await proev('example.com', () => 429), ['travl', 'example.com', 2]);
-t('serverfejl', await proev('example.com', () => 500), ['fejl', 'example.com', 2]);
-t('intet net', await proev('example.com', () => 'brud'), ['fejl', 'example.com', 2]);
+t('serverfejl', await proev('example.com', () => 500), ['fejl', 'example.com', 3]); // prøves én gang til
+t('intet net', await proev('example.com', () => 'brud'), ['fejl', 'example.com', 3]); // prøves én gang til
 t('intet register', await proev('example.dk', () => 200), ['intet-register', 'example.dk', 1]);
 t('ekstra register', await proev('example.io', () => 200), ['ok', 'example.io', 2]);
 
@@ -41,5 +41,15 @@ t('fordel', [fordel([0, 5, 100], 20, 0, 100), fordel([90, 95, 100], 20, 0, 100),
 t('arkiv', [arkivAdresse('a.com', 2001), arkivAdresse('a.com'), arkivAar('1985-01-01', '1998-01-01'), arkivAar(null, '1997-01-01'), arkivAar('2026-02-02', '2026-12-27')], ['https://web.archive.org/web/20010701/a.com', 'https://web.archive.org/web/*/a.com', [1996, 1997, 1998], [1996, 1997], [2026]]);
 t('sammenlign', ['1984-01-01', '1990-01-01', '1999-01-01', '2025-01-01'].map(sammenlign), ['Registered before the first .com.', 'Registered after the first .com and before the web went public.', 'Registered after Google and before Wikipedia.', 'Registered after ChatGPT.']);
 t('dato', visDato('2001-01-13'), 'Jan 13, 2001');
+
+// Ét kort udfald prøves igen, to giver en fejl, og 404 og 429 spørges der kun om én gang (29/12-2026)
+{ const falder = (antal, slags) => { let n = 0; return () => (n++ < antal ? slags : 200); };
+  t('ét brud', await proev('example.com', falder(1, 'brud')), ['ok', 'example.com', 3]);
+  t('én 503', await proev('example.com', falder(1, 503)), ['ok', 'example.com', 3]);
+  t('to brud', await proev('example.com', falder(2, 'brud')), ['fejl', 'example.com', 3]);
+  t('429 kun én gang', await proev('example.com', () => 429), ['travl', 'example.com', 2]);
+  glemListe(); let n = 0; const f = net(() => 200); t('ét brud på listen', (await slaaOp('example.com', async (u, o) => { if (!n++) throw new TypeError('net'); return f(u, o); })).status, 'ok'); }
+// Går selve svaret i stå, prøves der også igen
+{ glemListe(); let n = 0; const f = net(() => 200); const r = await slaaOp('example.com', async (u, o) => { const s = await f(u, o); return u !== LISTE && !n++ ? { ...s, json: async () => { throw new DOMException('t', 'TimeoutError'); } } : s; }); t('svaret går i stå', [r.status, n], ['ok', 2]); }
 console.log(fejl ? `${fejl} FEJL af ${antal}` : `alt OK (${antal} test)`);
 process.exit(fejl ? 1 : 0);

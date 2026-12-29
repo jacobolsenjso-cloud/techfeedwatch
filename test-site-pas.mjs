@@ -1,5 +1,5 @@
 // node test-site-pas.mjs - tester src/lib/site-pas.mjs og functions/api/site-passport.js (27/12-2026). Intet net.
-import { maaNavn, erOffentlig, passer, maaVi, visum, laesHoved, ren, mailRegel, hentMailRegel, maskinlinje, stempler, AGENT } from './src/lib/site-pas.mjs';
+import { maaNavn, erOffentlig, passer, maaVi, visum, laesHoved, ren, mailRegel, hentMailRegel, skjultAfHoved, maskinlinje, stempler, AGENT } from './src/lib/site-pas.mjs';
 import { parseRobots } from './src/lib/robots-match.mjs';
 import { lavPas, onRequest } from './functions/api/site-passport.js';
 let antal = 0, fejl = 0;
@@ -61,5 +61,12 @@ t('adgang', [await kald('', {}, 'GET'), await kald('{}', {}), await kald('{}', {
 const mange = []; for (let i = 0; i < 12; i++) mange.push(await kald('{}', { Origin: 'https://techfeedwatch.com', 'CF-Connecting-IP': '1.2.3.4' }));
 t('loft', [mange.filter((x) => x === 400).length, mange.filter((x) => x === 429).length], [10, 2]);
 t('İ forskubber ikke teksten', laesHoved('<title>İİİİİİİİ</title><style></style><meta name="description" content="D">', 'https://a.com/').beskrivelse, 'D');
+
+// X-Robots-Tag til én bestemt robot skjuler ikke siden for alle (29/12-2026)
+t('skjult for alle', ['noindex', 'none', 'NOINDEX, nofollow', 'nofollow, noindex', 'googlebot: noindex', 'Googlebot: nofollow, noindex', '*: noindex', 'max-snippet:20, noindex', 'unavailable_after: Fri, 25 Jun 2030 15:00:00 PST, noindex', 'noindex, otherbot: nofollow', 'otherbot: nofollow, googlebot: noindex'].map((x) => skjultAfHoved(x)), Array(11).fill(true));
+t('ikke skjult', [null, '', 'nofollow', 'otherbot: noindex', 'otherbot: noindex, nofollow', 'googlebot-news: noindex', 'googlebot: nofollow, otherbot: noindex', 'unavailable_after: 25 Jun 2030 15:00:00 PST', 'noindexed', 'max-snippet: none-x'].map((x) => skjultAfHoved(x)), Array(10).fill(false));
+{ let n = 0; t('mail ét udfald', [await hentMailRegel('a.com', async () => { if (!n++) throw new Error('x'); return new Response('{"Status":3}'); }), n], ['No rule found', 2]); }
+t('klokkeslæt er ikke et robotnavn', skjultAfHoved('unavailable_after: 6/25/2010, 3:00:00 PM, noindex'), true);
+t('mellemrum i stedet for komma', [skjultAfHoved('noindex nofollow'), skjultAfHoved('googlebot: nofollow noindex'), skjultAfHoved('max-image-preview: none')], [true, true, false]);
 console.log(fejl ? `${fejl} FEJL af ${antal}` : `alt OK (${antal} test)`);
 process.exit(fejl ? 1 : 0);
