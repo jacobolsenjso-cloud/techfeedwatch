@@ -76,8 +76,9 @@ const description = "Test any page's speed with Google PageSpeed Insights: perfo
         <div class="st-stat"><b>${pill(d.scores.bestPractices)}</b><span>best practices</span></div>
         <div class="st-stat"><b>${pill(d.scores.seo)}</b><span>SEO</span></div></div>
         <p class="st-hint">Tested ${esc(d.url)} on ${d.strategy === 'desktop' ? 'desktop' : 'mobile'}${d.fetched ? ' at ' + esc(new Date(d.fetched).toLocaleString()) : ''}. Scores move a few points between runs - that is normal.</p>`;
-      if (d.field) html += feltTabel(d.field, 'Real users - this page (last 28 days)');
-      else if (d.originField) html += feltTabel(d.originField, 'Real users - whole site (this page has too few visits of its own)');
+      // Har siden for få besøg, lægger Google hele sitets tal i sidens eget felt og melder det med fieldIsOrigin
+      if (d.field && !d.fieldIsOrigin) html += feltTabel(d.field, 'Real users - this page (last 28 days)');
+      else if (d.field || d.originField) html += feltTabel(d.field || d.originField, 'Real users - whole site, last 28 days (this page has too few visits of its own)');
       else html += '<div class="st-msg st-warn">Google has no real-user data for this page or site yet - it needs enough Chrome visitors. The lab test below still shows what to fix.</div>';
       if (d.lab?.length) html += `<h2 style="margin-top:1.4rem">Lab test</h2><div class="st-table-wrap"><table class="st-table"><thead><tr><th>Metric</th><th>Result</th><th>Verdict</th></tr></thead><tbody>
         ${d.lab.map((m: any) => `<tr><td>${esc(m.title)}</td><td class="st-num">${esc(m.value)}</td><td>${m.score == null ? '–' : `<span class="st-pill ${m.score >= 0.9 ? 'st-pill-ok' : m.score >= 0.5 ? 'st-pill-warn' : 'st-pill-no'}">${m.score >= 0.9 ? 'Good' : m.score >= 0.5 ? 'Needs improvement' : 'Poor'}</span>`}</td></tr>`).join('')}
