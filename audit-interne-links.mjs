@@ -38,7 +38,7 @@ const findes = {
 
 // Sider uden egen mappe-logik. /archive og /page har dynamiske undersider, som
 // ikke kan slås op her — de springes over med vilje frem for at melde falsk alarm.
-const STATISKE = new Set(['', 'latest', 'popular', 'library', 'trends', 'search', 'history', 'watch-later', 'sitemap', 'glossary', 'guides', 'tools', 'rss.xml']);
+const STATISKE = new Set(['', 'latest', 'popular', 'library', 'trends', 'search', 'history', 'watch-later', 'my-tools', 'sitemap', 'glossary', 'guides', 'tools', 'rss.xml']);
 const SPRING_OVER = new Set(['archive', 'page', 'author', 'video-sitemap.xml']);
 for (const s of filnavne('src/content/pages')) STATISKE.add(s);
 

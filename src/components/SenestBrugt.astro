@@ -16,6 +16,7 @@ const { slugs, hvad } = Astro.props;
     <span class="sb-spor" aria-hidden="true"><span id="sbFyld"></span></span>
     <p id="sbTal"></p>
     <p>Saved only in this browser.</p>
+    <a href="/my-tools/">See what fits next in My tools →</a>
   </div>
 </section>
 <script is:inline>
@@ -31,8 +32,13 @@ const { slugs, hvad } = Astro.props;
   const boks = document.getElementById('senestBrugt')!, liste = document.getElementById('sbListe')!;
   const kort = new Map([...document.querySelectorAll<HTMLElement>('[data-id][data-titel]')].map((k) => [k.dataset.id!, k]));
   const lav = (tag: string, klasse: string, tekst = '') => { const e = document.createElement(tag); e.className = klasse; e.textContent = tekst; return e; };
+  let tegnet = '';
   const vis = () => {
     const brug = hentBrug().filter((x) => kort.has(x.s)), ialt = boks.dataset.slugs!.split(' ').length;
+    const nyt = JSON.stringify(brug.map((x) => [x.s, brugtTekst(x.t)]));
+    if (nyt === tegnet) return; // tegnes den om uden grund, mister man sin plads med tastaturet
+    tegnet = nyt;
+    const fokus = liste.contains(document.activeElement) ? document.activeElement!.getAttribute('href') : null;
     boks.hidden = !brug.length;
     liste.replaceChildren(...brug.slice(0, 5).map(({ s, t }) => {
       const { titel, ikon, foto } = kort.get(s)!.dataset, li = document.createElement('li'), a = lav('a', 'sb-kort') as HTMLAnchorElement;
@@ -45,6 +51,7 @@ const { slugs, hvad } = Astro.props;
       a.append(billede, tekst); li.append(a);
       return li;
     }));
+    if (fokus) liste.querySelector<HTMLElement>(`[href="${fokus}"]`)?.focus({ preventScroll: true });
     document.getElementById('sbTal')!.textContent = `You have tried ${brug.length} of ${ialt} ${boks.dataset.hvad}.`;
     document.getElementById('sbFyld')!.style.width = `${Math.max(2, Math.round((brug.length / ialt) * 100))}%`;
     // Mærke på de kort, der har plads til det (AI & Web Checks)
@@ -79,6 +86,8 @@ const { slugs, hvad } = Astro.props;
   .sb-tid, .sb-bund p { font-size: 0.84rem; color: #4b5563; }
   .sb-bund { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   .sb-bund p { margin: 0; }
+  .sb-bund a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.92rem; font-weight: 600; color: var(--teal-text); text-decoration: none; }
+  .sb-bund a:hover { text-decoration: underline; }
   .sb-spor { flex: 0 1 200px; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
   .sb-spor span { display: block; height: 100%; border-radius: 3px; background: #1d4ed8; }
   body.dark-mode .sb { border-color: #2c3b61; border-left-color: #8fb0ff; }
