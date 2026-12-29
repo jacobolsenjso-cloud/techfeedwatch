@@ -308,6 +308,20 @@ const NOEGLER = [
   ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/g], ['a Google API key', /\bAIza[\w-]{35}/g], ['a Slack token', /\bxox[abprs]-[\w-]{10,}/g],
   ['a live Stripe key', /\b[sr]k_live_[A-Za-z0-9]{16,}/g], ['a private key', /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g],
 ];
+// Nøgler i tekst, der ikke er kode (en .env-fil, et brev, en kommando). Bruges af AI Answer Checker (29/12-2026).
+export function findNoegler(t) {
+  const ud = [];
+  for (const [navn, re, hvis] of NOEGLER) for (const m of t.matchAll(re)) if (!PLADS.test(m[0]) && (!hvis || hvis(m[0]))) ud.push({ navn, pos: m.index, vist: skjul(m[0]) });
+  return ud.sort((a, b) => a.pos - b.pos);
+}
+// Til visning og rapport: nøgler, adgangskoder i adresser og "TOKEN=..." bliver delvist skjult.
+export function skjulNoegler(t) {
+  let s = String(t);
+  for (const [, re, hvis] of NOEGLER) s = s.replace(re, (m) => (hvis && !hvis(m) ? m : skjul(m)));
+  return s.replace(/(:\/\/[^\s:@/'"`]{1,200}:)([^\s@/'"`]{3,200})(?=@)/g, (_, a, b) => a + skjul(b))
+    .replace(/(\bBearer\s+)([\w.~+/=-]{12,2000})/gi, (_, a, b) => a + skjul(b))
+    .replace(/(\b\w{0,60}(?:api_?key|secret|token|passw(?:or)?d)\w{0,20}\s?[=:]\s?["']?)([^\s"'&•]{8,2000})/gi, (m, a, b) => (PLADS.test(b) || (a.includes(':') && !/\d/.test(b)) ? m : a + skjul(b)));
+}
 const REST = [
   [/\b(?:rest|remainder) of (?:the |your )?(?:\w+ ){0,2}(?:code|function|file|component|logic|implementation|imports|methods|class|script|styles)\b|\b(?:existing|previous|other|same|remaining) (?:\w+ )?(?:code|imports|methods|functions|logic)\b.*(?:\.\.\.|…|unchanged|as before|stays)|^\W*(?:existing|previous|other|same|remaining) (?:\w+ )?(?:code|imports|methods|functions|logic)(?: goes?)?(?: here)?\W*$|(?:\.\.\.|…)\s+(?:existing|previous|other|same|remaining|rest)\b|\bremains? (?:the same|unchanged)\b|\bsame as (?:before|above)\b/i, 'fejl', 'Code is left out here', 'The AI skipped part of the code. If you paste this over your file, the missing part is lost.'],
   [/\b(?:your|add|insert|put|implement|replace)\b.{0,40}\b(?:code|logic|implementation|key|token|url|id|credentials|password) (?:goes )?here\b|^\W*(?:TODO\W*)?implement(?:ation)? (?:this|here|me)\b/i, 'fejl', 'A blank you must fill in', 'The AI left this for you to write.'],

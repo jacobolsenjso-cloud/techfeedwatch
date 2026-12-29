@@ -1,7 +1,7 @@
 // Hjernen bag AI Answer Checker (29/12-2026): deler et indsat AI-svar op i kode, kommandoer, instruktionsfiler og tekst,
 // og sender hvert stykke til det samme modul, som den enkelte værktøjsside bruger. Alt sker i browseren.
 // Pakkeopslag (npm/PyPI) laves af siden bagefter med slaaAlleOp fra kode-tjek.mjs.
-import { tjekKode, gaetSprog, samlPakker } from './kode-tjek.mjs';
+import { tjekKode, gaetSprog, samlPakker, findNoegler } from './kode-tjek.mjs';
 import { forklar, KOMMANDOER } from './kommando-forklar.mjs';
 import { tjek as tjekInstruks } from './claude-md-tjek.mjs';
 import { analyser } from './slop-check.mjs';
@@ -12,6 +12,10 @@ export const MAX_KOMMANDOER = 60;
 export const TYPER = { kode: 'Code', kommando: 'Commands', instruks: 'Instruction file', tekst: 'Text', andet: 'Not checked' };
 
 // ---------- Hvad er det for et stykke? ----------
+// En fejlbesked, man har fået med. Den skal hverken læses som kommandoer eller som tekst med citater.
+const FEJLBESKED = /^[ \t]*npm (?:ERR!|error|warn)(?=\s)|^Traceback \(most recent call last\)|^[ \t]+at (?:async )?[^\n(]{1,200}\(?[^\n()]{1,300}:\d+:\d+\)?\s*$|^(?:Uncaught (?:\(in promise\) )?)?(?:[A-Za-z_]\w{0,60}\.){0,6}(?:[A-Z]\w{0,60})?(?:Error|Exception)(?: \[\w+\])?: \S/m;
+export const erFejlbesked = (t) => FEJLBESKED.test(t.slice(0, 20000));
+const FEJLNAVN = 'an error message';
 const SPROG = {
   js: 'js', jsx: 'js', javascript: 'js', mjs: 'js', cjs: 'js', node: 'js', ts: 'js', tsx: 'js', typescript: 'js', vue: 'js', svelte: 'js', astro: 'js',
   py: 'py', python: 'py', python3: 'py',
@@ -57,7 +61,8 @@ const KODELINJE = [
   /^\s*(?:async\s+)?def\s+\w+\s*\(/, /^\s*(?:if|elif|for|while|with|except|try|else|finally)\b.*:\s*(?:#.*)?$/, /^\s*(?:return|raise|yield|await|throw)\b(?!.*[a-z]\.\s*$)/,
   /^\s*[A-Za-z_$][\w$.[\]'"]*\s*[-+*/|&]?=\s*\S/, /^\s*[A-Za-z_$][\w$.]*\(.*\)\s*;?\s*(?:#.*)?$/, /^\s*["'][\w$ -]+["']\s*:\s*\S/, /^\s*<\/?[A-Za-z][\w.-]*(?:\s[^<>]*)?\/?>/,
 ];
-const erKode = (l) => l.length <= 4000 && KODELINJE.some((r) => r.test(l)) && !/^\s*(?:if|for|while|with|try|else|class|import|return)\b[^()=[\]{}'"]*[a-z],? [a-z]+ [a-z]+ [^()=[\]{}'"]*:\s*$/i.test(l.slice(0, 400));
+// "Roses are red;" er en sætning, selv om den ender på semikolon
+const erKode = (l) => l.length <= 4000 && KODELINJE.some((r) => r.test(l)) && !/^\s*[A-Z][\w'’]*(?:,? [\w'’-]+){2,};\s*$/.test(l) && !/^\s*(?:if|for|while|with|try|else|class|import|return)\b[^()=[\]{}'"]*[a-z],? [a-z]+ [a-z]+ [^()=[\]{}'"]*:\s*$/i.test(l.slice(0, 400));
 const erListe = (l) => /^\s*(?:[-*+•]|\d{1,3}[.)])\s/.test(l);
 
 // Sprog, vi ikke har et tjek til. Navnet vises, så man ved, at stykket blev sprunget over.
@@ -91,6 +96,7 @@ function gaetBoks(t) {
   if (/^\s*[[{]/.test(t)) { if (pakkefil(t)) return { type: 'kode', sprog: 'json' }; if (/^\s*(?:\{\s*(?:"|\}|$)|\[\s*(?:["{[\d\]]|$))/.test(t)) return { type: 'andet', navn: 'JSON', json: true }; }
   const andet = andetSprog(t);
   if (andet) return { type: 'andet', navn: andet };
+  if (erFejlbesked(t)) return { type: 'andet', navn: FEJLNAVN };
   const l = t.split('\n').filter((x) => x.trim() && !/^\s*#/.test(x));
   const k = l.filter(erKommando).length, c = l.filter(erKode).length;
   if (k && k >= c) return { type: 'kommando' };
@@ -101,7 +107,7 @@ function gaetBoks(t) {
 function boksType(navn, t) {
   const n = navn.toLowerCase();
   if (SPROG[n]) return { type: 'kode', sprog: SPROG[n] };
-  if (SKAL.has(n)) return { type: 'kommando' };
+  if (SKAL.has(n)) return erFejlbesked(t) && !t.split('\n').some((x) => PROMPT.test(x)) ? { type: 'andet', navn: FEJLNAVN } : { type: 'kommando' };
   if (DOK.has(n)) return erInstruks(t) ? { type: 'instruks' } : { type: 'andet', navn: 'a Markdown document' };
   if (n === 'json') return pakkefil(t) ? { type: 'kode', sprog: 'json' } : { type: 'andet', navn: 'JSON', json: true };
   if (!n || ['text', 'txt', 'plaintext', 'plain'].includes(n)) return gaetBoks(t);
@@ -157,6 +163,7 @@ function delAfsnit(l) {
       const tael = a.filter((x) => !/^\s*#(?!include)/.test(x)), k = tael.filter((x, n) => erKommando(x) || (n && /[\\`|]\s*$/.test(tael[n - 1]) && erKommando(tael[0]))).length;
       const c = tael.filter((x) => erKode(x) && !erListe(x)).length, andet = c || /^\s*</.test(t) ? andetSprog(t) : null;
       if (andet) d = { type: 'andet', navn: andet };
+      else if (erFejlbesked(t)) d = { type: 'andet', navn: FEJLNAVN };
       else if (k && k >= tael.length * 0.6 && k >= c) d = { type: 'kommando' };
       else if (c && c >= tael.length * 0.5) d = pakkefil(t) ? { type: 'kode', sprog: 'json' } : { type: 'kode' };
       else if (sidst?.type === 'kode' && (tael.length ? a.every((x) => /^\s{2,}\S/.test(x) && !erListe(x)) : /^\s*#\s*\.{3}/.test(t))) d = { type: 'kode' };
@@ -232,8 +239,9 @@ export function tjekKommandoer(tekst, fra = 1) {
 // ---------- Tekst ----------
 // Ting, der hører til samtalen eller til modellens egen mekanik og ikke til det færdige svar
 const RESTER = [
-  ['fejl', 'A source mark that lost its source', 'This mark belongs inside the chat and points to nothing outside it. Remove it, and find the source again.', /(?:cite)?(?:turn\d{1,3}(?:search|news|view|fetch|file|image|academia)\d{1,3})+|contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\boaicite:\d+|【\d+[^】\n]{0,60}】/g],
+  ['fejl', 'A source mark that lost its source', 'This mark belongs inside the chat and points to nothing outside it. Remove it, and find the source again.', /(?:cite)?(?:turn\d{1,3}(?:search|news|view|fetch|file|image|academia)\d{1,3})+|contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\boaicite:\d+|【\d+[^】\n]{0,60}】|\[cite_start\]|\[cite:\s*[\d,\s]{1,60}\]/g],
   ['fejl', 'A blank you must fill in', 'Put in the real text, or take the line out.', /\[(?:insert|your|add|enter|company|name|date|link|url|source|recipient|city|product)\b[^\]\n]{0,60}\](?![([])|\{\{\s*[\w .-]{1,40}\s*\}\}|\bLorem ipsum\b/gi],
+  ['se', 'A link that shows it came from an AI', 'The end of the address tells the site, and your readers, that the link came from an AI chat. Take out the part from utm_source.', /\butm_source=(?:chatgpt\.com|openai|perplexity(?:\.ai)?|copilot\.com|gemini|claude(?:\.ai)?)\b/gi],
   ['se', 'The AI is talking about itself', 'This part is about the chat, not about your subject. Take it out if you are going to share the text.', /\bas an AI(?: language)? (?:model|assistant)\b|\bmy (?:knowledge cut-?off|training data)\b|\bI (?:can(?:no|')t|am unable to|don['’]t have (?:the ability to |access to )?)(?: browse| access)? (?:the internet|real-time)[^.\n]{0,60}/gi],
   ['se', 'A line meant for you', 'The AI said this to you. Take it out before you share the text.', /^(?:certainly|sure|absolutely|of course|great question)[!,.][^\n]{0,120}|\b(?:let me know if you(?:['’]d| would| want| need| have)|would you like me to|I hope this helps|feel free to ask)\b[^\n]{0,120}/gim],
 ];
@@ -274,6 +282,11 @@ export function tjekSvar(raa, valgt = 'auto') {
   const pakker = [], sprog = new Set();
   for (const d of dele) {
     const flyt = d.fra - 1;
+    // Nøgler er lige farlige i en .env-fil eller et brev. De andre typer har deres eget tjek.
+    if (d.type === 'tekst' || d.type === 'andet') for (const n of findNoegler(d.tekst)) {
+      const linje = d.fra + d.tekst.slice(0, n.pos).split('\n').length - 1;
+      kode.fund.push({ gruppe: 'noegle', niveau: 'fejl', titel: `This looks like ${n.navn}`, tekst: 'Take it out before you save or share this. If it is a real key and has been shared, make a new one and turn the old one off.', linje, kode: n.vist });
+    }
     if (d.type === 'kode' || d.type === 'kommando') {
       const r = tjekKode(d.tekst.replace(/^(\s*)(`{3,}|~{3,})/gm, (m) => ' '.repeat(m.length)), d.type === 'kommando' ? 'sh' : d.sprog);
       kode.fund.push(...r.fund.map((f) => ({ ...f, linje: f.linje ? f.linje + flyt : f.linje })));

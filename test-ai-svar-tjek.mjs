@@ -1,5 +1,6 @@
 // Test af AI Answer Checker. Kør: node test-ai-svar-tjek.mjs
 import { delSvar, tjekSvar, erKommando, erInstruks, tjekKommandoer, kommandolinjer, tjekTekst } from './src/lib/ai-svar-tjek.mjs';
+import { skjulNoegler } from './src/lib/kode-tjek.mjs';
 let fejl = 0, antal = 0;
 const t = (navn, fik, ville) => { antal++; const a = JSON.stringify(fik), b = JSON.stringify(ville); if (a !== b) { fejl++; console.log('FEJL', navn, '\n  fik  ', a, '\n  ville', b); } };
 const del = (s, v) => delSvar(s, v).dele.map((d) => [d.type, d.fra, d.til, ...(d.sprog ? [d.sprog] : []), ...(d.navn ? [d.navn] : [])]);
@@ -65,8 +66,34 @@ t('fraser', tjekTekst("We delve into it. They delve too. It is a tapestry.").fra
 { const r = tjekSvar(L('Intro', '', '# CLAUDE.md is a file', '', 'x')); t('CLAUDE.md midt i et svar er tekst', r.dele.map((d) => d.type), ['tekst']); }
 { const r = tjekSvar(L(H + 'bash', 'export OPENAI_API_KEY=' + ['sk', 'proj', 'abcdefghijklmnopqrstuvwxyz0123456789ABCD'].join('-'), H)); t('nøgle i en kommando', r.kode.fund.some((f) => f.gruppe === 'noegle'), true); }
 
+// Fejlbeskeder er hverken kommandoer eller tekst med citater
+t('npm-fejl', del('npm ERR! code ERESOLVE\nnpm ERR! Found: react@19.0.0'), [['andet', 1, 2, 'an error message']]);
+t('Python-fejl', del('Traceback (most recent call last):\n  File "app.py", line 3, in <module>\nModuleNotFoundError: No module named \'flask\''), [['andet', 1, 3, 'an error message']]);
+t('fejl i en bash-boks', del(L(H + 'bash', 'npm error code E404', H)), [['andet', 2, 2, 'an error message']]);
+t('kommando med svar er stadig en kommando', del(L(H + 'bash', '$ npm install x', 'npm ERR! code E404', H)), [['kommando', 2, 3]]);
+t('fejl i kode er stadig kode', del(L(H + 'js', 'throw new Error("TypeError: x");', H)), [['kode', 2, 2, 'js']]);
+
+t('.NET-fejl', del('System.Exception: failed with error code 1603'), [['andet', 1, 1, 'an error message']]);
+t('linje, der begynder med Error:', del('Error: something is wrong here, I think.')[0][0], 'andet');
+t('digt med semikolon er tekst', del('Roses are red;\nViolets are blue;\nSugar is sweet;'), [['tekst', 1, 3]]);
+t('kode med semikolon er kode', del('let a = 1;\nreturn a;')[0][0], 'kode');
+t('Geminis kildemærker', tjekTekst('[cite_start]It is 330 metres tall[cite: 1, 3].').rester.map((x) => x.kode), ['[cite_start]', '[cite: 1, 3]']);
+t('link fra ChatGPT', tjekTekst('See https://a.dev/x?utm_source=chatgpt.com now').rester.map((x) => [x.niveau, x.kode]), [['se', 'utm_source=chatgpt.com']]);
+t('almindeligt utm', tjekTekst('See https://a.dev/x?utm_source=newsletter now').rester, []);
+
+// Nøgler uden for koden, og nøgler i det, siden viser. Prøvenøglen sættes sammen her, så GitHub ikke tror, den er rigtig.
+{
+  const K = ['sk', 'proj', 'A1b2C3d4E5f6G7h8I9j0K1l2'].join('-');
+  const r = tjekSvar(L('Put this in .env:', '', H + 'env', 'A=1', 'OPENAI_API_KEY=' + K, H, 'or use ' + K));
+  t('nøgler i .env og tekst', r.kode.fund.map((f) => [f.gruppe, f.linje]), [['noegle', 5], ['noegle', 7]]);
+  t('nøglen vises ikke', JSON.stringify(r.kode.fund).includes(K), false);
+  for (const x of ['curl -H "Authorization: Bearer ' + K + '"', 'API_KEY=' + K, 'use ' + K + ' now']) t('skjult: ' + x.slice(0, 12), skjulNoegler(x).includes(K), false);
+  t('adgangskode i adresse', skjulNoegler('postgres://bo:hemmelig99@db.x.dk/a'), 'postgres://bo:hemm••••••@db.x.dk/a');
+  for (const x of ['max_tokens=4096', 'npm install jsonwebtoken', 'token: your-token-here', 'sk-fading-circle-container', 'the password: strength matters']) t('ikke skjult: ' + x, skjulNoegler(x), x);
+}
+
 // ---- Hastighed: også på tekst, der er lavet for at være langsom ----
-for (const [navn, s] of [['mange bokse', (H + 'js\nconst a = 1;\n' + H + '\n').repeat(9000)], ['mange kommandoer', (H + 'bash\nnpm install a && ls -la | sort\n' + H + '\n').repeat(6000)], ['prosa', 'Solar grew by 24% in 2024 and "nobody expected it to happen so fast". '.repeat(5500)], ['klammer', '['.repeat(4e5)], ['parenteser', 'a('.repeat(2e5)], ['mellemrum', ' '.repeat(4e5) + 'x'], ['a uden mellemrum', 'a'.repeat(4e5)], ['lighed', 'a.'.repeat(2e5)], ['citatfelter', '"'.repeat(4e5)], ['links', 'https://'.repeat(5e4)], ['link med )', 'https://a.b/' + ')'.repeat(3e5)], ['link med punktum', 'https://a.b/' + '.'.repeat(3e5) + 'x'], ['vinkler', '<a '.repeat(1.3e5)], ['krøllet', '{{ '.repeat(1.3e5)], ['korte linjer', 'a\n'.repeat(2e5)], ['afsnit', 'a\n\n'.repeat(1.3e5)], ['kode uden hegn', 'const a = 1;\n\n'.repeat(26000)], ['tomt hegn', (H + '\n').repeat(1e5)], ['ps', 'PS ' + 'a '.repeat(2e5)], ['fortsat', 'ls \\\n'.repeat(8e4)], ['turn', 'turn0search0'.repeat(3e4)], ['backticks', '`a'.repeat(2e5)]]) {
+for (const [navn, s] of [['tal uden linjeskift', '[cite: 1 2 3 4 5 6 7 8 9 '.repeat(20000)], ['fejlbeskeder', 'npm ERR! x\n\n'.repeat(40000)], ['mange bokse', (H + 'js\nconst a = 1;\n' + H + '\n').repeat(9000)], ['mange kommandoer', (H + 'bash\nnpm install a && ls -la | sort\n' + H + '\n').repeat(6000)], ['prosa', 'Solar grew by 24% in 2024 and "nobody expected it to happen so fast". '.repeat(5500)], ['klammer', '['.repeat(4e5)], ['parenteser', 'a('.repeat(2e5)], ['mellemrum', ' '.repeat(4e5) + 'x'], ['a uden mellemrum', 'a'.repeat(4e5)], ['lighed', 'a.'.repeat(2e5)], ['citatfelter', '"'.repeat(4e5)], ['links', 'https://'.repeat(5e4)], ['link med )', 'https://a.b/' + ')'.repeat(3e5)], ['link med punktum', 'https://a.b/' + '.'.repeat(3e5) + 'x'], ['vinkler', '<a '.repeat(1.3e5)], ['krøllet', '{{ '.repeat(1.3e5)], ['korte linjer', 'a\n'.repeat(2e5)], ['afsnit', 'a\n\n'.repeat(1.3e5)], ['kode uden hegn', 'const a = 1;\n\n'.repeat(26000)], ['tomt hegn', (H + '\n').repeat(1e5)], ['ps', 'PS ' + 'a '.repeat(2e5)], ['fortsat', 'ls \\\n'.repeat(8e4)], ['turn', 'turn0search0'.repeat(3e4)], ['backticks', '`a'.repeat(2e5)]]) {
   const nu = performance.now(); tjekSvar(s.slice(0, 4e5)); const ms = performance.now() - nu; antal++;
   if (ms > 2500) { fejl++; console.log('LANGSOM', navn, Math.round(ms), 'ms'); } else if (process.argv.includes('--tid')) console.log(navn, Math.round(ms), 'ms');
 }

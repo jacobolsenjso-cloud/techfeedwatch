@@ -157,6 +157,8 @@ const vaerdier = (raa) => {
   return []; // version 3.1.2, IP-adresser og lignende: sammenlignes som tekst
 };
 
+// Læser kun mellemrummene lige foran. Før blev hele linjen læst for hvert tal, og en lang tekst uden linjeskift hang (29/12-2026).
+const foerstPaaLinjen = (t, i) => { while (i > 0 && t[i - 1] !== '\n' && /\s/.test(t[i - 1])) i--; return i === 0 || t[i - 1] === '\n'; };
 export function findTal(tekst, erKilde = false) {
   const ud = [];
   for (const m of tekst.matchAll(TAL)) {
@@ -172,10 +174,10 @@ export function findTal(tekst, erKilde = false) {
     // Direkte efter et bogstav og en bindestreg er cifrene en del af et navn: GPT-4, COVID-19.
     if (/\p{L}[-\u2010\u2011]$/u.test(foer) && !valuta) continue;
     if (!erKilde) {
-      if (/^\s*$/.test(tekst.slice(tekst.lastIndexOf('\n', fra - 1) + 1, fra)) && /^[.)]\s/.test(tekst.slice(til)) && /^\d{1,2}$/.test(g.cifre)) continue; // "1. " i en liste
+      if (/^\d{1,2}$/.test(g.cifre) && /^[.)]\s/.test(tekst.slice(til, til + 2)) && foerstPaaLinjen(tekst, fra)) continue; // "1. " i en liste
       if (/(?:^|[\s(\[])(?:p|pp|pg|page|pages|side|s)\.?\s*(?:\d+\s?[\u2013-]\s?)?$/i.test(foer)) continue; // sidehenvisning
     }
-    if (minus) fra = tekst.slice(0, fra).search(/[-\u2212\u2013]$/);
+    if (minus) fra--; // stregen står lige foran
     const alle = vaerdier(g.cifre);
     const faktor = gange ? GANGE[gange.toLowerCase()] : 1;
     const dec = (g.cifre.match(/[.,](\d+)$/) || [, ''])[1];
