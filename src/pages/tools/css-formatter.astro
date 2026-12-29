@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 import ToolUpdated from '../../components/ToolUpdated.astro';
 import { GRAENSER } from '../../lib/css-formater.mjs';
@@ -53,6 +54,7 @@ const eksempel = `/* Card */ .card,.card--wide{padding:16px;border:1px solid #dd
       <label for="fcOut" class="st-label">Result</label>
       <textarea id="fcOut" class="st-output fc-out" readonly spellcheck="false" wrap="off"></textarea>
     </div>
+    <SendVidere fra="css-formatter" />
 
     <div class="st-info-section">
       <h2>What formatting does</h2>

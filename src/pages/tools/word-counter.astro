@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 
 const title = "Word & Character Counter";
 const description = "Count words, characters, sentences, and paragraphs in your text, with a live reading-time estimate. Free, private, browser-based.";
@@ -122,6 +123,7 @@ const description = "Count words, characters, sentences, and paragraphs in your 
         </div>
       </aside>
     </div>
+    <SendVidere fra="word-counter" />
 
     <!-- Mobil: svævende ordtal i højre side (Googles cookie-knap sidder til venstre). Tryk ruller ned til Copy text. -->
     <button type="button" id="wcPille" class="wc-pille" hidden aria-label="Show counts and Copy text"><b id="wcPilleTal">0</b> words <span aria-hidden="true">↓ Copy</span></button>

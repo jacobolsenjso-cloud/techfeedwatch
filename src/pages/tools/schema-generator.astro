@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 
 const title = "Schema Markup Generator (JSON-LD)";
 const description = "Free JSON-LD generator for Article, Product, Local Business, Event, Organization, Software App, FAQ and Breadcrumb. Flags missing Google fields as you type.";
@@ -187,6 +188,7 @@ const knapper = [...paneler.map((p) => [p.type, p.navn]), ['FAQPage', 'FAQ'], ['
       </div>
       <pre class="sc-output" id="scOut"></pre>
     </div>
+    <SendVidere fra="schema-generator" />
 
     <div class="sc-info-section">
       <h2>What is schema markup and where does it go?</h2>

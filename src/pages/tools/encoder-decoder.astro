@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 
 const title = "Base64 & URL Encoder/Decoder";
 const description = "Encode and decode text as Base64 or URL-safe strings, with full UTF-8 support for special characters and emojis. Runs entirely in your browser.";
@@ -101,6 +102,7 @@ const description = "Encode and decode text as Base64 or URL-safe strings, with 
         <label class="ed-file-opt"><input type="checkbox" id="edDataUrl" /> Wrap it as a data URL (<code>data:image/png;base64,…</code>) so it can be pasted straight into CSS or an <code>&lt;img&gt;</code> tag</label>
       </div>
     </div>
+    <SendVidere fra="encoder-decoder" />
 
     <div class="ed-info-section">
       <h2>What is Base64 and URL encoding?</h2>

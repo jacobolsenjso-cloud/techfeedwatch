@@ -7,6 +7,7 @@ import { soegKilde } from '../lib/soeg.mjs';
 // swap-blinket — teksten males straks i systemfont og skifter hurtigere.
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import RelatedTools from '../components/RelatedTools.astro';
+import ModtagVidere from '../components/ModtagVidere.astro';
 import EmbedBox from '../components/EmbedBox.astro';
 import { EMBED_SLUGS } from '../lib/embed.mjs';
 import ShelvesMenu from '../components/ShelvesMenu.astro';
@@ -1005,6 +1006,7 @@ const siteSchema = [
         <slot /> 
 
         {toolSlug && EMBED_SLUGS.includes(toolSlug) && <EmbedBox slug={toolSlug} />}
+        {toolSlug && <ModtagVidere slug={toolSlug} />}
         {toolSlug && <RelatedTools slug={toolSlug} />}
         {embedSlug && (
           <p class="embed-fod"><a href={`https://techfeedwatch.com/tools/${embedSlug}/`} target="_blank" rel="noopener">Free tool by TechFeedWatch ↗</a></p>

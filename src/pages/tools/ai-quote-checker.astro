@@ -3,6 +3,7 @@
 // pdf.js (ca. 1,9 MB) hentes først, når brugeren vælger en PDF.
 import MainLayout from '../../layouts/MainLayout.astro';
 import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
 import SeoToolStyles from '../../components/SeoToolStyles.astro';
 
 const title = "AI Quote Checker: Check AI Quotes Against a PDF";
@@ -44,6 +45,7 @@ const description = "Paste an AI answer, add the source as PDF or text, and see 
         <div class="st-actions"><button type="button" class="st-btn" id="qcKopi">Copy report</button></div>
       </div>
     </div>
+    <SendVidere fra="ai-quote-checker" />
 
     <div class="st-info-section">
       <h2>What a match does and does not tell you</h2>
