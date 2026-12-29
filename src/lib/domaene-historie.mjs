@@ -52,15 +52,27 @@ export function laesSvar(j) {
   };
 }
 
+// Et kort udfald på nettet må ikke ligne en fejl hos registret, så der prøves én gang til. Første forsøg er kort,
+// for et opslag, der hænger, går som regel igennem, når det startes forfra. Svaret læses helt herinde, så et svar, der går i stå, også prøves igen.
+export async function hentJson(hent, adresse, valg = {}) {
+  for (const [nr, ms] of [8000, 15000].entries()) {
+    try {
+      const svar = await hent(adresse, { ...valg, signal: AbortSignal.timeout(ms) });
+      if (!nr && svar.status >= 500) continue;
+      return { ok: svar.ok, status: svar.status, data: svar.ok ? await svar.json() : null };
+    } catch (e) { if (nr) throw e; }
+  }
+}
+
 // Finder registret og slår op. Svarer { status: 'ok'|'ukendt'|'intet-register'|'travl'|'fejl', domaene, endelse, ... }.
 let husket = null;
 export function glemListe() { husket = null; }
 async function registerFor(endelse, hent) {
   if (!husket) {
-    const svar = await hent(LISTE, { signal: AbortSignal.timeout(15000) });
+    const svar = await hentJson(hent, LISTE);
     if (!svar.ok) throw new Error('liste ' + svar.status);
     const kort = new Map();
-    for (const [endelser, adresser] of (await svar.json()).services) { const u = adresser.find((a) => a.startsWith('https://')); if (u) for (const e of endelser) kort.set(e.toLowerCase(), u.endsWith('/') ? u : u + '/'); }
+    for (const [endelser, adresser] of svar.data.services) { const u = adresser.find((a) => a.startsWith('https://')); if (u) for (const e of endelser) kort.set(e.toLowerCase(), u.endsWith('/') ? u : u + '/'); }
     husket = kort;
   }
   return husket.get(endelse) || EKSTRA[endelse] || null;
@@ -72,8 +84,8 @@ export async function slaaOp(domaene, hent = fetch) {
     const register = await registerFor(endelse, hent);
     if (!register) return ud('intet-register');
     for (const navn of navne) {
-      const svar = await hent(register + 'domain/' + navn, { headers: { Accept: 'application/rdap+json' }, signal: AbortSignal.timeout(15000) });
-      if (svar.ok) return { ...ud('ok'), domaene: navn, ...laesSvar(await svar.json()) };
+      const svar = await hentJson(hent, register + 'domain/' + navn, { headers: { Accept: 'application/rdap+json' } });
+      if (svar.ok) return { ...ud('ok'), domaene: navn, ...laesSvar(svar.data) };
       if (svar.status === 429) return ud('travl');
       if (svar.status !== 404 && svar.status !== 400) return ud('fejl');
     }

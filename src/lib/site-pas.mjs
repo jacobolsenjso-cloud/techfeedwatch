@@ -1,6 +1,7 @@
 // Logikken bag /tools/site-passport (27/12-2026). Deles af siden, serverfunktionen functions/api/site-passport.js og test-site-pas.mjs.
 // Passet viser kun, hvad siden selv oplyser. Ingen samlet karakter, og ejerens navn læses aldrig.
 import { vaelgGrupper, tjek, AI_CRAWLERE } from './robots-match.mjs';
+import { hentJson } from './domaene-historie.mjs';
 
 export const VORES_NAVN = 'TechFeedWatch-Passport';
 export const AGENT = `${VORES_NAVN}/1.0 (+https://techfeedwatch.com/tools/site-passport/)`;
@@ -51,6 +52,21 @@ export const ren = (s, maks = 300) => { const t = afkod(s).replace(/[\u0000-\u00
 
 // Små bogstaver med samme længde. "İ" bliver til to tegn i toLowerCase(), og så peger alle steder i teksten forkert (fundet 29/12-2026).
 export const smaa = (s) => { const l = s.toLowerCase(); return l.length === s.length ? l : s.replace(/[A-Z]+/g, (x) => x.toLowerCase()); };
+
+// X-Robots-Tag kan gælde alle ("noindex") eller én robot ("otherbot: noindex"). Kun alle og Googlebot tæller, ligesom i sidens <meta>.
+// Flere felter kommer samlet med komma imellem. Et navn gælder, til det næste navn kommer. Derfor kan "bingbot: noarchive" og et
+// selvstændigt felt "noindex" ikke skelnes fra "bingbot: noarchive, noindex". Det læses som en regel til den ene robot.
+const MED_VAERDI = /^(?:unavailable_after|max-snippet|max-image-preview|max-video-preview)$/;
+export function skjultAfHoved(felt) {
+  let robot = '';
+  for (const del of String(felt || '').toLowerCase().split(',')) {
+    const m = /^\s*(\*|[a-z][a-z0-9_.*-]*)\s*:(.*)$/.exec(del);
+    const navn = m && !MED_VAERDI.test(m[1]);
+    if (navn) robot = m[1];
+    if (/^(?:|\*|googlebot)$/.test(robot) && (navn || !m) && /(?:^|\s)(?:noindex|none)(?:\s|$)/.test(navn ? m[2] : del)) return true;
+  }
+  return false;
+}
 
 // Læser et mærke fra "<" og giver navn, felter og slutsted. Går tegn for tegn, så ">" inde i anførselstegn er i orden.
 export function laesMaerke(html, fra) {
@@ -124,8 +140,8 @@ export function mailRegel(txt) {
 }
 export async function hentMailRegel(domaene, hent = fetch) {
   try {
-    const s = await hent(`https://cloudflare-dns.com/dns-query?name=_dmarc.${domaene}&type=TXT`, { headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(8000) });
-    const j = s.ok ? await s.json() : null;
+    const s = await hentJson(hent, `https://cloudflare-dns.com/dns-query?name=_dmarc.${domaene}&type=TXT`, { headers: { Accept: 'application/dns-json' } });
+    const j = s.data;
     if (!j || (j.Status !== 0 && j.Status !== 3)) return mailRegel(null);
     return mailRegel((j.Answer || []).filter((a) => a.type === 16).map((a) => String(a.data)));
   } catch { return mailRegel(null); }

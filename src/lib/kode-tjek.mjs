@@ -120,17 +120,52 @@ function pyNavn(sti) {
   if (PYRUM.has(rod)) return null;
   return PYNAVN[rod] || rod;
 }
-const linjeAf = (t, pos) => { let n = 1; for (let i = t.indexOf('\n'); i >= 0 && i < pos; i = t.indexOf('\n', i + 1)) n++; return n; };
+// Linjeskiftene huskes for den seneste tekst, så mange fund i en lang tekst ikke tæller forfra hver gang.
+let talt = null, skift = [];
+const linjeAf = (t, pos) => {
+  if (t !== talt) { talt = t; skift = []; for (let i = t.indexOf('\n'); i >= 0; i = t.indexOf('\n', i + 1)) skift.push(i); }
+  let a = 0, b = skift.length;
+  while (a < b) { const m = (a + b) >> 1; if (skift[m] < pos) a = m + 1; else b = m; }
+  return a + 1;
+};
 
 // Installationslinjer: "npm install x", "pip install y". Uden flag, stier og adresser.
-function fraKommandoer(t, ud) {
-  const re = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(?:(npm|pnpm|yarn|bun) (?:install|i|add)|(?:python3? -m |py -m |uv )?(pip3?) install|(?:poetry|uv) add)[ \t]+(.+)$/gm;
+// En kommando kan fortsætte på næste linje med \ (bash), ` (PowerShell) eller ^ (cmd).
+const FORTSAT = /(?:\\|[ \t][`^])[ \t]*\r?$/;
+const KOMMANDO = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(npm|pnpm|yarn|bun|pip3?|python3? -m pip|py -m pip|poetry|uv) /;
+// "pip \" på sin egen linje kan være pakken pip i en lang liste. Kun med en underkommando er det en ny kommando.
+const NY_KOMMANDO = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(?:npm|pnpm|yarn|bun|pip3?|python3? -m pip|py -m pip|poetry|uv) +[a-z]/;
+// Kun kommandoerne, og hver samlet på én linje. Alt andet bliver til mellemrum, så pladserne stadig passer til linjenumrene.
+// En linje, der selv er en kommando, samles ikke med den før: "cd app && \" og så "npm install x".
+function kunKommandoer(kode, raa) {
+  const r = raa.split('\n'), er = kode.split('\n').map((l, i) => KOMMANDO.test(l) && (NY_KOMMANDO.test(l) || !i || !FORTSAT.test(r[i - 1])));
+  let ud = '', med = false;
+  for (let i = 0; i < r.length; i++) {
+    med = er[i] || (med && FORTSAT.test(r[i - 1]));
+    const videre = med && i + 1 < r.length && !er[i + 1] && FORTSAT.test(r[i]);
+    ud += (med ? (videre ? r[i].replace(FORTSAT, (x) => ' '.repeat(x.length)) : r[i]) : ' '.repeat(r[i].length)) + (i + 1 < r.length ? (videre ? ' ' : '\n') : '');
+  }
+  return ud;
+}
+// Flag, hvor næste ord er en værdi og ikke en pakke.
+const VAERDI = {
+  npm: new Set('--workspace --registry --prefix --filter --tag --cache --userconfig --omit --include --install-strategy --script-shell --dir --cwd --modules-folder --cache-dir --backend --config -F -C'.split(' ')),
+  pip: new Set('-r -c -e -t -i -f -p -C --requirement --constraint --editable --target --index-url --extra-index-url --index --default-index --find-links --platform --python-version --implementation --abi --prefix --root --src --proxy --cache-dir --log --timeout --retries --trusted-host --no-binary --only-binary --progress-bar --upgrade-strategy --report --config-settings --cert --client-cert --python'.split(' ')),
+  poetry: new Set('-G -E -C -P --group --extras --python --platform --source --markers --directory --project'.split(' ')),
+  uv: new Set('-r -c -m -p --group --extra --optional --python --marker --index --default-index --index-url --extra-index-url --find-links --tag --branch --rev --package --requirements --constraints --bounds --script --directory --project'.split(' ')),
+};
+function fraKommandoer(kode, raa, ud) {
+  const t = kunKommandoer(kode, raa);
+  const re = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(?:(npm|pnpm|yarn|bun) (?:install|i|add)|(?:python3? -m |py -m |uv )?(pip3?) install|(poetry|uv) add)[ \t]+(.+)$/gm;
   for (const m of t.matchAll(re)) {
-    const npm = !!m[1], linje = linjeAf(t, m.index + m[0].length);
-    const ord = m[3].replace(/\s+#.*$/, '').split(/&&|\|\||;|\|/)[0].trim().split(/\s+/);
+    const npm = !!m[1], fra = m.index + m[0].length - m[4].length;
+    const ord = [...m[4].replace(/\s+#.*$/, '').split(/&&|\|\||;|\|/)[0].matchAll(/\S+/g)];
+    // "npm -w navn" vælger en mappe, men "pnpm -w" og "yarn -W" har ingen værdi. "bun -c" er en indstillingsfil.
+    const vaerdi = VAERDI[npm ? 'npm' : m[2] ? 'pip' : m[3]], medVaerdi = (o) => vaerdi.has(o) || (o === '-w' && m[1] === 'npm') || (o === '-c' && m[1] === 'bun');
     for (let i = 0; i < ord.length; i++) {
-      const o = ord[i].replace(/^['"]|['"]$/g, '');
-      if (/^(-r|-c|-e|-t|-i|--requirement|--index-url|--extra-index-url|--target|--registry|--prefix|--filter|-w|--workspace)$/.test(o)) { i++; continue; }
+      const linje = linjeAf(raa, fra + ord[i].index);
+      const o = ord[i][0].replace(/^['"]|['"]$/g, '');
+      if (medVaerdi(o)) { i++; continue; }
       if (!o || /^[-.\/~\\<]|:|\.(txt|whl|tgz|zip|gz)$/.test(o)) continue;
       if (npm) { const navn = o.replace(/(.)@.*$/, '$1'); if (NPMNAVN.test(navn)) ud('npm', navn, linje, false); }
       else { const navn = o.match(/^[A-Za-z0-9][\w.-]*/)?.[0]; if (navn) ud('pypi', navn, linje, false); }
@@ -164,7 +199,7 @@ export function findPakker(blok, laest) {
     });
     return liste;
   }
-  fraKommandoer(sprog === 'sh' ? t : laest.kode.split('\n').map((l, i) => (/^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(npm|pnpm|yarn|bun|pip3?|python3? -m pip|py -m pip|poetry|uv) /.test(l) ? t.split('\n')[i] : '')).join('\n'), ud);
+  fraKommandoer(sprog === 'sh' ? t : laest.kode, t, ud);
   if (sprog === 'js') {
     for (const m of laest.kode.matchAll(/(?:\bfrom|\bimport|\brequire\s*\(|\bimport\s*\()\s*(['"`])/g)) {
       const s = laest.strenge.find((x) => x.a === m.index + m[0].length);
@@ -265,8 +300,11 @@ export async function slaaAlleOp(pakker, hent, fremskridt = () => {}, nu) {
 // niveau: fejl = ret det, se = kig på det.
 const skjul = (s) => (s.length <= 8 ? '•'.repeat(s.length) : s.slice(0, 4) + '•'.repeat(6));
 const PLADS = /^(x+|\*+|\.+|changeme|change[-_ ]me|secret|password|token|none|null|undefined|test|example)$|your[-_ ]|[-_ ]here$|<[^>]*>|\$\{|\{\{|xxx|placeholder|example|dummy|sample|replace[-_ ]?(me|with)|insert[-_ ]|\.\.\./i;
+// "sk-fading-circle-container" er et navn i CSS. En rigtig nøgle har flere tal, eller tal og store bogstaver.
+// Det afgøres her og ikke i det regulære udtryk, så en lang tekst ikke kan få browseren til at hænge.
+const tilfaeldig = (s) => { const n = s.slice(3); return (/[A-Z]/.test(n) && /\d/.test(n)) || (n.match(/\d/g) || []).length > 3 || n.split(/[-_]/).some((d) => d.length >= 16 && (/\d/.test(d) || (/[a-z]/.test(d) && /[A-Z]/.test(d)))); };
 const NOEGLER = [
-  ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g], ['an Anthropic API key', /\bsk-ant-[\w-]{20,}/g], ['an OpenAI-style API key', /\bsk-(?!ant-)(?:proj-|svcacct-)?[\w-]{20,}/g],
+  ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g], ['an Anthropic API key', /\bsk-ant-[\w-]{20,}/g], ['an OpenAI-style API key', /\bsk-(?!ant-)(?:proj-|svcacct-)?[\w-]{20,}/g, tilfaeldig],
   ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/g], ['a Google API key', /\bAIza[\w-]{35}/g], ['a Slack token', /\bxox[abprs]-[\w-]{10,}/g],
   ['a live Stripe key', /\b[sr]k_live_[A-Za-z0-9]{16,}/g], ['a private key', /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g],
 ];
@@ -293,14 +331,24 @@ function tommePy(kode) {
   return ud;
 }
 
+// Teksten fra lige efter "(" til den ")", der hører til, også over flere linjer. Mangler den, bruges resten af linjen.
+function iParentes(kode, fra) {
+  for (let i = fra, dybde = 1; i < kode.length && i < fra + 4000; i++) {
+    if (kode[i] === '(') dybde++;
+    else if (kode[i] === ')' && !--dybde) return kode.slice(fra, i);
+  }
+  const slut = kode.indexOf('\n', fra);
+  return kode.slice(fra, Math.min(fra + 4000, slut < 0 ? kode.length : slut));
+}
+
 export function findFund(blok, laest) {
   const { sprog, tekst: t } = blok, fund = [];
   const linjer = t.split('\n');
   const ud = (gruppe, niveau, titel, tekst, pos, vis) => { const linje = linjeAf(t, pos); fund.push({ gruppe, niveau, titel, tekst, linje, kode: (vis ?? linjer[linje - 1]).trim().slice(0, 160) }); };
   // Nøgler ledes der efter i den rå tekst, også i kommentarer og package.json. De vises aldrig helt.
   const taget = [];
-  for (const [navn, re] of NOEGLER) for (const m of t.matchAll(re)) {
-    if (PLADS.test(m[0])) continue;
+  for (const [navn, re, hvis] of NOEGLER) for (const m of t.matchAll(re)) {
+    if (PLADS.test(m[0]) || (hvis && !hvis(m[0]))) continue;
     taget.push([m.index, m.index + m[0].length]);
     ud('noegle', 'fejl', `This looks like ${navn}`, 'Remove it from the code and read it from an environment variable. If the code has been shared, make a new key and turn the old one off.', m.index, skjul(m[0]));
   }
@@ -356,7 +404,7 @@ export function findFund(blok, laest) {
     find(/(?<![.\w])(?:eval|exec)\s*\(/g, 'fare', 'fejl', 'Text is run as code', 'If any of the text comes from a user or the network, they can run their own code.', (m) => !/def\s+$/.test(kode.slice(0, m.index)));
     find(/\bshell\s*=\s*True\b|\bos\.system\s*\(/g, 'fare', 'se', 'Runs a command through the shell', 'A value with special characters can run other commands. Use subprocess.run with a list and without shell=True.');
     find(/\b(?:pickle|dill|joblib)\.loads?\s*\(/g, 'fare', 'se', 'Loads a file that can contain code', 'Only open files you made yourself. A changed file can run code on your computer.');
-    find(/\byaml\.load\s*\((?![^\n]*Safe)/g, 'fare', 'fejl', 'Unsafe reading of YAML', 'Use yaml.safe_load() instead.');
+    find(/\byaml\.load\s*\(/g, 'fare', 'fejl', 'Unsafe reading of YAML', 'Use yaml.safe_load() instead.', (m) => !/Safe|\bBaseLoader\b/.test(iParentes(kode, m.index + m[0].length)));
     find(/\bverify\s*=\s*False\b/g, 'fare', 'fejl', 'The security check of the connection is off', 'Others on the network can read or change the traffic. Remove verify=False.');
     find(/\.run\s*\([^()\n]*\bdebug\s*=\s*True\b/g, 'fare', 'se', 'Debug mode is on', 'Fine on your own computer. On a public server it can let visitors run code.');
     find(/^[ \t]*(?:async[ \t]+)?def[ \t]+\w+\s*\([^)]*=[ \t]*(?:\[\s*\]|\{\s*\})/gm, 'fare', 'se', 'A list or dict as default value', 'It is shared between calls, so old values stay in it. Use None and create it inside the function.');
@@ -370,6 +418,7 @@ export function findFund(blok, laest) {
 }
 
 export function tjekKode(tekst, valgt = 'auto') {
+  talt = null; // en ny, men ens tekst skal ikke sammenlignes tegn for tegn ved hvert fund
   const { blokke, hegn, sprunget } = delOp(tekst, valgt);
   let fund = [], pakker = [];
   for (const b of blokke) {

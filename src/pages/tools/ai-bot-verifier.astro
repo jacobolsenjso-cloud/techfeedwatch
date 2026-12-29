@@ -242,16 +242,16 @@ const ikkeLaest = bagud.filter((b: { id: string }) => I_LOGGEN.includes(b.id));
       // På mobil ligger scenen over feltet. Rul op til den, hvis den ikke er helt synlig, så man kan følge med.
       const plads = $('pk').getBoundingClientRect();
       if (plads.top < 70 || plads.bottom > innerHeight) $('pk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      let samler: any, linjer = 0, afkortet = false;
+      let samler: any, linjer = 0, afkortet = false, midt = false; // midt = resten af linjen er allerede læst som JSON
       try {
         samler = lavSamler(await hentLister());
         let rest = '', pause = performance.now();
         ydre: for await (const bid of bidder(fil, tekst)) {
           const dele = (rest + bid).split(/\r\n|\n/);
-          // En enkelt "linje" uden ende må ikke vokse frit.
-          rest = (dele.pop() || '').slice(0, 1000000);
+          rest = dele.pop() || '';
           for (const l of dele) {
-            samler.linje(l);
+            samler.linje(l, midt);
+            midt = false;
             if (++linjer >= MAX_LINJER) { afkortet = true; break ydre; }
             if (linjer % 500 === 0 && performance.now() - pause > 60) {
               await new Promise((r) => setTimeout(r));
@@ -261,9 +261,16 @@ const ikkeLaest = bagud.filter((b: { id: string }) => I_LOGGEN.includes(b.id));
               pause = performance.now();
             }
           }
+          // JSON kan ligge på én lang linje og læses i bidder. Andre "linjer" uden ende må ikke vokse frit.
+          if (midt || (rest.length > 200000 && samler.erJson(rest))) {
+            samler.linje(rest, midt);
+            rest = '';
+            midt = true;
+            await new Promise((r) => setTimeout(r));
+          } else rest = rest.slice(0, 1000000);
           if (min !== koersel) return;
         }
-        if (!afkortet && rest) samler.linje(rest);
+        if (!afkortet && rest) samler.linje(rest, midt);
       } catch {
         if (min !== koersel) return;
         nulstil();

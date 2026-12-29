@@ -7,7 +7,7 @@
 //  - Lofterne ligger i hukommelsen på hver Cloudflare-instans (som i mcp.js), så de er en bremse og ikke en præcis grænse.
 //  - Intet gemmes eller logges. IP og domæne findes kun som kort hash i hukommelsen i op til et minut.
 import { laesDomaene } from '../../src/lib/domaene-historie.mjs';
-import { AGENT, maaNavn, maaVi, visum, laesHoved, ren } from '../../src/lib/site-pas.mjs';
+import { AGENT, maaNavn, maaVi, visum, laesHoved, ren, skjultAfHoved } from '../../src/lib/site-pas.mjs';
 import { svar, luk, lavLoft, laesKrop, tilTekst, lavHenter } from '../../src/lib/sikker-hentning.mjs';
 
 const MAKS_FORSIDE = 768 * 1024;
@@ -31,7 +31,7 @@ export async function lavPas(domaene, hentRaa) {
       else {
         const hoved = laesHoved(tilTekst(await laesKrop(g.r, MAKS_FORSIDE), type), g.u.href);
         const h = g.r.headers;
-        forside = { status: 'ok', vaert: g.u.hostname, https: g.u.protocol === 'https:', hsts: /max-age\s*=\s*"?[1-9]/i.test(h.get('Strict-Transport-Security') || ''), ...hoved, noindex: hoved.noindex || /(^|[\s,:])(noindex|none)([\s,]|$)/i.test(h.get('X-Robots-Tag') || '') };
+        forside = { status: 'ok', vaert: g.u.hostname, https: g.u.protocol === 'https:', hsts: /max-age\s*=\s*"?[1-9]/i.test(h.get('Strict-Transport-Security') || ''), ...hoved, noindex: hoved.noindex || skjultAfHoved(h.get('X-Robots-Tag')) };
       }
     }
   } catch { /* forside.status er allerede "fejl" */ }

@@ -1,6 +1,6 @@
 // node test-robot-tjek.mjs - logikken bag /tools/ai-bot-verifier (27/12-2026). Bruger faste lister, ikke de hentede.
 import fs from 'node:fs';
-import { laesIp, lavOpslag, findRobot, doem, slaaFra, lavLaeser, rigtigIp, tjekLog, ROBOTTER } from './src/lib/robot-tjek.mjs';
+import { laesIp, lavOpslag, findRobot, doem, slaaFra, lavLaeser, lavSamler, rigtigIp, tjekLog, ROBOTTER } from './src/lib/robot-tjek.mjs';
 import { lavUdsnit, BANER } from './src/lib/paskontrol.mjs';
 import { AI_CRAWLERE } from './src/lib/robots-match.mjs';
 let fejl = 0, antal = 0;
@@ -107,5 +107,72 @@ t('kilder er https', Object.values(ægte).every((x) => x.kilde.startsWith('https
 { const o = lavOpslag(ægte); const foerste = (id) => laesIp(ægte[id].praefikser.find((p) => p.includes('.')).split('/')[0]);
   t('hver robot godkendes på sin egen liste', ROBOTTER.filter((x) => x.liste && !x.kontrol).filter((x) => doem(foerste(x.liste), x.token, o, ægte).status !== 'ok').map((x) => x.token), []);
   t('fremmed adresse afvises', ROBOTTER.filter((x) => x.liste && !x.kontrol).filter((x) => doem(laesIp('203.0.113.9'), x.token, o, ægte).status !== 'falsk').map((x) => x.token), []); }
+
+// JSON-logs: mange besøg på én linje, pænt opstillet, pakket ind eller klippet over (29/12-2026)
+{ const b = (ip, ua = 'GPTBot/1.3', mere = {}) => ({ ip, userAgent: ua, ...mere }), tre = [b('20.0.0.5'), b('20.0.0.6'), b('9.9.9.9')];
+  const T = (s) => { const r = tjekLog(s, lister).tal; return [r.laest, r.ok, r.falsk, r.ulaeste]; };
+  const PAEN = (o) => JSON.stringify(o, null, 2);
+  t('json liste på én linje', T(JSON.stringify(tre)), [3, 2, 1, 0]);
+  t('json liste pænt opstillet', [T(PAEN(tre)), T(JSON.stringify(tre, null, '\t').replace(/\n/g, '\r\n'))], [[3, 2, 1, 0], [3, 2, 1, 0]]);
+  t('json ét besøg pr. linje i en liste', T('[\n' + tre.map((x) => JSON.stringify(x)).join(',\n') + '\n]'), [3, 2, 1, 0]);
+  t('json pakket ind', [T(JSON.stringify({ Records: tre })), T(PAEN({ meta: { v: 1 }, data: { logs: tre } })), T(PAEN({ host: 'web-1', logs: tre }))], [[3, 2, 1, 0], [3, 2, 1, 0], [3, 2, 1, 0]]);
+  t('json pæne besøg efter hinanden', T(tre.map(PAEN).join('\n')), [3, 2, 1, 0]);
+  t('json tegn i tekst', T(PAEN([b('20.0.0.5', 'GPTBot/1.3 {[" \\ ]}', { sti: '/a"}],[{' }), b('20.0.0.6')])), [2, 2, 0, 0]);
+  t('json liste med adresser', [T('["20.0.0.5", "20.0.0.6"]'), T(PAEN(['20.0.0.5', '20.0.0.6 GPTBot']))], [[2, 2, 0, 0], [2, 2, 0, 0]]);
+  t('json med lister i besøget', T(PAEN([b('20.0.0.5', 'GPTBot', { headers: [{ name: 'a' }, { name: 'b' }], porte: [80, 443] })])), [1, 1, 0, 0]);
+  t('json over 8000 tegn', T(JSON.stringify(b('20.0.0.5', 'GPTBot', { x: 'y'.repeat(20000) }))), [1, 1, 0, 0]);
+  t('klippet ndjson-linje tager ikke de næste med', [T('{"ip":"20.0.0.5","userAgent":"GPT\n' + tre.map((x) => JSON.stringify(x)).join('\n')), T('{"ip":"20.0.0.5","a":1,\n' + tre.map((x) => JSON.stringify(x)).join('\n'))], [[3, 2, 1, 1], [3, 2, 1, 1]]);
+  t('en løs parentes tager ikke en almindelig log med', T('{\n20.0.0.5 - - [x] "GET / HTTP/1.1" 200 1 "-" "GPTBot/1.3"\n[\n20.0.0.6\n20.0.0.7'), [3, 3, 0, 1]);
+  t('klippet til sidst', T(JSON.stringify(tre).slice(0, -20)), [2, 2, 0, 1]);
+  t('[ i en almindelig log', T('[x] 20.0.0.5 "GET / HTTP/1.1" 200 1 "-" "GPTBot/1.3"\n[::1] GPTBot'), [2, 1, 0, 0]);
+  t('json i bidder', [1, 7, 50].map((n) => { const s = lavSamler(lister), l = JSON.stringify(tre), k = s.erJson(l); for (let i = 0; i < l.length; i += n) s.linje(l.slice(i, i + n), i > 0); return [k, s.resultat().tal.ok]; }), [[true, 2], [true, 2], [true, 2]]);
+  { const l = Array.from({ length: 50000 }, (_, i) => b('20.0.0.' + (i % 256))), s = JSON.stringify(l), a = performance.now(); t('50.000 besøg på én linje', T(s)[0], 50000); t('dyb json går hurtigt', T('['.repeat(200000))[0], 0); const ms = performance.now() - a; t('json fart', ms < 8000 || ms, true); } }
+// Fundet af kontrollanter, der prøvede at bryde JSON-læseren
+{ const T = (s) => { const r = tjekLog(s, lister), n = r.tal; return [n.laest, n.ok, n.falsk, n.ulaeste]; }, navne = (s) => tjekLog(s, lister).grupper.map((g) => [g.status, g.robot?.token || null, g.besoeg]);
+  const v = (n, ua = 'GPTBot/1.3') => ({ ip: '20.0.0.' + n, ua }), tre = [v(1), v(2), v(3)], linje = tre.map((x) => '    ' + JSON.stringify(x)).join(',\n');
+  t('klippet indpakning', [T('{\n  "logs": [\n' + linje + ',\n'), T(JSON.stringify({ logs: tre }).slice(0, -2)), T(JSON.stringify({ logs: tre }).slice(0, -10)), T('{\n "logs": [\n  {"ip":"20.0.0.1"},\n  {"ip":"20.0.0.2"},\n')], [[3, 3, 0, 0], [3, 3, 0, 0], [2, 2, 0, 1], [2, 2, 0, 0]]);
+  t('indpakning med egen adresse', [T('{\n  "host": "10.0.0.1",\n  "logs": [\n' + linje + '\n  ]\n}'), T(JSON.stringify({ meta: { ip: '10.0.0.1' }, logs: tre }))], [[3, 3, 0, 0], [3, 3, 0, 0]]);
+  t('ødelagt besøg midt i en indpakning', T('{"logs":[\n' + JSON.stringify(v(1)) + ',\n{"ip":"20.0.0.2","ua":"GPT\n' + JSON.stringify(v(3)) + '\n]}'), [2, 2, 0, 1]);
+  t('hel indpakning giver ingen sprungne linjer', [T('{"logs":[\n' + linje.replace(/^ +/gm, '') + '\n]}'), T('{"logs":[\n' + linje + '\n]}\n')], [[3, 3, 0, 0], [3, 3, 0, 0]]);
+  t('klippet ndjson med en åben liste', T('{"ip":"20.0.0.1","ua":"GPTBot","tags":[\n' + tre.map((x) => JSON.stringify(x)).join('\n')), [3, 3, 0, 1]);
+  t('lister med adresser i et objekt', [T(JSON.stringify({ blocked: ['20.0.0.5', '20.0.0.6'] }, null, 2)), T(JSON.stringify({ ip: ['20.0.0.5', '20.0.0.6'] })), T(JSON.stringify([['20.0.0.5', 'GPTBot/1.3'], ['20.0.0.6', 'GPTBot/1.3']], null, 1))], [[2, 2, 0, 0], [2, 2, 0, 0], [2, 2, 0, 0]]);
+  t('csv med [] forrest', T('tags,client_ip,user_agent\n[],20.0.0.1,GPTBot/1.3\n["a"],20.0.0.2,GPTBot/1.3'), [2, 2, 0, 0]);
+  t('adressen ligger i en liste', navne(JSON.stringify({ userAgent: 'GPTBot/1.3', client: 'x', hops: [{ address: '20.0.0.5' }, { address: '10.0.0.2' }] })), [['ok', 'GPTBot', 1]]);
+  t('AWS CloudTrail', T(JSON.stringify({ Records: [{ sourceIPAddress: '20.0.0.5', userAgent: 'GPTBot/1.3' }, { sourceIPAddress: '9.9.9.9', userAgent: 'GPTBot/1.3' }] })), [2, 1, 1, 0]);
+  const waf = (ip) => ({ timestamp: 1, httpRequest: { clientIp: ip, headers: [{ name: 'Host', value: 'x.com' }, { name: 'User-Agent', value: 'GPTBot/1.3' }] } });
+  t('AWS WAF', [navne(JSON.stringify(waf('20.0.0.5')) + '\n' + JSON.stringify(waf('9.9.9.9'))), T(JSON.stringify([waf('20.0.0.5'), waf('9.9.9.9')], null, 2))], [[['falsk', 'GPTBot', 1], ['ok', 'GPTBot', 1]], [2, 1, 1, 0]]);
+  t('Docker', navne(JSON.stringify({ log: '20.0.0.5 - - [x] "GET / HTTP/1.1" 200 1 "-" "GPTBot/1.3"\n', stream: 'stdout' })), [['ok', 'GPTBot', 1]]);
+  { const s = lavSamler(lister), r = JSON.stringify({ ...v(1), x: 'y'.repeat(4000) }); s.linje('{"logs":['); for (let i = 0; i < 9000; i++) s.linje(r + ','); s.linje('{"ip":"20.0.0.9","ua":"GPTBot"}]}'); t('indpakning over 30 MB', s.resultat().tal.ok, 9001); } }
+// Anden runde: ingen besøg må forsvinde i stilhed
+{ const T = (s) => { const n = tjekLog(typeof s === 'string' ? s : JSON.stringify(s), lister).tal; return [n.laest, n.ok, n.falsk, n.ulaeste]; }, begge = (o) => [T(o), T(JSON.stringify(o, null, 2))], to = (x) => [x, x];
+  const v = (n, ua = 'GPTBot/1.3') => ({ ip: '20.0.0.' + n, ua }), LOG = (n) => '20.0.0.' + n + ' - - [x] "GET / HTTP/1.1" 200 1 "-" "GPTBot/1.3"';
+  t('blandede robotnavne', begge({ logs: [v(1, 'GPTBot'), v(2, ''), v(3, 'Chrome'), { ip: '9.9.9.9', ua: 'GPTBot' }] }).map((x) => x[0]), [4, 4]);
+  t('CloudWatch', [...begge({ events: [1, 2, 3].map((n) => ({ logStreamName: 'web', message: LOG(n), eventId: '3' })) }), T(JSON.stringify({ events: [1, 2, 3].map((n) => ({ message: LOG(n), eventId: '3' })) }).slice(0, -12))], [...to([3, 3, 0, 0]), [2, 2, 0, 1]]);
+  t('loglinje og felter blandet', T({ events: [{ message: LOG(5) }, v(2)] }), [2, 2, 0, 0]);
+  t('servere med egen adresse', begge({ servers: [{ host: '10.0.0.1', logs: [v(1), v(2), v(3)] }, { host: '10.0.0.2', logs: [v(4)] }] }), to([4, 4, 0, 0]));
+  t('et besøg med en kæde er ét besøg', [T({ ...v(1), upstreams: [{ address: '10.0.0.2', name: 'bot-backend' }] }), T({ ...v(1), chain: [v(1), { ip: '10.0.0.2', ua: 'nginx/1.2' }] })], to([1, 1, 0, 0]));
+  t('et besøg pr. nøgle', begge({ a: v(1), b: v(2), c: v(3) }), to([3, 3, 0, 0]));
+  t('flere tal på en linje', T('[\n  {\n    "ip": "20.0.0.1",\n    "ua": "GPTBot/1.3",\n    "ports": [\n      80, 443\n    ]\n  }\n]'), [1, 1, 0, 0]);
+  t('linjer i en liste', T(JSON.stringify({ lines: ['20.0.0.5 GPTBot', '20.0.0.6'] }, null, 2))[0], 2);
+  t('Elastic', T({ source: { ip: '9.9.9.9' }, user_agent: { name: 'Other', original: 'GPTBot/1.3' } }), [1, 0, 1, 0]);
+  t('besøg klippet i kæden tælles ikke forkert', T(JSON.stringify({ logs: [v(1), { ...v(2), chain: [v(7), v(8)] }] }).slice(0, -8)), [1, 1, 0, 1]);
+  { const s = JSON.stringify({ host: '10.0.0.1', events: Array.from({ length: 60000 }, (_, i) => (i % 2 ? { message: LOG(i % 256) } : v(i % 256))), slut: 1 }), maal = (n) => { const m = lavSamler(lister); for (let i = 0; i < s.length; i += n) m.linje(s.slice(i, i + n), i > 0); const r = m.resultat().tal; return [r.laest, r.ulaeste]; };
+    t('stor indpakning i bidder', [maal(65536), maal(999983)], to([60000, 0])); } }
+// Tredje runde: rigtige logformater, hvor samme besøg eller serverens adresse står flere steder
+{ const T = (s) => tjekLog(typeof s === 'string' ? s : JSON.stringify(s), lister).grupper.flatMap((g) => g.ip.map(([ip, n]) => [g.status, g.robot?.token || '', ip, n])).sort(), OK = (n, a = 1) => ['ok', 'GPTBot', '20.0.0.' + n, a];
+  const v = (n) => ({ ip: '20.0.0.' + n, ua: 'GPTBot/1.3' }), LOG = (n) => '20.0.0.' + n + ' - - [29/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 1 "-" "GPTBot/1.3"';
+  const lam = { headers: { 'User-Agent': 'GPTBot/1.3', 'X-Forwarded-For': '20.0.0.5' }, requestContext: { identity: { sourceIp: '20.0.0.5', userAgent: 'GPTBot/1.3' } } };
+  t('AWS Lambda', [T(lam), T([lam, lam])], [[OK(5)], [OK(5, 2)]]);
+  t('Elastic hit med fields', T({ _source: { clientip: '20.0.0.5', agent: 'GPTBot/1.3' }, fields: { clientip: ['20.0.0.5'], agent: ['GPTBot/1.3'] } }), [OK(5)]);
+  const fb = (ip) => ({ agent: { name: 'web1', type: 'filebeat' }, host: { name: 'web1', ip: [ip] }, source: { address: '20.0.0.5', ip: '20.0.0.5' }, user_agent: { original: 'GPTBot/1.3', name: 'GPTBot' } });
+  t('Filebeat', [T(fb('10.0.0.4')), T(fb('203.0.113.4')), T({ hits: { hits: [{ _source: fb('10.0.0.4') }] } })], [[OK(5)], [OK(5)], [OK(5)]]);
+  t('loglinje et lag nede', [T({ _index: 'x', _source: { message: LOG(5), host: { name: 'web1', ip: ['10.0.0.4'] } } }), T({ _source: { log: LOG(5), kubernetes: { host: '10.0.0.9', pod_ip: '10.0.0.8' } } })], [[OK(5)], [OK(5)]]);
+  t('liste ved siden af et enkelt besøg', [T({ logs: [v(5), v(6)], latest: v(6) }), T({ request: { ip: '203.0.113.50', userAgent: 'curl/8.1' }, logs: [v(5), v(6)] }), T({ host: '203.0.113.4', agent: 'filebeat', logs: [v(5), v(6)] })], [[OK(5), OK(6)], [OK(5), OK(6)], [OK(5), OK(6)]]);
+  t('samlet under robottens navn', [T({ bot: 'GPTBot', visits: [{ ip: '20.0.0.5', path: '/' }, { ip: '20.0.0.6', path: '/x' }] }), T({ host: '10.0.0.1', visitors: [{ ip: '20.0.0.5' }, { ip: '20.0.0.6' }] }).length], [[OK(5), OK(6)], 2]);
+  t('klient og server', [T({ client: { ip: '20.0.0.5', user_agent: 'GPTBot/1.3' }, server: { ip: '10.0.0.1', agent: 'nginx/1.2' } }), T({ httpRequest: { userAgent: 'GPTBot/1.3', remoteIp: '20.0.0.5' }, jsonPayload: { remoteIp: '20.0.0.5', enforcedSecurityPolicy: { name: 'block-bots' } } })], [[OK(5)], [OK(5)]]);
+  t('Loki', T({ data: { result: [{ stream: { host: '10.0.0.1' }, values: [['1', LOG(5)], ['2', LOG(6)]] }] } }), [OK(5), OK(6)]);
+  t('Traefik og Grafana', [T({ ClientAddr: '20.0.0.5:123', ClientHost: '20.0.0.5', RequestHost: 'x.com', 'request_User-Agent': 'GPTBot/1.3' }), T([{ line: LOG(5), timestamp: '1', fields: {} }])], [[OK(5)], [OK(5)]]);
+  { const lav = (n) => JSON.stringify({ logs: Array.from({ length: n }, (_, i) => ({ ...v(i % 256), x: 'y'.repeat(300) })), latest: v(6) }), maal = (s) => { const m = lavSamler(lister); for (let i = 0; i < s.length; i += 65536) m.linje(s.slice(i, i + 65536), i > 0); return m.resultat().tal.laest; };
+    t('lille og stor giver det samme', [maal(lav(30)), maal(lav(20000))], [30, 20000]); } }
 console.log(fejl ? `${fejl} FEJL af ${antal}` : `alt OK (${antal} test)`);
 process.exit(fejl ? 1 : 0);

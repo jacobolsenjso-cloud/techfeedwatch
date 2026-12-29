@@ -202,21 +202,29 @@ export function normaliser(raa) {
 }
 
 // Heksadecimale koder tages altid. Korte tal kun, når ordet foran viser, at det er en fejl, så årstal og versioner ikke tæller.
-const ORD = 'errors?|codes?|status|hresult|returned|result|fejl|fejlkode|fehler|fehlercode|erreur|fout|foutcode|c[oó]digo|errore|kod|fel|felkod|feil|feilkode';
+const ORD = 'errors?|codes?|status|hresult|returned|returning|result|fejl|fejlkode|fehler|fehlercode|erreur|fout|foutcode|c[oó]digo|errore|kod|fel|felkod|feil|feilkode';
+// "Status: 32%", "status: 5 of 10" og "result: 5 files" er fremskridt og ikke fejl.
+const FREMSKRIDT = /^\s*(?:%|per ?cent\b|pct\b|procent\b|prozent\b|pour cent\b|(?:(?:out )?of|af|av|von|van|sur|de)\s+\d|(?:files|items|updates|packages|steps|sec|secs|seconds|mins|minutes|bytes|[kmgt]i?b|filer|dateien|fichiers|bestanden|sekunder|sekunden|secondes|minutter|minuten|ms)\b)/i;
+// Efter "status" og "result" er der endnu flere måder. "Error 1612/1603" og "error 32 file in use" er stadig fejl.
+const FREMSKRIDT_STATUS = /^\s*(?:\/\s*\d|on\s+\d+(?![\d]*[-/.:]\d)|(?:s|file|item|update|package|step|second|minute|min)\b)/i;
+const erFremskridt = (ord, efter) => FREMSKRIDT.test(efter) || (/^(?:status|result)/i.test(ord) && !/\d{4}$/.test(ord) && FREMSKRIDT_STATUS.test(efter));
+const altid = () => true;
 export function findKoder(tekst) {
   const t = String(tekst ?? '').slice(0, 200000), fund = [];
-  const tag = (re, gruppe = 1) => { for (const m of t.matchAll(re)) fund.push({ plads: m.index + m[0].lastIndexOf(m[gruppe]), vist: m[gruppe] }); };
+  const tag = (re, gruppe = 1, hvis = altid) => { for (const m of t.matchAll(re)) if (hvis(m)) fund.push({ plads: m.index + m[0].lastIndexOf(m[gruppe]), vist: m[gruppe], medOrd: hvis !== altid }); };
   tag(/(?<![\w.])(0x[0-9a-f]{8})(?!\w)/gi);
   tag(/(?<![\w.-])(8[0-9a-f]{7})(?![\w-])/gi);
   tag(/(?<![\w.])(-\d{9,10})(?![\w.]*\d)/g);
+  tag(/(?<![\w.,:/+-])(\d{10})(?![\w-]|[.,:/]\d)/g);
   if (/^\s*\d{1,4}\s*[.!]?\s*$/.test(t)) tag(/(\d{1,4})/g);
-  else tag(new RegExp(`(?<![a-z])(?:${ORD})(?:\\s+(?:code|kode|number|no\\.?|is|was))?\\s*[:=#(\\[]?\\s*(\\d{1,4})(?![\\w]|[.,]\\d)`, 'gi'));
+  else tag(new RegExp(`(?<![a-z])(?:${ORD})(?:\\s+(?:code|kode|number|no\\.?|is|was))?\\s*[:=#(\\[]?\\s*(\\d{1,4}|\\d{10})(?![\\w]|[.,]\\d)`, 'gi'), 1, (m) => !erFremskridt(m[0], t.slice(m.index + m[0].length, m.index + m[0].length + 20)));
   const ud = new Map();
   for (const f of fund.sort((a, b) => a.plads - b.plads)) {
     const kode = normaliser(f.vist);
     if (kode === '0' || kode === '0x00000000') continue;
-    // Rene 8-cifrede tal uden 0x kan være datoer eller varenumre. De tæller kun, hvis vi kender koden.
-    if (/^8[0-9a-f]{7}$/i.test(f.vist) && !KODER.has(kode)) continue;
+    // Rene 8- og 10-cifrede tal uden 0x kan være datoer, telefon- eller varenumre. De tæller kun, hvis vi kender koden,
+    // eller hvis et 10-cifret tal står lige efter et ord som "exit code" og kan være en Windows-kode.
+    if (/^(?:8[0-9a-f]{7}|\d{10})$/i.test(f.vist) && !KODER.has(kode) && !(f.medOrd && /^0x(?:80[0-4]|8A15|C000)/.test(kode))) continue;
     // Samme fejl skrevet to gange tæller én gang, men på den sidste plads.
     const foer = ud.get(kode);
     ud.delete(kode);

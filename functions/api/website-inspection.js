@@ -5,7 +5,7 @@
 //  - Én side pr. kald, fordi den gratis plan kun giver 10 ms regnetid pr. kald og 100.000 kald om dagen til hele kontoen.
 //  - robots.txt følges. Reglerne huskes i op til 5 minutter i hukommelsen, så fremmede sites ikke bliver spurgt ved hver side.
 //  - Kun kald fra vores egen side. Lofter pr. besøgende og pr. site herunder.
-import { maaNavn, maaVi } from '../../src/lib/site-pas.mjs';
+import { maaNavn, maaVi, skjultAfHoved } from '../../src/lib/site-pas.mjs';
 import { svar, luk, lavLoft, laesKrop, tilTekst, lavHenter } from '../../src/lib/sikker-hentning.mjs';
 import { AGENT, AGENT_NAVN, laesSide, laesSitemap, sammeSite } from '../../src/lib/inspektion-side.mjs';
 
@@ -25,7 +25,6 @@ async function robotsFor(robots, oprindelse, nu = Date.now()) {
 }
 export const glem = () => husket.clear();
 
-const NOINDEX = /(^|[\s,:])(noindex|none)([\s,]|$)/i;
 export async function hentSide(adresse, hjemme, hentRaa) {
   const { gaa, robots } = lavHenter(hentRaa, { agent: AGENT, maksKald: 40 });
   let regler = null, g;
@@ -46,7 +45,7 @@ export async function hentSide(adresse, hjemme, hentRaa) {
   if (!/html/i.test(type)) { luk(g.r); return { status: 'ikke-html', ...svarer }; }
   try {
     const krop = await laesKrop(g.r, MAKS_SIDE), side = laesSide(tilTekst(krop, type), g.u.href, krop.length >= MAKS_SIDE);
-    side.noindex ||= NOINDEX.test(g.r.headers.get('X-Robots-Tag') || '');
+    side.noindex ||= skjultAfHoved(g.r.headers.get('X-Robots-Tag'));
     // Uden "hjemme" er det det første kald, og så skal browseren også vide, hvor sitemaps ligger.
     return { status: 'ok', ...svarer, ...side, ...(hjemme ? {} : { sitemaps: (regler?.sitemaps || []).slice(0, 5) }) };
   } catch (e) { return { status: e?.name === 'TimeoutError' ? 'langsom' : 'intet-svar' }; }
