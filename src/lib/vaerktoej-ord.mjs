@@ -52,6 +52,7 @@ export const VAERKTOEJ_ORD = {
   'css-formatter': 'beautify css minify stylesheet compress css smaller css',
   'keyword-density': 'how often a word is used word frequency repeated words count seo text analysis',
   'readability-checker': 'easy to read flesch grade level simple text reading score difficult text',
+  'ai-answer-checker': 'check chatgpt answer check claude answer gemini response is this ai answer right verify ai output everything at once code commands text',
   'ai-quote-checker': 'hallucination made up quotes fact check source chatgpt wrong numbers citation verify pdf',
   'ai-slop-checker': 'ai writing detector sounds like chatgpt filler words improve text generic text humanize',
   'word-counter': 'count words characters letters essay length how many words text length tweet limit reading time',

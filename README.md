@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 84 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 85 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -38,6 +38,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 
 ### Content & Writing
 
+- [AI Answer Checker](https://techfeedwatch.com/tools/ai-answer-checker/): Paste a whole AI answer and see what to fix in its code, commands and text, and what to look up yourself.
 - [AI Quote Checker](https://techfeedwatch.com/tools/ai-quote-checker/): Check whether the quotes and numbers in an AI answer are really in the source - PDF or text, with page numbers.
 - [AI Slop Checker](https://techfeedwatch.com/tools/ai-slop-checker/): Highlight filler words, empty phrases and missing specifics that make writing sound generic.
 - [Find and Replace](https://techfeedwatch.com/tools/find-and-replace/): Replace text across a whole block at once, with whole-word matching, case matching and regular expressions.

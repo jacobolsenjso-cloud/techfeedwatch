@@ -118,7 +118,7 @@ function pyNavn(sti) {
   if (rod === 'google' && d[1] === 'cloud' && d[2]) return `google-cloud-${d[2].replace(/_v\d.*$/, '').replace(/_/g, '-')}`;
   if (rod === 'google' && GOOGLE[d[1]]) return GOOGLE[d[1]];
   if (PYRUM.has(rod)) return null;
-  return PYNAVN[rod] || rod;
+  return Object.hasOwn(PYNAVN, rod) ? PYNAVN[rod] : rod;
 }
 // Linjeskiftene huskes for den seneste tekst, så mange fund i en lang tekst ikke tæller forfra hver gang.
 let talt = null, skift = [];
@@ -210,7 +210,7 @@ export function findPakker(blok, laest) {
     for (const m of laest.kode.matchAll(/^[ \t]*(?:from[ \t]+([A-Za-z_][\w.]*)[ \t]+import[ \t]+\(?[ \t]*(\w+)?|import[ \t]+([A-Za-z_][^\n;]*))/gm)) {
       const linje = linjeAf(t, m.index + m[0].length);
       const stier = m[1] ? [/^google(\.cloud)?$/.test(m[1]) && m[2] ? `${m[1]}.${m[2]}` : m[1]] : m[3].split(',').map((x) => x.trim().split(/\s+/)[0]);
-      for (const sti of stier) { if (!/^[A-Za-z_][\w.]*$/.test(sti)) continue; const navn = pyNavn(sti); if (navn) ud('pypi', navn, linje, !PYNAVN[sti.split('.')[0]], sti.split('.')[0]); }
+      for (const sti of stier) { if (!/^[A-Za-z_][\w.]*$/.test(sti)) continue; const navn = pyNavn(sti); if (navn) ud('pypi', navn, linje, !Object.hasOwn(PYNAVN, sti.split('.')[0]), sti.split('.')[0]); }
     }
   }
   return liste;
@@ -305,9 +305,88 @@ const PLADS = /^(x+|\*+|\.+|changeme|change[-_ ]me|secret|password|token|none|nu
 const tilfaeldig = (s) => { const n = s.slice(3); return (/[A-Z]/.test(n) && /\d/.test(n)) || (n.match(/\d/g) || []).length > 3 || n.split(/[-_]/).some((d) => d.length >= 16 && (/\d/.test(d) || (/[a-z]/.test(d) && /[A-Z]/.test(d)))); };
 const NOEGLER = [
   ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g], ['an Anthropic API key', /\bsk-ant-[\w-]{20,}/g], ['an OpenAI-style API key', /\bsk-(?!ant-)(?:proj-|svcacct-)?[\w-]{20,}/g, tilfaeldig],
-  ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/g], ['a Google API key', /\bAIza[\w-]{35}/g], ['a Slack token', /\bxox[abprs]-[\w-]{10,}/g],
+  ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/g], ['a Google API key', /\bAIza[\w-]{35}/g], ['a Hugging Face token', /\bhf_[A-Za-z0-9]{30,}/g], ['an npm token', /\bnpm_[A-Za-z0-9]{36,}/g], ['a GitLab token', /\bglpat-[\w-]{20,}/g], ['a Slack webhook address', /\bhttps:\/\/hooks\.slack\.com\/(?:services|workflows|triggers)\/[\w/-]{20,200}/g], ['a Discord webhook address', /\bhttps:\/\/(?:\w{2,10}\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,25}\/[\w-]{20,200}/g], ['a Telegram bot token', /(?<=\bbot|\b)\d{6,12}:[A-Za-z0-9][\w-]{33,50}\b/g], ['a SendGrid key', /\bSG\.[\w-]{16,40}\.[\w-]{16,80}/g], ['a webhook secret', /\bwhsec_[A-Za-z0-9+/=]{24,}/g], ['a Slack token', /\bxox[abprs]-[\w-]{10,}/g],
   ['a live Stripe key', /\b[sr]k_live_[A-Za-z0-9]{16,}/g], ['a private key', /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g],
 ];
+// ---------- Nøgler uden for koden, og det, der må vises ----------
+// Adgangskode i en adresse: postgres://bruger:kode@vaert. Længderne har loft, så en lang tekst ikke hænger.
+const ADRESSE = /(?<![a-z0-9+])[a-z][a-z0-9+]{0,20}:\/\/[^\s:@/'"`]{0,200}:([^\s@/'"`]{3,200})@[\w.-]+/gi;
+// "pass", eller postgres://postgres:postgres@localhost, som er standarden på ens egen computer
+const erStandard = (m) => {
+  const [, type, bruger] = /^([^:]*):\/\/([^:]*):/.exec(m[0]), kode = m[1].toLowerCase();
+  return /^(?:pass|pw|pwd)$/.test(kode) || kode === bruger.toLowerCase() || kode === type.toLowerCase();
+};
+const HEMNAVN = String.raw`[\w.-]{0,60}(?:api[-_]?key|secret|token|passw(?:or)?d|private[-_]?key|encryption[-_]?key|access[-_]?key|(?:[-_]|\b)(?:pass|pwd|passphrase))[\w-]{0,20}`;
+const HEMFLAG = String.raw`(?<=^|\s)--?(?:password|passphrase|pass|token|api-?key|secret|access-?token|auth-?token|client-?secret|private-?key)(?:\s+|=)["']?`;
+// Navnet i en melding skal ENDE på det hemmelige: "DB_PASSWORD" ja, "password_hash" og "token_model" nej. Skjulingen er bredere.
+const HEMSLUT = String.raw`(?<n>[\w.-]{0,60}(?:(?:api|private|encryption|access|auth)[-_ ]?key|secret(?:[-_ ]?(?:access[-_ ]?)?key(?:[-_]base)?)?|token|passw(?:or)?d|(?:[-_]|\b)(?:pass|pwd|passphrase))(?:_?\d{1,3})?)`;
+const hem = (foer, efter, flag = 'gi') => new RegExp(foer + HEMSLUT + efter, flag);
+// Hver regel har gruppen v (værdien) og måske n (navnet). Længderne har loft, så en lang tekst ikke hænger.
+const HEMREGLER = [
+  hem(String.raw`(?:^|[{,])[ \t]*(?:(?:export|set|[-*])[ \t]+)?["'\x60]?`, String.raw`["'\x60]?[ \t]*[=:][ \t]*["'\x60]?(?<v>[^\s"'\x60,}]{8,2000})["'\x60]?(?=[ \t]*(?:[,}#]|$))`, 'gim'),
+  hem(String.raw`(?:^|[ \t]|literal=)["']?`, String.raw`=["']?(?<v>[^\s"'\x60$]{8,2000})(?=["']?(?:\s|$))`, 'gim'),
+  /(?<=^|\s)--?(?:password|passphrase|pass|token|api-?key|access-?token|auth-?token|client-?secret|private-?key)(?:\s+|=)["']?(?<v>[^\s"'$<-][^\s"']{7,500})/gim,
+];
+const HEMANDRE = [
+  /\bAuthorization["']?\s?[:=]\s?["']?(?:[A-Za-z]{2,20}\s+)?(?<v>[^\s"'$<{]{12,2000})/gi,
+  // -u er brugernavn og kode i curl, men bruger og gruppe i docker
+  /\b(?:curl|wget|https?)\b[^\n]{0,300}?\s(?:-u\s*|--user(?:\s+|=))["']?[^\s:"']{1,100}:(?<v>[^\s"'$]{8,500})/g,
+  /\bmysql(?:dump|admin)?\b[^\n]{0,300}?\s-p(?<v>[^\s"'$]{8,500})/g, /\bsshpass\s+-p\s*["']?(?<v>[^\s"'$]{8,500})/g,
+  /\bdocker\s+login\b[^\n]{0,300}?\s-p\s*["']?(?<v>[^\s"'$]{8,500})/g, /\bredis-cli\b[^\n]{0,300}?\s-a\s+["']?(?<v>[^\s"'$]{8,500})/g,
+  /-pass(?:in|out)?\s+["']?pass:(?<v>[^\s"'$]{8,500})/g,
+  hem(String.raw`["']`, String.raw`:[ \t]?(?<v>[^\s"']{12,2000})["']`),
+  hem('[?&;]', String.raw`=(?<v>[^\s"'&;]{12,2000})`),
+  hem(String.raw`(?:\bsetx?\s+"?|\$env:)`, String.raw`"?(?:\s+|\s?=\s?)["']?(?<v>[^\s"'=]{8,2000})`),
+  hem(String.raw`\*\*`, String.raw`:?\*\*:?[ \t]*["'\x60]?(?<v>[^\s"'\x60|*]{8,500})`),
+  hem(String.raw`\|[ \t]*\*{0,2}`, String.raw`\*{0,2}[ \t]*\|[ \t]*["'\x60]?(?<v>[^\s"'\x60|]{8,500})`),
+];
+// Ord og korte tal sat sammen, som "us-east-1", "scram-sha-256" og "var.db1_password", er et navn og ikke en kode
+const erNavn = (s) => { const d = s.replace(/[;,.]+$/, '').split(/[-_./:]+/).filter(Boolean); return d.length > 1 && d.every((x) => /^(?:[A-Za-z]+\d{0,3}|\d{1,4})$/.test(x)); };
+const erOrdKode = (s) => !PLADS.test(s) && /\d/.test(s) && /[a-z]/i.test(s) && !erNavn(s)
+  && !/:\/\/|::|[()[\]]|^[$%&!<{]|^(?:~|\.{1,2})?\/|^[A-Z]:\\|^(?:process\.env|os\.environ|import\.meta)|^(?:id|type|src|file|env|name)[=:]|\.(?:key|pem|crt|cer|pub|json|txt|ya?ml)$/i.test(s);
+const IKKE_HEM = /(?:page|next|csrf|xsrf|continuation|sync)[-_]?token\d*$/i;
+// Nøgler i tekst, der ikke er kode: en .env-fil, YAML, et brev, en kommando. Bruges af AI Answer Checker (29/12-2026).
+export function findNoegler(t) {
+  const ud = [], taget = new Set(), pladser = new Set();
+  for (const [navn, re, hvis] of NOEGLER) for (const m of t.matchAll(re)) if (!PLADS.test(m[0]) && (!hvis || hvis(m[0]))) { ud.push({ titel: `This looks like ${navn}`, pos: m.index, vist: skjul(m[0]) }); taget.add(m[0]); }
+  for (const m of t.matchAll(ADRESSE)) {
+    if (PLADS.test(m[1]) || erStandard(m)) continue;
+    ud.push({ titel: 'A password inside an address', pos: m.index, vist: m[0].replace(`:${m[1]}@`, ':••••••@') });
+  }
+  [...HEMREGLER, ...HEMANDRE].forEach((re, nr) => {
+    for (const m of t.matchAll(re)) {
+      const { n, v } = m.groups, plads = m.index + m[0].lastIndexOf(v);
+      if (pladser.has(plads) || taget.has(v) || (n && IKKE_HEM.test(n)) || !erOrdKode(v)) continue;
+      pladser.add(plads);
+      ud.push({ titel: nr === 2 ? 'A password written in a command' : 'This looks like a password or key', pos: m.index + m[0].search(/[^\s{,]/), vist: m[0].replace(v, () => skjul(v)).replace(/^[\s{,]+/, '') });
+    }
+  });
+  return ud.sort((a, b) => a.pos - b.pos);
+}
+// Til visning og rapport: alt, der ligner en nøgle eller en adgangskode, bliver delvist skjult. Hellere én gang for meget.
+// Skjul altid, før der klippes: en halv nøgle passer ikke længere på mønstret og ville stå helt.
+const KUN_SKJUL = [/\b[sr]k_test_[A-Za-z0-9]{16,}/g, /\beyJ[\w-]{10,2000}\.[\w-]{10,4000}(?:\.[\w-]{0,2000})?/g];
+export function skjulNoegler(t) {
+  const h = (_, a, b) => (b.includes('•') ? a + b : a + skjul(b));
+  // Kun selve nøglen efter overskriften. En sætning, der nævner overskriften, må ikke tage resten af rapporten med.
+  let s = String(t).replace(/(-----BEGIN (?:[A-Z]+ ){0,4}PRIVATE KEY-----)(?:(?:\s|\\[nr]){0,20}(?:(?:Proc-Type|DEK-Info): [^\n]{0,200}|[A-Za-z0-9+/=]{16,}))+(?:(?:\s|\\[nr]){0,20}[A-Za-z0-9+/=]{1,15}(?=(?:\s|\\[nr]){0,20}-----END))?/g, '$1 ••••••');
+  for (const [, re, hvis] of NOEGLER) if (!re.source.includes('BEGIN')) s = s.replace(re, (m) => (hvis && !hvis(m) ? m : skjul(m)));
+  for (const re of KUN_SKJUL) s = s.replace(re, skjul);
+  for (const re of HEMANDRE) s = s.replace(re, (...a) => { const { v } = a.at(-1); return v.includes('•') || PLADS.test(v) || !/\d/.test(v) ? a[0] : a[0].slice(0, a[0].lastIndexOf(v)) + skjul(v) + a[0].slice(a[0].lastIndexOf(v) + v.length); });
+  return s
+    .replace(/(:\/\/[^\s:@/'"`]{0,200}:)([^\s@/'"`]{3,200})(?=@)/g, h)
+    .replace(/(:\/\/)([^\s:@/'"`]{16,200})(?=@)/g, h)
+    .replace(/(\bAuthorization["']?\s?[:=]\s?["']?(?:Basic|Bearer|Digest|token)\s+)([^\s"']{6,2000})/gi, h)
+    .replace(/(\bBearer\s+)([\w.~+/=-]{12,2000})/gi, h)
+    .replace(new RegExp(`(${HEMFLAG})([^\\s"'$<-][^\\s"']{2,500})`, 'gim'), h)
+    .replace(/((?<=\s)(?:-u\s*|--user(?:\s+|=))["']?[^\s:"']{0,100}:)([^\s"'$]{3,500})/g, (m, a, b) => (/^\d+$/.test(b) ? m : h(m, a, b)))
+    .replace(/(\bmysql(?:dump|admin)?\b[^\n]{0,500}?\s-p|\bsshpass\s+-p\s*)(["']?[^\s"'$]{3,500})/g, h)
+    .replace(new RegExp(String.raw`(\bsetx?\s+(?:"?${HEMNAVN}"?)\s+["']?)([^\s"'=]{4,2000})`, 'gi'), h)
+    .replace(new RegExp(String.raw`((?<![\w.-])${HEMNAVN}["']?\s?[=:]\s?(["']?))([^\s"'&]{4,2000})`, 'gi'), (m, a, citat, b) => (
+      b.includes('•') || PLADS.test(b) || /^(?:\d+|true|false|yes|no)[,;]?$/i.test(b)
+      || (!citat && (/^(?:await$|new$|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\()|^(?:process\.env|os\.environ|import\.meta)|:\/\//.test(b) || (/:\s?$/.test(a) && !/\d/.test(b)))) ? m : a + skjul(b)));
+}
+const visLinje = (s) => skjulNoegler(s.trim().slice(0, 2000)).slice(0, 160);
 const REST = [
   [/\b(?:rest|remainder) of (?:the |your )?(?:\w+ ){0,2}(?:code|function|file|component|logic|implementation|imports|methods|class|script|styles)\b|\b(?:existing|previous|other|same|remaining) (?:\w+ )?(?:code|imports|methods|functions|logic)\b.*(?:\.\.\.|…|unchanged|as before|stays)|^\W*(?:existing|previous|other|same|remaining) (?:\w+ )?(?:code|imports|methods|functions|logic)(?: goes?)?(?: here)?\W*$|(?:\.\.\.|…)\s+(?:existing|previous|other|same|remaining|rest)\b|\bremains? (?:the same|unchanged)\b|\bsame as (?:before|above)\b/i, 'fejl', 'Code is left out here', 'The AI skipped part of the code. If you paste this over your file, the missing part is lost.'],
   [/\b(?:your|add|insert|put|implement|replace)\b.{0,40}\b(?:code|logic|implementation|key|token|url|id|credentials|password) (?:goes )?here\b|^\W*(?:TODO\W*)?implement(?:ation)? (?:this|here|me)\b/i, 'fejl', 'A blank you must fill in', 'The AI left this for you to write.'],
@@ -344,7 +423,7 @@ function iParentes(kode, fra) {
 export function findFund(blok, laest) {
   const { sprog, tekst: t } = blok, fund = [];
   const linjer = t.split('\n');
-  const ud = (gruppe, niveau, titel, tekst, pos, vis) => { const linje = linjeAf(t, pos); fund.push({ gruppe, niveau, titel, tekst, linje, kode: (vis ?? linjer[linje - 1]).trim().slice(0, 160) }); };
+  const ud = (gruppe, niveau, titel, tekst, pos, vis) => { const linje = linjeAf(t, pos); fund.push({ gruppe, niveau, titel, tekst, linje, kode: visLinje(vis ?? linjer[linje - 1]) }); };
   // Nøgler ledes der efter i den rå tekst, også i kommentarer og package.json. De vises aldrig helt.
   const taget = [];
   for (const [navn, re, hvis] of NOEGLER) for (const m of t.matchAll(re)) {
@@ -352,8 +431,8 @@ export function findFund(blok, laest) {
     taget.push([m.index, m.index + m[0].length]);
     ud('noegle', 'fejl', `This looks like ${navn}`, 'Remove it from the code and read it from an environment variable. If the code has been shared, make a new key and turn the old one off.', m.index, skjul(m[0]));
   }
-  for (const m of t.matchAll(/\b[a-z][a-z0-9+]*:\/\/[^\s:@/'"`]+:([^\s@/'"`]{3,})@[\w.-]+/gi)) {
-    if (PLADS.test(m[1]) || /^(pass|pw|pwd)$/i.test(m[1])) continue;
+  for (const m of t.matchAll(ADRESSE)) {
+    if (PLADS.test(m[1]) || erStandard(m)) continue;
     ud('noegle', 'fejl', 'A password inside an address', 'Anyone who sees the code can use it. Read the address from an environment variable.', m.index, m[0].replace(`:${m[1]}@`, ':••••••@'));
   }
   for (const m of t.matchAll(/\b([\w-]*(?:api[-_]?key|secret|passwd|password|access[-_]?token|auth[-_]?token|private[-_]?key)[\w-]*)["']?\s*(?::\s*(?:str|string)\s*)?[:=]\s*(["'`])([^"'`\n]{8,})\2/gi)) {
@@ -423,7 +502,8 @@ export function tjekKode(tekst, valgt = 'auto') {
   let fund = [], pakker = [];
   for (const b of blokke) {
     const l = b.sprog === 'js' || b.sprog === 'py' ? laes(b.tekst, b.sprog) : null;
-    fund.push(...findFund(b, l)); pakker.push(...findPakker(b, l));
+    for (const f of findFund(b, l)) fund.push(f);
+    for (const p of findPakker(b, l)) pakker.push(p); // ikke push(...): en meget lang liste får browseren til at give op
   }
   const set = new Set();
   fund = fund.filter((f) => { const id = `${f.linje}|${f.titel}`; if (set.has(id)) return false; set.add(id); return true; });

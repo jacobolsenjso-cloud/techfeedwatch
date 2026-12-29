@@ -41,4 +41,11 @@ for (const [n, d] of Object.entries(KOMMANDOER)) {
 }
 t('alle forklaringer slutter med punktum', tom, []);
 
+// Lange navne for -r og -f, og et navn, der findes i forvejen i JavaScript (29/12-2026)
+{
+  const adv = (c) => forklar(c)[0].advarsler.length;
+  for (const [c, n] of [['rm --recursive --force /', 1], ['rm -r --force x', 1], ['rm --force x', 0]]) if (adv(c) !== n) { console.log('FEJL', c, adv(c)); fejl++; }
+  if (forklar('constructor toString')[0].kendt) { console.log('FEJL constructor er ikke en kendt kommando'); fejl++; }
+}
+
 console.log(fejl ? `\n${fejl} fejl` : '\nAlle OK'); process.exitCode = fejl ? 1 : 0;

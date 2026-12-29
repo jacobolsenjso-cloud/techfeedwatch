@@ -640,6 +640,17 @@ export const TOOLS: Tool[] = [
     category: 'content',
   },
   {
+    slug: 'ai-answer-checker',
+    icon: '🩺',
+    title: 'AI Answer Checker',
+    short: 'AI Answer Checker',
+    description:
+      'Paste a whole AI answer and see what to fix in its code, commands and text, and what to look up yourself.',
+    category: 'content',
+    added: '2026-12-29',
+    updated: '2026-12-29',
+  },
+  {
     slug: 'ai-quote-checker',
     icon: '🔍',
     title: 'AI Quote Checker',

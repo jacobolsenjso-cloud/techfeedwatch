@@ -1,0 +1,327 @@
+---
+// AI Answer Checker (29/12-2026). Hele svaret læses i browseren. Logik: src/lib/ai-svar-tjek.mjs, som bruger de andre værktøjers moduler.
+// Kun pakkenavne sendes ud, til npm og PyPI, og først når brugeren trykker på knappen.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+
+const title = 'AI Answer Checker: Check What an AI Gave You';
+const description = 'Paste a whole answer from ChatGPT, Claude or Gemini. Code, commands and text each get their own check, in one list of what to fix and what to look up. Free.';
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper">
+    <ToolTop slug="ai-answer-checker" beskrivelse="Paste a whole AI answer. It is sorted into code, commands and text, each part gets the check that fits, and you get one list." tillid="Your answer stays in your browser · Only package names are sent to npm and PyPI · No sign-up" />
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="aaSvar">The AI answer</label>
+        <textarea id="aaSvar" class="st-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the whole answer: text, code, commands or a CLAUDE.md file"></textarea>
+        <p class="st-hint">Use the copy button under the answer in ChatGPT, Claude or Gemini if there is one. It keeps the code blocks, so the parts are easier to tell apart.</p>
+      </div>
+      <div class="st-field">
+        <label for="aaType">What is it?</label>
+        <select id="aaType" class="st-input">
+          <option value="auto">Work it out for me</option>
+          <option value="tekst">Text</option>
+          <option value="kode">Code</option>
+          <option value="kommando">Commands for a terminal</option>
+          <option value="instruks">CLAUDE.md, AGENTS.md or SKILL.md</option>
+        </select>
+      </div>
+      <label class="aa-valg"><input type="checkbox" id="aaOpslag" checked /> <span>Look up package names at npm and PyPI. Turn this off if the names are private.</span></label>
+      <div class="st-actions">
+        <button type="button" class="st-btn st-btn-primary" id="aaTjek">Check the answer</button>
+        <button type="button" class="st-btn" id="aaEks">Try an example</button>
+        <button type="button" class="st-btn" id="aaRyd">Clear</button>
+      </div>
+      <div id="aaBesked" role="status"></div>
+      <div id="aaResultat" hidden>
+        <h2 class="aa-h2" id="aaTitel" tabindex="-1">Result</h2>
+        <div class="st-stats" id="aaTal"></div>
+        <div id="aaPunkter"></div>
+        <div class="st-actions"><button type="button" class="st-btn" id="aaKopi">Copy report</button></div>
+      </div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What gets checked</h2>
+      <ul>
+        <li><b>Code.</b> Packages that do not exist, missing parts, keys and passwords, and risky lines in JavaScript, TypeScript and Python.</li>
+        <li><b>Commands.</b> What each one does, and which ones delete things, change your system or run a script straight from the web.</li>
+        <li><b>Text.</b> Blanks such as [Your Name], source marks that lost their source, and lines the AI meant for you and not for your reader.</li>
+        <li><b>Quotes, numbers and links.</b> They are gathered in a list, so you can look them up one by one.</li>
+        <li><b>CLAUDE.md, AGENTS.md and SKILL.md files.</b> Length, vague rules, broken settings and keys.</li>
+      </ul>
+      <h2>What it cannot do</h2>
+      <p><b>No findings does not mean the answer is right.</b> The tool does not know whether a claim is true, and it does not run the code. It looks for known patterns, so it can miss problems and can point at lines that are fine.</p>
+      <p>It does not tell you whether an AI wrote the text either. It checks what is in the answer, no matter who wrote it.</p>
+      <h2>Is it private?</h2>
+      <p>The answer is read in your browser and is never uploaded. If the lookup is on, the package names in the code are sent straight from your browser to npm and PyPI when you press the button, and nothing else. Links in the answer are not opened. Keys the tool recognizes are partly hidden in the result and in the report.</p>
+      <h2>Good to know</h2>
+      <ul>
+        <li>If a part is sorted wrongly, pick the right type under "What is it?" and check again. Code blocks with a language name keep it.</li>
+        <li>Line numbers count from the top of what you pasted.</li>
+        <li>The checks for blanks and wording are made for English. Code, commands, numbers and links work in any language.</li>
+        <li>Other languages, such as HTML, SQL and Java, are only searched for keys. They are listed under "Not checked".</li>
+      </ul>
+      <p>Do you have the source the AI used? The <a href="/tools/ai-quote-checker/">AI Quote Checker</a> can see whether the quotes and numbers are really in it.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    #aaTal { grid-template-columns: repeat(3, 1fr); }
+    #aaSvar { min-height: 240px; }
+    .aa-valg { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 10px 0; line-height: 1.45; cursor: pointer; }
+    .aa-valg input { flex: none; width: 22px; height: 22px; margin: 0; }
+    .aa-h2 { scroll-margin-top: 90px; margin: 26px 0 12px; font-size: 1.25rem; }
+    .aa-h2:focus { outline: none; }
+    .aa-gruppe { margin: 26px 0 8px; font-size: 1.08rem; }
+    .aa-dele { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-color); border-radius: 12px; }
+    .aa-dele li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding: 6px 16px; overflow-wrap: anywhere; }
+    .aa-dele li + li { border-top: 1px solid var(--border-color); }
+    .aa-dele span { padding: 8px 0; line-height: 1.5; min-width: 0; }
+    .aa-dele a, .aa-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    #aaResultat a { color: var(--teal-text); }
+    .aa-punkt { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .aa-punkt p { margin: 8px 0 0; line-height: 1.55; }
+    .aa-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .aa-linje { font-size: 0.9rem; }
+    .aa-punkt code { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.88rem; white-space: pre-wrap; }
+    .aa-ok { line-height: 1.7; overflow-wrap: anywhere; }
+    .aa-liste { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; overflow-wrap: anywhere; }
+    .aa-liste li { margin: 0 0 6px; }
+    .aa-links { list-style: none; padding: 0; }
+    .aa-links li { margin: 0; }
+    .aa-kom { margin: 14px 0; }
+    .aa-kom summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+    .aa-kom summary::before { content: '▸'; margin-right: 8px; }
+    .aa-kom[open] summary::before { content: '▾'; }
+    .aa-kom summary::-webkit-details-marker { display: none; }
+  </style>
+
+  <script>
+    import { tjekSvar, MAX_TEGN, MAX_KOMMANDOER } from '../../lib/ai-svar-tjek.mjs';
+    import { esc, slaaAlleOp, skjulNoegler, SPROG, MAX_PAKKER } from '../../lib/kode-tjek.mjs';
+    import { laesBesked } from '../../lib/installationsrute.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    let rapport = '';
+    let koersel = 0;
+    const besked = (klasse: string, html: string) => { $('aaBesked').innerHTML = html ? `<div class="st-msg ${klasse}">${html}</div>` : ''; };
+    // Resultatet gælder kun det svar, der blev tjekket. Ændres noget, fjernes det, og et opslag i gang bliver smidt væk.
+    const nulstil = () => { koersel++; $('aaResultat').hidden = true; $('aaTjek').disabled = false; besked('', ''); };
+
+    type Kort = { niveau: 'fejl' | 'se' | 'ukendt'; titel: string; tekst: string; linjer: number[]; koder: string[]; hvor?: string };
+    const PILLE: Record<string, [string, string]> = { fejl: ['Fix', 'st-pill-no'], se: ['Look at it', 'st-pill-warn'], ukendt: ['Not checked', 'st-pill-warn'] };
+    const FILNAVN: Record<string, string> = { claude: 'Instruction file', skill: 'SKILL.md', memory: 'MEMORY.md' };
+    const flertal = (n: number, en: string, flere = en + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? en : flere}`;
+    // Alt, der vises eller kopieres fra svaret, går igennem her, så en nøgle aldrig står helt
+    const ren = (s: string) => skjulNoegler(s);
+    const vis = (s: string) => esc(ren(s));
+    const klip = (s: string, max = 300) => (s.length > max ? s.slice(0, max) + '…' : s);
+    // Skjul først og klip bagefter: en halv nøgle bliver ikke genkendt og ville stå helt
+    const kort = (s: string, max = 300) => klip(ren(s), max);
+    const visKort = (s: string, max = 300) => esc(kort(s, max));
+    // En adresse med en nøgle eller et navn før @ bliver ikke til et link: nøglen ville blive sendt, og navnet kan skjule, hvor man ender
+    const sikker = (u: string) => ren(u) === u && !/^[a-z]+:\/\/[^/?#]*@/i.test(u);
+    const linjetal = (l: number[]) => (l.length ? `line${l.length > 1 ? 's' : ''} ${l.slice(0, 5).join(', ')}${l.length > 5 ? ' and more' : ''}` : '');
+    const spand = (d: any) => (d.fra === d.til ? `${d.fra}` : `${d.fra}–${d.til}`);
+    const spande = (l: any[]) => `line${l.length > 1 || l[0].fra !== l[0].til ? 's' : ''} ${l.slice(0, 5).map(spand).join(', ')}${l.length > 5 ? ' and more' : ''}`;
+    const link = (slug: string, navn: string) => `<a href="/tools/${slug}/">${navn}</a>`;
+    const kortHtml = (k: Kort) => {
+      const hvor = [k.hvor, linjetal(k.linjer)].filter(Boolean).join(', ');
+      return `<div class="aa-punkt"><div class="aa-hoved"><span class="st-pill ${PILLE[k.niveau][1]}">${PILLE[k.niveau][0]}</span><b>${vis(k.titel)}</b>${hvor ? `<span class="aa-linje">${esc(hvor)}</span>` : ''}</div>${k.tekst ? `<p>${vis(k.tekst)}</p>` : ''}${k.koder.slice(0, 5).map((x) => `<code>${visKort(x)}</code>`).join('')}</div>`;
+    };
+
+    $('aaTjek').addEventListener('click', async () => {
+      nulstil();
+      const min = koersel;
+      const svar = $('aaSvar').value;
+      if (!svar.trim()) return besked('st-warn', 'Paste an answer first.');
+      if (svar.length > MAX_TEGN) return besked('st-warn', `This is too much at once. Paste up to ${MAX_TEGN.toLocaleString('en-US')} characters at a time.`);
+      $('aaTjek').disabled = true;
+      besked('st-muted', 'Checking…');
+      await new Promise((r) => setTimeout(r, 30)); // så beskeden når at komme på skærmen ved lange svar
+      if (min !== koersel) return;
+      try {
+        const r: any = tjekSvar(svar, $('aaType').value);
+        const valgt = r.kode.pakker.slice(0, MAX_PAKKER);
+        const slaaOp = $('aaOpslag').checked && valgt.length > 0;
+        let pakker: any[] = [];
+        if (slaaOp) {
+          besked('st-muted', `Looking up ${flertal(valgt.length, 'package')}…`);
+          const hent = (u: string, o: RequestInit = {}) => fetch(u, { ...o, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) });
+          try { pakker = await slaaAlleOp(valgt, hent); } catch { pakker = valgt.map((p: any) => ({ ...p, status: 'ukendt', tekst: 'The lookup did not work. Try again in a moment.' })); }
+          if (min !== koersel) return;
+        }
+        visResultat(r, svar, pakker, slaaOp);
+        besked('', '');
+      } catch {
+        // Hellere sige det end at lade knappen stå og vente
+        if (min === koersel) { $('aaResultat').hidden = true; besked('st-warn', 'Something went wrong while checking. Try a smaller part of the answer.'); }
+      } finally { if (min === koersel) $('aaTjek').disabled = false; }
+    });
+
+    function visResultat(r: any, svar: string, pakker: any[], slaaOp: boolean) {
+      // Det samme fund på flere linjer bliver ét kort
+      const alle = new Map<string, Kort>();
+      const tilfoej = (niveau: Kort['niveau'], titel: string, tekst: string, linje?: number | null, kode?: string, hvor?: string) => {
+        const id = [niveau, titel, tekst, hvor].join('|');
+        const k = alle.get(id) ?? { niveau, titel, tekst, linjer: [], koder: [], hvor };
+        if (linje && !k.linjer.includes(linje)) k.linjer.push(linje);
+        if (kode && !k.koder.includes(kode)) k.koder.push(kode);
+        alle.set(id, k);
+      };
+      for (const p of pakker) if (p.status !== 'ok') for (const l of p.linjer) tilfoej(p.status, p.navn, (p.importnavn ? `Imported as "${p.importnavn}". ` : '') + p.tekst, l, '', p.oeko === 'npm' ? 'npm package' : 'PyPI package');
+      for (const f of r.kode.fund) tilfoej(f.niveau, f.titel, f.tekst, f.linje, f.kode);
+      for (const k of r.kommandoer) for (const a of k.advarsler) tilfoej('se', 'Check this command before you run it', a, k.linje, k.tekst);
+      for (const i of r.instruks) for (const f of i.fund) tilfoej(f.niveau, FILNAVN[i.type] ?? 'Instruction file', f.tekst, f.linje);
+      for (const x of r.tekst?.rester ?? []) tilfoej(x.niveau, x.titel, x.tekst, x.linje, x.kode);
+      for (const x of r.tekst?.links ?? []) if (x.eksempel) tilfoej('se', 'An example address', 'This link does not lead to a real source. Put in the real address, or take it out.', x.linje, x.url);
+      for (const x of r.andre) if (x.fejl) tilfoej('se', x.navn, x.fejl, x.fra);
+      if (r.afbrudt) tilfoej('se', 'A code block never ends', 'The answer may have stopped halfway, or the last line was not copied. Check that you have all of it.');
+
+      const niveau = (n: string) => [...alle.values()].filter((k) => k.niveau === n).sort((a, b) => (a.linjer[0] ?? 1e9) - (b.linjer[0] ?? 1e9));
+      const fejl = niveau('fejl'), se = niveau('se'), ukendt = niveau('ukendt');
+      const t = r.tekst, links = (t?.links ?? []).filter((x: any) => !x.eksempel);
+      const slaaEfter = t ? t.citater.length + t.tal.length + links.length : 0;
+      $('aaTal').innerHTML = ([[fejl.length, 'to fix'], [se.length, 'to look at'], [slaaEfter, 'to look up']] as [number, string][])
+        .map(([v, l]) => `<div class="st-stat"><b>${v.toLocaleString('en-US')}</b><span>${l}</span></div>`).join('');
+
+      const ud: string[] = [], tekst: string[] = [];
+      const af = (n: string) => r.dele.filter((d: any) => d.type === n);
+      const raekker: string[] = [];
+      const raekke = (navn: string, dele: any[], ekstra: string, hoejre: string) => raekker.push(`<li><span><b>${esc(navn)}</b>, ${spande(dele)}${ekstra ? ` (${esc(ekstra)})` : ''}</span>${hoejre}</li>`);
+      if (af('kode').length) raekke('Code', af('kode'), [...new Set(af('kode').map((d: any) => (SPROG as any)[d.sprog]).filter(Boolean))].join(', '), link('ai-code-checker', 'AI Code Checker'));
+      if (af('kommando').length) raekke('Commands', af('kommando'), '', link('command-explainer', 'Command Explainer'));
+      if (af('instruks').length) raekke('Instruction file', af('instruks'), '', link('claude-md-checker', 'CLAUDE.md Checker'));
+      if (af('tekst').length) raekke('Text', af('tekst'), t.ord ? flertal(t.ord, 'word') : '', link('ai-quote-checker', 'AI Quote Checker'));
+      const andre = new Map<string, any[]>();
+      for (const x of r.andre) andre.set(x.navn, [...(andre.get(x.navn) ?? []), x]);
+      const stort = (s: string) => (s.length <= 4 && /^[a-z]+$/.test(s) ? s.toUpperCase() : s[0].toUpperCase() + s.slice(1));
+      for (const [navn, dele] of andre) raekke(kort(stort(navn), 40), dele, '', '');
+      if (raekker.length) ud.push(`<h3 class="aa-gruppe">What is in the answer</h3><ul class="aa-dele">${raekker.join('')}</ul>`);
+
+      const liste = (navn: string, l: Kort[]) => {
+        if (!l.length) return;
+        ud.push(`<h3 class="aa-gruppe">${navn}</h3>`, ...l.slice(0, 100).map(kortHtml));
+        if (l.length > 100) ud.push(`<p class="aa-ok">And ${l.length - 100} more.</p>`);
+        for (const k of l) tekst.push(`[${PILLE[k.niveau][0]}] ${k.titel}${k.hvor || k.linjer.length ? ` (${[k.hvor, linjetal(k.linjer)].filter(Boolean).join(', ')})` : ''}: ${k.tekst}${k.koder.slice(0, 5).map((x) => `\n    ${kort(x)}`).join('')}`);
+      };
+      if (!r.dele.length) ud.push('<div class="st-msg st-muted aa-gruppe">There was nothing to check.</div>');
+      else if (!fejl.length && !se.length) {
+        const mangler = ukendt.length || (!slaaOp && r.kode.pakker.length) || r.andre.some((x: any) => !x.ok);
+        ud.push(mangler
+          ? '<div class="st-msg st-muted aa-gruppe">Nothing was found, but some parts were not checked. See “Not checked” further down.</div>'
+          : '<div class="st-msg st-ok aa-gruppe">None of the known patterns were found. That does not prove the answer is right, so check what matters to you.</div>');
+      }
+      liste('Fix', fejl);
+      liste('Look at it', se);
+
+      const ok = pakker.filter((p) => p.status === 'ok');
+      if (ok.length) { ud.push(`<p class="aa-ok"><b>Packages that exist:</b> ${ok.map((p) => esc(p.navn)).join(', ')}</p>`); tekst.push('', `Packages that exist: ${ok.map((p) => p.navn).join(', ')}`); }
+
+      if (slaaEfter) {
+        ud.push('<h3 class="aa-gruppe">Look these up yourself</h3><p class="aa-ok">This tool cannot tell whether they are true. Find the source for the ones that matter.</p>');
+        tekst.push('', 'Look these up yourself:');
+        if (t.citater.length) {
+          ud.push(`<p class="aa-ok"><b>Quotes</b></p><ul class="aa-liste">${t.citater.slice(0, 30).map((c: any) => `<li>“${visKort(c.tekst)}” <span class="aa-linje">(line ${c.linje})</span></li>`).join('')}</ul>`);
+          if (t.citater.length > 30) ud.push(`<p class="aa-ok">And ${t.citater.length - 30} more.</p>`);
+          tekst.push(...t.citater.map((c: any) => `- "${c.tekst}" (line ${c.linje})`));
+        }
+        if (t.tal.length) {
+          ud.push(`<p class="aa-ok"><b>Numbers:</b> ${t.tal.slice(0, 60).map((x: any) => vis(x.tekst)).join(', ')}${t.tal.length > 60 ? ` and ${t.tal.length - 60} more` : ''}</p>`);
+          tekst.push(`- Numbers: ${t.tal.map((x: any) => x.tekst).join(', ')}`);
+        }
+        if (links.length) {
+          ud.push(`<p class="aa-ok"><b>Links</b></p><ul class="aa-liste aa-links">${links.slice(0, 50).map((x: any) => (sikker(x.url) ? `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow">${visKort(x.url, 120)}</a></li>` : `<li>${visKort(x.url, 120)}</li>`)).join('')}</ul>`);
+          if (links.length > 50) ud.push(`<p class="aa-ok">And ${links.length - 50} more.</p>`);
+          tekst.push(...links.map((x: any) => `- ${x.url}`));
+        }
+      }
+
+      if (t?.fraser.length) {
+        const f = t.fraser.slice(0, 20).map((x: any) => `${x.tekst}${x.antal > 1 ? ` (${x.antal} times)` : ''}`);
+        ud.push(`<h3 class="aa-gruppe">Wording</h3><p class="aa-ok">AI uses these words a lot. They are not wrong, but you may want plainer ones: ${f.map((x: string) => esc(x)).join(', ')}${t.fraser.length > 20 ? ` and ${t.fraser.length - 20} more` : ''}. The ${link('ai-slop-checker', 'AI Slop Checker')} shows where they are.</p>`);
+        tekst.push('', `Words AI uses a lot: ${f.join(', ')}`);
+      }
+
+      if (r.kommandoer.length) {
+        const k = r.kommandoer.slice(0, MAX_KOMMANDOER);
+        ud.push(`<details class="aa-kom"><summary>What the ${r.kommandoer.length === 1 ? 'command does' : `${r.kommandoer.length} commands do`}</summary>${k.map((x: any) => {
+          const kendt = x.hvad.filter((h: any) => h.tekst), ukendte = x.hvad.filter((h: any) => !h.tekst).map((h: any) => h.navn);
+          return `<div class="aa-punkt"><span class="aa-linje">Line ${x.linje}</span><code>${visKort(x.tekst)}</code>${kendt.map((h: any) => `<p><b>${vis(h.navn)}</b>: ${esc(h.tekst)}</p>`).join('')}${ukendte.length ? `<p>Not in our list: ${ukendte.slice(0, 5).map((n: string) => visKort(n, 60)).join(', ')}. Look it up before you run it.</p>` : ''}</div>`;
+        }).join('')}${r.kommandoer.length > k.length ? `<p class="aa-ok">Only the first ${k.length} of ${r.kommandoer.length} commands are explained. All of them were checked for known risks.</p>` : ''}</details>`);
+      }
+
+      // Det, der ikke blev tjekket, siges højt
+      const ej: string[] = [];
+      for (const [navn, dele] of andre) {
+        const uden = dele.filter((d) => !d.fejl);
+        if (!uden.length) continue;
+        if (uden.every((d) => d.ok)) ej.push(`JSON, ${spande(uden)}: it can be read as JSON, but the content was not checked.`);
+        else if (navn === 'an error message') {
+          const kendt = uden.some((d) => laesBesked(svar.split(/\r\n?|\n/).slice(d.fra - 1, d.til).join('\n')).status === 'fundet');
+          ej.push(`An error message, ${spande(uden)}.${kendt ? '|kendt' : ''}`);
+        } else ej.push(`${kort(stort(navn), 40)}, ${spande(uden)}: only searched for keys.`);
+      }
+      if (!slaaOp && r.kode.pakker.length) ej.push(`Packages, not looked up: ${r.kode.pakker.map((p: any) => p.navn).join(', ')}.`);
+      else if (r.kode.pakker.length > MAX_PAKKER) ej.push(`Only the first ${MAX_PAKKER} of ${r.kode.pakker.length} packages were looked up.`);
+      if (ukendt.length || ej.length) {
+        liste('Not checked', ukendt);
+        if (!ukendt.length) ud.push('<h3 class="aa-gruppe">Not checked</h3>');
+        if (ej.length) ud.push(`<ul class="aa-liste">${ej.map((x) => `<li>${esc(x.replace('|kendt', ''))}${x.endsWith('|kendt') ? ` ${link('why-wont-it-install', 'Why Won’t It Install?')} may know it.` : ''}</li>`).join('')}</ul>`);
+        if (ej.length) tekst.push('', 'Not checked:', ...ej.map((x) => `- ${x.replace('|kendt', '')}`));
+      }
+
+      $('aaPunkter').innerHTML = ud.join('');
+      rapport = ren(['AI Answer Checker - techfeedwatch.com/tools/ai-answer-checker/', `${fejl.length} to fix, ${se.length} to look at, ${slaaEfter} to look up`, '', ...tekst, '', 'No findings does not mean the answer is right.'].join('\n').replace(/\n{3,}/g, '\n\n'));
+      $('aaResultat').hidden = false;
+      $('aaTitel').focus();
+      $('aaTitel').scrollIntoView({ block: 'start' });
+    }
+
+    $('aaSvar').addEventListener('input', nulstil);
+    $('aaType').addEventListener('change', nulstil);
+    $('aaOpslag').addEventListener('change', nulstil);
+    $('aaRyd').addEventListener('click', () => { $('aaSvar').value = ''; $('aaType').value = 'auto'; nulstil(); $('aaSvar').focus(); });
+    $('aaEks').addEventListener('click', () => {
+      nulstil();
+      $('aaType').value = 'auto';
+      $('aaSvar').value = [
+        'Sure! Here is how to limit logins in Express. According to one report, "most small sites have no limit at all", and 43% of attacks in 2024 were aimed at login pages.【4†source】',
+        '',
+        'First install the packages and clear the old cache:',
+        '',
+        '```bash',
+        'npm install express express-smart-login-limiter-pro',
+        'sudo rm -rf /var/cache/myapp',
+        '```',
+        '',
+        'Then add this to server.js:',
+        '',
+        '```js',
+        "import express from 'express';",
+        "import { limiter } from 'express-smart-login-limiter-pro';",
+        '',
+        'const app = express();',
+        "app.post('/login', limiter({ max: 5 }), (req, res) => {",
+        '  // ... rest of the code stays the same',
+        '});',
+        '```',
+        '',
+        'You can read more at https://expressjs.com/en/guide/using-middleware.html',
+        '',
+        'Let me know if you would like a version with Redis!',
+      ].join('\n');
+      $('aaTjek').click();
+    });
+    $('aaKopi').addEventListener('click', async () => {
+      const b = $('aaKopi');
+      try { await navigator.clipboard.writeText(rapport); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
+      setTimeout(() => { b.textContent = 'Copy report'; }, 1800);
+    });
+  </script>
+</MainLayout>

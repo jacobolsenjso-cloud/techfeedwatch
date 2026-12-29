@@ -44,6 +44,7 @@ const SKUD = {
   'tools-why-wont-it-install': { felt: '#irKort', b: 1000 },
   'tools-pc-passport': { felt: '#ppBog', b: 620 },
   'tools-website-history-checker': { felt: '#thLinje', b: 620, goer: domaene('thDomaene', 'thTjek'), foto: { b: 760, ro: 14000, goer: domaene('thDomaene', 'thTjek', 'wikipedia.org') } },
+  'tools-ai-answer-checker': { felt: '#aaResultat .st-stats', videre: true, b: 620, goer: klik('aaEks') },
   'tools-ai-quote-checker': { felt: '#qcResultat .st-stats', videre: true, b: 620, goer: klik('qcEks') },
   'tools-ai-code-checker': { felt: '#kcResultat .st-stats', videre: true, b: 620, goer: klik('kcEks') },
   'tools-ai-search-clicks': { felt: '#aiOut', b: 620, goer: klik('aiSample') },
