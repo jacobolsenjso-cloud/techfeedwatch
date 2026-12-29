@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { WEB_CHECKS } from '../../lib/ai-web-checks.mjs';
+import SenestBrugt from '../../components/SenestBrugt.astro';
+import { WEB_CHECKS, GRUPPER } from '../../lib/ai-web-checks.mjs';
 import { findTool, TOOLS } from '../../lib/tools';
 import maal from '../../../ai-web-checks-fotos.json';
 
@@ -13,6 +14,9 @@ const alle = WEB_CHECKS.map((o) => {
   return { ...o, tool, b: m[0], h: m[1] };
 });
 const [foerst, ...resten] = alle;
+const grupper = GRUPPER.map((g) => ({ ...g, kort: resten.filter((o) => o.gruppe === g.id) }));
+const udenGruppe = resten.filter((o) => !GRUPPER.some((g) => g.id === o.gruppe));
+if (udenGruppe.length) throw new Error(`AI & Web Checks: mangler gruppe: ${udenGruppe.map((o) => o.slug).join(', ')}`);
 
 const title = 'AI & Web Checks';
 const description = `${alle.length} free tools that check AI answers, bots and websites: is the bot real, is the quote true, how old is the site? No sign-up.`;
@@ -31,11 +35,13 @@ const listSchema = {
 <MainLayout title={title} description={description} schema={listSchema}>
   <div class="og">
     <header class="og-top">
-      <h1>AI & Web Checks</h1>
+      <h1 tabindex="-1">AI & Web Checks</h1>
       <p>Is the bot real? Is the quote true? How old is the site? {alle.length} free tools that help you find out, with no sign-up.</p>
     </header>
 
-    <article class="og-stor">
+    <SenestBrugt slugs={alle.map((o) => o.slug)} hvad="web checks" />
+
+    <article class="og-stor" data-id={foerst.slug} data-titel={foerst.tool.title} data-foto={`/ai-web-checks/${foerst.slug}-560.webp`}>
       <div class="og-foto">
         <img src={`/ai-web-checks/${foerst.slug}-1040.webp`} srcset={srcset(foerst.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={foerst.b} height={foerst.h} alt={foerst.alt} fetchpriority="high" />
       </div>
@@ -47,21 +53,27 @@ const listSchema = {
       </div>
     </article>
 
-    <div class="og-grid">
-      {resten.map((o) => (
-        <article class="og-kort">
-          <div class:list={['og-foto', o.hel && 'og-hel']}>
-            <img src={`/ai-web-checks/${o.slug}-560.webp`} srcset={srcset(o.slug)} sizes="(max-width: 640px) 92vw, (max-width: 1160px) 46vw, 520px" width={o.b} height={o.h} alt={o.alt} loading="lazy" />
-          </div>
-          <div class="og-tekst">
-            <p class="og-navn">{o.tool.title}</p>
-            <h2><a href={`/tools/${o.slug}/`}>{o.overskrift}</a></h2>
-            <p>{o.tekst}</p>
-            <span class="og-gaa" aria-hidden="true">{o.knap} →</span>
-          </div>
-        </article>
-      ))}
-    </div>
+    {grupper.map((g, nr) => (
+      <section class:list={['og-gruppe', 'og-g-' + g.id]} aria-labelledby={'og-' + g.id}>
+        <div class="og-gruppe-top"><h2 id={'og-' + g.id}>{g.navn}</h2><p>{g.tekst}</p></div>
+        <div class:list={['og-grid', g.kort.length === 2 && 'og-to']}>
+          {g.kort.map((o) => (
+            <article class="og-kort" data-id={o.slug} data-titel={o.tool.title} data-foto={`/ai-web-checks/${o.slug}-560.webp`}>
+              <div class:list={['og-foto', o.hel && 'og-hel']}>
+                <img src={`/ai-web-checks/${o.slug}-560.webp`} srcset={srcset(o.slug)} sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 350px" width={o.b} height={o.h} alt={o.alt} loading={nr ? 'lazy' : 'eager'} decoding="async" />
+              </div>
+              <div class="og-tekst">
+                <p class="og-navn">{o.tool.title}</p>
+                <h3><a href={`/tools/${o.slug}/`}>{o.overskrift}</a></h3>
+                <p>{o.tekst}</p>
+                <p class="og-brugt" data-brugt={o.slug} hidden></p>
+                <span class="og-gaa" aria-hidden="true">{o.knap} →</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
 
     <p class="og-slut">Looking for something else? <a href="/tools/">Search all {TOOLS.length} free tools</a></p>
   </div>
@@ -89,19 +101,36 @@ const listSchema = {
     .og-knap:hover { background: #dbeafe; }
     .og-knap:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
 
-    .og-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    /* Hver gruppe har sin egen ramme og farve */
+    .og-gruppe { --k: #1d4ed8; margin-bottom: 22px; padding: 16px 18px 18px; border: 1px solid var(--border-color); border-top: 4px solid var(--k); border-radius: 18px; background: color-mix(in srgb, var(--k) 4%, var(--card-bg)); }
+    .og-g-sites { --k: #0f766e; }
+    .og-g-svar { --k: #7e22ce; }
+    body.dark-mode .og-gruppe { --k: #8fb0ff; border-color: #2c3b61; border-top-color: var(--k); background: color-mix(in srgb, var(--k) 4%, #0f172c); }
+    body.dark-mode .og-g-sites { --k: #5eead4; }
+    body.dark-mode .og-g-svar { --k: #d0a5ff; }
+    .og-gruppe-top { margin-bottom: 14px; }
+    .og-gruppe-top h2 { margin: 0 0 2px; font-size: 1.35rem; }
+    .og-gruppe-top p { margin: 0; color: #4b5563; }
+    body.dark-mode .og-gruppe-top p { color: #b6bcc7; }
+    .og-top h1:focus { outline: none; }
+    .og-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .og-to { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .og-kort .og-tekst > p.og-brugt.og-brugt { margin: 0 0 8px; font-size: 0.87rem; font-weight: 600; color: #166534; }
+    .og-kort .og-tekst > p.og-brugt[hidden] { display: none; }
+    body.dark-mode .og-kort .og-tekst > p.og-brugt.og-brugt { color: #86efac; }
+    body.dark-mode .og-kort { border-color: #2c3b61; background: #16203a; }
     .og-kort { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: 18px; overflow: hidden; background: var(--card-bg); transition: border-color 0.15s ease; }
     .og-kort:hover { border-color: var(--teal-text); }
     .og-kort .og-foto { aspect-ratio: 16 / 10; }
-    .og-kort .og-tekst { padding: 18px 22px 20px; display: flex; flex-direction: column; flex: 1; }
+    .og-kort .og-tekst { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
     .og-navn { margin: 0 0 4px; font-size: 0.9rem; font-weight: 650; color: var(--teal-text); }
-    .og-kort h2 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
-    .og-kort h2 a { color: inherit; text-decoration: none; }
+    .og-kort h3 { margin: 0 0 8px; font-size: 1.18rem; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+    .og-kort h3 a { color: inherit; text-decoration: none; }
     /* Hele kortet kan trykkes, men der er kun ét link at høre for en skærmlæser */
-    .og-kort h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
-    .og-kort h2 a:focus-visible { outline: none; }
-    .og-kort:has(h2 a:focus-visible) { outline: 3px solid var(--teal-text); outline-offset: 2px; }
-    .og-kort .og-tekst > p:not(.og-navn) { margin: 0 0 12px; line-height: 1.55; color: #4b5563; }
+    .og-kort h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+    .og-kort h3 a:focus-visible { outline: none; }
+    .og-kort:has(h3 a:focus-visible) { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    .og-kort .og-tekst > p:not(.og-navn) { margin: 0 0 12px; font-size: 0.95rem; line-height: 1.5; color: #4b5563; }
     body.dark-mode .og-kort .og-tekst > p:not(.og-navn) { color: #b6bcc7; }
     .og-gaa { margin-top: auto; font-weight: 650; color: var(--teal-text); }
     .og-slut { margin: 28px 0 0; }
@@ -113,10 +142,9 @@ const listSchema = {
       .og-top p { font-size: 1rem; }
       .og-stor .og-tekst { padding: 20px; }
       .og-stor h2 { font-size: 1.7rem; }
-      .og-grid { gap: 16px; }
-      .og-kort .og-tekst { padding: 16px 18px 18px; }
-      .og-kort h2 { font-size: 1.25rem; }
+      .og-gruppe { padding: 12px 12px 14px; }
     }
+    @media (max-width: 960px) { .og-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px) {
       .og-stor, .og-grid { grid-template-columns: minmax(0, 1fr); }
       .og-stor .og-tekst { padding: 8px 20px 24px; }

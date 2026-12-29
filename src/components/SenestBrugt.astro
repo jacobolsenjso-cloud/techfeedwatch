@@ -1,0 +1,97 @@
+---
+// "Pick up where you left off" på /tools/ og /tools/ai-web-checks/ (29/12-2026).
+// Viser de seneste 5 værktøjer (3 på mobil), hvornår de blev brugt, og hvor mange af sidens værktøjer man har prøvet.
+// Navn og billede hentes fra sidens egne kort: [data-id][data-titel] og data-ikon eller data-foto.
+// Ses kun af dem, der har brugt et værktøj. Alt ligger i browseren (src/lib/brugte-vaerktoejer.mjs).
+interface Props { slugs: string[]; hvad: string }
+const { slugs, hvad } = Astro.props;
+---
+<section class="sb" id="senestBrugt" data-slugs={slugs.join(' ')} data-hvad={hvad} aria-labelledby="sbT" hidden>
+  <div class="sb-top">
+    <h2 id="sbT">Pick up where you left off</h2>
+    <button type="button" id="sbGlem">Clear</button>
+  </div>
+  <ul class="sb-liste" id="sbListe"></ul>
+  <div class="sb-bund">
+    <span class="sb-spor" aria-hidden="true"><span id="sbFyld"></span></span>
+    <p id="sbTal"></p>
+    <p>Saved only in this browser.</p>
+  </div>
+</section>
+<script is:inline>
+  // Straks efter opmærkningen, så siden ikke hopper, når listen fyldes
+  try {
+    const boks = document.getElementById('senestBrugt'), mine = boks.dataset.slugs.split(' ');
+    boks.hidden = !JSON.parse(localStorage.getItem('tfw_tools') || '[]').some((x) => mine.includes(x && x.s || x));
+  } catch { /* spærret eller ødelagt lager: boksen bliver skjult */ }
+</script>
+
+<script>
+  import { hentBrug, glemBrugte, brugtTekst } from '../lib/brugte-vaerktoejer.mjs';
+  const boks = document.getElementById('senestBrugt')!, liste = document.getElementById('sbListe')!;
+  const kort = new Map([...document.querySelectorAll<HTMLElement>('[data-id][data-titel]')].map((k) => [k.dataset.id!, k]));
+  const lav = (tag: string, klasse: string, tekst = '') => { const e = document.createElement(tag); e.className = klasse; e.textContent = tekst; return e; };
+  const vis = () => {
+    const brug = hentBrug().filter((x) => kort.has(x.s)), ialt = boks.dataset.slugs!.split(' ').length;
+    boks.hidden = !brug.length;
+    liste.replaceChildren(...brug.slice(0, 5).map(({ s, t }) => {
+      const { titel, ikon, foto } = kort.get(s)!.dataset, li = document.createElement('li'), a = lav('a', 'sb-kort') as HTMLAnchorElement;
+      a.href = `/tools/${s}/`;
+      const billede = lav('span', foto ? 'sb-foto' : 'sb-ikon', foto ? '' : ikon);
+      billede.setAttribute('aria-hidden', 'true');
+      if (foto) { const i = new Image(200, 125); i.src = foto; i.alt = ''; billede.append(i); }
+      const tekst = lav('span', 'sb-tekst');
+      tekst.append(lav('span', 'sb-navn', titel), lav('span', 'sb-tid', brugtTekst(t)));
+      a.append(billede, tekst); li.append(a);
+      return li;
+    }));
+    document.getElementById('sbTal')!.textContent = `You have tried ${brug.length} of ${ialt} ${boks.dataset.hvad}.`;
+    document.getElementById('sbFyld')!.style.width = `${Math.max(2, Math.round((brug.length / ialt) * 100))}%`;
+    // Mærke på de kort, der har plads til det (AI & Web Checks)
+    document.querySelectorAll<HTMLElement>('[data-brugt]').forEach((m) => {
+      const b = brug.find((x) => x.s === m.dataset.brugt);
+      m.hidden = !b; m.textContent = b ? `✓ ${brugtTekst(b.t)}` : '';
+    });
+  };
+  document.getElementById('sbGlem')!.addEventListener('click', () => { glemBrugte(); vis(); document.querySelector<HTMLElement>('.tl h1, .og h1')?.focus(); });
+  window.addEventListener('pageshow', vis);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) vis(); });
+  vis();
+</script>
+
+<style is:global>
+  .sb { margin-bottom: 28px; padding: 14px 18px 16px; border: 1px solid var(--border-color); border-left: 4px solid #1d4ed8; border-radius: 18px; background: var(--card-bg); }
+  .sb[hidden] { display: none; }
+  .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sb-top h2 { margin: 0; font-size: 1.15rem; }
+  .sb-top button { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--teal-text); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+  .sb-top button:hover { text-decoration: underline; }
+  .sb-liste { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; padding: 0; list-style: none; }
+  .sb-liste:empty { min-height: 130px; }
+  .sb-kort { display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-color); color: inherit; text-decoration: none; }
+  .sb-kort:hover { border-color: var(--teal-text); }
+  .sb-kort:focus-visible { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+  .sb-ikon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--hover-bg); font-size: 1.25rem; line-height: 1; }
+  .sb-foto { flex: none; border-radius: 8px; overflow: hidden; background: #0f1733; aspect-ratio: 16 / 10; }
+  .sb-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .sb-tekst { min-width: 0; display: grid; gap: 2px; }
+  .sb-navn { font-size: 0.93rem; font-weight: 700; line-height: 1.3; }
+  .sb-tid, .sb-bund p { font-size: 0.84rem; color: #4b5563; }
+  .sb-bund { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .sb-bund p { margin: 0; }
+  .sb-spor { flex: 0 1 200px; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+  .sb-spor span { display: block; height: 100%; border-radius: 3px; background: #1d4ed8; }
+  body.dark-mode .sb { border-color: #2c3b61; border-left-color: #8fb0ff; }
+  body.dark-mode .sb-kort { border-color: #2c3b61; }
+  body.dark-mode .sb-kort:hover { border-color: var(--teal-text); }
+  body.dark-mode .sb-tid, body.dark-mode .sb-bund p { color: #b6bcc7; }
+  body.dark-mode .sb-spor { background: #2c3b61; }
+  body.dark-mode .sb-spor span { background: #8fb0ff; }
+  @media (max-width: 900px) { .sb-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sb-liste li:nth-child(n + 4) { display: none; } }
+  @media (max-width: 600px) {
+    .sb { padding: 8px 12px 12px; margin-bottom: 22px; }
+    .sb-liste { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .sb-kort { flex-direction: row; align-items: center; padding: 8px 10px; }
+    .sb-foto { width: 76px; }
+  }
+</style>
