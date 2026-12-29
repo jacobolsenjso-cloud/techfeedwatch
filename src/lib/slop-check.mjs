@@ -62,13 +62,16 @@ export const FRASER = [
 ];
 
 // Tal med betydning (samme mønster som sitets konkret.mjs).
-const TAL = /(\$|€|£)\s?\d[\d.,]*|\d[\d.,]*\s?(%|percent|million|billion|trillion|k\b|GB|TB|MB|ms|seconds|minutes|hours|days|weeks|months|years|x\b)|\b(19|20)\d\d\b/g;
+const TAL = /(\$|€|£)\s?\d[\d.,]*|(?<!\d[.,]*)\d[\d.,]*\s?(%|percent|million|billion|trillion|k\b|GB|TB|MB|ms|seconds|minutes|hours|days|weeks|months|years|x\b)|\b(19|20)\d\d\b/g;
 
 export function analyser(tekst) {
   const t = String(tekst || '');
   const ord = t.match(/[A-Za-z]+(?:['’][A-Za-z]+)?/g) || [];
   const antalOrd = ord.length;
-  const saetninger = (t.match(/[^.!?\n]+[.!?]+/g) || (t.trim() ? [t] : [])).map((s) => s.trim()).filter((s) => s.split(/\s+/).length >= 3);
+  // Slutter en linje uden tegn, er den ikke en sætning. Filteret bagefter (og ikke [.!?]+ i mønsteret) holder lange tekster hurtige.
+  const medTegn = (t.match(/[^.!?\n]+[.!?]*/g) || []).filter((s) => /[.!?]$/.test(s));
+  const fundne = medTegn.length ? medTegn : t.trim() ? [t] : [];
+  const saetninger = fundne.map((s) => s.trim()).filter((s) => s.split(/\s+/).length >= 3);
   const fund = [];
   for (const [re, forslag] of ORD) for (const m of t.matchAll(re)) fund.push({ start: m.index, slut: m.index + m[0].length, tekst: m[0], slags: 'word', forslag });
   for (const re of FRASER) for (const m of t.matchAll(re)) fund.push({ start: m.index, slut: m.index + m[0].length, tekst: m[0], slags: 'phrase', forslag: 'cut it, or say the specific thing' });

@@ -1,0 +1,304 @@
+// Hjernen bag AI Answer Checker (29/12-2026): deler et indsat AI-svar op i kode, kommandoer, instruktionsfiler og tekst,
+// og sender hvert stykke til det samme modul, som den enkelte værktøjsside bruger. Alt sker i browseren.
+// Pakkeopslag (npm/PyPI) laves af siden bagefter med slaaAlleOp fra kode-tjek.mjs.
+import { tjekKode, gaetSprog, samlPakker } from './kode-tjek.mjs';
+import { forklar, KOMMANDOER } from './kommando-forklar.mjs';
+import { tjek as tjekInstruks } from './claude-md-tjek.mjs';
+import { analyser } from './slop-check.mjs';
+import { findCitater, findTal } from './ai-quote-checker.mjs';
+
+export const MAX_TEGN = 400000;
+export const MAX_KOMMANDOER = 60;
+export const TYPER = { kode: 'Code', kommando: 'Commands', instruks: 'Instruction file', tekst: 'Text', andet: 'Not checked' };
+
+// ---------- Hvad er det for et stykke? ----------
+const SPROG = {
+  js: 'js', jsx: 'js', javascript: 'js', mjs: 'js', cjs: 'js', node: 'js', ts: 'js', tsx: 'js', typescript: 'js', vue: 'js', svelte: 'js', astro: 'js',
+  py: 'py', python: 'py', python3: 'py',
+};
+const SKAL = new Set(['bash', 'sh', 'shell', 'console', 'zsh', 'terminal', 'shell-session', 'shellsession', 'powershell', 'pwsh', 'ps1', 'cmd', 'bat', 'batch']);
+const DOK = new Set(['md', 'markdown', 'mdx']);
+// Linjer, som ChatGPT og andre sætter over en kodeboks, og som følger med, når man kopierer fra siden
+const MAERKAT = /^(?:bash|sh|shell|zsh|powershell|cmd|python|py|javascript|js|jsx|typescript|ts|tsx|json|html|css|sql|yaml|text|plaintext|markdown|copy|copy code|edit)$/i;
+
+const SIKRE = new Set(('ls cd pwd mkdir rm rmdir cp mv chmod chown curl wget tar zip unzip ssh scp sudo sed awk xargs git npm npx node docker pip pip3 python python3 yarn pnpm bun bunx brew apt apt-get dnf yum pacman ' +
+  'choco winget scoop cargo rustup gem bundle composer php dotnet java mvn gradle kubectl helm terraform aws az gcloud gh wrangler vercel netlify claude codex gemini systemctl journalctl uv uvx poetry conda deno uvicorn psql mysql ollama ffmpeg ' +
+  'iwr irm iex del rd md ipconfig sfc dism diskpart').split(' '));
+// Ord, der også kan begynde en almindelig sætning. De skal ligne en kommando på resten af linjen.
+const TVETYDIGE = new Set([...Object.keys(KOMMANDOER).filter((k) => !SIKRE.has(k)), 'make', 'go', 'export', 'source', 'open', 'set', 'service', 'format', 'time', 'test', 'start', 'code', 'env', 'export', 'reg', 'net']);
+const SAETNINGSORD = /^(?:is|are|was|were|has|have|had|will|can|could|should|would|may|does|do|did|and|or|but|that|which|the|a|an|you|your|it|its|we|they|for|to|in|on|of|as|with|also|lets|helps|makes|works|uses|supports|provides|allows|commands?|projects?|users?|developers?|packages?|installs|runs)$/i;
+const CMDLET = /^(?:Get|Set|New|Remove|Start|Stop|Restart|Invoke|Test|Install|Uninstall|Import|Export|Add|Clear|Copy|Move|Rename|Select|Where|ForEach|Write|Read|Out|Format|ConvertTo|ConvertFrom|Enable|Disable|Update|Register|Resolve|Expand|Compress)-(?!(?:Up|Ups|On|Ons|Only|Off|In|Out)\b)[A-Z][A-Za-z]{2,40}(?=\s|$)/;
+const PROMPT = /^\s{0,8}(?:\$|PS(?: [^>\n]{1,200})?>|[A-Z]:\\[^>\n]{0,200}>)\s+(?=\S)/;
+
+export const udenPrompt = (l) => l.replace(PROMPT, '').trim();
+
+export function erKommando(linje) {
+  if (linje.length > 4000) return false;
+  if (PROMPT.test(linje)) return !/^\$\s+\d/.test(linje.trim());
+  let ord = linje.trim().split(/\s+/);
+  while (ord.length > 1 && /^[A-Za-z_]\w*=\S*$/.test(ord[0])) ord = ord.slice(1);
+  if (CMDLET.test(ord[0] || '')) return true;
+  if (ord[0] === 'sudo') ord = ord.slice(1);
+  const navn = ord[0] || '', rest = ord.slice(1);
+  if (/^\.{0,2}\/[\w./-]+$/.test(navn) && /\.(?:sh|py|exe|bat|ps1)$|^\.\/\w/.test(navn)) return true;
+  const sikker = SIKRE.has(navn), tvetydig = TVETYDIGE.has(navn);
+  if (!sikker && !tvetydig) return false;
+  if (rest.length && SAETNINGSORD.test(rest[0])) return false;
+  const slut = /[.!?:,]$/.test(linje.trim()) && !/(?:^|\s)\.{1,2}$/.test(linje.trim());
+  if (sikker) return !(slut && rest.length > 3) && !(rest.length > 6 && !/[-/.=|&"'$@:\\]/.test(rest.join(' ')));
+  if (!rest.length) return false;
+  return !slut && (/(?:^|\s)-{1,2}\w|[/|>$*=~\\]|\w\.\w/.test(rest.join(' ')) || (rest.length === 1 && navn !== 'go' && navn !== 'time'));
+}
+
+const KODELINJE = [
+  /[;{}]\s*$/, /^\s*[)\]}]+[;,)\]}]*\s*$/, /=>/, /^\s*(?:\/\/|\/\*|\*\/|\* )/, /^\s*@[\w.]+(?:\(.*\))?\s*$/,
+  /^\s*import\s+(?:[\w*{].*\sfrom\s+)?['"][^'"]+['"]/, /^\s*from\s+[\w.]+\s+import\s+[\w(*]/, /^\s*import\s+[\w.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.]+)*\s*$/,
+  /^\s*(?:const|let|var)\s+[\w$[{]/, /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|class|interface|enum)\b.*[({:]?\s*$/,
+  /^\s*(?:async\s+)?def\s+\w+\s*\(/, /^\s*(?:if|elif|for|while|with|except|try|else|finally)\b.*:\s*(?:#.*)?$/, /^\s*(?:return|raise|yield|await|throw)\b(?!.*[a-z]\.\s*$)/,
+  /^\s*[A-Za-z_$][\w$.[\]'"]*\s*[-+*/|&]?=\s*\S/, /^\s*[A-Za-z_$][\w$.]*\(.*\)\s*;?\s*(?:#.*)?$/, /^\s*["'][\w$ -]+["']\s*:\s*\S/, /^\s*<\/?[A-Za-z][\w.-]*(?:\s[^<>]*)?\/?>/,
+];
+const erKode = (l) => l.length <= 4000 && KODELINJE.some((r) => r.test(l)) && !/^\s*(?:if|for|while|with|try|else|class|import|return)\b[^()=[\]{}'"]*[a-z],? [a-z]+ [a-z]+ [^()=[\]{}'"]*:\s*$/i.test(l.slice(0, 400));
+const erListe = (l) => /^\s*(?:[-*+•]|\d{1,3}[.)])\s/.test(l);
+
+// Sprog, vi ikke har et tjek til. Navnet vises, så man ved, at stykket blev sprunget over.
+function andetSprog(t) {
+  const s = t.trimStart().slice(0, 20000);
+  if (/^<(?:!doctype|html|head|body|div|section|svg|\?xml)\b/i.test(s)) return 'HTML';
+  if (/^(?:SELECT|INSERT INTO|CREATE (?:TABLE|INDEX|VIEW|DATABASE)|UPDATE \w+ SET|DELETE FROM|ALTER TABLE)\b/i.test(s)) return 'SQL';
+  if (/^<\?php/.test(s)) return 'PHP';
+  if (/^(?:package \w+\s*$|func \w+\()/m.test(s) && /\bfunc\b/.test(s)) return 'Go';
+  if (/^\s*(?:use [\w:]+(?:::[\w{]).*;|(?:pub )?fn \w+)/m.test(s) && /\bfn \w+/.test(s)) return 'Rust';
+  if (/^\s*#include\s*[<"]/m.test(s)) return 'C or C++';
+  if (/^\s*(?:using [A-Z][\w.]+;|namespace [\w.]+)/m.test(s)) return 'C#';
+  if (/^\s*(?:import java|package [\w.]+;|public (?:final |abstract )?class )/m.test(s)) return 'Java';
+  if (/^(?:@media\b|:root\b|[.#]?[a-z][\w.#: >-]*)\s*\{\s*$/im.test(s) && /^\s*[a-z-]+\s*:\s*[^;{}]+;\s*$/m.test(s) && !/\b(?:const|let|var|function|return)\b/.test(s)) return 'CSS';
+  if (/^(?:FROM \S+|# syntax=docker)/.test(s) && /^(?:RUN|CMD|COPY|ENTRYPOINT|WORKDIR)\b/m.test(s)) return 'Dockerfile';
+  if (/^(?:diff --git|--- a\/|@@ -)/.test(s)) return 'diff';
+  return null;
+}
+const pakkefil = (t) => gaetSprog(t.slice(0, 200000)) === 'json';
+
+// CLAUDE.md, AGENTS.md eller SKILL.md. Kun når teksten selv viser det; ellers er det bare et dokument.
+export function erInstruks(t) {
+  const s = t.trimStart().slice(0, 6000);
+  const fm = /^---[ \t]*\n([\s\S]{1,5000}?)\n---[ \t]*(?:\n|$)/.exec(s);
+  if (fm) return /^name\s*:/m.test(fm[1]) && /^description\s*:/m.test(fm[1]) || /^(?:allowed-tools|disable-model-invocation|when_to_use|argument-hint)\s*:/m.test(fm[1]);
+  return /^#{1,2} [^\n]{0,80}\b(?:CLAUDE|AGENTS|CLAUDE\.local)(?:\.md)\b/i.test(s) || /This file provides guidance to Claude Code/i.test(s.slice(0, 1500));
+}
+
+function gaetBoks(t) {
+  if (erInstruks(t)) return { type: 'instruks' };
+  if (/^\s*[[{]/.test(t)) { if (pakkefil(t)) return { type: 'kode', sprog: 'json' }; if (/^\s*(?:\{\s*(?:"|\}|$)|\[\s*(?:["{[\d\]]|$))/.test(t)) return { type: 'andet', navn: 'JSON', json: true }; }
+  const andet = andetSprog(t);
+  if (andet) return { type: 'andet', navn: andet };
+  const l = t.split('\n').filter((x) => x.trim() && !/^\s*#/.test(x));
+  const k = l.filter(erKommando).length, c = l.filter(erKode).length;
+  if (k && k >= c) return { type: 'kommando' };
+  if (c && c >= l.length * 0.3) return { type: 'kode', sprog: gaetSprog(t) };
+  if (l.length && gaetSprog(t) === 'req') return { type: 'kode', sprog: 'req' };
+  return { type: 'andet', navn: 'plain text' };
+}
+function boksType(navn, t) {
+  const n = navn.toLowerCase();
+  if (SPROG[n]) return { type: 'kode', sprog: SPROG[n] };
+  if (SKAL.has(n)) return { type: 'kommando' };
+  if (DOK.has(n)) return erInstruks(t) ? { type: 'instruks' } : { type: 'andet', navn: 'a Markdown document' };
+  if (n === 'json') return pakkefil(t) ? { type: 'kode', sprog: 'json' } : { type: 'andet', navn: 'JSON', json: true };
+  if (!n || ['text', 'txt', 'plaintext', 'plain'].includes(n)) return gaetBoks(t);
+  return { type: 'andet', navn };
+}
+
+// ---------- Del svaret op ----------
+const HEGN = /^\s{0,40}(`{3,}|~{3,})[ \t]*([^`\n]*)$/;
+function delHegn(l) {
+  const dele = [];
+  let tekstFra = 0, afbrudt = false;
+  const tekst = (til) => { if (l.slice(tekstFra, til).some((x) => x.trim())) dele.push({ type: 'tekst', fra: tekstFra, til }); };
+  for (let i = 0; i < l.length; i++) {
+    const m = HEGN.exec(l[i]);
+    if (!m) continue;
+    tekst(i);
+    const navn = (m[2].trim().match(/^\{?\.?([\w+#.-]*)/) || ['', ''])[1], dok = DOK.has(navn.toLowerCase());
+    let j = i + 1, inde = false, lukket = false;
+    for (; j < l.length; j++) {
+      const x = HEGN.exec(l[j]);
+      if (!x || x[1][0] !== m[1][0]) continue;
+      // Et dokument med egne kodebokse: ```markdown … ```bash … ``` … ```
+      if (x[2].trim()) { if (dok && x[1].length >= m[1].length) inde = true; continue; }
+      if (inde) { inde = false; continue; }
+      if (x[1].length >= m[1].length) { lukket = true; break; }
+    }
+    const t = l.slice(i + 1, j).join('\n');
+    if (t.trim()) dele.push({ ...boksType(navn, t), fra: i + 1, til: j });
+    if (!lukket) afbrudt = true;
+    i = j; tekstFra = j + 1;
+  }
+  tekst(l.length);
+  return { dele, afbrudt };
+}
+
+// Uden hegn: ét afsnit ad gangen (linjer mellem tomme linjer)
+function delAfsnit(l) {
+  const dele = [];
+  let i = 0, aabenDoc = false, maerkat = '';
+  while (i < l.length) {
+    if (!l[i].trim()) { i++; continue; }
+    let fra = i;
+    while (i < l.length && l[i].trim()) i++;
+    while (fra < i && MAERKAT.test(l[fra].trim())) { if (!/^(?:copy|copy code|edit)$/i.test(l[fra].trim())) maerkat = l[fra].trim().toLowerCase(); fra++; }
+    if (fra === i) continue;
+    const a = l.slice(fra, i), sidst = dele[dele.length - 1], t = a.join('\n');
+    const doc = (t.match(/"""|'''/g) || []).length % 2 === 1;
+    let d = null;
+    const varAaben = aabenDoc;
+    if (aabenDoc) { d = { type: 'kode', sprog: 'py' }; if (doc) aabenDoc = false; }
+    else if (maerkat) { d = boksType(maerkat, t); if (d.type === 'andet' && d.navn === 'plain text') d = null; }
+    if (!d) {
+      const tael = a.filter((x) => !/^\s*#(?!include)/.test(x)), k = tael.filter((x, n) => erKommando(x) || (n && /[\\`|]\s*$/.test(tael[n - 1]) && erKommando(tael[0]))).length;
+      const c = tael.filter((x) => erKode(x) && !erListe(x)).length, andet = c || /^\s*</.test(t) ? andetSprog(t) : null;
+      if (andet) d = { type: 'andet', navn: andet };
+      else if (k && k >= tael.length * 0.6 && k >= c) d = { type: 'kommando' };
+      else if (c && c >= tael.length * 0.5) d = pakkefil(t) ? { type: 'kode', sprog: 'json' } : { type: 'kode' };
+      else if (sidst?.type === 'kode' && (tael.length ? a.every((x) => /^\s{2,}\S/.test(x) && !erListe(x)) : /^\s*#\s*\.{3}/.test(t))) d = { type: 'kode' };
+      else d = { type: 'tekst' };
+    }
+    if (d.type === 'kode' && doc && !varAaben) aabenDoc = true;
+    if (d.type !== 'kode') aabenDoc = false;
+    maerkat = '';
+    if (sidst && sidst.type === d.type && (d.type !== 'andet' || sidst.navn === d.navn)) { sidst.til = i; sidst.sprog = sidst.sprog && d.sprog && sidst.sprog !== d.sprog ? undefined : sidst.sprog || d.sprog; } else dele.push({ ...d, fra, til: i });
+  }
+  // En liste af pakker (requirements.txt) ligner ikke kode linje for linje
+  if (dele.length === 1 && dele[0].type === 'tekst' && gaetSprog(l.join('\n')) === 'req' && /[=<>~]=/.test(l.join('\n'))) return [{ ...dele[0], type: 'kode', sprog: 'req' }];
+  for (const d of dele) if (d.type === 'kode' && !d.sprog) d.sprog = gaetSprog(l.slice(d.fra, d.til).join('\n'));
+  return dele;
+}
+
+export function delSvar(raa, valgt = 'auto') {
+  const l = String(raa).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n'), t = l.join('\n');
+  const faerdig = (dele, afbrudt = false) => ({ linjer: l.length, afbrudt, dele: dele.map((d) => ({ ...d, fra: d.fra + 1, til: d.til, tekst: l.slice(d.fra, d.til).join('\n') })) });
+  if (!t.trim()) return { linjer: 0, afbrudt: false, dele: [] };
+  const hel = { fra: 0, til: l.length };
+  if (valgt === 'instruks' || (valgt === 'auto' && erInstruks(t))) return faerdig([{ type: 'instruks', ...hel }]);
+  if (l.some((x) => HEGN.test(x))) { const r = delHegn(l); return faerdig(r.dele, r.afbrudt); }
+  if (valgt === 'kommando' || valgt === 'tekst') return faerdig([{ type: valgt, ...hel }]);
+  if (valgt === 'kode') return faerdig([{ type: 'kode', sprog: gaetSprog(t), ...hel }]);
+  if (/^\s*[[{]/.test(t)) { const g = gaetBoks(t); if (g.sprog === 'json' || g.json) return faerdig([{ ...g, ...hel }]); }
+  return faerdig(delAfsnit(l));
+}
+
+// ---------- Kommandoer ----------
+const SKALORD = /^(?:if|then|else|elif|fi|for|do|done|while|until|case|esac|function|return|break|continue|\{|\}|[\w-]+\(\)\s*\{?)(?=\s|;|$)/;
+// Kommandoer fra Windows, som Command Explainer ikke kender, men som man bør se på først
+const WINDOWS_FARE = [
+  [/\b(?:Remove-Item|ri|rm|rd|rmdir|del)\b(?=[^\n|;]*\s-Recurse\b)/i, 'Deletes a folder and everything in it. Check the path first.'],
+  [/\b(?:rd|rmdir|del|erase)\b(?=[^\n|;&]*\s\/s\b)/i, 'Deletes files in all the folders below. Check the path first.'],
+  [/\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|DownloadString)\b[^\n;]{0,2000}\|\s*(?:iex|Invoke-Expression)\b|\b(?:iex|Invoke-Expression)\b[^\n]{0,200}\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|DownloadString)\b/i, 'Downloads a script and runs it at once. Open the address and read the script first.'],
+  [/\bSet-ExecutionPolicy\b[^\n;|]*\b(?:Bypass|Unrestricted)\b/i, 'Turns off a protection against running unknown scripts.'],
+  [/\b(?:Format-Volume|Clear-Disk|diskpart)\b|^\s*format\s+[a-z]:/i, 'Can erase a whole drive.'],
+  [/\breg\s+delete\b|\bRemove-ItemProperty\b/i, 'Deletes settings in the Windows registry.'],
+  [/\bAdd-MpPreference\b[^\n]*-Exclusion|\bSet-MpPreference\b[^\n]*-Disable/i, 'Turns off part of the virus protection.'],
+];
+
+export function kommandolinjer(tekst, fra = 1) {
+  const l = tekst.split('\n'), harPrompt = l.some((x) => PROMPT.test(x)), ud = [];
+  let slut = null;
+  for (let i = 0; i < l.length; i++) {
+    if (slut) { if (l[i].trim() === slut) slut = null; continue; }
+    if (!l[i].trim() || /^\s*(?:#|::|rem\s)/i.test(l[i])) continue;
+    if (harPrompt && !PROMPT.test(l[i])) continue; // det, kommandoen svarede
+    const start = i;
+    let s = udenPrompt(l[i]);
+    while (i + 1 < l.length && /(?:[^\\]\\|\s`|\|\|?|&&)$/.test(s) && s.length < 4000 && l[i + 1].trim()) { i++; s = s.replace(/(?:\\|\s`)$/, '').trimEnd() + ' ' + udenPrompt(l[i]); }
+    const h = /<<-?\s*(["']?)([A-Za-z_]\w*)\1/.exec(s);
+    if (h) slut = h[2];
+    if (SKALORD.test(s) || /^[A-Za-z_]\w*=[^\s]*$/.test(s)) continue;
+    ud.push({ linje: fra + start, tekst: s });
+  }
+  return ud;
+}
+export function tjekKommandoer(tekst, fra = 1) {
+  return kommandolinjer(tekst, fra).map(({ linje, tekst: s }) => {
+    const kort = s.slice(0, 4000), dele = forklar(kort), advarsler = new Set(), hvad = [];
+    for (const d of dele) {
+      if (d.type !== 'kommando') continue;
+      (d.advarsler || []).forEach((a) => advarsler.add(a));
+      for (const x of d.dele) if (x.type === 'kommando' || x.type === 'sub') hvad.push({ navn: x.del, tekst: x.tekst || null });
+    }
+    for (const [re, a] of WINDOWS_FARE) if (re.test(kort)) advarsler.add(a);
+    return { linje, tekst: s, hvad, advarsler: [...advarsler] };
+  });
+}
+
+// ---------- Tekst ----------
+// Ting, der hører til samtalen eller til modellens egen mekanik og ikke til det færdige svar
+const RESTER = [
+  ['fejl', 'A source mark that lost its source', 'This mark belongs inside the chat and points to nothing outside it. Remove it, and find the source again.', /(?:cite)?(?:turn\d{1,3}(?:search|news|view|fetch|file|image|academia)\d{1,3})+|contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\boaicite:\d+|【\d+[^】\n]{0,60}】/g],
+  ['fejl', 'A blank you must fill in', 'Put in the real text, or take the line out.', /\[(?:insert|your|add|enter|company|name|date|link|url|source|recipient|city|product)\b[^\]\n]{0,60}\](?![([])|\{\{\s*[\w .-]{1,40}\s*\}\}|\bLorem ipsum\b/gi],
+  ['se', 'The AI is talking about itself', 'This part is about the chat, not about your subject. Take it out if you are going to share the text.', /\bas an AI(?: language)? (?:model|assistant)\b|\bmy (?:knowledge cut-?off|training data)\b|\bI (?:can(?:no|')t|am unable to|don['’]t have (?:the ability to |access to )?)(?: browse| access)? (?:the internet|real-time)[^.\n]{0,60}/gi],
+  ['se', 'A line meant for you', 'The AI said this to you. Take it out before you share the text.', /^(?:certainly|sure|absolutely|of course|great question)[!,.][^\n]{0,120}|\b(?:let me know if you(?:['’]d| would| want| need| have)|would you like me to|I hope this helps|feel free to ask)\b[^\n]{0,120}/gim],
+];
+const renLink = (u) => { let s = u.replace(/[.,;:!?'"*_]+$/, ''); while (s.endsWith(')') && s.split(')').length > s.split('(').length) s = s.slice(0, -1); return s; };
+const EKSEMPEL = /^(?:(?:www|api|cdn|app)\.)?(?:example\.(?:com|org|net)|(?:your|my)-?(?:site|domain|website|app|company)\.\w+|localhost)$/i;
+
+export function tjekTekst(tekst) {
+  // Kode midt i en sætning tæller ikke som påstande
+  const t = tekst.replace(/`[^`\n]{1,300}`/g, (m) => ' '.repeat(m.length));
+  const brud = [0]; for (let i = t.indexOf('\n'); i >= 0; i = t.indexOf('\n', i + 1)) brud.push(i + 1);
+  const linje = (p) => { let a = 0, b = brud.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (brud[m] <= p) a = m; else b = m - 1; } return a + 1; };
+  const rester = [], links = new Map();
+  for (const [niveau, titel, hjaelp, re] of RESTER) for (const m of t.matchAll(re)) rester.push({ niveau, titel, tekst: hjaelp, linje: linje(m.index), kode: m[0].trim().slice(0, 160) });
+  for (const m of t.matchAll(/https?:\/\/[^\s<>[\]"'`|\\^{}]{3,2000}/gi)) {
+    const u = renLink(m[0]); let vaert = '';
+    try { vaert = new URL(u).hostname; } catch { continue; }
+    if (!links.has(u)) links.set(u, { url: u, vaert, linje: linje(m.index), eksempel: EKSEMPEL.test(vaert) });
+  }
+  const udenLinks = t.replace(/https?:\/\/[^\s<>[\]"'`]{3,2000}/gi, (m) => ' '.repeat(m.length));
+  const citater = findCitater(udenLinks).map((c) => ({ tekst: c.tekst, linje: linje(c.fra) }));
+  // Kun tal, der kan slås op: procent, beløb, årstal, store tal og decimaltal. "3 steps" er ikke en påstand.
+  const set = new Set(), tal = [];
+  for (const x of findTal(udenLinks)) {
+    const v = Math.abs(x.v?.[0] ?? 0), raa = x.raa.trim().replace(/[.,;:]+$/, '');
+    if (!(x.pct || x.valuta || x.faktor > 1 || v >= 100 || !Number.isInteger(v)) || set.has(raa)) continue;
+    set.add(raa); tal.push({ tekst: raa, linje: linje(x.fra) });
+  }
+  const s = analyser(t), taelle = new Map();
+  for (const f of s.fund) { const n = f.tekst.toLowerCase(); taelle.set(n, { tekst: f.tekst, antal: (taelle.get(n)?.antal || 0) + 1, forslag: f.forslag }); }
+  return { ord: s.antalOrd, rester, citater, tal, links: [...links.values()], fraser: [...taelle.values()].sort((a, b) => b.antal - a.antal) };
+}
+
+// ---------- Det hele ----------
+const NIVEAU = { error: 'fejl', warn: 'se' };
+export function tjekSvar(raa, valgt = 'auto') {
+  const { dele, linjer, afbrudt } = delSvar(raa, valgt);
+  const kode = { sprog: [], fund: [], pakker: [] }, kommandoer = [], instruks = [], andre = [];
+  const pakker = [], sprog = new Set();
+  for (const d of dele) {
+    const flyt = d.fra - 1;
+    if (d.type === 'kode' || d.type === 'kommando') {
+      const r = tjekKode(d.tekst.replace(/^(\s*)(`{3,}|~{3,})/gm, (m) => ' '.repeat(m.length)), d.type === 'kommando' ? 'sh' : d.sprog);
+      kode.fund.push(...r.fund.map((f) => ({ ...f, linje: f.linje ? f.linje + flyt : f.linje })));
+      r.sprog.forEach((s) => sprog.add(s));
+      for (const { linjer: paa, ...p } of r.pakker) for (const x of paa) pakker.push({ ...p, linje: x + flyt });
+    }
+    if (d.type === 'kommando') kommandoer.push(...tjekKommandoer(d.tekst, d.fra));
+    if (d.type === 'instruks') {
+      const r = tjekInstruks(d.tekst, 'auto');
+      instruks.push({ type: r.type, fra: d.fra, til: d.til, tekst: d.tekst, fund: r.resultater.filter((x) => NIVEAU[x.niveau]).map((x) => ({ niveau: NIVEAU[x.niveau], linje: x.linje ? x.linje + flyt : null, tekst: x.tekst })) });
+    }
+    if (d.type === 'andet') {
+      const x = { navn: d.navn, fra: d.fra, til: d.til, fejl: null };
+      if (d.json) try { JSON.parse(d.tekst); x.ok = true; } catch { x.fejl = 'This is not valid JSON. Often it is a missing quote or a comma too many. Comments and "..." are not allowed either.'; }
+      andre.push(x);
+    }
+  }
+  kode.pakker = samlPakker(pakker); kode.sprog = [...sprog];
+  // Teksten beholder sin plads, så linjenumrene passer til det, man indsatte
+  const tekstdele = dele.filter((d) => d.type === 'tekst');
+  let tekst = null;
+  if (tekstdele.length) {
+    const l = Array(linjer).fill('');
+    for (const d of tekstdele) d.tekst.split('\n').forEach((x, i) => { l[d.fra - 1 + i] = x; });
+    tekst = { ...tjekTekst(l.join('\n')), raa: tekstdele.map((d) => d.tekst.trim()).join('\n\n') };
+  }
+  return { linjer, afbrudt, dele: dele.map(({ tekst: _, ...d }) => d), kode, kommandoer, instruks, tekst, andre };
+}
