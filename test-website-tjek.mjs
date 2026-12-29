@@ -102,6 +102,15 @@ t('Googles råd følger med i den kopierede liste, og kun ét sted', [somTekst('
 r = efterStop(sider([side('/'), { url: A + '/x', status: 'fejl', fra: [], data: {} }, { url: A + '/y', status: 'fejl', fra: [], data: {} }], { status: 'nede', flere: 2 }), new Set(['a.com/x']));
 t('Stop er ikke en serverfejl', [r.status, r.rum.map((x) => x.url), r.flere], ['stoppet', [A + '/', A + '/y'], 3]);
 
+// ---------- Fundet lige før PR 116 gik live ----------
+t('Google sendes ikke, når robots.txt ikke kunne læses', /second robot/.test(ingenFart(pas({ status: 'robots-fejl' }, { status: 'fejl', visum: undefined }))));
+t('sitemap: siger ikke, at filen ikke kunne læses', felt(saml({ sider: sider([side('/')]), pas: pas({}, { sitemap: false }), idag }), 'Sitemap'), 'robots.txt names none, and we found none of the pages we read in one at /sitemap.xml');
+r = fart({ field: { metrics: [{ id: 'FIRST_CONTENTFUL_PAINT_MS', p75: 4200, category: 'SLOW' }] }, lab: lab(0.1) });
+t('for få tal er ikke ingen tal', [r.se[0].tekst.endsWith('Google has too few numbers from real visitors to judge by.'), felt(r, 'Real visitors')], [true, 'Google has too few numbers to judge by']);
+t('ingen tal', felt(fart({ lab: lab(0.1) }), 'Real visitors'), 'Google has no numbers for this website yet');
+r = saml({ sider: sider([side('/')]), reg: { status: 'stoppet' }, mail: 'No rule found', mailDomaene: 'a.com', idag });
+t('mailreglen vises, selvom registret blev stoppet', [r.fakta.map((g) => [g.navn, g.felter.length]), ikke(r)], [[['Domain: a.com', 1]], ['Domain dates']]);
+
 // ---------- Listen som tekst og eksemplet ----------
 const tekst = somTekst('a.com', saml({ sider: sider([side('/'), { url: A + '/v', status: 'doed', fra: Array.from({ length: 7 }, (_, i) => `${A}/${i}`), data: { http: 404 } }]), pas: pas(), idag }));
 t('teksten', [/FIX FIRST\n\[ \] Page not found\n/.test(tekst), tekst.includes('- https://a.com/v ('), tekst.includes('WORTH A LOOK'), tekst.includes('undefined')], [true, true, false, false]);

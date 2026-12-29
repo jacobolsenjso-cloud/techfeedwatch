@@ -93,16 +93,21 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
 
   // ---------- Farten ----------
   const tal = besoegstal(fart), fart3 = (fart?.improvements || []).slice(0, 3).map((x) => ({ tekst: renTekst(x.title), sparer: x.savingsMs >= 1000 ? `${(x.savingsMs / 1000).toFixed(1)} s` : `${x.savingsMs} ms` }));
+  // Google kan have nogle tal fra besøgende, men ikke de tre, dommen bygger på
+  const faa = !tal && !!(fart?.field?.metrics?.length || fart?.originField?.metrics?.length);
   const lcp = fart?.lab?.find((x) => x.id === 'largest-contentful-paint');
   const langsom = tal ? tal.metrics.filter((m) => KERNE.includes(m.id) && m.category === 'SLOW').map((m) => `${m.title}: ${maalt(m.id, m.p75)}`) : [];
   const RET = fart3.length ? `Start with what Google says saves the most time: ${fart3.map((x) => `${x.tekst} (${x.sparer})`).join(', ')}.` : 'Open the PageSpeed Checker to see the details.';
   const tjek = ['/tools/pagespeed-checker/', 'Open PageSpeed Checker'];
   if (langsom.length) giv('fart', 'se', 'Slow for real visitors', `Google calls this poor for visitors to ${tal.helt ? 'the website as a whole' : 'the front page'}, based on the last 28 days. ${langsom.join('. ')}.`, RET, [], tjek);
-  else if (!tal && lcp && typeof lcp.score === 'number' && lcp.score < 0.5) giv('fart', 'se', 'Slow in Google’s test', `The main content on the front page took ${lcp.value} to show in one test on a simulated phone. Google has no numbers from real visitors.`, RET, [], tjek);
+  else if (!tal && lcp && typeof lcp.score === 'number' && lcp.score < 0.5) giv('fart', 'se', 'Slow in Google’s test', `The main content on the front page took ${lcp.value} to show in one test on a simulated phone. ${faa ? 'Google has too few numbers from real visitors to judge by.' : 'Google has no numbers from real visitors.'}`, RET, [], tjek);
 
   // ---------- Godt at vide ----------
   const fakta = [];
   const gruppe = (navn, felter) => { const med = felter.filter((x) => x[1]); if (med.length) fakta.push({ navn, felter: med }); };
+  const dmarc = mail && mail !== 'stoppet' ? mail + (mail === 'No rule found' ? '. This matters if you send email from this domain.' : '') : null;
+  // Mailreglen kan være kommet, selvom den besøgende stoppede, før registret svarede
+  if (reg?.status === 'stoppet' && mail !== ULAEST) gruppe(`Domain: ${mailDomaene || vaert}`, [['Protection against fake mail (DMARC)', dmarc]]);
   if (reg && reg.status !== 'stoppet') {
     const kendt = reg.status === 'ok' || reg.status === 'intet-register', dato = (d) => (d ? visDato(d) : kendt ? 'Not published' : ULAEST);
     gruppe(`Domain: ${reg.domaene || vaert}`, [
@@ -110,14 +115,14 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
       ['Registered', reg.oprettet && reg.oprettet <= idag ? `${visDato(reg.oprettet)} (${alder(reg.oprettet, idag).replace('Less', 'less')} ago)` : dato(null)],
       ['Expires', dato(reg.udloeber)],
       ['Signed domain (DNSSEC)', reg.dnssec === true ? 'Yes' : reg.dnssec === false ? 'No' : kendt ? 'Not published' : ULAEST],
-      [`Protection against fake mail (DMARC)${mailDomaene && mailDomaene !== reg.domaene ? ` for ${mailDomaene}` : ''}`, mail && mail !== 'stoppet' ? mail + (mail === 'No rule found' ? '. This matters if you send email from this domain.' : '') : null],
+      [`Protection against fake mail (DMARC)${mailDomaene && mailDomaene !== reg.domaene ? ` for ${mailDomaene}` : ''}`, dmarc],
     ]);
   }
   if (pas && pas.status !== 'stoppet') {
     const st = robots ? stempler(robots.visum) : [], firmaer = (s) => st.filter((x) => x.svar === s).map((x) => x.firma).join(', ');
     const kort = robots?.sitemap || rum.some((r) => r.sitemap);
     gruppe('Search and AI bots', [
-      ['Sitemap', kort ? 'Yes' : !robots ? ULAEST : sider.status === 'ok' ? 'robots.txt names none, and we could not read one at /sitemap.xml' : 'Not checked'],
+      ['Sitemap', kort ? 'Yes' : !robots ? ULAEST : sider.status === 'ok' ? 'robots.txt names none, and we found none of the pages we read in one at /sitemap.xml' : 'Not checked'],
       ['robots.txt', !robots ? ULAEST : robots.status === 'ingen' ? 'We found no file we could read. Bots usually take that as a yes' : 'Yes'],
       ...(robots?.status === 'ok' ? [['Bots let in to the front page', firmaer('Allowed')], ['Some bots let in, some not', firmaer('Mixed')], ['Bots kept out', firmaer('Blocked')]] : []),
       ['Always secure (HSTS)', f ? (f.hsts ? 'Yes' : 'Not found') : ULAEST],
@@ -127,7 +132,7 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
     const hvor = tal?.helt ? 'whole website' : 'front page';
     gruppe('Speed on a phone, measured by Google', [
       ...(tal ? tal.metrics.filter((m) => KERNE.includes(m.id)).map((m) => [`${m.title} (real visitors, ${hvor})`, `${maalt(m.id, m.p75)}${DOM[m.category] ? `, Google calls it ${DOM[m.category]}` : ''}`])
-        : [['Real visitors', 'Google has no numbers for this website yet'], ...(fart.lab || []).slice(0, 4).map((x) => [`${x.title} (one test)`, x.value])]),
+        : [['Real visitors', faa ? 'Google has too few numbers to judge by' : 'Google has no numbers for this website yet'], ...(fart.lab || []).slice(0, 4).map((x) => [`${x.title} (one test)`, x.value])]),
       ...(punkter.some((p) => p.id === 'fart') ? [] : fart3).map((x) => [`Google suggests: ${x.tekst}`, `could save ${x.sparer}`]),
     ]);
   }
@@ -159,7 +164,7 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
 }
 
 /** Grunden til ikke at sende Google afsted, eller null. Inspection var inde, før vi når hertil, så her gælder det Passport. */
-export const ingenFart = (pas) => (pas?.status !== 'ok' ? 'We could not check what robots.txt says to our second robot, so we did not send Google to the front page. You can start the test yourself in the PageSpeed Checker.'
+export const ingenFart = (pas) => (pas?.status !== 'ok' || pas.forside?.status === 'robots-fejl' ? 'We could not check what robots.txt says to our second robot, so we did not send Google to the front page. You can start the test yourself in the PageSpeed Checker.'
   : pas.forside?.status === 'robots-nej' ? 'robots.txt keeps us off the front page, so we did not send Google there. You can start the test yourself in the PageSpeed Checker.' : null);
 /** Stop afbryder de sider, der er ved at blive læst. De er ikke fejlet, og vores server har ikke svigtet. afbrudte: nøglerne på dem. */
 export function efterStop(sider, afbrudte) {
