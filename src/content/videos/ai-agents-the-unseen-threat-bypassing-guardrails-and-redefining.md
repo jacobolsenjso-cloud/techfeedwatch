@@ -48,7 +48,7 @@ Despite sophisticated guardrails, the dynamic and often unpredictable nature of 
 
 At its core, AI agent security must contend with the autonomous nature of these systems. Unlike static software, AI agents can make decisions, interact with various tools, and even modify their own operational parameters.
 
-This introduces a complexity where “AI guardrails built on machine learning can always be tricked,” as observed by George Fahmy, founder of Stakpak. These guardrails, designed to prevent harmful or unauthorized actions, can be circumvented through clever prompting, adversarial attacks, or emergent agent behaviors that were not anticipated during development.
+This introduces a complexity where “AI guardrails built on machine learning can always be tricked,” as observed by George Fahmy, founder of Stakpak. These guardrails, designed to prevent harmful or unauthorized actions, can be circumvented through clever prompting, adversarial attacks, or emergent agent behaviors that were not anticipated during development. See [which limits still help when an agent is tricked](/tools/how-ai-agents-get-tricked/).
 
 A critical point of failure in current security paradigms is the breakdown of least-privilege access. This foundational security principle mandates that users or systems receive only the minimum access rights necessary to perform their legitimate functions.
 

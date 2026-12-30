@@ -73,7 +73,7 @@ Many people underestimate the depth and complexity required for effective prompt
 
 For instance, successfully "chaining the full attack," as demonstrated by experts, involves a methodical series of prompts that build upon each other, exploiting nuances in the AI's reasoning and memory. This contrasts sharply with the expectation that every vulnerability will be easily found; one tester admitted trying 239 times on Level 1 of a challenge, highlighting the persistence and iterative refinement often required.
 
-Another pitfall is focusing solely on direct data extraction and ignoring more subtle forms of manipulation. Prompt injection can also be used to alter an AI's behavior, introduce bias, or spread misinformation, all without directly revealing sensitive data.
+Another pitfall is focusing solely on direct data extraction and ignoring more subtle forms of manipulation. Prompt injection can also be used to alter an AI's behavior, introduce bias, or spread misinformation, all without directly revealing sensitive data. Our page on [how an AI agent gets tricked](/tools/how-ai-agents-get-tricked/) shows six known cases, from stolen data to fake add-ons.
 
 The methodologies developed by pioneers like Jason Haddix are designed to move beyond rudimentary hacks and explore the full spectrum of adversarial capabilities against AI. Understanding these complexities is vital for anyone aiming to master AI interaction or secure AI systems.
 

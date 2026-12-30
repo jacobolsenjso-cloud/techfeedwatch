@@ -39,6 +39,7 @@ const SKUD = {
   'tools-ai-bot-radar': { felt: '#rrCanvas', b: 620 },
   'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks'), foto: { ro: 16000 } },
   'tools-attack-tracer': { felt: '#atDom', videre: true, b: 620, goer: klik('atEks') },
+  'tools-how-ai-agents-get-tricked': { felt: '#asDom', videre: true, b: 620 },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
   'tools-site-passport': { felt: '#spBog', b: 620, goer: domaene('spDomaene', 'spLav') },
   'tools-website-check': { felt: '#wc', b: 620 },

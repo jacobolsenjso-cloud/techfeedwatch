@@ -15,7 +15,7 @@ The pieces are an MCP server, which wraps a tool or data source and describes it
 
 The value of an AI assistant is capped by what it can reach. A model that can only see the text in the chat box can advise; a model that can read your data and act on your systems can do the work. MCP is what made that practical at scale, and it is the reason the same assistant can be plugged into a developer's editor one day and a sales team's CRM the next without either vendor building for the other.
 
-It is also where much of the risk now lives. A server that can read files can read the wrong files. A model that can act can be tricked into acting by text it reads along the way, which is the prompt injection problem in a new suit. The protocol handles connection, not judgement, so the questions about what a given server is allowed to touch, and whether a human approves before anything irreversible, sit with whoever configures it.
+It is also where much of the risk now lives. A server that can read files can read the wrong files. A model that can act can be tricked into acting by text it reads along the way, which is the prompt injection problem in a new suit. The protocol handles connection, not judgement, so the questions about what a given server is allowed to touch, and whether a human approves before anything irreversible, sit with whoever configures it. To see how a hidden order in an email or a web page fools an agent, try [how an AI agent gets tricked](/tools/how-ai-agents-get-tricked/).
 
 ## In practice
 

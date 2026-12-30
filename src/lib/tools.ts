@@ -253,6 +253,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'how-ai-agents-get-tricked',
+    icon: '🪤',
+    title: 'How an AI Agent Gets Tricked',
+    short: 'AI Agent Tricks',
+    description:
+      'See how a hidden order can trick an AI agent, what it could do to you, and which limits really help.',
+    category: 'developer',
+    added: '2026-12-31',
+    updated: '2026-12-31',
+  },
+  {
     slug: 'attack-tracer',
     icon: '🔎',
     title: 'Attack Tracer',

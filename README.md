@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 87 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 88 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -66,6 +66,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Command Explainer](https://techfeedwatch.com/tools/command-explainer/): Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.
 - [CSS Formatter & Minifier](https://techfeedwatch.com/tools/css-formatter/): Beautify or minify CSS, including @media and nesting, and find a missing brace by line.
 - [GPU Temperature & Hotspot Checker](https://techfeedwatch.com/tools/gpu-hotspot-checker/): Is the gap between your GPU temperature and hotspot normal? A verdict based on published Nvidia and AMD limits.
+- [How an AI Agent Gets Tricked](https://techfeedwatch.com/tools/how-ai-agents-get-tricked/): See how a hidden order can trick an AI agent, what it could do to you, and which limits really help.
 - [Join Split Files](https://techfeedwatch.com/tools/join-files/): Reassemble .001 and .part pieces into the original file, with the order detected and missing pieces flagged.
 - [JSON Formatter & Validator](https://techfeedwatch.com/tools/json-formatter/): Format, minify, and validate JSON online with instant error messages and quick stats.
 - [Merge PDF Files](https://techfeedwatch.com/tools/merge-pdf/): Combine several PDF files into one, in the order you choose. Runs in your browser; nothing is uploaded.
