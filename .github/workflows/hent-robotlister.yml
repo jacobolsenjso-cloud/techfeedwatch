@@ -81,3 +81,31 @@ jobs:
         run: |
           echo "::error::Mindst ét produkt kunne ikke hentes fra endoflife.date. De andre er gemt. Se trinnet 'Hent støttedatoer'."
           exit 1
+
+      # 30/12-2026: Tor-udgange til /tools/attack-tracer. Egne trin og eget commit, som støttedatoerne.
+      - name: Hent Tor-listen
+        id: tor
+        if: always()
+        run: node hent-torliste.mjs
+        continue-on-error: true
+
+      - name: Gem Tor-listen (Commit & Push)
+        if: always() && steps.tor.outcome == 'success'
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          kode=0
+          bash .github/commit.sh "Attack Tracer: Tor exit list" src/data/torliste.json || kode=$?
+          if [ "$kode" -eq 0 ]; then
+            bash .github/udgiv.sh
+          elif [ "$kode" -eq 1 ]; then
+            echo "Intet nyt."
+          else
+            exit "$kode"
+          fi
+
+      - name: Meld fejl i Tor-listen
+        if: always() && steps.tor.outcome == 'failure'
+        run: |
+          echo "::error::Tor-listen kunne ikke hentes. Den gamle bruges stadig. Se trinnet 'Hent Tor-listen'."
+          exit 1

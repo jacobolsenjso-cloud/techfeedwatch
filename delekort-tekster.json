@@ -23,6 +23,7 @@
  "tools-ai-subscription-vs-api": "AI Subscription vs API Cost Calculator | Is a flat AI subscription or pay-per-use API cheaper for the way you use it?",
  "tools-ai-token-calculator": "AI Token & Cost Calculator | Estimate tokens and API cost, input and output, across GPT-6, Claude, and Gemini, with dated official prices.",
  "tools-ai-web-checks": "AI & Web Checks | Is the bot real? Is the quote true? How old is the site? Free tools that help you find out.",
+ "tools-attack-tracer": "Attack Tracer | Paste an IP address or your server log and see who knocked, what they tried and if your server answered.",
  "tools-case-converter": "Case Converter | Convert text between UPPERCASE, Title Case, camelCase, snake_case, kebab-case and more.",
  "tools-claude-md-checker": "CLAUDE.md & SKILL.md Checker | Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic's Claude Code docs - length, imports, frontmatter, secrets.",
  "tools-code-to-image": "Code to Image | Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.",

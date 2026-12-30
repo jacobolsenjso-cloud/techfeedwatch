@@ -14,6 +14,7 @@ export const VAERKTOEJ_ORD = {
   'utm-builder': 'track campaign links analytics tracking url newsletter link source medium',
   'robots-txt-tester': 'is my page blocked can google crawl test robots file blocked url',
   'ai-crawler-checker': 'chatgpt claude perplexity block ai bots robots txt allowed blocked training gptbot',
+  'attack-tracer': 'hacked hacker attack ip lookup who owns this ip address trace ip whois server log analyzer access log brute force login attempts tor exit abuse report suspicious visitor',
   'ai-bot-verifier': 'fake bot real googlebot ip address server log spoofed crawler who visits my site',
   'ai-bot-radar': 'openai anthropic google bot ip ranges addresses list crawler map new ip lists',
   'news-globe': 'newspapers world map media outlets countries journalism news websites who owns',

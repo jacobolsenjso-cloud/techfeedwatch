@@ -91,6 +91,7 @@ const ikkeLaest = bagud.filter((b: { id: string }) => I_LOGGEN.includes(b.id));
       <h2>Where do I find my server log?</h2>
       <p>Look for "Access logs" or "Raw access" in your hosting panel. No log? Many security plugins and CDN dashboards show the address of a single visit. Copy it and paste it above, together with the name the bot gave.</p>
       <p>If your site sits behind Cloudflare or another proxy, your log may show the proxy's address. The tool recognizes Cloudflare's addresses. With another proxy, make sure that you log the real visitor address, or real bots can look fake.</p>
+      <p>Want to know what a visitor tried to do? Paste the same log in the <a href="/tools/attack-tracer/">Attack Tracer</a>.</p>
       <h2>Can I turn AI bots off?</h2>
       <ul>
         <li><b>Training bots</b>, such as GPTBot and ClaudeBot, follow a rule in robots.txt.</li>

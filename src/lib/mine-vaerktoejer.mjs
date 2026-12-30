@@ -72,7 +72,7 @@ export const GRUPPER = [
   ['file sizes', ['video-file-size-calculator', 'upload-time-calculator', 'storage-calculator']],
   ['crypto', ['crypto-profit-calculator', 'crypto-dca-calculator', 'crypto-tax-calculator', 'trading-fee-calculator', 'compound-calculator']],
   ['money', ['loan-calculator', 'inflation-calculator', 'compound-calculator', 'percentage-calculator']],
-  ['search and AI bots', ['robots-txt-generator', 'robots-txt-tester', 'ai-crawler-checker', 'ai-bot-radar', 'ai-bot-verifier', 'xml-sitemap-generator']],
+  ['search and AI bots', ['robots-txt-generator', 'robots-txt-tester', 'ai-crawler-checker', 'ai-bot-radar', 'ai-bot-verifier', 'attack-tracer', 'xml-sitemap-generator']],
   ['web addresses', ['slug-generator', 'utm-builder', 'redirect-generator', 'hreflang-generator']],
   ['search traffic', ['search-console-quick-wins', 'ai-search-clicks', 'seo-traffic-forecast', 'topic-cluster-map']],
   ['what a site earns', ['earnings-calculator', 'website-value-calculator', 'organic-traffic-value']],
