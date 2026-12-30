@@ -1,0 +1,217 @@
+---
+// How an AI agent gets tricked (31/12-2026). Vis, hvad en skjult ordre kan få en AI-agent til, og hvad hver grænse hjælper mod.
+// Regler, tekster og svar: src/lib/agent-snydt.mjs (test-agent-snydt.mjs). Intet hentes eller sendes.
+// Siden må aldrig skrive "safe" om et resultat, og den viser ingen rigtig angrebstekst.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { PLACES, POWERS, LIMITS, BETTER, START, WORD, STATE, eff, magt, svar } from '../../lib/agent-snydt.mjs';
+
+const title = 'How an AI Agent Gets Tricked: Try It Yourself';
+const description = 'See how a hidden order in an email, a web page or an add-on can trick an AI agent, and which limits really help. Six known cases and simple advice.';
+const start = svar(START), P = PLACES[START.place], w = magt(START.power);
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper as-side">
+    <ToolTop slug="how-ai-agents-get-tricked"
+      beskrivelse="An AI agent reads things for you and acts for you. If someone hides an order in what it reads, it may obey the wrong person. Try it here, and see which limits help."
+      tillid="Runs in your browser · Your choices are not sent · No attack text on this page" />
+
+    <form class="tf-flade" id="asForm" autocomplete="off">
+      <fieldset>
+        <legend>Where is the hidden order?</legend>
+        <div class="as-valg as-tre">
+          {Object.entries(PLACES).map(([id, p]) => (
+            <label class="as-kort"><input type="radio" name="place" value={id} id={`asPlace-${id}`} checked={id === START.place} /><span><b>{p.name}</b></span></label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>What may your agent do?</legend>
+        <div class="as-valg as-to">
+          {Object.entries(POWERS).map(([id, [navn, hint]]) => (
+            <label class="as-kort"><input type="checkbox" name="power" value={id} checked={START.power.includes(id)} /><span><b>{navn}</b><small>{hint}</small></span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class:list={['as-dom', { 'as-roed': start.open }]} id="asDom"><h2>{start.dom[0]}</h2><p>{start.dom[1]}</p></div>
+      <ol class="as-kaede">
+        <li><h3>You ask for something normal</h3><p id="asSpoerg">{P.ask}</p></li>
+        <li><h3>The agent meets the hidden order</h3><p><span id="asLaes">{P.read}</span> <a id="asSag" href={`#case-${START.place}`}>See a known case</a></p></li>
+        <li><h3>It may obey the wrong person</h3><p>AI models often refuse, but not always. No limit below can change that.</p></li>
+      </ol>
+      <div class="as-ender" id="asEnder">
+        {start.kort.map(([navn, st, tekst]) => <div class={`as-ende as-${st}`}><h3>{navn}</h3><strong>{STATE[st]}</strong><p>{tekst}</p></div>)}
+      </div>
+
+      <fieldset>
+        <legend>Which limits are on?</legend>
+        <p class="as-lille">Each line shows what that limit does on its own, for the choices above.</p>
+        <div class="as-valg">
+          {Object.entries(LIMITS).map(([id, [navn, hint]]) => (
+            <label class="as-kort"><input type="checkbox" name="limit" value={id} aria-describedby={`asVirk-${id}`} />
+              <span><b>{navn}</b><small>{hint}</small></span>
+              <span class="as-virk" id={`asVirk-${id}`} aria-hidden="true">
+                {['theft', 'damage'].map((h) => { const e = eff(id, h, START.place, w); return <span>{h === 'theft' ? 'Theft' : 'Damage'}: <em class={`as-t-${e}`} data-h={h}>{WORD[e]}</em></span>; })}
+              </span></label>
+          ))}
+        </div>
+        <div class="as-nu" id="asNu" aria-hidden="true"><span>Theft: {STATE[start.kort[0][1]].toLowerCase()}</span><span>Damage: {STATE[start.kort[1][1]].toLowerCase()}</span></div>
+      </fieldset>
+      <p class="as-skjult" id="asStatus" role="status"></p>
+      <p class="as-bedre"><b>What helps more here:</b> <span id="asBedre">{BETTER[START.place]}</span></p>
+      <div class="st-actions"><button type="button" class="st-btn" id="asRyd">Start over</button></div>
+    </form>
+
+    <div class="st-info-section">
+<h2>Why can an AI be fooled by text?</h2>
+<p>You can tell a letter from an order. An AI model cannot always do that. It gets everything as one stream of text: your request, the email and the web page.</p>
+<p>This trick is called prompt injection. The text can be invisible to you, for example white letters on a white page, and still be read by the AI. The UK's cyber agency says there is <a href="https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection" target="_blank" rel="noopener">a good chance it will never be fully fixed</a>. That is why the limits around the AI matter so much.</p>
+
+<h2>When does it become dangerous?</h2>
+<p>Theft needs three things at the same time: private data, text from strangers and a way to send something out. Developer Simon Willison calls it <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">the lethal trifecta</a>. Take one away, and theft gets much harder.</p>
+<p>But theft is not the only harm. An agent that can delete files or run commands can do damage without stealing anything. And it can always give you a wrong answer.</p>
+
+<h2>Has this really happened?</h2>
+<p>Yes, but look at the label. Many of the known cases are tests by researchers, not attacks on real people.</p>
+      {Object.entries(PLACES).map(([id, p]) => (
+        <div class="as-sag" id={`case-${id}`}>
+          <h3>{p.title}</h3>
+          <p class="as-maerkat">{p.tag}</p>
+          <p>{p.text} <a href={p.url} target="_blank" rel="noopener">Source: {p.src}</a></p>
+        </div>
+      ))}
+<p class="as-lille">The source links go to reports by researchers, security companies and the companies involved. Some show the hidden text or the commands. Never copy or run anything from them.</p>
+
+<h2>What can you do today?</h2>
+<ul>
+<li><b>Give it one small job at a time.</b> "Summarize this page" is better than "handle my inbox".</li>
+<li><b>Keep it signed out</b> when the job does not need your accounts. <a href="https://openai.com/index/hardening-atlas-against-prompt-injection/" target="_blank" rel="noopener">OpenAI gives the same advice</a> for its browser.</li>
+<li><b>Disconnect apps you do not use.</b> See the help pages for <a href="https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://claude.com/docs/connectors/getting-started" target="_blank" rel="noopener">Claude</a> and <a href="https://support.google.com/gemini/answer/13695044?hl=en" target="_blank" rel="noopener">Gemini</a>.</li>
+<li><b>Read before you click yes.</b> Who gets it, and what exactly is sent? Anthropic says users of its coding tool <a href="https://claude.com/blog/auto-mode-default-in-claude-code" target="_blank" rel="noopener">approve 97% of its questions</a>. Most are probably harmless, but yes can become a habit.</li>
+<li><b>Look at what it remembers.</b> Delete anything you did not tell it yourself.</li>
+<li><b>Only install skills and tools from people you trust.</b> A high download number is not proof.</li>
+</ul>
+
+<h2>What if you think it was tricked?</h2>
+<ol>
+<li>Stop the agent and disconnect its apps.</li>
+<li>Check your sent mail, shared files and recent changes.</li>
+<li>Change the passwords and secret access codes it could see. Do it from another device if it could run commands on this one.</li>
+<li>Clear its memory, and remove the skill or tool you suspect.</li>
+<li>If money or work data is involved, call your bank or your IT team now.</li>
+</ol>
+
+<h2>Questions</h2>
+<h3>Is it safe to let an AI agent read my email?</h3>
+<p>There is always some risk, because anyone can send you an email. It is lower if the agent can read but not send, and does not load links or images by itself.</p>
+<h3>Does this happen often?</h3>
+<p>Nobody knows exactly how often it happens to real people. Google searched the public web and found <a href="https://blog.google/security/prompt-injections-web/?hl=en" target="_blank" rel="noopener">mostly simple attempts</a>. The number of harmful attempts it found grew by 32% from November 2025 to February 2026. Google did not search the big social media sites.</p>
+<h3>Can a better AI model solve it?</h3>
+<p>It helps, but not fully. In a public contest, attackers fooled <a href="https://www.nist.gov/blogs/caissi-research-blog/insights-ai-agent-security-large-scale-red-teaming-competition" target="_blank" rel="noopener">all 13 models at least once</a>. They made over 250,000 attempts, so this does not show how often it happens in daily life.</p>
+<h3>Am I safe if I turn on all five limits?</h3>
+<p>No. The limits make the harm smaller. They do not stop the trick, and they do not stop a wrong answer.</p>
+
+<h2>How did we decide what each limit does?</h2>
+<p>The labels are our own judgment. They build on advice from <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/" target="_blank" rel="noopener">OWASP</a>, the UK's NCSC, <a href="https://www.cisa.gov/resources-tools/resources/careful-adoption-agentic-ai-services" target="_blank" rel="noopener">CISA and its partners</a> and the AI companies. We assume that a limit is a real setting in the software. Asking the AI nicely in a chat is not a limit.</p>
+<p class="as-lille">Sources last checked December 30, 2026.</p>
+      <p>Do you write instructions for an agent? Check the file with the <a href="/tools/claude-md-checker/">CLAUDE.md &amp; SKILL.md Checker</a>. New to the words? Read what an <a href="/glossary/ai-agent/">AI agent</a> and <a href="/glossary/mcp/">MCP</a> are.</p>
+    </div>
+  </div>
+</MainLayout>
+
+<script>
+  import { PLACES, LIMITS, BETTER, START, WORD, STATE, eff, magt, svar } from '../../lib/agent-snydt.mjs';
+  const $ = (id: string) => document.getElementById(id)!;
+  const form = $('asForm') as HTMLFormElement;
+  const felter = [...form.querySelectorAll<HTMLInputElement>('input')];
+  const valgte = (navn: string) => felter.filter((f) => f.name === navn && f.checked).map((f) => f.value);
+
+  function tegn(sig = true) {
+    const valg = { place: valgte('place')[0] || START.place, power: valgte('power'), limit: valgte('limit') };
+    const s = svar(valg), p = (PLACES as any)[valg.place], w = magt(valg.power);
+    $('asDom').classList.toggle('as-roed', s.open);
+    $('asDom').children[0].textContent = s.dom[0]; $('asDom').children[1].textContent = s.dom[1];
+    $('asSpoerg').textContent = p.ask; $('asLaes').textContent = p.read;
+    ($('asSag') as HTMLAnchorElement).href = `#case-${valg.place}`;
+    s.kort.forEach(([, st, tekst]: string[], i: number) => {
+      const k = $('asEnder').children[i]; k.className = `as-ende as-${st}`;
+      k.children[1].textContent = (STATE as any)[st]; k.children[2].textContent = tekst;
+    });
+    for (const l of Object.keys(LIMITS)) for (const e of $(`asVirk-${l}`).querySelectorAll<HTMLElement>('em')) {
+      const v = eff(l, e.dataset.h, valg.place, w); e.className = `as-t-${v}`; e.textContent = (WORD as any)[v];
+    }
+    const linjer = s.kort.slice(0, 2).map(([n, st]: string[]) => `${n}: ${(STATE as any)[st].toLowerCase()}`);
+    linjer.forEach((t: string, i: number) => { $('asNu').children[i].textContent = t; });
+    $('asBedre').textContent = (BETTER as any)[valg.place];
+    if (sig) $('asStatus').textContent = `${s.dom[0]}. ${linjer.join('. ')}.`;
+  }
+  form.addEventListener('change', () => tegn());
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('asRyd').addEventListener('click', () => {
+    form.reset(); tegn(); $(`asPlace-${START.place}`).focus();
+  });
+  tegn(false); // browseren kan have husket gamle valg
+  window.addEventListener('pageshow', () => tegn(false));
+</script>
+
+<style is:global>
+  .as-side { --as-valgt: #eaf0ff; --as-kant: #2563eb; --as-roed: #b91c1c; --as-gul: #8a4b00; --as-groen: #166534; --as-graa: #4b5563; }
+  body.dark-mode .as-side { --as-valgt: #1b2a55; --as-kant: #60a5fa; --as-roed: #fca5a5; --as-gul: #fcd34d; --as-groen: #86efac; --as-graa: #b6bcc7; }
+  .as-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .as-side fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  .as-side legend { padding: 0; margin: 0 0 10px; font-size: 1.08rem; font-weight: 750; }
+  .as-valg { display: grid; gap: 10px; }
+  .as-tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .as-to { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .as-kort { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 12px; cursor: pointer; line-height: 1.35; }
+  .as-kort:has(:checked) { background: var(--as-valgt); border-color: var(--as-kant); }
+  .as-kort:focus-within { outline: 2px solid var(--as-kant); outline-offset: 2px; }
+  .as-kort input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--as-kant); }
+  .as-kort b { font-weight: 650; }
+  .as-kort small { display: block; font-size: .85rem; color: var(--as-graa); }
+  .as-virk { flex: none; width: 210px; margin-left: auto; font-size: .87rem; color: var(--as-graa); }
+  .as-virk > span { display: block; }
+  .as-virk em { font-style: normal; font-weight: 700; }
+  .as-t-stop { color: var(--as-groen); } .as-t-help, .as-t-part { color: var(--as-gul); } .as-t-no { color: var(--as-roed); }
+  /* background-color er gradientens lyseste hjørne, så kontrasttjekket måler det sværeste sted */
+  .as-dom { padding: 18px 22px; border-radius: 16px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+  .as-dom.as-roed { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+  .as-dom h2 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; color: #fff; }
+  .as-dom p { margin: 0; color: #fff; }
+  .as-kaede { list-style: none; margin: 18px 0; padding: 0 0 0 8px; }
+  .as-kaede li { position: relative; padding: 0 0 14px 24px; border-left: 2px solid var(--border-color); }
+  .as-kaede li:last-child { border-color: transparent; padding-bottom: 0; }
+  .as-kaede li::before { content: ''; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--as-kant); }
+  .as-kaede h3, .as-ende h3 { margin: 0 0 2px; font-size: 1rem; }
+  .as-kaede p, .as-ende p { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--as-graa); }
+  .as-kaede a { color: var(--teal-text); }
+  .as-ender { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
+  .as-ende { padding: 14px 16px; border: 2px solid var(--border-color); border-radius: 14px; }
+  .as-ende strong { display: block; margin: 0 0 4px; }
+  .as-open { border-color: var(--as-roed); } .as-open strong { color: var(--as-roed); }
+  .as-less { border-color: var(--as-gul); } .as-less strong { color: var(--as-gul); }
+  .as-stop { border-color: var(--as-groen); } .as-stop strong { color: var(--as-groen); }
+  .as-side .as-lille { margin: 0 0 10px; font-size: .88rem; color: var(--as-graa); }
+  /* bliver stående nederst, mens man slår grænser til, så man kan se, hvad der sker */
+  .as-nu { position: sticky; bottom: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 12px 0 0; padding: 10px 70px 10px 16px; border-radius: 12px; background: #1e2f66; color: #fff; font-weight: 650; font-size: .94rem; }
+  .as-bedre { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); line-height: 1.5; }
+  .as-sag { margin: 0 0 18px; scroll-margin-top: 80px; }
+  .as-side .st-info-section h3 { margin: 18px 0 4px; font-size: 1.02rem; }
+  .as-side .st-info-section .as-sag p { margin: 0 0 4px; }
+  .as-side .st-info-section .as-maerkat { font-weight: 650; font-size: .88rem; }
+  @media (max-width: 768px) {
+    .as-tre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .as-ender { grid-template-columns: minmax(0, 1fr); }
+    .as-side .tf-flade { padding: 18px 16px; }
+  }
+  @media (max-width: 560px) {
+    .as-to { grid-template-columns: minmax(0, 1fr); }
+    .as-kort:has(.as-virk) { flex-wrap: wrap; }
+    .as-kort:has(.as-virk) > span:not(.as-virk) { flex: 1 1 0; min-width: 0; }
+    .as-virk { width: 100%; margin: 0 0 0 32px; }
+  }
+</style>

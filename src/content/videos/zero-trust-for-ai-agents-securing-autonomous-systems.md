@@ -52,7 +52,7 @@ Unlike perimeter-based defenses, Zero Trust implements "pervasive security contr
 
 Applying Zero Trust to AI agents addresses specific vulnerabilities that extend beyond traditional user and device security. Unlike human users with clear identities, AI agents operate using numerous "non-human identities," where an agent may in fact use lots of these different NHIs.
 
-Attack vectors include "direct prompt injection," where a prompt might be sent in that is going to break the context of this system and have it start doing things that it's not supposed to do, or "policy/model poisoning," which could manipulate or mess up the policy, the preference information to poison that information or even poison the model that was used to train this thing.
+Attack vectors include "direct prompt injection," where a prompt might be sent in that is going to break the context of this system and have it start doing things that it's not supposed to do, or "policy/model poisoning," which could manipulate or mess up the policy, the preference information to poison that information or even poison the model that was used to train this thing. The hidden text can also sit in an email or a web page the agent reads. See [how an AI agent gets tricked](/tools/how-ai-agents-get-tricked/).
 
 "Credential attacks" also pose a significant threat, as attackers seek to copy agent credentials, create new accounts, or increase their level of privilege.
 
