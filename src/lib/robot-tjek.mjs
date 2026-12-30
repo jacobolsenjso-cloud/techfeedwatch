@@ -182,8 +182,10 @@ export function slaaFra(r, status) {
 
 // ---------- Læs loggen ----------
 // Citerede felter i en linje. Tager højde for \" og "".
+// ud.slut[i] er pladsen for det sidste citationstegn i felt i, så man kan læse det, der står efter.
 function citater(l) {
   const ud = [];
+  ud.slut = [];
   let i = l.indexOf('"');
   while (i !== -1) {
     let s = '', j = i + 1, lukket = false;
@@ -193,7 +195,7 @@ function citater(l) {
       s += l[j];
     }
     if (!lukket) break;
-    ud.push(s);
+    ud.push(s); ud.slut.push(j);
     i = l.indexOf('"', j + 1);
   }
   return ud;
@@ -221,22 +223,71 @@ const vaelg = (felter, navne) => { for (const n of navne) if (felter.has(n) && f
 // medLister = false springer lister med ting over, for de kan være andre besøg.
 // server = vi er inde i "host" eller "server". Dens adresse er serverens egen og bruges kun, hvis der ikke er andre.
 const SERVER = /^(?:host|server|destination|observer|kubernetes)$/;
-function flad(o, ud = new Map(), dybde = 0, medLister = true, server = false) {
+// hoved = vi er inde i besøgets egne hoveder (Caddy, AWS WAF). Dem skriver den besøgende selv, så de må ikke bestemme status, sti eller tid.
+// En adresse derfra bruges kun, når den, der ringede op, er Cloudflare eller en intern proxy (se fraFelter).
+const HOVED = /^(?:(?:request|req|response|resp|res|http)?headers?)$/;
+function flad(o, ud = new Map(), dybde = 0, medLister = true, server = false, hoved = false) {
   if (dybde > 5) return ud;
+  const saetHoved = (n, v) => { if (SVAR_FELT.has(n)) return; const k = IP_FELT.includes(n) ? 'hoved:' + n : n; if (!ud.has(k)) ud.set(k, v); };
   for (const [k, v] of Object.entries(o)) {
     // Elastic: "user_agent": {"name":"Other","original":"GPTBot/1.3"}
     if (erTing(v) && typeof v.original === 'string' && ren(k) === 'useragent' && !ud.has('useragent')) ud.set('useragent', v.original);
+    // Elastic: "url": {"original":"/.env","path":"/.env"}. "path" alene kan være logfilens egen plads.
+    if (erTing(v) && ren(k) === 'url' && typeof (v.original ?? v.path) === 'string' && !ud.has('urloriginal')) ud.set('urloriginal', v.original ?? v.path);
     // Hoveder som [{"name":"User-Agent","value":"…"}] (AWS WAF)
     if (Array.isArray(v) && v[0] && typeof v[0] === 'object') {
       const par = v.map((x) => (x && typeof x === 'object' ? [x.name ?? x.Name, x.value ?? x.Value] : []));
-      if (par.every(([n, x]) => typeof n === 'string' && typeof x === 'string')) { for (const [n, x] of par) if (!ud.has(ren(n))) ud.set(ren(n), x); continue; }
+      if (par.every(([n, x]) => typeof n === 'string' && typeof x === 'string')) { for (const [n, x] of par) saetHoved(ren(n), x); continue; }
     }
-    if (Array.isArray(v) ? typeof v[0] === 'string' : typeof v !== 'object') { const m = ren(k), n = server && (m === 'ip' || m === 'address') ? 'host' : m; if (!ud.has(n)) ud.set(n, String(Array.isArray(v) ? v[0] : v)); }
-    else if (v && (medLister || !Array.isArray(v))) flad(v, ud, dybde + 1, medLister, SERVER.test(ren(k)));
+    if (Array.isArray(v) ? typeof v[0] === 'string' : typeof v !== 'object') { if (hoved) { saetHoved(ren(k), String(Array.isArray(v) ? v[0] : v)); continue; } const m = ren(k), n = server && (m === 'ip' || m === 'address') ? 'host' : m; if (!ud.has(n)) ud.set(n, String(Array.isArray(v) ? v[0] : v)); }
+    else if (v && (medLister || !Array.isArray(v))) flad(v, ud, dybde + 1, medLister, SERVER.test(ren(k)), hoved || HOVED.test(ren(k)));
   }
   return ud;
 }
-const fraFelter = (f) => ({ ip: vaelg(f, IP_FELT), ua: vaelg(f, UA_FELT), xff: vaelg(f, XFF_FELT) });
+const HOVED_IP = IP_FELT.filter((n) => n !== 'host').map((n) => 'hoved:' + n);
+function fraFelter(f) {
+  const ip = vaelg(f, IP_FELT), h = vaelg(f, HOVED_IP), xff = vaelg(f, XFF_FELT);
+  return { ip: ip || h, ua: vaelg(f, UA_FELT), xff: ip && h ? [xff, h].filter(Boolean).join(', ') : xff, ...hentet(f) };
+}
+
+// ---------- Hvad blev hentet, og hvad svarede serveren? (30/12-2026, til /tools/attack-tracer) ----------
+// Alle besøg får også metode, sti, status, tid og andet. AI Bot Verifier bruger dem ikke. Mangler et felt, er det tomt.
+const HEL_FELT = ['request', 'requestline', 'httprequest'];
+const STI_FELT = ['csuristem', 'clientrequesturi', 'requesturi', 'clientrequestpath', 'requestpath', 'urloriginal', 'uri', 'url', 'urlpath', 'path', 'requesturl', 'request'];
+const SPOERG_FELT = ['csuriquery', 'clientrequestquery', 'querystring', 'urlquery', 'args'];
+const METODE_FELT = ['csmethod', 'clientrequestmethod', 'clientrequesthttpmethodname', 'requestmethod', 'httpmethod', 'method', 'httprequestmethod', 'verb'];
+const STATUS_FELT = ['status', 'statuscode', 'scstatus', 'edgeresponsestatus', 'httpstatus', 'responsestatus', 'downstreamstatus', 'elbstatuscode', 'httpresponsestatuscode', 'originstatus', 'responsecode', 'response'];
+const TID_FELT = ['timelocal', 'timeiso8601', 'timestamp', 'edgestarttimestamp', 'datetime', 'starttime', 'ts', 'time', 'date'];
+const SVAR_FELT = new Set([...HEL_FELT, ...STI_FELT, ...SPOERG_FELT, ...METODE_FELT, ...STATUS_FELT, ...TID_FELT, 'url']);
+const ANMODNING = /^([A-Z]{3,10}) (\S.*?)(?: HTTP\/[\d.]+)?$/;
+const EKSTRA = ['metode', 'sti', 'status', 'tid', 'andet'];
+function hentet(f) {
+  const find = (navne, re) => { for (const n of navne) { const v = f.get(n); if (v && re.test(v)) return v; } return ''; };
+  let metode = find(METODE_FELT, /^[A-Z]{3,10}$/i).toUpperCase(), sti = find(STI_FELT, /^(?:\/|https?:\/\/)/i);
+  const hel = ANMODNING.exec(find(HEL_FELT, ANMODNING));
+  if (hel) { metode = hel[1]; sti = hel[2]; }
+  const spoerg = find(SPOERG_FELT, /^(?!-$)/);
+  if (sti && spoerg && !sti.includes('?')) sti += '?' + spoerg.replace(/^\?/, '');
+  const dato = f.get('date'), kl = f.get('time');
+  const tid = dato && kl && /^\d{4}-\d\d-\d\d$/.test(dato) ? `${dato} ${kl}` : find(TID_FELT, /\d{4}/);
+  return { metode, sti, status: find(STATUS_FELT, /^[1-5]\d\d$/), tid, andet: vaelg(f, UA_FELT) };
+}
+const TID = /\[(\d{1,2}\/[A-Za-z]{3}\/\d{4}:\d\d:\d\d:\d\d(?: [+-]\d{4})?)\]|(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?)/;
+const LOES = /(?:^|[\s"])(GET|POST|HEAD|PUT|DELETE|OPTIONS|PATCH|PROPFIND|CONNECT|TRACE) (\/\S*)/;
+// Det samme fra en almindelig loglinje. c = de citerede felter, nr = hvilket af dem der er anmodningen (-1 = intet).
+function hentetFraLinje(l, c, nr) {
+  const t = TID.exec(l.slice(0, 600)), tid = t ? t[1] || t[2] : '';
+  if (nr === -1) {
+    const m = LOES.exec(l);
+    if (!m) return { metode: '', sti: '', status: '', tid, andet: '' };
+    const s = /^(?: HTTP\/[\d.]+)?"?[\s,]+([1-5]\d\d)(?=[\s,]|$)/.exec(l.slice(m.index + m[0].length));
+    return { metode: m[1], sti: m[2], status: s?.[1] || '', tid, andet: '' };
+  }
+  const m = ANMODNING.exec(c[nr]);
+  // Status står lige efter anmodningen. AWS' lastfordeler skriver den før.
+  const s = /^[\s,]*([1-5]\d\d)(?=[\s,]|$)/.exec(l.slice(c.slut[nr] + 1, c.slut[nr] + 20)) || (nr === 0 && /\s([1-5]\d\d) (?:\d{3}|-) \d+ \d+ $/.exec(l.slice(0, l.indexOf('"'))));
+  return { metode: m?.[1] || '', sti: m?.[2] || '', status: s ? s[1] : '', tid, andet: c.slice(nr + 1).join('\n') };
+}
 
 // ---------- JSON over flere linjer eller mange besøg på én linje (29/12-2026) ----------
 // Går tegn for tegn og afleverer ét besøg ad gangen, så en stor fil ikke skal fortolkes på én gang.
@@ -399,7 +450,7 @@ function medNoegler(o, dybde) {
 function besoeg(o, dybde = 0) {
   if (Array.isArray(o)) return (o.some((x) => typeof x === 'string') ? fraTekster(o) : o.filter(erTing).flatMap((x) => besoeg(x, dybde + 1))).map((p) => ({ ...p, iListe: true }));
   const egen = udenLister(o);
-  const selv = () => { const p = fraFelter(flad(o)); return harIp(egen) ? { ip: egen.ip, ua: egen.ua || p.ua, xff: egen.xff || p.xff, staerk: egen.staerk } : p; };
+  const selv = () => { const p = fraFelter(flad(o)); return harIp(egen) ? { ...Object.fromEntries(EKSTRA.map((k) => [k, egen[k] || p[k]])), ip: egen.ip, ua: egen.ua || p.ua, xff: egen.xff || p.xff, staerk: egen.staerk } : p; };
   if (dybde > 6) return [selv()];
   const flere = medNoegler(o, 0);
   if (flere) return flere.flatMap((x) => besoeg(x, dybde + 1));
@@ -429,16 +480,18 @@ function besoeg(o, dybde = 0) {
 }
 
 // Laver en læser, der husker overskrifter mellem linjerne (CSV og IIS).
-export function lavLaeser() {
+// medSvar = læs også, hvad der blev hentet, og hvad serveren svarede. AI Bot Verifier har ikke brug for det og sparer tiden.
+export function lavLaeser(medSvar = true) {
   let hoved = null, skille = '', w3c = null;
   const laes = (raa) => {
-    const l = raa.slice(0, MAX_LINJE).trim();
+    // Status står efter stien. En lang sti må ikke skubbe den ud af linjen.
+    const l = raa.slice(0, medSvar ? 3 * MAX_LINJE : MAX_LINJE).trim();
     if (!l) return null;
     if (l.startsWith('#')) { if (/^#fields:/i.test(l)) w3c = l.slice(8).trim().split(/\s+/).map(ren); return null; }
     if (w3c) {
       const c = l.split(/\s+/);
-      const { ip, ua, xff } = fraFelter(new Map(w3c.map((n, i) => [n, c[i]])));
-      return { ip, ua: ua.replace(/\+/g, ' '), xff };
+      const v = fraFelter(new Map(w3c.map((n, i) => [n, c[i]])));
+      return { ...v, ua: v.ua.replace(/\+/g, ' '), andet: v.andet.replace(/\+/g, ' ') };
     }
     if (l[0] === '{' || (l[0] === '[' && l[1] === '{')) {
       try { const o = JSON.parse(l.replace(/,$/, '')); return fraFelter(flad(Array.isArray(o) ? o[0] : o)); } catch { return { ip: '', ua: '' }; }
@@ -446,7 +499,8 @@ export function lavLaeser() {
     if (/^[[\]{},\s]+$/.test(l)) return null; // kun parenteser: rester af en liste
     if (hoved) { const c = celler(l, skille); return fraFelter(new Map(hoved.map((n, i) => [n, c[i]]))); }
     const foerste = l.split(/[\s,;]/, 1)[0].replace(/^"|"$/g, '');
-    if (!laesIp(foerste)) {
+    // En rigtig overskrift har hverken adresse, tid eller anmodning. Ellers kunne en besøgende skrive ",ip," i sin sti og ødelægge resten.
+    if (!laesIp(foerste) && !/"[A-Z]{3,10} \S|\[\d{1,2}\/[A-Z][a-z]{2}\/\d{4}/.test(l) && !l.slice(0, 2000).split(/[\s,;"]+/).some(laesIp)) {
       for (const s of [',', '\t', ';']) {
         const c = celler(l, s).map(ren);
         if (c.some((x) => IP_FELT.includes(x)) && (c.length > 1 || IP_FELT.includes(c[0]))) { hoved = c; skille = s; return null; }
@@ -458,16 +512,18 @@ export function lavLaeser() {
     const foer = l.split('"', 1)[0].split(/[\s,;]+/).slice(0, 12);
     const ip = laesIp(foerste) ? foerste : foer.find((x) => laesIp(x)) || '';
     const anmodning = c.findIndex((x) => /^[A-Z]{3,10} \S/.test(x));
+    const mere = medSvar ? hentetFraLinje(l, c, anmodning) : null;
     if (anmodning !== -1) {
       const rest = c.slice(anmodning + 1);
-      const xff = rest.find((x) => x && x.split(',').every((d) => laesIp(d))) || '';
+      // Efter anmodningen kommer henvisning og navn. En adresse dér er opdigtet. Den ægte kæde står bagefter.
+      const xff = (medSvar && rest.length > 1 ? rest.slice(2).reverse() : rest).find((x) => x && x.split(',').every((d) => laesIp(d))) || '';
       // Henvisningen (en adresse på nettet) og "-" er ikke navnet. Så et besøg fra en side OM GPTBot ikke forveksles med GPTBot.
       const ua = rest.filter((x) => x !== '-' && x !== xff && !/^(https?|android-app):/i.test(x)).find((x) => /^[^\s/]+\/[\d.]/.test(x) || findRobot(x)) || '';
-      return { ip, ua, xff };
+      return { ip, ua, xff, ...mere };
     }
     // "1.2.3.4 GPTBot" eller bare en adresse. En loglinje uden citater har også en sti, og den må ikke læses som navn.
-    if (/\bHTTP\/\d/.test(l) || / (GET|POST|HEAD) /.test(l)) return { ip, ua: '' };
-    return { ip, ua: ip ? l.slice(l.indexOf(ip) + ip.length).replace(/^[\s,;"]+|"$/g, '') : '' };
+    if (/\bHTTP\/\d/.test(l) || / (GET|POST|HEAD) /.test(l)) return { ip, ua: '', ...mere };
+    return { ip, ua: ip ? l.slice(l.indexOf(ip) + ip.length).replace(/^[\s,;"]+|"$/g, '') : '', ...mere };
   };
   laes.harHoved = () => !!(hoved || w3c);
   return laes;
@@ -483,8 +539,9 @@ export function rigtigIp(ip, xff, opslag) {
 
 const ORDEN = { falsk: 0, ukendt: 1, net: 2, ok: 3, ingen: 4 };
 // Samler besøg med samme robot og samme dom. Fodres linje for linje, så en stor fil kan læses i bidder.
-export function lavSamler(lister) {
-  const opslag = lavOpslag(lister), laes = lavLaeser(), husket = new Map(), grupper = new Map();
+// paaBesoeg(besøg, dom, opslag) kaldes for hvert læst besøg. Attack Tracer bruger den til sin egen optælling.
+export function lavSamler(lister, paaBesoeg = null) {
+  const opslag = lavOpslag(lister), laes = lavLaeser(!!paaBesoeg), husket = new Map(), grupper = new Map();
   const tal = { linjer: 0, laest: 0, ulaeste: 0, falsk: 0, ukendt: 0, net: 0, ok: 0, ingen: 0 };
   const tael = (p) => {
     if (!p) return;
@@ -498,6 +555,7 @@ export function lavSamler(lister) {
     }
     if (!d) { tal.ulaeste++; return; }
     tal.laest++; tal[d.status]++;
+    paaBesoeg?.(p, d, opslag);
     const k = `${d.status}|${d.robot?.token || ''}|${d.tekst}`;
     let g = grupper.get(k);
     if (!g) grupper.set(k, g = { status: d.status, robot: d.robot, firma: d.firma, tekst: d.tekst, besoeg: 0, ip: new Map() });

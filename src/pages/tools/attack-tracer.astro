@@ -1,0 +1,381 @@
+---
+// Attack Tracer (30/12-2026, Jacob: "Ja, byg det"). En adresse eller en log ind, og et klart svar ud: kom nogen ind, og hvad gør jeg?
+// Logikken: src/lib/angreb-tjek.mjs. Ejeropslag og klage: src/lib/ip-ejer.mjs. Tor-listen hentes dagligt af hent-torliste.mjs.
+// Alt fra loggen og fra registret kan være skrevet af en angriber. Det sættes med textContent, aldrig som HTML.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import tor from '../../data/torliste.json';
+
+const title = 'Attack Tracer: See Who Tried to Get In';
+const description = 'Paste an IP address or your server log. See who knocked, what they tried and if your server answered. Your log stays in your browser. Free, no sign-up.';
+const torDato = new Date(tor.hentet + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper at-side">
+    <ToolTop slug="attack-tracer" beskrivelse="Paste an IP address or your server log. See who knocked, what they tried and if your server answered." tillid="Your log stays in your browser · An address is only looked up when you ask · No sign-up" />
+
+    <div class="tf-flade">
+      <div class="st-field">
+        <label for="atLog">IP address or server log</label>
+        <textarea id="atLog" class="st-area" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="One address, such as 203.0.113.24, or lines from your log"></textarea>
+        <p class="st-hint">Works with web server logs from Apache, Nginx, IIS and Cloudflare, and with JSON and CSV. Paste whole lines.</p>
+      </div>
+      <div class="st-field">
+        <label for="atFil">Or choose a log file</label>
+        <input type="file" id="atFil" class="st-file" accept=".log,.txt,.csv,.tsv,.json,.jsonl,.ndjson,.gz" />
+      </div>
+      <div class="st-actions">
+        <button type="button" class="st-btn st-btn-primary" id="atTjek">Trace it</button>
+        <button type="button" class="st-btn" id="atEks">Try an example</button>
+        <button type="button" class="st-btn" id="atRyd">Clear</button>
+      </div>
+      <div id="atBesked" role="status"></div>
+      <span id="atKopiSvar" class="at-skjult" role="status"></span>
+
+      <div id="atResultat" hidden>
+        <section class="at-dom" id="atDom" aria-labelledby="atTitel">
+          <h2 id="atTitel" tabindex="-1">Result</h2>
+          <p id="atOm"></p>
+          <dl class="at-tal" id="atTal">
+            <div><dt>Check now</dt><dd id="atTjekTal">0</dd></div>
+            <div><dt>Can't tell</dt><dd id="atUkendtTal">0</dd></div>
+            <div><dt>Turned away</dt><dd id="atAfvistTal">0</dd></div>
+          </dl>
+        </section>
+        <div id="atNoter"></div>
+        <section id="atForsoeg" aria-labelledby="atForsoegH">
+          <h2 class="at-h" id="atForsoegH">What they tried</h2>
+          <div id="atFund"></div>
+        </section>
+        <section aria-labelledby="atHvemH">
+          <h2 class="at-h" id="atHvemH">Where the visits came from</h2>
+          <p class="st-hint at-send">"Look up owner" sends that one address from your browser to the public address registry, through rdap.org. The links open other websites with the address in the link.</p>
+          <div id="atAdresser"></div>
+          <div class="st-actions">
+            <button type="button" class="st-btn" id="atFlere" hidden>Show more addresses</button>
+            <button type="button" class="st-btn" id="atKopiIp" hidden>Copy all addresses</button>
+          </div>
+          <p class="st-hint" id="atBlokHint" hidden>Think before you block. An address can be shared by many people or get a new owner, so a block can also stop real visitors.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What do the answers mean?</h2>
+      <ul>
+        <li><b>Turned away:</b> the server said no, for example with 403 or 404. This is the normal result, and every website sees it.</li>
+        <li><b>Can't tell:</b> the server answered, but a log does not show if the trick worked.</li>
+        <li><b>Check now:</b> the server said yes to something that strangers should not see. It can still be harmless. Some sites say yes to every address, even when the page does not exist.</li>
+      </ul>
+      <p>We never say "you were hacked" or "you are safe". A log cannot prove either one.</p>
+      <h2>Does the address show who did it?</h2>
+      <p>No. It shows the last computer on the way to you. That computer is often rented, hacked or shared by many people. The registry shows who runs the network, not who used it, and the country can be wrong.</p>
+      <h2>What is a Tor exit?</h2>
+      <p>Tor is a network that hides where people come from. An exit is the last stop before your site. Many use Tor for good reasons, so it is not proof of an attack. We compare with <a href="https://check.torproject.org/torbulkexitlist" rel="noopener nofollow">the Tor Project's own list</a>, last read on {torDato}. It has {tor.adresser.length.toLocaleString('en-US')} addresses and only covers IPv4.</p>
+      <h2>How do I read the other websites?</h2>
+      <ul>
+        <li><b>GreyNoise:</b> shows if the address scans the whole internet. Then you were probably not picked out.</li>
+        <li><b>AbuseIPDB:</b> shows complaints from others. Look at how new they are and how many people sent them.</li>
+        <li><b>VirusTotal:</b> shows how many security companies have marked the address. One or two can be a mistake.</li>
+        <li><b>Shodan:</b> shows which services the computer has open.</li>
+      </ul>
+      <h2>What does it not find?</h2>
+      <p>It looks for well-known patterns in the web address and the visitor's name. It does not see what was sent in a form, and it does not read Windows or SSH logs. A new or careful attack can be missed. No findings is not proof that all is well.</p>
+      <h2>Where do I find my server log?</h2>
+      <p>Look for "Access logs" or "Raw access" in your hosting panel. If your site sits behind Cloudflare or another proxy, the log may show the proxy's address and not the visitor's.</p>
+      <h2>Is it private?</h2>
+      <p>The log is read in your browser and is never uploaded. An address only leaves your browser when you press "Look up owner" or open one of the links. The abuse report is only text that you copy. We do not send it.</p>
+      <h2>Which tool goes next?</h2>
+      <p>See if a visit from GPTBot or Googlebot is real in the <a href="/tools/ai-bot-verifier/">AI Bot Verifier</a>. Find a new password in the <a href="/tools/password-generator/">Password Generator</a>, and see if an old one has leaked in the <a href="/tools/password-leak-checker/">Password Leak Checker</a>.</p>
+    </div>
+  </div>
+
+  <style is:global>
+    .at-side [hidden] { display: none !important; }
+    .at-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .at-kort h3:focus { outline: none; }
+    .at-side .st-info-section { max-width: 860px; margin-left: auto; margin-right: auto; }
+    #atFil { max-width: 100%; }
+    #atResultat { margin-top: 6px; }
+    /* background-color = forløbets lyseste hjørne, så kontrastmålingen måler det sværeste sted. */
+    .at-dom { padding: 20px 22px; border-radius: 16px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .at-dom.at-roed { background-color: #b91c1c; background-image: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+    .at-dom h2 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.2; color: #fff; scroll-margin-top: 90px; overflow-wrap: anywhere; }
+    .at-dom h2:focus { outline: none; }
+    .at-dom p { margin: 0; line-height: 1.55; color: #fff; }
+    .at-tal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
+    .at-tal > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .at-tal dt { font-size: 0.85rem; font-weight: 600; }
+    .at-tal dd { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .at-h { margin: 26px 0 10px; font-size: 1.25rem; }
+    #atNoter .st-msg { margin: 14px 0 0; }
+    .at-kort { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .at-kort.at-tjek { border-left: 5px solid #dc2626; }
+    .at-kort p { margin: 8px 0 0; line-height: 1.55; }
+    .at-kort h3 { margin: 0; font-size: 1.05rem; }
+    .at-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .at-hoved .at-antal { font-size: 0.9rem; }
+    .at-stier { list-style: none; margin: 10px 0 0; padding: 0; }
+    .at-stier li { padding: 5px 0; border-top: 1px solid var(--border-color); font-size: 0.88rem; line-height: 1.45; }
+    .at-stier code { font-size: 0.88rem; overflow-wrap: anywhere; }
+    .at-fakta { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); gap: 4px 14px; margin: 10px 0 0; font-size: 0.93rem; line-height: 1.5; }
+    .at-fakta dt { font-weight: 600; }
+    .at-fakta dd { margin: 0; }
+    .at-kort .st-actions { margin: 12px 0 0; }
+    .at-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 8px; font-size: 0.93rem; }
+    .at-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-weight: 600; }
+    .at-send { margin: 0 0 12px; }
+    #atAdresser + .st-actions { margin: 6px 0 8px; }
+    @media (max-width: 640px) {
+      .at-dom { padding: 16px; }
+      .at-dom h2 { font-size: 1.35rem; }
+      .at-kort { padding: 12px 13px; }
+      .at-fakta { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .at-fakta dd { margin-bottom: 8px; }
+    }
+  </style>
+
+  <script>
+    import { lavAngrebsSamler, visTid, SLAGS } from '../../lib/angreb-tjek.mjs';
+    import { slaaEjerOp, lavKlage } from '../../lib/ip-ejer.mjs';
+
+    const $ = (id: string) => document.getElementById(id) as any;
+    const MAX_LINJER = 2000000, SIDE = 10;
+    let koersel = 0, svar: any = null, vist = 0;
+    let lister: any = null, tor: Set<string> | null = null;
+    const hentLister = async () => {
+      const [r, t] = await Promise.all([import('../../data/robotlister.json'), import('../../data/torliste.json')]);
+      lister = r.default.lister; tor = new Set(t.default.adresser);
+    };
+    // Bygger et element. Tekst sættes altid som ren tekst.
+    const el = (navn: string, klasse = '', ...indhold: (Node | string)[]) => { const e = document.createElement(navn); if (klasse) e.className = klasse; e.append(...indhold); return e; };
+    const besked = (klasse: string, tekst: string) => { $('atBesked').replaceChildren(...(tekst ? [el('div', `st-msg ${klasse}`, tekst)] : [])); };
+    const nulstil = () => { koersel++; svar = null; $('atResultat').hidden = true; $('atTjek').removeAttribute('aria-disabled'); besked('', ''); };
+    const tal = (n: number) => n.toLocaleString('en-US');
+    const flertal = (n: number, en: string, flere: string) => `${tal(n)} ${n === 1 ? en : flere}`;
+    const DOM: Record<string, [string, string]> = { tjek: ['Check now', 'st-pill-no'], ukendt: ["Can't tell", 'st-pill-warn'], afvist: ['Turned away', 'st-pill-ok'] };
+    const kopier = async (knap: HTMLButtonElement, tekst: string) => {
+      const foer = knap.dataset.tekst ||= knap.textContent!;
+      try { await navigator.clipboard.writeText(tekst); knap.textContent = 'Copied'; } catch { knap.textContent = 'Could not copy'; }
+      $('atKopiSvar').textContent = knap.textContent;
+      setTimeout(() => { knap.textContent = foer; $('atKopiSvar').textContent = ''; }, 1800);
+    };
+
+    async function* bidder(fil: File | null, tekst: string) {
+      if (!fil) { for (let i = 0; i < tekst.length; i += 500000) yield tekst.slice(i, i + 500000); return; }
+      let stroem: any = fil.stream();
+      const start = new Uint8Array(await fil.slice(0, 2).arrayBuffer());
+      if (start[0] === 0x1f && start[1] === 0x8b) stroem = stroem.pipeThrough(new DecompressionStream('gzip'));
+      const laeser = stroem.pipeThrough(new TextDecoderStream()).getReader();
+      try { for (;;) { const { done, value } = await laeser.read(); if (done) return; yield value; } } finally { laeser.cancel().catch(() => {}); }
+    }
+
+    const fundKort = (f: any) => {
+      const s = (SLAGS as any)[f.slags], kort = el('article', `at-kort${f.dom === 'tjek' ? ' at-tjek' : ''}`);
+      kort.append(el('div', 'at-hoved', el('span', `st-pill ${DOM[f.dom][1]}`, DOM[f.dom][0]), el('h3', '', s.navn), el('span', 'at-antal', `${flertal(f.antal, 'time', 'times')} from ${flertal(f.ip, 'address', 'addresses')}`)));
+      kort.append(el('p', '', s.om));
+      if (f.dom === 'tjek') kort.append(el('p', '', el('b', '', 'What to do: '), s.tjek));
+      if (f.dom === 'ukendt') kort.append(el('p', '', el('b', '', "Why we can't tell: "), s.ukendt));
+      const stier = f.stier.filter((x: any) => x.sti);
+      if (stier.length) {
+        const l = el('ul', 'at-stier');
+        for (const x of stier.slice(0, 5)) l.append(el('li', '', el('code', '', x.sti), ` ${[x.antal > 1 ? `${tal(x.antal)} times` : '', x.status.length ? `answer ${x.status.slice(0, 4).join(', ')}` : ''].filter(Boolean).join(', ')}`));
+        const rest = stier.length - 5 + f.flere;
+        if (rest > 0) l.append(el('li', '', `And ${f.flere ? 'many' : tal(rest)} more.`));
+        kort.append(l);
+      }
+      return kort;
+    };
+
+    const ROBOT: Record<string, (r: any) => string> = {
+      ok: (r) => `Yes, the real ${r.navn}`,
+      net: (r) => `It says ${r.navn}. The network fits, but not the exact bot.`,
+      falsk: (r) => `No. It says it is ${r.navn}, but the address is not on the company's list.`,
+      ukendt: (r) => `It says ${r.navn}. We can't confirm it.`,
+    };
+    // Ægte robotter og firmaernes egne adresser skal hverken blokeres eller klages over.
+    const kendt = (a: any) => !!a.firma || ['ok', 'net'].includes(a.robot?.status);
+    const adresseKort = (a: any) => {
+      const kort = el('article', `at-kort${a.dom === 'tjek' ? ' at-tjek' : ''}`), fakta = el('dl', 'at-fakta');
+      const faktum = (navn: string, vaerdi: string) => fakta.append(el('dt', '', navn), el('dd', '', vaerdi));
+      const hoved = el('div', 'at-hoved', el('h3', '', a.ip));
+      if (a.dom) hoved.prepend(el('span', `st-pill ${DOM[a.dom][1]}`, DOM[a.dom][0]));
+      hoved.append(el('span', 'at-antal', a.forsoeg ? `${flertal(a.forsoeg, 'attempt', 'attempts')} in ${flertal(a.besoeg, 'visit', 'visits')}` : flertal(a.besoeg, 'visit', 'visits')));
+      kort.append(hoved, fakta);
+      if (a.slags.size) faktum('Tried', [...a.slags].map((s: any) => (SLAGS as any)[s].navn).join('. ') + '.');
+      if (a.foerst) faktum('Time in the log', a.foerst === a.sidst ? visTid(a.foerst) : `${visTid(a.foerst)} to ${visTid(a.sidst)}`);
+      if (a.privat) { kort.append(el('p', '', 'This address belongs to a private network, such as your own. It is not on the public internet, so nobody can look it up. If all visits look like this, your log shows a proxy and not the visitor.')); return kort; }
+      faktum('Tor exit', a.ip.includes(':') ? 'Not checked. The list only covers IPv4.' : tor!.has(a.ip) ? 'Yes, so it cannot be traced further.' : "Not on today's list. It may have been one when the log was written.");
+      faktum('Known bot', a.robot ? ROBOT[a.robot.status]?.(a.robot) ?? 'No' : a.firma ? `The log has no bot name, but the address is on the list for ${a.firma}.` : 'No');
+      if (a.cloudflare) kort.append(el('p', '', "This is Cloudflare's address, not the visitor's. Do not block or report it. Set up your server to log the visitor's own address."));
+
+      let ejer: any = null;
+      const knapper = el('div', 'st-actions'), slaaOp = el('button', 'st-btn', 'Look up owner') as HTMLButtonElement, melding = el('p');
+      slaaOp.type = 'button'; slaaOp.setAttribute('aria-label', `Look up owner of ${a.ip}`); melding.setAttribute('role', 'status');
+      slaaOp.addEventListener('click', async () => {
+        if (slaaOp.getAttribute('aria-disabled') === 'true') return;
+        slaaOp.setAttribute('aria-disabled', 'true'); melding.textContent = 'Asking the registry. This can take a few seconds.';
+        try {
+          ejer = await slaaEjerOp(a.ip, { venter: () => { melding.textContent = 'The registry is busy. Trying again in 10 seconds.'; } });
+          faktum('Network owner', ejer.ejer || 'Not given');
+          if (ejer.netnavn && ejer.netnavn !== ejer.ejer) faktum('Network name', ejer.netnavn);
+          if (ejer.net) faktum('Network', ejer.net);
+          if (ejer.land) faktum('Registered in', ejer.land);
+          faktum('Complaints go to', ejer.abuse || 'No address given. Look for a contact page on the owner’s website.');
+          melding.textContent = `Owner: ${ejer.ejer || 'not given'}. This is who runs the network, not who did it.`;
+          // Knappen er brugt. Fokus flyttes til kortets navn, så man ikke mister sin plads.
+          const overskrift = kort.querySelector('h3')!;
+          if (document.activeElement === slaaOp) { overskrift.tabIndex = -1; overskrift.focus(); }
+          slaaOp.hidden = true;
+        } catch (e: any) {
+          slaaOp.setAttribute('aria-disabled', 'false');
+          melding.textContent = e.art === 'ukendt' ? 'The registry does not know this address.' : 'The registry did not answer. It only takes a few questions at a time, so wait a moment and try again.';
+        }
+      });
+      knapper.append(slaaOp);
+      if (a.forsoeg && !a.cloudflare && !kendt(a)) {
+        const klage = el('button', 'st-btn', 'Copy abuse report') as HTMLButtonElement;
+        klage.type = 'button'; klage.setAttribute('aria-label', `Copy abuse report about ${a.ip}`);
+        klage.addEventListener('click', () => kopier(klage, lavKlage(a, ejer, visTid)));
+        knapper.append(klage);
+      }
+      const links = el('div', 'at-links', el('span', '', 'Open in:'));
+      const ip = encodeURIComponent(a.ip);
+      for (const [navn, url] of [['GreyNoise', `https://viz.greynoise.io/ip/${ip}`], ['AbuseIPDB', `https://www.abuseipdb.com/check/${ip}`], ['VirusTotal', `https://www.virustotal.com/gui/ip-address/${ip}`], ['Shodan', `https://www.shodan.io/host/${ip}`]]) {
+        const l = el('a', '', navn) as HTMLAnchorElement;
+        l.href = url; l.target = '_blank'; l.rel = 'noopener noreferrer nofollow'; l.setAttribute('aria-label', `${navn}, ${a.ip}, opens in a new tab`);
+        links.append(l);
+      }
+      kort.append(knapper, melding, links);
+      return kort;
+    };
+    const visFlere = () => {
+      const nye = svar.adresser.slice(vist, vist + SIDE).map(adresseKort);
+      $('atAdresser').append(...nye);
+      vist += nye.length;
+      $('atFlere').hidden = vist >= svar.adresser.length;
+      return nye;
+    };
+    // Adresser, der kan blokeres: ikke ens egne, ikke Cloudflares og ikke ægte robotter.
+    const tilBlok = () => svar.adresser.filter((a: any) => a.forsoeg && !a.privat && !a.cloudflare && !kendt(a)).map((a: any) => a.ip);
+
+    const vis = (fil: File | null, afkortet: boolean) => {
+      const { tal: t, fund, adresser, tjekSteder, sigerJaTilAlt } = svar;
+      const kunAdresser = !t.medSti;
+      $('atDom').classList.toggle('at-roed', t.tjek > 0);
+      $('atTitel').textContent = t.tjek ? `Look at ${flertal(tjekSteder, 'thing', 'things')} now`
+        : t.forsoeg ? (t.ukendt ? 'They tried. Nothing sensitive got a clear yes' : 'Every attempt was turned away')
+        : svar.spredtLogin ? 'Many login tries from many addresses'
+        : kunAdresser ? `${flertal(adresser.length, 'address', 'addresses')}, but no requests to read`
+        : 'No known attack patterns found';
+      const om = [];
+      if (t.forsoeg) om.push(`${flertal(t.forsoeg, 'attempt', 'attempts')} from ${flertal(t.adresser, 'address', 'addresses')}, in ${flertal(t.laest, 'visit', 'visits')}.`);
+      else if (kunAdresser) om.push('Paste whole lines from your log to see what they tried. Below you can look up who runs the network.');
+      else om.push(`${flertal(t.laest, 'visit', 'visits')} read. That is not proof that all is well, because a new or careful attack can be missed.`);
+      if (fil) om.push(`From the file ${fil.name}.`);
+      if (t.ulaeste) om.push(`${flertal(t.ulaeste, 'line', 'lines')} had no address and ${t.ulaeste === 1 ? 'was' : 'were'} skipped.`);
+      if (afkortet) om.push(`Only the first ${tal(MAX_LINJER)} lines were read.`);
+      $('atOm').textContent = om.join(' ');
+      $('atTal').hidden = !t.forsoeg;
+      for (const d of ['tjek', 'ukendt', 'afvist']) $(`at${d[0].toUpperCase()}${d.slice(1)}Tal`).textContent = tal(t[d]);
+
+      const noter: Node[] = [];
+      const note = (fed: string, tekst: string) => noter.push(el('div', 'st-msg st-warn', el('b', '', fed + ' '), tekst));
+      if (svar.spredtLogin) note('Many addresses tried to log in.', `${tal(svar.spredtLogin.antal)} tries from ${tal(svar.spredtLogin.ip)} addresses, but only a few from each. It can be your own users, or a robot that changes address. Use strong passwords and two-step login.`);
+      if (sigerJaTilAlt) note('Your server may say yes to everything.', 'All the sensitive addresses got an answer. Some sites do that even when a page does not exist. Open one of them to see what is really there.');
+      if (t.medSti && t.udenStatus / t.medSti > 0.5) note('Your log does not show the answers.', 'We could not find the status code in most lines, so we cannot tell if an attempt was turned away.');
+      if (t.forsoeg && adresser.every((a: any) => a.privat || a.cloudflare)) note("These are not the visitors' own addresses.", 'Your log shows a proxy. The attempts are real, but you cannot see here where they came from.');
+      $('atNoter').replaceChildren(...noter);
+
+      $('atForsoeg').hidden = !fund.length;
+      $('atFund').replaceChildren(...fund.map(fundKort));
+      $('atHvemH').textContent = t.forsoeg ? 'Where the attempts came from' : 'Where the visits came from';
+      $('atAdresser').replaceChildren(); vist = 0; visFlere();
+      const blok = tilBlok();
+      $('atKopiIp').hidden = $('atBlokHint').hidden = !blok.length;
+      $('atResultat').hidden = false;
+      $('atTitel').focus({ preventScroll: true });
+      $('atTitel').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+
+    const tjek = async () => {
+      if ($('atTjek').getAttribute('aria-disabled') === 'true') return;
+      nulstil();
+      const min = koersel;
+      const fil: File | null = $('atFil').files?.[0] || null;
+      const tekst = $('atLog').value;
+      if (!fil && !tekst.trim()) return besked('st-warn', 'Paste an address or some log lines first, or choose a file.');
+      $('atTjek').setAttribute('aria-disabled', 'true');
+      besked('st-muted', 'Reading…');
+      try { if (!lister || !tor) await hentLister(); } catch {
+        if (min === koersel) { nulstil(); besked('st-err', 'The address lists could not be loaded. Check your connection and try again.'); }
+        return;
+      }
+      if (min !== koersel) return;
+      let r: any, linjer = 0, afkortet = false, midt = false; // midt = resten af linjen er allerede læst som JSON
+      try {
+        const samler = lavAngrebsSamler(lister);
+        let rest = '', pause = performance.now();
+        ydre: for await (const bid of bidder(fil, tekst)) {
+          const dele = (rest + bid).split(/\r\n|\n/);
+          rest = dele.pop() || '';
+          for (const l of dele) {
+            samler.linje(l, midt);
+            midt = false;
+            if (++linjer >= MAX_LINJER) { afkortet = true; break ydre; }
+            if (linjer % 50 === 0 && performance.now() - pause > 60) {
+              await new Promise((ok) => setTimeout(ok));
+              if (min !== koersel) return;
+              pause = performance.now();
+            }
+          }
+          // JSON kan ligge på én lang linje og læses i bidder. Andre "linjer" uden ende må ikke vokse frit.
+          if (midt || (rest.length > 200000 && samler.erJson(rest))) {
+            samler.linje(rest, midt);
+            rest = ''; midt = true;
+            await new Promise((ok) => setTimeout(ok));
+          } else rest = rest.slice(0, 1000000);
+          if (min !== koersel) return;
+        }
+        if (!afkortet && rest) samler.linje(rest, midt);
+        r = samler.resultat();
+      } catch {
+        if (min !== koersel) return;
+        nulstil();
+        return besked('st-err', fil ? 'The file could not be read. Choose a text log or a .gz file.' : 'The text could not be read. Paste whole lines from your log.');
+      }
+      if (min !== koersel) return;
+      $('atTjek').removeAttribute('aria-disabled');
+      if (!r.tal.laest) return besked('st-warn', 'No IP address was found. Paste whole log lines, or an address such as 203.0.113.24.');
+      besked('', '');
+      svar = r;
+      vis(fil, afkortet);
+    };
+
+    $('atTjek').addEventListener('click', tjek);
+    $('atLog').addEventListener('input', () => { $('atFil').value = ''; nulstil(); });
+    $('atFil').addEventListener('change', () => { $('atLog').value = ''; nulstil(); });
+    $('atRyd').addEventListener('click', () => { $('atLog').value = ''; $('atFil').value = ''; nulstil(); $('atLog').focus(); });
+    $('atFlere').addEventListener('click', () => { const h = visFlere()[0]?.querySelector('h3') as HTMLElement; if (h) { h.tabIndex = -1; h.focus(); } });
+    $('atKopiIp').addEventListener('click', () => kopier($('atKopiIp'), tilBlok().join('\n')));
+    $('atEks').addEventListener('click', () => {
+      // 203.0.113.x og 198.51.100.x er reserveret til eksempler og tilhører ingen.
+      const linje = (ip: string, kl: string, anmodning: string, status: number, ua = 'Mozilla/5.0') => `${ip} - - [29/Dec/2026:${kl} +0000] "${anmodning} HTTP/1.1" ${status} 412 "-" "${ua}"`;
+      $('atFil').value = '';
+      $('atLog').value = [
+        linje('203.0.113.24', '03:12:07', 'GET /.env', 200, 'curl/8.9'),
+        linje('203.0.113.24', '03:12:08', 'GET /.git/config', 404, 'curl/8.9'),
+        linje('203.0.113.24', '03:12:09', 'GET /backup.zip', 404, 'curl/8.9'),
+        ...Array.from({ length: 14 }, (_, i) => linje('198.51.100.7', `03:14:${10 + i}`, 'POST /wp-login.php', 403)),
+        linje('198.51.100.61', '04:02:33', 'GET /item?id=1+UNION+SELECT+1,2,3', 200, 'sqlmap/1.8'),
+        linje('198.51.100.90', '04:40:10', 'GET /phpmyadmin/', 404),
+        linje('203.0.113.77', '08:15:02', 'GET /', 200, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0.0.0 Safari/537.36'),
+        linje('203.0.113.77', '08:15:20', 'GET /about/', 200, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0.0.0 Safari/537.36'),
+      ].join('\n');
+      tjek();
+    });
+  </script>
+</MainLayout>

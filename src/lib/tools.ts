@@ -253,6 +253,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'attack-tracer',
+    icon: '🔎',
+    title: 'Attack Tracer',
+    short: 'Attack Tracer',
+    description:
+      'Paste an IP address or your server log and see who knocked, what they tried and if your server answered.',
+    category: 'developer',
+    added: '2026-12-30',
+    updated: '2026-12-30',
+  },
+  {
     slug: 'ai-bot-radar',
     icon: '📡',
     title: 'AI Bot Radar',
