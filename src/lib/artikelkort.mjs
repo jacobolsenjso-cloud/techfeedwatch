@@ -1,7 +1,7 @@
 // Delebilledet til en artikel (31/12-2026, Jacob): artiklens eget billede med titlen nederst.
 //
 // To billeder pr. artikel, med vilje:
-//   /og/<slug>.jpg                 uden titel. Bruges i schema (det billede, Google vælger ud fra) og i RSS.
+//   /og/<slug>.jpg                 uden titel. Bruges i schema (det billede, Google vælger ud fra).
 //   /delekort/artikler/<slug>.jpg  med titel. Bruges i og:image, altså når nogen deler linket.
 // Google fraråder tekst på det billede, søgningen bruger ("avoid ... an image with text"), og schema peger derfor på det rene.
 //

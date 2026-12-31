@@ -7,6 +7,10 @@ export function delekortNavn(sti) {
 }
 // Artiklernes delebillede med titel (laves under bygningen, se src/lib/artikelkort.mjs)
 export const artikelkortUrl = (slug) => `https://techfeedwatch.com/delekort/artikler/${slug}.jpg`;
+// Lodret billede til Pinterest (src/lib/pinkort.mjs). Bruges i RSS-feedet.
+export const pinkortUrl = (slug) => `https://techfeedwatch.com/delekort/pin/${slug}.jpg`;
+// Fra denne dato sender feedet det lodrette billede. Ældre artikler ligger allerede på Pinterest med det vandrette.
+export const PIN_FRA = new Date('2027-01-01T00:00:00Z');
 export function delekortUrl(sti) {
   const navn = delekortNavn(sti);
   return navn && `https://techfeedwatch.com/delekort/${navn}.jpg`;
