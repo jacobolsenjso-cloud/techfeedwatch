@@ -12,8 +12,8 @@ summary: "Search engine optimization (SEO) organizes web pages so search engines
 metaDescription: "Learn how SEO actually works across crawling, indexing, and ranking algorithms, and see how AI Overviews impact search traffic today."
 targetQuestion: "how does seo actually work"
 duration: "13:20"
-viewCount: 20556
-viewsUpdated: "2026-12-28"
+viewCount: 21013
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 recipe: 3

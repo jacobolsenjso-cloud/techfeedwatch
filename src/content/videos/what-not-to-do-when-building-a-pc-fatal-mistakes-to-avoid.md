@@ -12,8 +12,8 @@ summary: "Building a personal computer requires careful handling of sensitive co
 metaDescription: "Learn what not to do when building a PC, from avoiding bent CPU socket pins and mismatched power cables to seating memory and heatsinks correctly."
 targetQuestion: "what not to do when building a pc"
 duration: "18:27"
-viewCount: 107142
-viewsUpdated: "2026-12-28"
+viewCount: 107527
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 recipe: 3

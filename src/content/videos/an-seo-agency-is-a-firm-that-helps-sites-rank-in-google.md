@@ -13,8 +13,8 @@ summary: "An SEO agency is a company that helps businesses show up in Google sea
 metaDescription: "An SEO agency helps your website show up in Google search. See what it does, what it costs each month and whether to hire one."
 targetQuestion: "what is an seo agency"
 duration: "4:56"
-viewCount: 3600
-viewsUpdated: "2026-12-28"
+viewCount: 3601
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 recipe: 3

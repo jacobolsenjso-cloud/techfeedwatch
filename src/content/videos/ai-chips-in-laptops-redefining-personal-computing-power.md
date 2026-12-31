@@ -13,8 +13,8 @@ summary: "The NVIDIA RTX Spark represents a significant advancement in laptop AI
 metaDescription: "Discover how NVIDIA's RTX Spark redefines AI chips in laptops."
 targetQuestion: "what are ai chips in laptops"
 duration: "4:08"
-viewCount: 29827
-viewsUpdated: "2026-12-28"
+viewCount: 29834
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

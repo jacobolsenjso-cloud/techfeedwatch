@@ -13,8 +13,8 @@ summary: "Information technology manages and maintains digital infrastructure, w
 metaDescription: "Understand the difference between cybersecurity and information technology, including technical responsibilities, career paths, and salary figures."
 targetQuestion: "difference between cybersecurity and information technology"
 duration: "6:43"
-viewCount: 51
-viewsUpdated: "2026-12-28"
+viewCount: 54
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 recipe: 3

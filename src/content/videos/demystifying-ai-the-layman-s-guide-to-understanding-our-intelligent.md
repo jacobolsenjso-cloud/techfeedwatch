@@ -12,8 +12,8 @@ summary: "Artificial intelligence powers automated decision-making by recognizin
 metaDescription: "Learn what artificial intelligence is and how it works. Discover how neural networks learn from data, why narrow AI dominates, and where real risks lie."
 targetQuestion: "what is artificial intelligence and how does it work"
 duration: "26:19"
-viewCount: 2505827
-viewsUpdated: "2026-12-28"
+viewCount: 2515748
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 recipe: 3

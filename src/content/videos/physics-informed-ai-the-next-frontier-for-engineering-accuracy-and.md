@@ -15,8 +15,8 @@ summary: "Physics-Informed Machine Learning (PIML) is rapidly advancing, integra
 metaDescription: "Physics-Informed Machine Learning (PIML) is rapidly advancing, integrating established scientific principles into AI models to enhance their accuracy."
 targetQuestion: "what is physics informed machine learning"
 duration: "47:27"
-viewCount: 430977
-viewsUpdated: "2026-12-28"
+viewCount: 431954
+viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
 revised: true
