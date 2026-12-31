@@ -1,12 +1,15 @@
 import rss from '@astrojs/rss';
 import fs from 'node:fs';
+import { pinkortUrl, PIN_FRA } from '../lib/delekort.mjs';
 
-// Billede pr. artikel (24/10-2026): Pinterest laver kun pins af feed-punkter med et billede,
-// og feedet havde ingen (0/50). Vi bruger artiklens eget billede:
-// billedet uden titel (public/og/<slug>.jpg, 1200x630), som også står i artiklens schema. Mangler filen for en ny
-// artikel, springes billedet over i stedet for at stoppe hele byggeriet.
+// Billede pr. artikel (24/10-2026): Pinterest laver kun pins af feed-punkter med et billede.
+// Artikler fra PIN_FRA og frem får det lodrette billede med titel (src/lib/pinkort.mjs), 1000x1500.
+// Ældre artikler beholder det vandrette, de allerede ligger på Pinterest med (Jacob 31/12-2026: de skal ikke
+// laves om). Skiftede de billede, kunne Pinterest lægge dem op en gang til.
+// Det lodrette billede laves først efter astro build: lav-artikelkort.mjs sætter den rigtige length bagefter.
 // Absolut adresse: med en relativ adresse kan @astrojs/rss sætte "/" bag på .jpg.
-function billede(slug) {
+function billede(slug, dato) {
+  if (new Date(dato) >= PIN_FRA) return { url: pinkortUrl(slug), length: 0, type: 'image/jpeg' };
   try {
     const length = fs.statSync(`public/og/${slug}.jpg`).size;
     return { url: `https://techfeedwatch.com/og/${slug}.jpg`, length, type: 'image/jpeg' };
@@ -28,7 +31,7 @@ export function GET(context) {
       pubDate: new Date(p.frontmatter.date),
       description: p.frontmatter.metaDescription || p.frontmatter.summary || '',
       link: `/video/${p.slug}/`,
-      enclosure: billede(p.slug),
+      enclosure: billede(p.slug, p.frontmatter.date),
     }));
 
   return rss({
