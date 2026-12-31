@@ -1,0 +1,22 @@
+{
+ "ai-answer-checker": "Check an AI Answer Before You Use It | Paste the whole answer | See what to fix | See what to look up yourself",
+ "code-to-image": "Turn Code Into a Nice Picture | Choose a color theme | Add a window frame | Download or copy the image",
+ "contrast-checker": "Can People Read Your Colors? | Pick a text and background color | See a live preview | Check it against WCAG",
+ "image-compressor": "Make Your Images Smaller | Resize and compress | Save as JPG, PNG or WebP | Nothing is uploaded",
+ "inflation-calculator": "What Will Your Money Be Worth? | Choose amount and years | See future prices | See what your money can buy",
+ "loan-calculator": "How Much Interest Will You Pay? | See the monthly payment | See the total interest | For fixed-rate loans",
+ "local-ai-calculator": "Can Your PC Run Its Own AI? | Enter the model size | Enter your memory | See if it should fit",
+ "merge-pdf": "Merge PDF Files Free | Put the files in any order | Download one combined PDF | Nothing is uploaded",
+ "news-globe": "See the World’s News Sites on a Globe | Spin the globe | Choose an age or a country | See who is behind each site",
+ "password-generator": "Make a Strong Password | Choose the length | Add numbers and symbols | Check one you already have",
+ "password-leak-checker": "Has Your Password Been Leaked? | Checks known data breaches | Your password stays on your device | Free, no sign-up",
+ "pc-passport": "Which PC Programs Need an Update? | Find old programs | See what has lost support | Spot double installs",
+ "pc-power-cost-calculator": "What Does Your PC Cost to Run? | Enter watts and hours | Use your own power price | See cost per month and year",
+ "percentage-calculator": "Percentages Made Easy | Discounts, tips and VAT | Change between two numbers | Work back from a total",
+ "readability-checker": "Is Your Text Easy to Read? | Get a reading score | See the school grade level | Nothing is uploaded",
+ "split-pdf": "Take Pages Out of a PDF | Choose the pages you want | Or save each page as a file | Nothing is uploaded",
+ "storage-calculator": "How Many Photos Fit on Your Drive? | Works for photos, video and music | Pick your drive or card size | See why 1 TB shows as 931 GB",
+ "website-history-checker": "How Old Is That Website? | See when it was registered | Follow it on a timeline | Open old copies of the site",
+ "why-wont-it-install": "Why Won’t It Install? | Paste the Windows error | See where it got stuck | Get one step at a time",
+ "word-counter": "Free Word and Character Counter | Counts while you type | Shows the reading time | See if it fits a title or a post"
+}
