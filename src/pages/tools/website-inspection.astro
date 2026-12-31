@@ -67,7 +67,7 @@ const regler = (alvor: string) => Object.values(REGLER).filter((r: any) => r.alv
       <ul>{regler('se').map((r: any) => <li><b>{r.billede}:</b> {r.navn.toLowerCase()}</li>)}</ul>
       <p>There is no overall score. A page can be hidden or point to another page on purpose, and only you know that.</p>
       <h2>Why {PR_DAG} inspections a day?</h2>
-      <p>Our server opens every page for you, and we have a fixed number of free visits a day. {PR_DAG} inspections each leaves room for more people. They are shared with <a href="/tools/website-check/">Website Check</a>, which puts pages, domain and speed in one list. The count starts over at midnight UTC. An inspection that cannot open your front page is not counted.</p>
+      <p>Our server opens every page for you, and we have a fixed number of free visits a day. A limit of {PR_DAG} inspections a day for each visitor leaves room for more people. They are shared with <a href="/tools/website-check/">Website Check</a>, which puts pages, domain and speed in one list. The count starts over at midnight UTC. An inspection that cannot open your front page is not counted.</p>
       <h2>How does it find the pages?</h2>
       <p>It starts at your front page and follows links on the same website. If there is room left, it adds pages from your sitemap. It stops at {MAKS_RUM} pages. Links to other websites, PDFs and other files are not checked.</p>
       <h2>Why could a page not be checked?</h2>

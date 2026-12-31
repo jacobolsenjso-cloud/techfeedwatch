@@ -122,7 +122,7 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
     const st = robots ? stempler(robots.visum) : [], firmaer = (s) => st.filter((x) => x.svar === s).map((x) => x.firma).join(', ');
     const kort = robots?.sitemap || rum.some((r) => r.sitemap);
     gruppe('Search and AI bots', [
-      ['Sitemap', kort ? 'Yes' : !robots ? ULAEST : sider.status === 'ok' ? 'robots.txt names none, and we found none of the pages we read in one at /sitemap.xml' : 'Not checked'],
+      ['Sitemap', kort ? 'Yes' : !robots ? ULAEST : sider.status === 'ok' ? 'robots.txt names no sitemap, and none of the pages we read are listed in /sitemap.xml' : 'Not checked'],
       ['robots.txt', !robots ? ULAEST : robots.status === 'ingen' ? 'We found no file we could read. Bots usually take that as a yes' : 'Yes'],
       ...(robots?.status === 'ok' ? [['Bots let in to the front page', firmaer('Allowed')], ['Some bots let in, some not', firmaer('Mixed')], ['Bots kept out', firmaer('Blocked')]] : []),
       ['Always secure (HSTS)', f ? (f.hsts ? 'Yes' : 'Not found') : ULAEST],
@@ -164,7 +164,7 @@ export function saml({ sider, pas, reg, mail, mailDomaene, fart, idag }) {
 }
 
 /** Grunden til ikke at sende Google afsted, eller null. Inspection var inde, før vi når hertil, så her gælder det Passport. */
-export const ingenFart = (pas) => (pas?.status !== 'ok' || pas.forside?.status === 'robots-fejl' ? 'We could not check what robots.txt says to our second robot, so we did not send Google to the front page. You can start the test yourself in the PageSpeed Checker.'
+export const ingenFart = (pas) => (pas?.status !== 'ok' || pas.forside?.status === 'robots-fejl' ? 'We could not check what robots.txt says about our speed test, so we did not send Google to the front page. You can start the test yourself in the PageSpeed Checker.'
   : pas.forside?.status === 'robots-nej' ? 'robots.txt keeps us off the front page, so we did not send Google there. You can start the test yourself in the PageSpeed Checker.' : null);
 /** Stop afbryder de sider, der er ved at blive læst. De er ikke fejlet, og vores server har ikke svigtet. afbrudte: nøglerne på dem. */
 export function efterStop(sider, afbrudte) {

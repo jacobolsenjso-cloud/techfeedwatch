@@ -2,7 +2,7 @@
 import { STOP } from './installationsrute.mjs';
 const SKRIFT = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 
-/** @param d { stop: 0-5 | null, faerdig: boolean, koder: string[], hvad: string } */
+/** @param d { stop: 0-5 | null, faerdig: boolean, koder: string[], hvad: string, eksempel: boolean } */
 export function tegnRute(d) {
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
   const x = c.getContext('2d');
@@ -14,7 +14,7 @@ export function tegnRute(d) {
   const g = x.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, '#0f1c3f'); g.addColorStop(1, '#251a4d');
   x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
   const ukendt = d.stop === null && !d.faerdig, naaet = d.faerdig ? 6 : d.stop ?? -1;
-  skriv('INSTALL ROUTE', 60, 92, 26, '#cbd5e1', 700);
+  skriv(d.eksempel ? 'INSTALL ROUTE · EXAMPLE' : 'INSTALL ROUTE', 60, 92, 26, '#cbd5e1', 700);
   skriv(d.faerdig ? 'Delivered' : ukendt ? 'Stuck somewhere on the way' : `Stuck at: ${STOP[d.stop].navn}`, 60, 158, 54, '#ffffff', 800);
   skriv(d.faerdig ? 'The program is in place.' : d.hvad, 60, 208, 28, '#e2e8f0');
   const px = (i) => 140 + i * 184, y = 340;
