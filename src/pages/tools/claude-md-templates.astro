@@ -91,6 +91,7 @@ const laest = new Date(`${LAEST}T12:00:00Z`).toLocaleDateString('en-US', { month
           <button type="button" id="skForfra" class="sk-btn sk-btn-sekundaer">Start over</button>
         </div>
         <p class="sk-dom" id="skStatus" role="status"></p>
+        <noscript><p class="sk-dom">These buttons need JavaScript. You can still download each file from the list below.</p></noscript>
       </aside>
     </div>
     <SendVidere fra="claude-md-templates" />
@@ -117,20 +118,21 @@ const laest = new Date(`${LAEST}T12:00:00Z`).toLocaleDateString('en-US', { month
 
     <div class="st-info-section">
       <h2>How to use a CLAUDE.md</h2>
+      <p>Claude Code reads this file by itself. It is Anthropic's tool that works with the files in a folder on your computer. A normal chat in the Claude app does not read a CLAUDE.md.</p>
       <ol>
         <li>Fill in the brackets and delete what does not fit you. A short file works better than a long one. Anthropic advises fewer than 200 lines.</li>
         <li>Save it as <span class="st-code">CLAUDE.md</span> in the folder you open in Claude Code. The "About you" file goes in <span class="st-code">~/.claude/</span> instead, and then it counts for all your projects.</li>
-        <li>Start a new session and ask Claude what its rules are. Then you can see that it found the file.</li>
+        <li>Start a new session and type <span class="st-code">/memory</span>. Then you can see if it found the file.</li>
       </ol>
       <h2>How to use a SKILL.md</h2>
       <ul>
         <li><strong>In Claude Code:</strong> make a folder with the skill's name inside <span class="st-code">.claude/skills/</span>, and put the file in it. Example: <span class="st-code">.claude/skills/proofread/SKILL.md</span>. Then type <span class="st-code">/proofread</span>, or just ask for it.</li>
-        <li><strong>In the Claude app:</strong> upload the file as a skill. Claude accepts a single .md file when it has a name and a description at the top, and all four files here have that.</li>
+        <li><strong>In the Claude app:</strong> upload the file as a skill. Claude accepts a single .md file when it has a name and a description at the top, and all four files here have that. "Tidy a folder safely" is for Claude Code, because a normal chat cannot reach the folders on your computer.</li>
       </ul>
       <h2>What these files cannot do</h2>
       <p>The rules guide Claude, but they are not a lock. Anthropic says there is no guarantee that Claude follows a CLAUDE.md to the letter. So keep a backup of files that matter, and read what Claude wants to do before you say yes.</p>
       <h2>Do you use another AI tool?</h2>
-      <p>Many coding tools read a file called <span class="st-code">AGENTS.md</span>. You can save one of the five CLAUDE.md files under that name. Newer versions of Claude Code read it too, when the project has no CLAUDE.md.</p>
+      <p>Many coding tools read a file called <span class="st-code">AGENTS.md</span>. You can save a CLAUDE.md file for a project under that name, but not the "About you" file. Newer versions of Claude Code read it too, when the project has no CLAUDE.md.</p>
       <h2>Where the files come from</h2>
       <p>We wrote them ourselves. They are not from Anthropic. You may use and change them for free, also at work. Every file passes our own <a href="/tools/claude-md-checker/">CLAUDE.md & SKILL.md Checker</a> with no problems and no warning signs. None of them asks for extra permissions or gets anything from the internet by itself, except "Check the facts", which asks Claude to look up sources.</p>
       <p>Places and limits come from Anthropic's pages on <a href={DOCS.memory} target="_blank" rel="noopener">CLAUDE.md</a>, <a href={DOCS.skills} target="_blank" rel="noopener">skills</a> and <a href={DOCS.app} target="_blank" rel="noopener">skills in the Claude app</a>, read on {laest}.</p>
@@ -149,12 +151,14 @@ const laest = new Date(`${LAEST}T12:00:00Z`).toLocaleDateString('en-US', { month
 
     const tael = () => {
       const n = felter(felt.value).length, l = antalLinjer(felt.value);
-      $('skAntal').textContent = String(n);
-      $('skAntalLabel').textContent = n === 1 ? 'Blank to fill in' : 'Blanks to fill in';
+      // En skill har ingen felter. "0 blanks" lignede en fejl.
+      const klar = !n && !!felt.value.trim();
+      $('skAntal').textContent = klar ? 'Ready' : String(n);
+      $('skAntalLabel').textContent = klar ? 'to use as it is' : n === 1 ? 'Blank to fill in' : 'Blanks to fill in';
       $('skLinjer').textContent = `${l} ${l === 1 ? 'line' : 'lines'}`;
       $('skDom').textContent = !felt.value.trim() ? 'The file is empty. Choose "Start over" to get the text back.'
         : n ? 'Replace each [bracket] with your own words. Delete lines you do not need.'
-        : 'No blanks left. Read it once more, then copy or download it.';
+        : 'Read it once more, then copy or download it.';
     };
     const vis = (id: string) => {
       const k = kilde(id);

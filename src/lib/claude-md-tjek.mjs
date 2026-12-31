@@ -55,9 +55,12 @@ function udenKode(linjer) {
 // Et kode-span må gå over et linjeskift, men ikke over en tom linje, et nyt listepunkt eller en overskrift.
 function toemKodeSpans(tekst) {
   const tegn = [...tekst.matchAll(/`+/g)].map((m) => ({ fra: m.index, til: m.index + m[0].length, n: m[0].length }));
+  // Næste med samme længde, fundet bagfra. Ledte man forfra hver gang, frøs siden på store filer.
+  const naeste = [], set = new Map();
+  for (let i = tegn.length - 1; i >= 0; i--) { naeste[i] = set.get(tegn[i].n) ?? -1; set.set(tegn[i].n, i); }
   let ud = '', sidst = 0;
   for (let i = 0; i < tegn.length; i++) {
-    const j = tegn.findIndex((x, k) => k > i && x.n === tegn[i].n);
+    const j = naeste[i];
     if (j < 0 || /\n\s*(?:\n|[-*+]\s|\d+\.\s|#)/.test(tekst.slice(tegn[i].til, tegn[j].fra))) continue;
     ud += tekst.slice(sidst, tegn[i].fra) + tekst.slice(tegn[i].fra, tegn[j].til).replace(/[^\n]/g, ' ');
     sidst = tegn[j].til;
@@ -66,7 +69,17 @@ function toemKodeSpans(tekst) {
   return ud + tekst.slice(sidst);
 }
 
-const KOMMENTAR = /^[ \t]*<!--[\s\S]*?-->/gm;
+// Kommentarer, der begynder en linje: [fra, til]. Uden regex, for mange "<!--" uden slutning gjorde den meget langsom.
+function findKommentarer(tekst) {
+  const ud = [], start = /^[ \t]*<!--/gm;
+  for (let m; (m = start.exec(tekst));) {
+    const slut = tekst.indexOf('-->', start.lastIndex);
+    if (slut < 0) break;
+    ud.push([m.index, slut + 3]);
+    start.lastIndex = slut + 3;
+  }
+  return ud;
+}
 
 // @imports: "@path" ved linjestart eller efter mellemrum (ikke e-mails). "\ " = escaped mellemrum.
 export function findImports(tekst) {
@@ -121,8 +134,10 @@ export function tjekClaudeMd(tekst) {
 
   // Kommentarer uden for kode. Docs siger, at de fjernes, men ikke om en @sti i dem når at blive læst.
   const kodefri = udenKode(linjer).join('\n');
-  const kommentarer = kodefri.match(KOMMENTAR) || [];
-  const uden = kodefri.replace(KOMMENTAR, (x) => x.replace(/[^\n]/g, ' '));
+  const kommentarer = findKommentarer(kodefri);
+  let uden = '', naaet = 0;
+  for (const [fra, til] of kommentarer) { uden += kodefri.slice(naaet, fra) + kodefri.slice(fra, til).replace(/[^\n]/g, ' '); naaet = til; }
+  uden += kodefri.slice(naaet);
   const imp = findImports(uden);
   const iKommentar = findImports(tekst).length - imp.length;
   for (const x of imp.filter((y) => y.citeret)) r.push({ niveau: 'warn', id: 'import-citeret', linje: x.linje, tekst: `Line ${x.linje}: ${x.sti} is in quotes, so it is not imported. Escape spaces with a backslash instead (@My\\ Docs/file.md).`, kilde: 'memory' });

@@ -32,6 +32,8 @@ function synlig(hex) {
   const mix = (c) => Math.round(c + (255 - c) * 0.45);
   return `#${[mix(r), mix(g), mix(b)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
+// Emnets farve på mørk baggrund (bruges også af src/lib/artikelkort.mjs)
+export const emneFarve = (emne) => synlig(EMNEFARVE[emne] || '#06b6d4');
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Bryder titlen i linjer efter et skøn over tegnbredden. Skønnet er bevidst
