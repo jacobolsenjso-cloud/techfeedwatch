@@ -38,6 +38,7 @@ const PAGES = [
   ['guide', '/guides/ultimate-guide-to-seo/'],
   ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
   ['værktøj: advarselstegn', '/tools/claude-md-checker/'],
+  ['værktøj: skabeloner', '/tools/claude-md-templates/'],
   ['glossar', '/glossary/ai-agent/'],
   ['about', '/about/'],
   ['start here', '/start-here/'],

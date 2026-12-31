@@ -70,6 +70,8 @@ A skill has a file called SKILL.md. Open the raw file, which is the plain text. 
 
 Less than you may think. Claude's directory says its Verified label is [not a security audit](https://claude.com/docs/connectors/verification). The [official MCP Registry](https://modelcontextprotocol.io/registry/about) checks who owns the name, but leaves the security check to others.
 
+Do you only need a simple one? Then you may not have to install a stranger's file at all. We have [nine short templates](/tools/claude-md-templates/) you can read in a minute.
+
 ## After you install it
 
 - **Start small.** Use a test account or a copy of a file. But remember: a program on your computer may still reach your other files.

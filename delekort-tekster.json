@@ -27,6 +27,7 @@
  "tools-attack-tracer": "Attack Tracer | Paste an IP address or your server log and see who knocked, what they tried and if your server answered.",
  "tools-case-converter": "Case Converter | Convert text between UPPERCASE, Title Case, camelCase, snake_case, kebab-case and more.",
  "tools-claude-md-checker": "CLAUDE.md & SKILL.md Checker | Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic's docs, and see warning signs in a file someone else made.",
+ "tools-claude-md-templates": "CLAUDE.md & SKILL.md Templates | Nine ready CLAUDE.md and SKILL.md files for websites, writing, office files and more.",
  "tools-code-to-image": "Code to Image | Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.",
  "tools-command-explainer": "Command Explainer | Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.",
  "tools-compound-calculator": "Compound Growth & Crypto Staking Calculator | Project compound interest, savings growth, and crypto staking returns over time.",

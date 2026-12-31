@@ -37,6 +37,7 @@ export const RUTER = {
   'keyword-density': { felt: '#kdText', hvad: 'this text', til: ['readability-checker', 'word-counter'] },
   'ai-quote-checker': { felt: '#qcSvar', hvad: 'the answer', til: ['ai-slop-checker', 'readability-checker'] },
   'ai-code-checker': { felt: '#kcKode', hvad: 'this code', kode: true, til: ['code-to-image', 'ai-token-calculator'] },
+  'claude-md-templates': { felt: '#skTekst', hvad: 'this file', til: ['claude-md-checker', 'ai-token-calculator'] },
   'claude-md-checker': { felt: '#cmText', hvad: 'this file', til: ['ai-token-calculator', 'word-counter'] },
   'handoff-prompt-generator': { felt: '#hpUd', hvad: 'the prompt', tom: 'Start typing in the form', til: ['ai-token-calculator', 'word-counter'] },
   'case-converter': { felt: '#ccOutput', hvad: 'the result', til: ['word-counter', 'find-and-replace'] },

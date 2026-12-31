@@ -565,6 +565,17 @@ export const TOOLS: Tool[] = [
     category: 'developer',
   },
   {
+    slug: 'claude-md-templates',
+    icon: '📄',
+    title: 'CLAUDE.md & SKILL.md Templates',
+    short: 'CLAUDE.md Templates',
+    description:
+      'Nine ready CLAUDE.md and SKILL.md files for websites, writing, office files and more. Fill in the blanks, then copy or download.',
+    category: 'developer',
+    added: '2026-12-31',
+    updated: '2026-12-31',
+  },
+  {
     slug: 'claude-md-checker',
     icon: '🧠',
     title: 'CLAUDE.md & SKILL.md Checker',
