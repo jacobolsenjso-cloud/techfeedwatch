@@ -570,10 +570,10 @@ export const TOOLS: Tool[] = [
     title: 'CLAUDE.md & SKILL.md Checker',
     short: 'CLAUDE.md Checker',
     description:
-      'Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic\'s Claude Code docs - length, imports, frontmatter, secrets.',
+      'Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic\'s docs, and see warning signs in a file someone else made.',
     category: 'developer',
     added: '2026-12-10',
-    updated: '2026-12-14',
+    updated: '2026-12-31',
   },
   {
     slug: 'handoff-prompt-generator',

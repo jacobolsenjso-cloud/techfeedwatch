@@ -60,7 +60,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Base64 & URL Encoder/Decoder](https://techfeedwatch.com/tools/encoder-decoder/): Encode and decode text as Base64 or URL-safe strings, with full UTF-8 support.
 - [Can My Computer Run This AI Model?](https://techfeedwatch.com/tools/local-ai-calculator/): Check whether a local AI model fits in your graphics card or system memory, from its size and quantization.
 - [Case Converter](https://techfeedwatch.com/tools/case-converter/): Convert text between UPPERCASE, Title Case, camelCase, snake_case, kebab-case and more.
-- [CLAUDE.md & SKILL.md Checker](https://techfeedwatch.com/tools/claude-md-checker/): Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic's Claude Code docs - length, imports, frontmatter, secrets.
+- [CLAUDE.md & SKILL.md Checker](https://techfeedwatch.com/tools/claude-md-checker/): Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic's docs, and see warning signs in a file someone else made.
 - [Code to Image](https://techfeedwatch.com/tools/code-to-image/): Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.
 - [Color Contrast Checker](https://techfeedwatch.com/tools/contrast-checker/): Check text and background colors against WCAG AA/AAA accessibility standards.
 - [Command Explainer](https://techfeedwatch.com/tools/command-explainer/): Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.
