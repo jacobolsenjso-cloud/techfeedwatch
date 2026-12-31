@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 88 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 89 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -61,6 +61,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Can My Computer Run This AI Model?](https://techfeedwatch.com/tools/local-ai-calculator/): Check whether a local AI model fits in your graphics card or system memory, from its size and quantization.
 - [Case Converter](https://techfeedwatch.com/tools/case-converter/): Convert text between UPPERCASE, Title Case, camelCase, snake_case, kebab-case and more.
 - [CLAUDE.md & SKILL.md Checker](https://techfeedwatch.com/tools/claude-md-checker/): Check a CLAUDE.md, SKILL.md or MEMORY.md against the limits in Anthropic's docs, and see warning signs in a file someone else made.
+- [CLAUDE.md & SKILL.md Templates](https://techfeedwatch.com/tools/claude-md-templates/): Nine ready CLAUDE.md and SKILL.md files for websites, writing, office files and more. Fill in the blanks, then copy or download.
 - [Code to Image](https://techfeedwatch.com/tools/code-to-image/): Turn a code snippet into a clean PNG with syntax colours, a window frame and a gradient background.
 - [Color Contrast Checker](https://techfeedwatch.com/tools/contrast-checker/): Check text and background colors against WCAG AA/AAA accessibility standards.
 - [Command Explainer](https://techfeedwatch.com/tools/command-explainer/): Paste a terminal command and see what every part does - flags, pipes and redirects - with a warning for risky ones.

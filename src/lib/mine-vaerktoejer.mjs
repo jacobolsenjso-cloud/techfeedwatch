@@ -78,7 +78,7 @@ export const GRUPPER = [
   ['what a site earns', ['earnings-calculator', 'website-value-calculator', 'organic-traffic-value']],
   ['how a page looks in search', ['serp-preview', 'meta-tag-generator', 'open-graph-generator']],
   ['trouble on a PC', ['why-wont-it-install', 'pc-passport', 'command-explainer']],
-  ['working with AI agents', ['how-ai-agents-get-tricked', 'claude-md-checker', 'handoff-prompt-generator']],
+  ['working with AI agents', ['how-ai-agents-get-tricked', 'claude-md-templates', 'claude-md-checker', 'handoff-prompt-generator']],
   ['AI models', ['local-ai-calculator', 'ai-token-calculator', 'ai-subscription-vs-api']],
 ];
 

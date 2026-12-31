@@ -41,6 +41,7 @@ const PAGES = [
   ['forfatter', '/author/jacob-olsen/'],
   ['guide', '/guides/ultimate-guide-to-ai-coding/'],
   ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
+  ['værktøj: skabeloner', '/tools/claude-md-templates/'],
   ['glossar-opslag', '/glossary/api/'],
   ['vaerktoej: kategori', '/tools/developer/'],
   ['vaerktoej: sort-list', '/tools/sort-list/'],

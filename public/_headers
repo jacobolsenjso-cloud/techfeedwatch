@@ -78,3 +78,7 @@
 /embed/*
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors *
+
+# Filerne fra /tools/claude-md-templates/. Selve siden viser hele teksten, saa Google skal kun kende siden.
+/ai-files/*
+  X-Robots-Tag: noindex

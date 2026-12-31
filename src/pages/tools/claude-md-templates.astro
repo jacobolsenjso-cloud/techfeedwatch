@@ -1,0 +1,188 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SendVidere from '../../components/SendVidere.astro';
+import { SKABELONER, DOCS, LAEST, felter, antalLinjer } from '../../lib/skabeloner.mjs';
+
+// Jacobs ja 31/12-2026. Oplysninger om filerne: src/lib/skabeloner.mjs. Teksterne: src/skabeloner/*.md.
+// Alt kører i browseren; det, folk skriver i feltet, sendes ingen steder.
+const tekster = import.meta.glob('../../skabeloner/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const filer = SKABELONER.map((s) => ({ ...s, tekst: tekster[`../../skabeloner/${s.id}.md`].replace(/\r\n/g, '\n') }));
+const grupper = [
+  { fil: 'CLAUDE.md', navn: 'CLAUDE.md files', om: 'Claude Code reads a CLAUDE.md at the start of every session. It holds the rules that always apply.' },
+  { fil: 'SKILL.md', navn: 'SKILL.md files', om: 'A skill is for one kind of task. Claude reads the whole file only when the task comes up, or when you type its name after a slash.' },
+];
+const foerste = filer[0];
+const title = 'CLAUDE.md & SKILL.md Templates for Everyday Work';
+const description = 'Nine free CLAUDE.md and SKILL.md files for websites, writing, office files and more. Fill in the blanks, then copy or download. No sign-up.';
+const laest = new Date(`${LAEST}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <style is:global>
+    .st-wrapper.sk-wrapper { max-width: 1000px; padding-top: 30px; }
+    .sk-flade { display: grid; grid-template-columns: 1fr 300px; border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+    .sk-flade:focus-within { border-color: var(--teal-text); }
+    .sk-venstre { min-width: 0; padding: 20px 24px 22px; }
+    .sk-venstre .st-field:last-child { margin-bottom: 0; }
+    .sk-venstre .st-area { min-height: 380px; font-family: ui-monospace, Consolas, monospace; }
+    .sk-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+    .sk-hoved { display: block; font-size: 4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .sk-hoved-label { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .sk-dom { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+    .sk-raekke { display: grid; gap: 12px; margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+    .sk-raekke div { margin: 0; min-width: 0; }
+    .sk-raekke dt { font-size: 0.8rem; }
+    .sk-raekke dd { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+    .sk-knapper { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .sk-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .sk-btn-primaer { flex: 1 1 100%; border: 0; background: #fff; color: #1d4ed8; }
+    .sk-btn-primaer:hover { background: #e0e7ff; }
+    .sk-btn-sekundaer { flex: 1; border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+    .sk-btn-sekundaer:hover { background: rgba(255, 255, 255, 0.12); }
+    .sk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .sk-gruppe { margin: 32px 0 4px; font-size: 1.3rem; }
+    .sk-om { margin: 0 0 12px; }
+    .sk-liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .sk-kort { padding: 16px 18px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--border-color); }
+    .sk-kort h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .sk-kort p { margin: 0 0 8px; }
+    .sk-kort a, .sk-kort summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--teal-text); cursor: pointer; }
+    .sk-kort pre { margin: 4px 0 0; padding: 14px; border-radius: 10px; background: rgba(100, 116, 139, 0.12); font-size: 0.85rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .st-wrapper.sk-wrapper { padding-top: 16px; }
+      .sk-flade { grid-template-columns: 1fr; }
+      .sk-venstre { padding: 16px; }
+      .sk-venstre .st-area { min-height: 260px; height: 320px; }
+      .sk-panel { padding: 16px; gap: 12px; }
+      .sk-hoved { font-size: 2.8rem; }
+    }
+  </style>
+  <div class="st-wrapper sk-wrapper">
+    <ToolTop slug="claude-md-templates" beskrivelse="Nine ready files for people who use Claude for everyday work, not only for code. Pick one, fill in the [brackets], and copy or download it." />
+
+    <div class="sk-flade">
+      <div class="sk-venstre">
+        <div class="st-field">
+          <label for="skValg">Pick a file</label>
+          <select id="skValg" class="st-select st-input" autocomplete="off">
+            {grupper.map((g) => <optgroup label={g.navn}>{filer.filter((f) => f.fil === g.fil).map((f) => <option value={f.id}>{f.titel}</option>)}</optgroup>)}
+          </select>
+          <p class="st-hint" id="skHvad">{foerste.hvad}</p>
+        </div>
+        <div class="st-field">
+          <label for="skTekst">Your file</label>
+          <textarea id="skTekst" class="st-area" spellcheck="false" autocomplete="off" rows="18">{foerste.tekst}</textarea>
+        </div>
+      </div>
+      <aside class="sk-panel" aria-label="About this file">
+        <div><span class="sk-hoved" id="skAntal">{felter(foerste.tekst).length}</span><span class="sk-hoved-label" id="skAntalLabel">Blanks to fill in</span></div>
+        <p class="sk-dom" id="skDom">Replace each [bracket] with your own words. Delete lines you do not need.</p>
+        <dl class="sk-raekke">
+          <div><dt>Save it as</dt><dd id="skFil">{foerste.fil}</dd></div>
+          <div><dt>Put it in</dt><dd id="skSted">{foerste.sted}</dd></div>
+          <div><dt>Length</dt><dd id="skLinjer">{antalLinjer(foerste.tekst)} lines</dd></div>
+        </dl>
+        <div class="sk-knapper">
+          <button type="button" id="skHent" class="sk-btn sk-btn-primaer">Download {foerste.fil}</button>
+          <button type="button" id="skKopi" class="sk-btn sk-btn-sekundaer">Copy</button>
+          <button type="button" id="skForfra" class="sk-btn sk-btn-sekundaer">Start over</button>
+        </div>
+        <p class="sk-dom" id="skStatus" role="status"></p>
+      </aside>
+    </div>
+    <SendVidere fra="claude-md-templates" />
+
+    {grupper.map((g) => (
+      <>
+        <h2 class="sk-gruppe">{g.navn}</h2>
+        <p class="sk-om">{g.om}</p>
+        <div class="sk-liste">
+          {filer.filter((f) => f.fil === g.fil).map((f) => (
+            <article class="sk-kort" id={f.id}>
+              <h3>{f.titel}</h3>
+              <p>{f.hvad}</p>
+              <a href={`/ai-files/${f.id}.md`} download={f.fil} aria-label={`Download ${f.fil}: ${f.titel}`}>Download {f.fil}</a>
+              <details>
+                <summary>Read the file: {f.titel}</summary>
+                <pre data-id={f.id} data-fil={f.fil} data-sted={f.sted} data-hvad={f.hvad}>{f.tekst}</pre>
+              </details>
+            </article>
+          ))}
+        </div>
+      </>
+    ))}
+
+    <div class="st-info-section">
+      <h2>How to use a CLAUDE.md</h2>
+      <ol>
+        <li>Fill in the brackets and delete what does not fit you. A short file works better than a long one. Anthropic advises fewer than 200 lines.</li>
+        <li>Save it as <span class="st-code">CLAUDE.md</span> in the folder you open in Claude Code. The "About you" file goes in <span class="st-code">~/.claude/</span> instead, and then it counts for all your projects.</li>
+        <li>Start a new session and ask Claude what its rules are. Then you can see that it found the file.</li>
+      </ol>
+      <h2>How to use a SKILL.md</h2>
+      <ul>
+        <li><strong>In Claude Code:</strong> make a folder with the skill's name inside <span class="st-code">.claude/skills/</span>, and put the file in it. Example: <span class="st-code">.claude/skills/proofread/SKILL.md</span>. Then type <span class="st-code">/proofread</span>, or just ask for it.</li>
+        <li><strong>In the Claude app:</strong> upload the file as a skill. Claude accepts a single .md file when it has a name and a description at the top, and all four files here have that.</li>
+      </ul>
+      <h2>What these files cannot do</h2>
+      <p>The rules guide Claude, but they are not a lock. Anthropic says there is no guarantee that Claude follows a CLAUDE.md to the letter. So keep a backup of files that matter, and read what Claude wants to do before you say yes.</p>
+      <h2>Do you use another AI tool?</h2>
+      <p>Many coding tools read a file called <span class="st-code">AGENTS.md</span>. You can save one of the five CLAUDE.md files under that name. Newer versions of Claude Code read it too, when the project has no CLAUDE.md.</p>
+      <h2>Where the files come from</h2>
+      <p>We wrote them ourselves. They are not from Anthropic. You may use and change them for free, also at work. Every file passes our own <a href="/tools/claude-md-checker/">CLAUDE.md & SKILL.md Checker</a> with no problems and no warning signs. None of them asks for extra permissions or gets anything from the internet by itself, except "Check the facts", which asks Claude to look up sources.</p>
+      <p>Places and limits come from Anthropic's pages on <a href={DOCS.memory} target="_blank" rel="noopener">CLAUDE.md</a>, <a href={DOCS.skills} target="_blank" rel="noopener">skills</a> and <a href={DOCS.app} target="_blank" rel="noopener">skills in the Claude app</a>, read on {laest}.</p>
+      <p>Did you find a file somewhere else? Read <a href="/guides/before-you-install-an-ai-add-on/">Before You Install an AI Skill or MCP Server</a> first.</p>
+    </div>
+  </div>
+
+  <script>
+    import { felter, antalLinjer } from '../../lib/skabeloner.mjs';
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const valg = $('skValg') as HTMLSelectElement, felt = $('skTekst') as HTMLTextAreaElement;
+    const kilde = (id: string) => document.querySelector(`pre[data-id="${id}"]`) as HTMLElement;
+    // Det, man har skrevet i en fil, bliver husket, mens man kigger på en anden.
+    const mine = new Map<string, string>();
+    let nu = valg.value;
+
+    const tael = () => {
+      const n = felter(felt.value).length, l = antalLinjer(felt.value);
+      $('skAntal').textContent = String(n);
+      $('skAntalLabel').textContent = n === 1 ? 'Blank to fill in' : 'Blanks to fill in';
+      $('skLinjer').textContent = `${l} ${l === 1 ? 'line' : 'lines'}`;
+      $('skDom').textContent = !felt.value.trim() ? 'The file is empty. Choose "Start over" to get the text back.'
+        : n ? 'Replace each [bracket] with your own words. Delete lines you do not need.'
+        : 'No blanks left. Read it once more, then copy or download it.';
+    };
+    const vis = (id: string) => {
+      const k = kilde(id);
+      nu = id;
+      felt.value = mine.get(id) ?? k.textContent!;
+      felt.scrollTop = 0;
+      $('skHvad').textContent = k.dataset.hvad!;
+      $('skFil').textContent = k.dataset.fil!;
+      $('skSted').textContent = k.dataset.sted!;
+      $('skHent').textContent = `Download ${k.dataset.fil}`;
+      $('skStatus').textContent = '';
+      tael();
+    };
+    valg.addEventListener('change', () => vis(valg.value));
+    felt.addEventListener('input', () => { mine.set(nu, felt.value); $('skStatus').textContent = ''; tael(); });
+    $('skForfra').addEventListener('click', () => { mine.delete(nu); vis(nu); $('skStatus').textContent = 'The file is back to the start.'; });
+    $('skKopi').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(felt.value); $('skStatus').textContent = 'Copied.'; }
+      catch { felt.focus(); felt.select(); $('skStatus').textContent = 'Your browser said no. The text is selected, so you can copy it yourself.'; }
+    });
+    $('skHent').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([felt.value], { type: 'text/markdown;charset=utf-8' }));
+      a.download = kilde(nu).dataset.fil!;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      $('skStatus').textContent = `Saved as ${a.download}.`;
+    });
+    vis(nu);
+  </script>
+</MainLayout>

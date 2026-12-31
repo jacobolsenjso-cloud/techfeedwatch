@@ -18,6 +18,7 @@ const OPGAVER = {
   'make image smaller': 'image-compressor', 'reduce photo size': 'image-compressor', 'combine pdfs': 'merge-pdf', 'extract pages from pdf': 'split-pdf',
   'count words': 'word-counter', 'how many words': 'word-counter', 'is my password hacked': 'password-leak-checker', 'strong password': 'password-generator',
   'is this skill safe': 'claude-md-checker', 'malicious skill': 'claude-md-checker',
+  'skill.md template': 'claude-md-templates', 'agents.md': 'claude-md-templates',
   'prompt injection': 'how-ai-agents-get-tricked', 'is my ai agent safe': 'how-ai-agents-get-tricked',
   'who owns this ip': 'attack-tracer', 'am i hacked server log': 'attack-tracer',
   'site audit': 'website-inspection', 'find broken links': 'website-inspection', 'check my whole website': 'website-check', 'what is wrong with my website': 'website-check',
