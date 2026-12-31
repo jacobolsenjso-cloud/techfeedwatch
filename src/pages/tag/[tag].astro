@@ -50,7 +50,7 @@ const descriptionDictionary: Record<string, string> = {
   "Automation": "Automation and no-code workflows — n8n, Zapier, AI agents, and SaaS tips to automate repetitive work and scale your business faster.",
   "Coding": "Coding and software development — Python, JavaScript, AI coding tools, and developer tutorials for building software faster and smarter.",
   "Business & Money": "Business and money in tech — startups, making money with AI, monetization, and practical strategies to grow revenue online.",
-  "AI Video": "AI video and image generation — Sora, Runway, Veo, Kling, and Midjourney tools, tutorials, and news for AI filmmaking and content creation.",
+  "AI Video": "AI video in plain language: how the generators work, which tool to choose, how to edit with AI, and what YouTube says about earning money.",
   "Productivity": "Productivity tools and AI assistants — Notion, NotebookLM, and workflows to get more done and build a smarter second brain.",
   "Fintech": "Fintech news and analysis — digital banking, payments, open banking, stablecoins, and how AI is reshaping money and finance.",
   "Crypto": "Crypto news and analysis — Bitcoin, Ethereum, Solana, DeFi, Web3, and blockchain trends, explained for investors and builders.",
@@ -76,12 +76,34 @@ const faqDictionary: Record<string, {question: string, answer: string}[]> = {
     { question: "Is SEO still relevant with AI search engines?", answer: "Yes, but it is evolving. Traditional SEO is shifting towards 'Generative Engine Optimization' (GEO), meaning content must be structured to be easily understood by AI models like Google's AI Overviews." },
     { question: "How long does it take to see SEO results?", answer: "SEO is a long-term strategy. While technical fixes can show improvements in weeks, content-driven ranking changes typically take 3 to 6 months to mature." }
   ],
+  // 31/12: egne spørgsmål til AI Video i stedet for de tre generelle
+  "AI Video": [
+    { question: "How does AI make a video?", answer: "You describe a scene in words or upload a picture, and an AI model makes a new clip from it. The model has learned from large amounts of video. Hands, text and movement can still come out wrong, so watch the whole clip before you use it." },
+    { question: "What is the difference between AI video and AI video editing?", answer: "An AI video generator makes new pictures. AI editing tools work on video you already have, for example by writing subtitles, removing noise or cutting pauses." },
+    { question: "Can you earn money from AI videos on YouTube?", answer: "Yes, if the videos are original and follow YouTube's rules. Mass-produced and repetitive videos can lose the right to earn money, and realistic AI scenes must be labelled. Our article on the rules explains the details." }
+  ],
   "Default": [
     { question: "How often are new articles added?", answer: "Usually once or twice a week. Each answers a question people actually search for." },
     { question: "Are the related videos free to watch?", answer: "Yes. The videos are on YouTube and free to watch." },
     { question: "Can I save articles to read later?", answer: "Yes. Click 'Save' under any article and it is added to your Read later list in the sidebar. The list lives in your browser only; nothing is sent anywhere." }
   ]
 };
+
+// Kort indledning med veje ind i emnet (31/12-2026). Kun emner, der står her, får den; alle andre emnesider er
+// uændrede. Et link vises kun, hvis artiklen stadig er på listen, så indledningen aldrig peger på en slettet side.
+const introDictionary: Record<string, { tekst: string, veje: { foer: string, link: string, slug: string }[] }> = {
+  "AI Video": {
+    tekst: "AI can make a new video from a few words, and it can help you edit the video you already have. These articles explain both, and what to watch out for.",
+    veje: [
+      { foer: "New to it?", link: "See how AI video differs from video editing", slug: "the-difference-between-ai-and-video-editing" },
+      { foer: "Looking for a tool?", link: "Compare the AI video generators", slug: "which-tool-is-really-the-best-ai-video-generator" },
+      { foer: "Want to earn money?", link: "Read YouTube's rules for AI videos first", slug: "monetizing-ai-videos-on-youtube-follows-strict-rules" }
+    ]
+  }
+};
+const paaListen = new Set(videos.map((v: any) => v.file.split(/[\\/]/).pop().replace('.md', '')));
+const intro = introDictionary[tagName];
+const veje = intro ? intro.veje.filter((v) => paaListen.has(v.slug)) : [];
 
 const currentFAQs = faqDictionary[tagName] || faqDictionary["Default"];
 
@@ -159,6 +181,10 @@ const listeSchema = {
     .emne-bygges p { margin: 0; line-height: 1.55; }
     .tag-description { font-size: 1.1rem; line-height: 1.6; color: #4b5563; margin-top: 0; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); max-width: 1000px; }
     body.dark-mode .tag-description { color: #9ca3af; }
+    .emne-intro { max-width: 1000px; margin: 0 0 30px; font-size: 1.05rem; line-height: 1.6; color: var(--text-color); }
+    .emne-intro p { margin: 0 0 8px; }
+    .emne-intro ul { margin: 0; padding: 0; list-style: none; }
+    .emne-intro a { display: inline-block; padding: 9px 0; color: var(--teal-text); text-decoration: underline; text-underline-offset: 3px; }
     /* 19/10: inde i det farvede felt står emnefarven allerede i stregen øverst, så ingen kant under h1;
        følg-knappen står under tallene i stedet for at trække op under beskrivelsen */
     .liste-top .header-title { border-bottom: 0; padding-bottom: 0; margin-bottom: 10px; }
@@ -212,6 +238,16 @@ const listeSchema = {
       </div>
       <div class="notif-push emne-push" data-push-felt hidden></div>
     </ListeTop>
+    {intro && (
+      <div class="emne-intro">
+        <p>{intro.tekst}</p>
+        {veje.length > 0 && (
+          <ul>
+            {veje.map((v) => <li><strong>{v.foer}</strong> <a href={`/video/${v.slug}/`}>{v.link}</a></li>)}
+          </ul>
+        )}
+      </div>
+    )}
     {tyndt && (
       <div class="emne-bygges" role="note">
         <span class="emne-bygges-ikon" aria-hidden="true">🛠️</span>
