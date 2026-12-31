@@ -234,7 +234,7 @@ const datoTekst = new Date(data.aendret + 'T00:00:00Z').toLocaleDateString('en-U
       $('ppBog').classList.toggle('pp-nyt', !eksempel);
       $('ppPas').hidden = false;
       billede = {
-        dato: visDato(idag), linje, windows: w?.kort || '',
+        eksempel, dato: visDato(idag), linje, windows: w?.kort || '',
         tal: [
           { tal: op.length, tekst: op.length === 1 ? 'update waiting' : 'updates waiting', farve: op.length ? '#8a4b00' : '#0b6b45' },
           { tal: slut.length, tekst: 'lost support', farve: slut.length ? '#a61b2b' : '#0b6b45' },

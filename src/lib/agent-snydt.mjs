@@ -104,8 +104,11 @@ export const START = { place: 'email', power: ['read', 'send'], limit: [] };
 export const magt = (liste) => Object.fromEntries(Object.keys(POWERS).map((k) => [k, liste.includes(k)]));
 
 const GOER = { send: 'send messages in your name', run: 'run harmful commands', change: 'change or delete your things' };
-const gaps = (harm, p, w, on) => on.filter((l) => eff(l, harm, p, w) === 'help')
-  .map((l) => { const g = GAPS[harm][l]; return typeof g === 'string' ? g : g && g[p]; }).filter(Boolean).slice(0, 2).join(' ');
+const gaps = (harm, p, w, on) => {
+  const l = on.filter((x) => eff(x, harm, p, w) === 'help').map((x) => { const g = GAPS[harm][x]; return typeof g === 'string' ? g : g && g[p]; }).filter(Boolean).slice(0, 2);
+  // Begge nævner linket, der henter sig selv. Sig det kun én gang.
+  return l.map((x) => (x === GAPS.theft.ask && l.includes(LINK) ? 'A question can look harmless.' : x)).join(' ');
+};
 
 /** Alt det, siden viser for ét sæt valg: overskrift, linje og tre kort. Ren tekst, ingen HTML. */
 export function svar({ place, power, limit }) {
@@ -126,7 +129,7 @@ export function svar({ place, power, limit }) {
   }[r.damage];
   const open = st.includes('open');
   const dom = st.every((x) => x === 'none') ? ['Little to steal or break', 'It can only tell you things. It can still be fooled into a wrong answer.']
-    : open ? ['This can go wrong', r.theft === r.damage ? 'If the trick works, nothing stands between the hidden order and your things.' : r.theft === 'open' ? 'Theft is wide open here.' : 'Your data is better protected, but the agent can still do damage.']
+    : open ? ['This can go wrong', r.theft === r.damage ? 'If the trick works, nothing stands between the hidden order and your things.' : r.theft === 'open' ? 'Theft is wide open here.' : 'Theft is less of a worry here, but the agent can still do damage.']
     : st.includes('less') ? ['Smaller risk, but not gone', limit.length ? 'It is harder now, but there is still a way through.' : 'You did not let it send anything. There is still a hidden way out.']
     : ['The worst harm is cut off', 'The agent can still be fooled, so check what it tells you.'];
   return { dom, open, kort: [['Theft', r.theft, theft], ['Damage', r.damage, damage], ['Wrong answer', 'open', 'It can leave things out or tell you something false. Check important answers yourself.']] };

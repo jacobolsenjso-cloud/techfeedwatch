@@ -227,7 +227,7 @@ const description = 'Paste the error from a Windows program, winget or Windows U
     $('irKopi').addEventListener('click', () => kopier($('irKopi'), $('irKommando').textContent, 'Copied'));
     $('irNote').addEventListener('click', () => kopier($('irNote'), supportNote(r, trin), 'Note copied'));
 
-    const fil = async () => new File([await tegnRute({ stop: r.stop, faerdig, koder: r.koder.map((k: any) => k.vist).filter(Boolean), hvad: r.aarsag?.hvad ?? STOP[r.stop].hvad })], 'install-route.png', { type: 'image/png' });
+    const fil = async () => new File([await tegnRute({ eksempel: !$('irMaerke').hidden, stop: r.stop, faerdig, koder: r.koder.map((k: any) => k.vist).filter(Boolean), hvad: r.aarsag?.hvad ?? STOP[r.stop].hvad })], 'install-route.png', { type: 'image/png' });
     $('irGem').addEventListener('click', async () => {
       try { const f = await fil(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } catch { besked('The picture could not be made in this browser.'); }
     });

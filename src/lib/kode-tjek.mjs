@@ -137,7 +137,15 @@ const KOMMANDO = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(npm|pnpm|yarn|bun|pip3?|python
 const NY_KOMMANDO = /^[ \t]*(?:[$>%!]\s*)?(?:sudo )?(?:npm|pnpm|yarn|bun|pip3?|python3? -m pip|py -m pip|poetry|uv) +[a-z]/;
 // Kun kommandoerne, og hver samlet på én linje. Alt andet bliver til mellemrum, så pladserne stadig passer til linjenumrene.
 // En linje, der selv er en kommando, samles ikke med den før: "cd app && \" og så "npm install x".
-function kunKommandoer(kode, raa) {
+// "cd app && npm install x": hvert led får sin egen linje. Pladserne er de samme, og tegn i citat og kommentarer røres ikke.
+const LED = /(?<!\S)#[^\n]*|'[^'\n]*'?|"(?:\\.|[^"\\\n])*"?|&&|\|\||;/g;
+function delLed(kode, raa) {
+  const ny = raa.split('');
+  for (const m of kode.matchAll(LED)) if (/^(&&|\|\||;)$/.test(m[0])) { for (let i = 0; i < m[0].length; i++) ny[m.index + i] = ' '; ny[m.index + m[0].length - 1] = '\n'; }
+  return ny.join('');
+}
+function kunKommandoer(kode0, raa0) {
+  const raa = delLed(kode0, raa0), kode = kode0 === raa0 ? raa : delLed(kode0, kode0);
   const r = raa.split('\n'), er = kode.split('\n').map((l, i) => KOMMANDO.test(l) && (NY_KOMMANDO.test(l) || !i || !FORTSAT.test(r[i - 1])));
   let ud = '', med = false;
   for (let i = 0; i < r.length; i++) {

@@ -25,6 +25,7 @@ t('js import', pk("import a, { b } from 'aa';\nimport 'bb';\nconst c = require('
 t('import i kommentar og streng', pk("// import x from 'nej'\nconst s = \"import y from 'nej2'\";", 'js'), []);
 t('py import', pk('import os, requests as r\nfrom bs4 import BeautifulSoup\nfrom . import lokal\nfrom .a import b\nimport cv2\nfrom google.cloud import storage\nfrom google import genai\nimport concurrent.futures', 'py'), ['requests', 'beautifulsoup4', 'opencv-python', 'google-cloud-storage', 'google-genai']);
 t('pip slår gæt', tjekKode('pip install flask-corsx\nimport flask_corsx', 'py').pakker.map((p) => [p.navn, p.gaettet, p.linjer]), [['flask-corsx', false, [1, 2]]]);
+t('flere kommandoer på én linje', pk('```bash\ncd app && npm install express\nmkdir a; cd a; pip install flask\nnpm install lodash && npm install left-pad || yarn add chalk\n# cd b && npm install zod\necho "x; npm install y" && ls\n```'), ['express', 'flask', 'lodash', 'left-pad', 'chalk']);
 t('kommandoer', pk('```bash\nnpm install express @types/node@20 -D ./lokal && npm start\npip install -r requirements.txt\npip install "uvicorn[standard]" flask==3.0\n$ yarn add left-pad\n```'), ['express', '@types/node', 'uvicorn', 'flask', 'left-pad']);
 t('package.json', pk('{\n"dependencies":{"a":"^1","b":"file:../b","c":"npm:@x/y@1","d":"user/repo"},\n"devDependencies":{"e":"*"}}'), ['a', '@x/y', 'e']);
 t('package.json linje', tjekKode('{\n"dependencies":{\n"aa":"1",\n"bb":"1"}}').pakker.map((p) => p.linjer), [[3], [4]]);

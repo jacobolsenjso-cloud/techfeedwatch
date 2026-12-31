@@ -17,8 +17,8 @@ export function tegnPcPas(d) {
   g.addColorStop(0, '#0f1c3f'); g.addColorStop(1, '#251a4d');
   x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
   x.fillStyle = '#fbf7ec'; kasse(40, 40, 1120, 550, 22); x.fill();
-  skriv('PC PASSPORT', 76, 96, 24, '#6b5a1e', 800);
-  skriv(d.detaljer?.windows || 'What needs a look on my PC', 76, 146, 36, '#111827', 800, 1040);
+  skriv(d.eksempel ? 'PC PASSPORT · EXAMPLE' : 'PC PASSPORT', 76, 96, 24, '#6b5a1e', 800);
+  skriv(d.eksempel ? 'An example, not a real PC' : d.detaljer?.windows || 'What needs a look on my PC', 76, 146, 36, '#111827', 800, 1040);
   const hoej = d.detaljer ? 150 : 230;
   d.tal.forEach(({ tal, tekst, farve }, i) => {
     const px = 76 + i * 265, py = 186;
@@ -33,6 +33,6 @@ export function tegnPcPas(d) {
     skriv(navn, 76, y, 21, '#1c1917', 700, 600); skriv(svar, 700, y, 21, '#44403c', 500, 420);
   });
   x.font = '600 24px ui-monospace, Consolas, monospace'; x.fillStyle = '#44403c'; x.fillText(d.linje, 76, 526);
-  skriv(`Issued ${d.dato} · techfeedwatch.com/tools/pc-passport`, 76, 564, 18, '#57534e', 500, 1040);
+  skriv(`${d.eksempel ? 'Example' : `Issued ${d.dato}`} · techfeedwatch.com/tools/pc-passport`, 76, 564, 18, '#57534e', 500, 1040);
   return new Promise((ok, nej) => c.toBlob((b) => (b ? ok(b) : nej(new Error('billede'))), 'image/png'));
 }

@@ -171,7 +171,8 @@ export function dobbelte(raekker) {
     // Samme version to gange er som regel ét program, der står to steder i Windows' liste.
     if (versioner.length < 2 && ark.length < 2) return [];
     const navn = g.r.map((r) => r.navn).sort((a, b) => a.length - b.length)[0];
-    return [{ navn, hvorfor: versioner.length > 1 ? `${versioner.length} versions installed` : 'Both 32-bit and 64-bit', detalje: (versioner.length > 1 ? versioner : ark.sort()).join(' and ') }];
+    const og = (l) => (l.length > 2 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l.join(' and '));
+    return [{ navn, hvorfor: versioner.length > 1 ? `${versioner.length} versions installed` : ark.length > 2 ? `${ark.length} builds installed` : `Both ${og(ark.sort())}`, detalje: og(versioner.length > 1 ? versioner : ark.sort()) }];
   });
 }
 
