@@ -6,6 +6,7 @@
 //   node lav-delekort.mjs --alle           laver alle igen
 //   node lav-delekort.mjs --kun=news-globe laver kun kort med det ord i navnet
 //   node lav-delekort.mjs --fotos          tager kun fotos til /tools/ai-web-checks/ (public/ai-web-checks/), ingen kort
+//   node lav-delekort.mjs --pins           de lodrette billeder til Pinterest (public/pin-tools/, src/lib/vaerktoejspins.mjs)
 //
 // Billederne ligger i public/delekort/ og skal i git. Navnet følger adressen (src/lib/delekort.mjs).
 // Glemmer man at køre scriptet, laver lav-delekort-reserve.mjs et enkelt kort under bygningen.
@@ -21,6 +22,7 @@ import { TOOLS, TOOL_CATEGORIES, getCategory } from './src/lib/tools.ts';
 import { TAG_COLORS } from './src/lib/tags.ts';
 import { ikonSvg } from './src/lib/logo.mjs';
 import { WEB_CHECKS } from './src/lib/ai-web-checks.mjs';
+import { VAERKTOEJSPINS, pinTekst } from './src/lib/vaerktoejspins.mjs';
 import { delekortSider, kortTekst } from './src/lib/delekort-sider.mjs';
 
 const UD = 'public/delekort', LISTE = 'delekort-tekster.json';
@@ -167,7 +169,7 @@ ${foto ? `<div class="foto"><img src="data:image/png;base64,${foto}"></div>` : `
 
 const EGET_BILLEDE = fs.readFileSync('public/og/ai-acceleration-nvidia-s-role-in-tech-transformation.jpg');
 async function tagFoto(browser, s) {
-  const v = { b: 480, ro: 2500, ...skud(s), ...(s.original ? skud(s).foto : {}) }, forhold = s.original ? 1.04 : 562 / 606;
+  const v = { b: 480, ro: 2500, ...skud(s), ...(s.original ? skud(s).foto : {}), ...s.pin }, forhold = s.pin?.forhold ?? (s.original ? 1.04 : 562 / 606);
   const p = await browser.newPage();
   try {
     // Google-scripts hentes ikke: samtykkeboksen ville ligge foran, og besøget skal ikke tælle.
@@ -197,7 +199,7 @@ async function tagFoto(browser, s) {
     // Knapper, der svæver over siden, hører ikke med på billedet
     await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) if (getComputedStyle(e).position === 'fixed') e.style.setProperty('display', 'none', 'important'); });
     // Er værktøjet højere end fotoet, flyttes udsnittet ned, til resultatet er med: v.se, ellers feltet med farvet bund
-    const r = await p.$eval(v.felt, (e, videre, se, forhold) => {
+    const r = await p.$eval(v.felt, (e, videre, se, forhold, hel) => {
       const k = e.getBoundingClientRect(), h = k.width * forhold;
       let y = k.y;
       if (!videre && k.height > h) {
@@ -206,8 +208,20 @@ async function tagFoto(browser, s) {
         if (res) { const q = res.getBoundingClientRect(); y = q.height > h ? q.y - 12 : q.bottom + 16 - h; }
         y = Math.max(k.y, Math.min(y, k.bottom - h));
       }
-      return { x: k.x + scrollX, y: y + scrollY, width: k.width, height: videre ? h : Math.min(k.height, h) };
-    }, !!v.videre, v.se || null, forhold);
+      let hoejde = videre ? h : Math.min(k.height, h);
+      // Pinterest: en linje må ikke være skåret over i toppen. Så starter fotoet lige under den (og bliver lidt lavere).
+      if (hel && !videre && y > k.y) {
+        const blade = [...e.querySelectorAll('*')].filter((x) => !x.children.length || /^(svg|select|button)$/i.test(x.tagName)).map((x) => x.getBoundingClientRect()).filter((q) => q.height > 4 && q.height < 200);
+        for (let i = 0; i < 6; i++) { const over = blade.find((q) => q.top < y - 1 && q.bottom > y + 1); if (!over) break; hoejde -= over.bottom + 10 - y; y = over.bottom + 10; }
+      }
+      // ... og heller ikke i bunden
+      if (hel) {
+        const blade = [...document.querySelectorAll('body *')].filter((x) => !x.children.length || /^(select|button)$/i.test(x.tagName)).map((x) => x.getBoundingClientRect()).filter((q) => q.height > 4 && q.height < 200 && q.width > 4 && q.right > k.x && q.x < k.right);
+        for (let i = 0; i < 6; i++) { const under = blade.find((q) => q.top > y + hoejde * 0.5 && q.top < y + hoejde - 1 && q.bottom > y + hoejde - 3); if (!under) break; hoejde = under.top - 8 - y; }
+      }
+      return { x: k.x + scrollX, y: y + scrollY, width: k.width, height: hoejde };
+    }, !!v.videre, v.se || null, forhold, !!s.pin);
+    if (v.luft) { r.x -= v.luft; r.y -= v.luft; r.width += 2 * v.luft; r.height += v.luft; }
     return await p.screenshot({ clip: r, captureBeyondViewport: true, encoding: 'base64' });
   } finally { await p.close(); }
 }
@@ -233,6 +247,76 @@ if (process.argv.includes('--fotos')) {
   }));
   fs.writeFileSync(FM, JSON.stringify(Object.fromEntries(Object.entries(maal).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1) + '\n');
   console.log(`Fotos færdige, ${daarlige} fejl`);
+  process.exit(daarlige ? 1 : 0);
+}
+
+// De lodrette billeder til Pinterest (1000x1500): overskrift, et foto af værktøjet i brug, tre punkter og logo.
+// PIN_SKUD er andre valg til fotoet end på delekortet (luft = så meget af siden rundt om feltet skal med). Fotoet får præcis den form, der er plads til mellem teksterne.
+const PIN_SKUD = {
+  'website-history-checker': { felt: '#thVis', videre: true, b: 480, luft: 14, ro: 14000, goer: domaene('thDomaene', 'thTjek', 'example.com') },
+  'ai-answer-checker': { b: 520, luft: 14 },
+  'pc-passport': { b: 480, goer: klikTekst('Updates') },
+  'why-wont-it-install': { b: 620 },
+  'news-globe': { b: 620 },
+  'merge-pdf': { b: 480 },
+  'split-pdf': { b: 480 },
+  'password-leak-checker': { b: 480 },
+  'code-to-image': { b: 520 },
+  'percentage-calculator': { b: 560 },
+  'contrast-checker': { se: '.con-result', goer: skriv({ conFgHex: '#1d3557', conBgHex: '#ffd166' }) },
+  'password-generator': { se: '#pwgMeterWrap', goer: klik('pwgGenerateBtn') },
+  'word-counter': { b: 620, goer: SKUD['tools-word-counter'].goer },
+};
+const pinHtml = (p, foto) => {
+  const farve = KATEGORIFARVE[TOOLS.find((t) => t.slug === p.slug).category];
+  return `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1000px;height:1500px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;padding:60px 64px 52px;display:flex;flex-direction:column;border-bottom:12px solid ${farve};
+ background:radial-gradient(800px 700px at 80% 42%,color-mix(in srgb,${farve} 34%,transparent),transparent 72%),linear-gradient(160deg,#0b1020,#111a33)}
+.over{align-self:flex-start;font-size:32px;font-weight:700;color:#0b1020;background:${farve};padding:10px 26px;border-radius:99px;margin-bottom:26px}
+h1{font-size:88px;line-height:1.05;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.plads{margin:38px 0 34px;flex:1;min-height:0;display:flex;align-items:center}
+.foto{width:100%;max-height:100%;overflow:hidden;border-radius:30px;border:3px solid color-mix(in srgb,${farve} 60%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.5);background:#0f172a}
+.foto img{display:block;width:100%}
+li{list-style:none;font-size:39px;font-weight:600;line-height:1.5;display:flex;gap:20px;white-space:nowrap}
+li::before{content:'✓';color:${farve};font-weight:800}
+.maerke{margin-top:30px;display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:38px}
+.maerke svg{width:54px;height:54px}
+</style><div class="over">Free tool</div><h1>${html(p.overskrift)}</h1><div class="plads">${foto ? `<div class="foto"><img src="data:image/png;base64,${foto}"></div>` : ''}</div>
+<ul>${p.punkter.map((x) => `<li>${html(x)}</li>`).join('')}</ul><div class="maerke">${ikonSvg(54)}<span><b>TechFeed</b>Watch</span></div>`;
+};
+if (process.argv.includes('--pins')) {
+  const MAPPE = 'public/pin-tools', PL = 'pin-tekster.json', pt = fs.existsSync(PL) ? JSON.parse(fs.readFileSync(PL, 'utf8')) : {};
+  fs.mkdirSync(MAPPE, { recursive: true });
+  const rest = VAERKTOEJSPINS.filter((p) => (KUN ? p.slug.includes(KUN) : ALLE || pt[p.slug] !== pinTekst(p) || !fs.existsSync(`${MAPPE}/${p.slug}.jpg`)));
+  let daarlige = 0;
+  await Promise.all([1, 2, 3, 4].slice(0, rest.length).map(async () => {
+    const browser = await puppeteer.launch({ protocolTimeout: 60000, args: ['--lang=en-US'], env: { ...process.env, LANGUAGE: 'en_US' } });
+    for (let p; (p = rest.shift());) {
+      try {
+        const side = await browser.newPage();
+        await side.setViewport({ width: 1000, height: 1500 });
+        await side.setContent(pinHtml(p, null), { waitUntil: 'load' });
+        const m = await side.evaluate(async () => {
+          await document.fonts.ready;
+          const r = document.querySelector('.plads').getBoundingClientRect();
+          return { forhold: (r.height - 6) / (r.width - 6), hoejde: r.height, bred: [...document.querySelectorAll('h1,li')].some((e) => e.scrollWidth > e.clientWidth) };
+        });
+        if (m.bred || m.hoejde < 480) throw new Error('teksten er for lang til billedet');
+        const foto = await tagFoto(browser, { navn: `tools-${p.slug}`, sti: `/tools/${p.slug}/`, pin: { b: 600, ...PIN_SKUD[p.slug], forhold: m.forhold } });
+        await side.bringToFront();
+        await side.setContent(pinHtml(p, foto), { waitUntil: 'load' });
+        await side.evaluate(() => document.fonts.ready);
+        await sharp(await side.screenshot()).jpeg({ quality: 86, mozjpeg: true }).toFile(`${MAPPE}/${p.slug}.jpg`);
+        await side.close();
+        pt[p.slug] = pinTekst(p);
+      } catch (e) { daarlige++; console.error(`FEJL ${p.slug}: ${e.message}`); }
+    }
+    await browser.close();
+  }));
+  fs.writeFileSync(PL, JSON.stringify(Object.fromEntries(Object.entries(pt).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1) + '\n');
+  console.log(`Pinterest-billeder færdige, ${daarlige} fejl`);
   process.exit(daarlige ? 1 : 0);
 }
 
