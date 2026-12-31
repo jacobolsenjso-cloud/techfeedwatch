@@ -36,6 +36,8 @@ const PAGES = [
   ['tools kategori', '/tools/developer/'],
   ['værktøj', '/tools/sort-list/'],
   ['guide', '/guides/ultimate-guide-to-seo/'],
+  ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
+  ['værktøj: advarselstegn', '/tools/claude-md-checker/'],
   ['glossar', '/glossary/ai-agent/'],
   ['about', '/about/'],
   ['start here', '/start-here/'],

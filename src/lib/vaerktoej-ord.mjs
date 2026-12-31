@@ -45,7 +45,7 @@ export const VAERKTOEJ_ORD = {
   'split-file': 'cut large file too big to email parts pieces divide file chunks',
   'join-files': 'combine parts put pieces together 001 part merge chunks reassemble',
   'random-file-generator': 'test file fake file 10mb 100mb create large file upload test size',
-  'claude-md-checker': 'claude code skill memory file agents rules anthropic instructions check',
+  'claude-md-checker': 'claude code skill memory file agents rules anthropic instructions check warning signs malicious skill is this skill safe before install',
   'handoff-prompt-generator': 'chatgpt claude new chat too long context full continue conversation summary move chat carry over',
   'regex-tester': 'regular expression pattern match test javascript regexp',
   'command-explainer': 'terminal bash powershell shell linux what does this command do git is this command safe',
