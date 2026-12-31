@@ -9,8 +9,12 @@
 //
 // Billederne ligger i public/delekort/ og skal i git. Navnet følger adressen (src/lib/delekort.mjs).
 // Glemmer man at køre scriptet, laver lav-delekort-reserve.mjs et enkelt kort under bygningen.
-// Sider i SKUD viser et skærmbillede af det rigtige værktøj, taget på sitet (--base= for en anden adresse).
+// Hvert værktøj vises med et foto af det rigtige værktøj i brug, taget på sitet (--base= for en anden adresse).
+// Fotoet viser af sig selv resultatfeltet. Et nyt værktøj, der starter tomt, skal have et eksempel i SKUD.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PDFDocument } from 'pdf-lib';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { TOOLS, TOOL_CATEGORIES, getCategory } from './src/lib/tools.ts';
@@ -27,12 +31,42 @@ const vent = (ms) => new Promise((r) => setTimeout(r, ms));
 const KATEGORIFARVE = { seo: '#818cf8', content: '#f59e0b', developer: '#38bdf8', media: '#2dd4bf', finance: '#34d399' };
 
 const klik = (id) => (p) => p.evaluate((i) => document.getElementById(i).click(), id);
-const domaene = (felt, knap, navn = 'techfeedwatch.com') => (p) => p.evaluate((f, k, n) => {
-  const e = document.getElementById(f); e.value = n;
-  e.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById(k).click();
-}, felt, knap, navn);
-// felt = det element, billedet tages af; b = sidens bredde under fotoet; goer = det, der skal til for at vise et
-// resultat; foto = andre valg til fotoet på AI & Web Checks-siden (--fotos); ro = ventetid før fotoet; videre = tag også det med, der står under elementet
+const klikTekst = (t) => (p) => p.evaluate((x) => [...document.querySelectorAll('.content-area button')].find((b) => b.textContent.trim() === x).click(), t);
+// Skriver i felterne, som en besøgende ville gøre: { id: værdi }
+const skriv = (felter, ...saa) => async (p) => {
+  await p.evaluate((f) => {
+    for (const [id, v] of Object.entries(f)) {
+      const e = id[0] === '[' ? document.querySelector(id) : document.getElementById(id);
+      e.value = v;
+      for (const h of ['input', 'change']) e.dispatchEvent(new Event(h, { bubbles: true }));
+    }
+  }, felter);
+  for (const f of saa) await f(p);
+};
+const filer = (id, navne, ...saa) => async (p) => { await (await p.$(`#${id}`)).uploadFile(...(await eksempelFiler()).filter((f) => navne.includes(path.basename(f)))); await vent(1500); for (const f of saa) await f(p); };
+const domaene = (felt, knap, navn = 'techfeedwatch.com') => skriv({ [felt]: navn }, klik(knap));
+
+// Små filer til de værktøjer, der arbejder med filer. Laves i en midlertidig mappe.
+let filLoefte;
+const eksempelFiler = () => (filLoefte ??= (async () => {
+  const m = fs.mkdtempSync(path.join(os.tmpdir(), 'delekort-')), ud = [];
+  const gem = (navn, data) => { const f = path.join(m, navn); fs.writeFileSync(f, data); ud.push(f); };
+  for (const [navn, sider] of [['invoice-january.pdf', 2], ['invoice-february.pdf', 3], ['receipts.pdf', 8]]) {
+    const d = await PDFDocument.create();
+    for (let i = 0; i < sider; i++) d.addPage([595, 842]);
+    gem(navn, await d.save());
+  }
+  gem('holiday-video.mp4', Buffer.alloc(62_000_000));
+  for (const n of ['001', '002', '003']) gem(`holiday-video.mp4.${n}`, Buffer.alloc(9_000_000));
+  gem('robot-photo.jpg', await sharp('public/og/ai-acceleration-nvidia-s-role-in-tech-transformation.jpg').jpeg({ quality: 95 }).toBuffer());
+  gem('icon.png', await sharp(Buffer.from(ikonSvg(96))).png().toBuffer());
+  return ud;
+})());
+
+const TEKST = 'Free AI tools can save you hours every week. Start with one small task, such as sorting your notes. Check the result before you share it. AI tools make mistakes, so read every answer with care. When it works, try the next task.';
+// felt = det element, billedet tages af (ellers hele værktøjet); se = det, der skal være med i billedet (ellers
+// resultatfeltet); b = sidens bredde under fotoet; goer = det, der skal til for at vise et resultat; foto = andre valg til
+// fotoet på AI & Web Checks-siden (--fotos); ro = ventetid før fotoet; videre = tag også det med, der står under elementet
 const SKUD = {
   'tools-news-globe': { felt: '#ngCanvas', b: 620 },
   'tools-ai-web-checks': { felt: '#ngCanvas', b: 620, sti: '/tools/news-globe/' },
@@ -52,8 +86,46 @@ const SKUD = {
   'tools-ai-quote-checker': { felt: '#qcResultat .st-stats', videre: true, b: 620, goer: klik('qcEks') },
   'tools-ai-code-checker': { felt: '#kcResultat .st-stats', videre: true, b: 620, goer: klik('kcEks') },
   'tools-ai-search-clicks': { felt: '#aiOut', b: 620, goer: klik('aiSample') },
+  'tools-search-console-quick-wins': { felt: '#qwOut', goer: klik('qwSample') },
+  'tools-seo-traffic-forecast': { felt: '#fcOut', goer: klik('fcSample') },
+  'tools-topic-cluster-map': { felt: '#tcOut', goer: klik('tcSample') },
+  'tools-claude-md-checker': { se: '#cmPanel', goer: klik('cmEksempel') },
+  'tools-handoff-prompt-generator': { felt: '.hp-ud', goer: klik('hpEksempel') },
+  'tools-case-converter': { goer: skriv({ ccInput: 'how free ai tools save you time' }, klikTekst('Title Case')) },
+  'tools-encoder-decoder': { goer: skriv({ edInput: 'Hello, world!' }, klik('edEncodeBtn')) },
+  'tools-json-formatter': { se: '#jfPanel', goer: skriv({ jfInput: '{"name":"TechFeedWatch","tools":89,"free":true,"topics":["AI","SEO","code"]}' }, klik('jfFormatBtn')) },
+  'tools-keyword-density': { goer: skriv({ kdText: TEKST }) },
+  'tools-readability-checker': { goer: skriv({ rdText: TEKST }) },
+  'tools-word-counter': { goer: skriv({ wcInput: 'Good writing is short. Say what you mean, then stop.' }) },
+  'tools-password-generator': { goer: klik('pwgGenerateBtn') },
+  'tools-password-leak-checker': { ro: 6000, goer: skriv({ pwInput: 'password123' }, klik('pwShow'), klikTekst('Check')) },
+  'tools-pagespeed-checker': { se: '#psOut', ro: 45000, goer: skriv({ psUrl: 'https://techfeedwatch.com/' }, klik('psRun')) },
+  'tools-utm-builder': { se: '#utmResult', goer: skriv({ utmUrl: 'https://example.com/sale', utmSource: 'newsletter', utmMedium: 'email', utmCampaign: 'spring_sale' }) },
+  'tools-thumbnail-downloader': { felt: '#tdGrid', videre: true, goer: skriv({ tdInput: 'https://www.youtube.com/watch?v=aaaaaaaaaaa' }, klik('tdGetBtn')) },
+  'tools-image-compressor': { se: '.im-tal', goer: filer('imFile', ['robot-photo.jpg']) },
+  'tools-image-to-base64': { se: '#b6Result', goer: filer('b6File', ['icon.png']) },
+  'tools-merge-pdf': { goer: filer('mpFiles', ['invoice-january.pdf', 'invoice-february.pdf', 'receipts.pdf']) },
+  'tools-split-pdf': { goer: filer('spFile', ['receipts.pdf']) },
+  'tools-split-file': { goer: filer('fxFile', ['holiday-video.mp4']) },
+  'tools-join-files': { goer: filer('fjFiles', ['holiday-video.mp4.001', 'holiday-video.mp4.002', 'holiday-video.mp4.003']) },
+  'tools-find-and-replace': { goer: skriv({ ttInput: 'The red bike is new.\nI like the red bike.\nWe sold the red bike.', '[data-opt="find"]': 'red', '[data-opt="replace"]': 'blue' }) },
+  'tools-keyword-idea-generator': { felt: '#kwGroups' },
+  'tools-earnings-calculator': { se: '#ecStats' },
+  'tools-code-to-image': { felt: '.ci-preview canvas', b: 620 },
+  'tools-command-explainer': { se: '#ceList' },
+  'tools-video-schema': { felt: '#vsgPreview', videre: true, goer: skriv({ vsgInput: 'https://www.youtube.com/watch?v=aaaaaaaaaaa' }, klik('vsgGenerateBtn')) },
+  'tools-open-graph-generator': { felt: '.og-card' },
+  'tools-serp-preview': { se: '.serp-preview, .sp-preview' },
+  'tools-redirect-generator': { se: '#rgUd' },
+  'tools-robots-txt-generator': { se: '#rbOut' },
+  'tools-schema-generator': { se: '#scOut' },
+  'tools-text-diff': { se: '#dfResult' },
+  'tools-hreflang-generator': { se: '#hfOut' },
+  'tools-meta-tag-generator': { se: '#mtOut' },
   'data-gemini-flash-price-increase': { felt: '.gp-kort', b: 420 },
 };
+// Alle værktøjer får et foto. Andre sider kun, når de står i SKUD.
+const skud = (s) => SKUD[s.navn] ?? (TOOLS.some((t) => s.navn === `tools-${t.slug}`) ? {} : null);
 
 const html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const font = fs.readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64');
@@ -77,15 +149,15 @@ const kortHtml = (s, foto) => {
 body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;position:relative;
  background:radial-gradient(700px 520px at 88% 45%,color-mix(in srgb,${farve} 30%,transparent),transparent 72%),linear-gradient(135deg,#0b1020,#111a33)}
 .stribe{position:absolute;inset:0 auto 0 0;width:16px;background:${farve}}
-.tekst{position:absolute;left:72px;top:56px;bottom:138px;width:${foto ? 540 : 700}px;display:flex;flex-direction:column;justify-content:center}
+.tekst{position:absolute;left:72px;top:56px;bottom:138px;width:${foto ? 470 : 700}px;display:flex;flex-direction:column;justify-content:center}
 .over{font-size:25px;font-weight:650;color:${farve};margin-bottom:20px}
-h1{font-size:84px;line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
-p{font-size:29px;line-height:1.36;color:#cbd5e1;margin-top:24px;font-weight:450}
+h1{font-size:${foto ? 66 : 84}px;line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+p{font-size:${foto ? 25 : 29}px;line-height:1.36;color:#cbd5e1;margin-top:${foto ? 18 : 24}px;font-weight:450}
 .maerke{position:absolute;left:72px;bottom:50px;display:flex;align-items:center;gap:14px;font-size:30px}
 .maerke svg{width:52px;height:52px}
 .ikon{position:absolute;right:88px;top:140px;width:300px;height:300px;border-radius:68px;display:grid;place-items:center;font-size:168px;line-height:1;
  font-family:'Segoe UI Emoji','Noto Color Emoji',sans-serif;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:2px solid color-mix(in srgb,${farve} 60%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.foto{position:absolute;right:44px;top:50%;transform:translateY(-50%);width:510px;max-height:530px;overflow:hidden;border-radius:26px;border:2px solid color-mix(in srgb,${farve} 55%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.55);background:#0b1020}
+.foto{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:606px;max-height:562px;overflow:hidden;border-radius:26px;border:2px solid color-mix(in srgb,${farve} 55%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.55);background:#0b1020}
 .foto img{display:block;width:100%}
 </style><div class="stribe"></div>
 <div class="tekst"><div class="over">${html(over)}</div><h1>${html(s.titel)}</h1><p>${html(s.linje)}</p></div>
@@ -93,23 +165,49 @@ ${foto ? `<div class="foto"><img src="data:image/png;base64,${foto}"></div>` : `
 <div class="maerke">${ikonSvg(52)}<span><b>TechFeed</b>Watch</span></div>`;
 };
 
+const EGET_BILLEDE = fs.readFileSync('public/og/ai-acceleration-nvidia-s-role-in-tech-transformation.jpg');
 async function tagFoto(browser, s) {
-  const v = { ...SKUD[s.navn], ...(s.original ? SKUD[s.navn].foto : {}) };
+  const v = { b: 480, ro: 2500, ...skud(s), ...(s.original ? skud(s).foto : {}) }, forhold = s.original ? 1.04 : 562 / 606;
   const p = await browser.newPage();
   try {
     // Google-scripts hentes ikke: samtykkeboksen ville ligge foran, og besøget skal ikke tælle.
     await p.setRequestInterception(true);
-    p.on('request', (r) => (/google|doubleclick/.test(r.url().split('/')[2] || '') ? r.abort() : r.continue()));
-    await p.setViewport({ width: v.b, height: 1100, deviceScaleFactor: 2 });
+    p.on('request', (r) => {
+      const vaert = r.url().split('/')[2] || '';
+      // Andres videobilleder hører ikke til på vores kort: YouTube-miniaturer byttes med et af sitets egne billeder
+      if (/ytimg|img\.youtube/.test(vaert)) return r.respond({ contentType: 'image/jpeg', body: EGET_BILLEDE });
+      if (/\/api\/video-data/.test(r.url())) return r.respond({ contentType: 'application/json', body: JSON.stringify({ videoId: 'aaaaaaaaaaa', title: 'Example video', description: 'An example.', channelTitle: 'Your channel', thumbnailUrl: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg', publishedAt: '2026-12-01T00:00:00Z', duration: 'PT4M10S' }) });
+      return /google|doubleclick|youtube/.test(vaert) ? r.abort() : r.continue();
+    });
+    // Høj side: ellers bliver det, der følger med, når man ruller, klippet af midt i fotoet
+    await p.setViewport({ width: v.b, height: 1600, deviceScaleFactor: 2 });
     await p.evaluateOnNewDocument(() => localStorage.setItem('theme', 'dark'));
     await p.goto(BASE + (v.sti || s.sti), { waitUntil: 'load', timeout: 60000 });
     await vent(1500);
     if (v.goer) await v.goer(p);
+    // Uden felt: hele værktøjet, altså det første rigtige element under sidens top
+    if (!v.felt) {
+      await p.evaluate(() => { let e = document.querySelector('header.tool-top').nextElementSibling; while (e && e.offsetHeight < 60) e = e.nextElementSibling; e.dataset.foto = ''; });
+      v.felt = '[data-foto]';
+    }
     await p.waitForFunction((f) => { const e = document.querySelector(f); return e && e.getBoundingClientRect().height > 60; }, { timeout: 40000 }, v.felt);
     await p.evaluate((f) => document.querySelector(f).scrollIntoView({ block: 'start' }), v.felt);
-    await vent(v.ro || 5000);
-    await p.addStyleTag({ content: '.top-navbar,.scroll-top-btn,.tfw-progress{display:none!important}' });
-    const r = await p.$eval(v.felt, (e, videre) => { const k = e.getBoundingClientRect(); return { x: k.x + scrollX, y: k.y + scrollY, width: k.width, height: videre ? k.width : Math.min(k.height, k.width * 1.04) }; }, !!v.videre);
+    await vent(SKUD[s.navn]?.felt ? Math.max(v.ro, 5000) : v.ro);
+    await p.addStyleTag({ content: '.top-navbar,.scroll-top-btn,.tfw-progress,.sv-boks{display:none!important}' });
+    // Knapper, der svæver over siden, hører ikke med på billedet
+    await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) if (getComputedStyle(e).position === 'fixed') e.style.setProperty('display', 'none', 'important'); });
+    // Er værktøjet højere end fotoet, flyttes udsnittet ned, til resultatet er med: v.se, ellers feltet med farvet bund
+    const r = await p.$eval(v.felt, (e, videre, se, forhold) => {
+      const k = e.getBoundingClientRect(), h = k.width * forhold;
+      let y = k.y;
+      if (!videre && k.height > h) {
+        const synlig = (x) => x && x.getBoundingClientRect().height > 30;
+        const res = [...e.querySelectorAll(se || '*')].find((x) => synlig(x) && (se || (/gradient/.test(getComputedStyle(x).backgroundImage) && x.offsetHeight > 90 && x.offsetWidth > k.width * 0.6)));
+        if (res) { const q = res.getBoundingClientRect(); y = q.height > h ? q.y - 12 : q.bottom + 16 - h; }
+        y = Math.max(k.y, Math.min(y, k.bottom - h));
+      }
+      return { x: k.x + scrollX, y: y + scrollY, width: k.width, height: videre ? h : Math.min(k.height, h) };
+    }, !!v.videre, v.se || null, forhold);
     return await p.screenshot({ clip: r, captureBeyondViewport: true, encoding: 'base64' });
   } finally { await p.close(); }
 }
@@ -121,7 +219,7 @@ if (process.argv.includes('--fotos')) {
   const rest = WEB_CHECKS.map((o) => o.slug).filter((s) => !KUN || s.includes(KUN));
   let daarlige = 0;
   await Promise.all([1, 2, 3].map(async () => {
-    const browser = await puppeteer.launch({ protocolTimeout: 60000 });
+    const browser = await puppeteer.launch({ protocolTimeout: 60000, args: ['--lang=en-US'], env: { ...process.env, LANGUAGE: 'en_US' } });
     for (let slug; (slug = rest.shift());) {
       try {
         const b = Buffer.from(await tagFoto(browser, { navn: `tools-${slug}`, sti: `/tools/${slug}/`, original: true }), 'base64');
@@ -148,10 +246,10 @@ console.log(`${sider.length} sider, ${koe.length} kort skal laves`);
 let fejl = 0;
 // Hver arbejder har sin egen browser: en fane i baggrunden kan gå i stå, når den skal tegnes.
 const lav = async () => {
-  const browser = await puppeteer.launch({ protocolTimeout: 60000 });
+  const browser = await puppeteer.launch({ protocolTimeout: 60000, args: ['--lang=en-US'], env: { ...process.env, LANGUAGE: 'en_US' } });
   for (let s; (s = koe.shift());) {
     try {
-      const foto = SKUD[s.navn] ? await tagFoto(browser, s) : null;
+      const foto = skud(s) ? await tagFoto(browser, s) : null;
       const p = await browser.newPage();
       await p.setViewport({ width: 1200, height: 630 });
       await p.setContent(kortHtml(s, foto), { waitUntil: 'load' });
@@ -160,7 +258,7 @@ const lav = async () => {
         await document.fonts.ready;
         const t = document.querySelector('.tekst'), h = document.querySelector('h1'), l = document.querySelector('p');
         const forStor = () => h.offsetHeight + l.offsetHeight + 75 > t.clientHeight || h.scrollWidth > t.clientWidth || h.offsetHeight > parseFloat(getComputedStyle(h).fontSize) * 1.06 * 4.2;
-        let str = 84;
+        let str = parseFloat(getComputedStyle(h).fontSize);
         while (forStor() && str > 40) { str -= 2; h.style.fontSize = str + 'px'; }
         return !forStor();
       });

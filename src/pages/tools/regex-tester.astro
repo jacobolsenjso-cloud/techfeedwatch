@@ -201,14 +201,20 @@ Invalid date 2026-13-45 and no email here`;
       optaget = true;
       worker.onmessage = (e) => {
         if (e.data.id !== id) return;
+        if (e.data.start) { vagt = setTimeout(stop, GRAENSER.tidMs); return; }
         optaget = false; clearTimeout(vagt);
         vis(e.data, t);
       };
-      vagt = setTimeout(() => {
+      worker.onerror = () => {
+        clearTimeout(vagt); worker.terminate(); worker = nyWorker(); optaget = false;
+        visTal(null, 'Not checked', 'is-adv');
+        visStatus('st-warn', '⚠️ The tester could not load. Check your connection and reload the page.');
+      };
+      const stop = () => {
         worker.terminate(); worker = nyWorker(); optaget = false;
         visTal(null, 'Stopped', 'is-adv');
         visStatus('st-warn', `⚠️ Stopped after ${GRAENSER.tidMs / 1000} second. The pattern is probably backtracking catastrophically - look for nested quantifiers such as <span class="st-code">(a+)+</span> or <span class="st-code">(.*)*</span>.`);
-      }, GRAENSER.tidMs);
+      };
       worker.postMessage({ id, monster: monster.value, flag, tekst: t, erstatning: erstatning.value === '' ? null : erstatning.value });
     };
 

@@ -83,19 +83,20 @@ Do you only need a simple one? Then you may not have to install a stranger's fil
 
 Removing an add-on does not always end its access. Do both: remove it in the AI app, and remove it from the list of connected apps in the other service, such as Google or Microsoft.
 
-- **Claude:** [switch a skill off](https://support.claude.com/en/articles/12512180-using-skills-in-claude) in your list of skills. [Disconnect or remove a connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) in the settings.
-- **ChatGPT:** [disconnect the app](https://help.openai.com/en/articles/11487775-connectors-in-chatgpt) under Settings, then Plugins. Changing its permission is not enough.
+- **Claude:** [delete a skill you uploaded](https://support.claude.com/en/articles/12512180-using-skills-in-claude), or switch it off, in your list of skills. [Disconnect or remove a connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) in the settings. Does the add-on run on your own computer? Then look under Extensions in the settings of the Claude desktop app.
+- **Claude Code:** [delete the skill's folder](https://code.claude.com/docs/en/skills) in `.claude/skills/`. Did it come with a plugin? Then uninstall the plugin with `/plugin`.
+- **ChatGPT:** [disconnect the app](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt) under Settings, then Plugins. Changing its permission is not enough.
 - **VS Code:** [choose Disable or Uninstall](https://code.visualstudio.com/docs/copilot/customization/mcp-servers). A server you only stop can start again.
 
 ## What if you installed a bad one?
 
 1. Remove it and end its access.
-2. Change the passwords and keys it could see. Use another device if you can.
-3. If it ran a program on your computer, removing it may not be enough. Update the computer and run an antivirus scan. If the scan cannot clean it, you may have to erase the computer and install everything again. Get help if you need it. The UK's cyber security centre explains [what to do with a hacked device](https://www.ncsc.gov.uk/guidance/hacked-device-action-to-take).
+2. Change the passwords and keys it could see. Did it run a program on your computer? Then use another device, such as your phone. If you have no other device, do step 3 first. A bad program can read the new password while you type it.
+3. If it ran a program on your computer, removing it may not be enough. Update the computer and run an antivirus scan. On Windows, open Windows Security and choose [the offline scan](https://support.microsoft.com/en-us/windows/help-protect-my-pc-with-microsoft-defender-offline-9306d528-64bf-4668-5b80-ff533f183d6c). If the scan cannot clean it, you may have to erase the computer and install everything again. Get help if you need it. The UK's cyber security centre explains [what to do with a hacked device](https://www.ncsc.gov.uk/guidance/hacked-device-action-to-take).
 4. Is it a work computer? Tell your IT team now.
 
 ## Can a scanner tell you if a skill is safe?
 
 No. It can only point at things to look at. Cisco makes a free scanner and says itself that [a person must still check](https://github.com/cisco-ai-defense/skill-scanner). Scanners also warn about good skills. In [one study of 238,180 skills](https://arxiv.org/abs/2603.16572), marketplace scanners marked up to 46.8% as harmful. After a closer look, only 0.52% still looked suspicious. That does not prove that the rest are safe.
 
-*Koi and Cisco sell security products. Menu names can change. Sources checked December 31, 2026.*
+*Koi, Cisco and Palo Alto Networks sell security products. Koi's reports are on Palo Alto Networks' website. Menu names can change. Sources checked December 31, 2026.*

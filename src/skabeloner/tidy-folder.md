@@ -12,7 +12,7 @@ description: Sorts the files in one folder into subfolders after the user has ap
 3. Show a plan as a table: the file, where it is now, and where it will go. Do not move anything yet.
 4. Wait for a clear yes. If the user changes the plan, show the new plan and ask again.
 5. Move the files as planned.
-6. Count the files before and after. The two numbers must be the same.
+6. Count all files before and after, also those in subfolders. The two numbers must be the same.
 
 ## Rules
 

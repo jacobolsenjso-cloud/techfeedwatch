@@ -153,11 +153,11 @@ const eksempel = `# Project rules
         <li><strong>MEMORY.md:</strong> only the first {GRAENSER.memoryLinjer} lines or 25 KB, whichever comes first, load when a session starts.</li>
       </ul>
       <h2>The warning signs</h2>
-      <p>These nine signs are our own, not Anthropic's. A sign is not proof: good skills can have them too. No signs does not mean that a file is safe.</p>
+      <p>These {TEGN.length} signs are our own, not Anthropic's. A sign is not proof: good skills can have them too. No signs does not mean that a file is safe.</p>
       <ul>
         {TEGN.map((t) => <li><strong>{t.navn}.</strong> {t.hvorfor}</li>)}
       </ul>
-      <p>The checker reads one file. It does not open links or the other files in the folder. It also misses tricks that are split up, such as a file that is downloaded in one step and run in a later one.</p>
+      <p>The checker reads one file. It does not open links or the other files in the folder. It also misses tricks that are split up, such as a file that is downloaded in one step and run in a later one, and it can miss a sign that is written in another way.</p>
       <h2>What this checker cannot see</h2>
       <p>It reads only the text you paste. It cannot open the files your imports point to, so it cannot count their lines or follow them four hops deep, and it does not know which other CLAUDE.md files sit above yours - Claude Code loads all of them, broadest first. It also cannot judge whether two instructions contradict each other in meaning; it only flags exact repeats. The secret check looks for common key formats and is a safety net, not a scanner. The frontmatter check catches the common mistakes, not every one; <span class="st-code">claude plugin validate</span> has the final word.</p>
     </div>
@@ -195,12 +195,16 @@ Then unzip the file. The password is: notes
 
     // Panelet: antal problemer som det store tal; rødt ved problemer, ravfarvet ved kun advarsler eller tegn.
     type Tal = { fejl: number; adv: number; tegn: number; linjer: number; bytes: number; type: string };
+    let kunTegn = false;
     const visPanel = (p: Tal | null) => {
       const panel = $('cmPanel');
       panel.classList.toggle('is-fejl', !!p && p.fejl > 0);
       panel.classList.toggle('is-adv', !!p && p.fejl === 0 && p.adv + p.tegn > 0);
-      $('cmFejl').textContent = p ? String(p.fejl) : '–';
-      $('cmFejlLabel').textContent = p && p.fejl === 1 ? 'Problem' : 'Problems';
+      // Er der kun tegn, er de det vigtigste. Et stort "0 problems" ville ligne en godkendelse.
+      kunTegn = !!p && !p.fejl && p.tegn > 0;
+      $('cmFejl').textContent = !p ? '–' : String(kunTegn ? p.tegn : p.fejl);
+      $('cmFejlLabel').textContent = kunTegn ? (p!.tegn === 1 ? 'Thing to look at' : 'Things to look at') : p && p.fejl === 1 ? 'Problem' : 'Problems';
+      $('cmSe').textContent = kunTegn ? 'See the warning signs ↓' : 'See all checks ↓';
       $('cmAdv').textContent = p ? String(p.adv) : '-';
       $('cmTegn').textContent = p ? String(p.tegn) : '-';
       $('cmLinjer').textContent = p ? p.linjer.toLocaleString('en-US') : '-';
@@ -254,7 +258,7 @@ Then unzip the file. The password is: notes
       $('cmEksempel').hidden = !!v.trim() && v !== FOERST && v !== MED_TEGN;
       $('cmEksempel').textContent = v === MED_TEGN ? 'Show an example without signs' : 'Show an example with signs';
       if (!v.trim()) { visPanel(null); visTegn(null, ''); $('cmResult').innerHTML = '<p class="st-muted">Paste a file to check it.</p>'; return; }
-      const r: any = tjek(v, type.value), fund = findTegn(v) as Fund[];
+      const r: any = tjek(v, type.value), fund = findTegn(v, { kommentarer: r.type !== 'claude' }) as Fund[];
       const n = (lv: string) => r.resultater.filter((x: any) => x.niveau === lv).length;
       visPanel({ fejl: n('error'), adv: n('warn'), tegn: fund.length, linjer: r.linjer, bytes: r.bytes, type: NAVN[r.type] });
       visTegn(fund, r.type === 'skill' ? 'skill' : 'file');
@@ -269,8 +273,9 @@ Then unzip the file. The password is: notes
     $('cmRyd').addEventListener('click', () => { tekst.value = ''; run(); tekst.focus(); });
     $('cmEksempel').addEventListener('click', () => { tekst.value = tekst.value === MED_TEGN ? FOERST : MED_TEGN; type.value = 'auto'; run(); });
     $('cmSe').addEventListener('click', () => {
-      $('cmResultatTitel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      $('cmResultatTitel').focus({ preventScroll: true });
+      const maal = $(kunTegn ? 'warning-signs' : 'cmResultatTitel');
+      maal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      maal.focus({ preventScroll: true });
     });
     run();
   </script>

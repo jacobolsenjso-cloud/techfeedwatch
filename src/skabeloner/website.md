@@ -4,10 +4,10 @@ A website about [topic], for [who reads it]. The address is [https://your-site.c
 
 ## Commands
 
-- Start it on this computer: [npm run dev]
-- Build it: [npm run build]
-- Pages and posts are in [src/content/]
-- Images are in [public/images/]
+- Start it on this computer: [your command, for example npm run dev]
+- Build it: [your command, for example npm run build]
+- Pages and posts are in [folder, for example src/content/]
+- Images are in [folder, for example public/images/]
 
 ## Rules for every page
 
@@ -26,5 +26,5 @@ A website about [topic], for [who reads it]. The address is [https://your-site.c
 ## Before you say it is done
 
 - Run the build. It must finish without errors.
-- Open the changed page at phone width and at computer width.
+- Open the changed page at phone width and at computer width. If you cannot open it, say so.
 - List the pages you changed.
