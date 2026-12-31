@@ -7,7 +7,6 @@ publishedAt: "2026-04-20T20:00:29Z"
 date: "2026-08-07"
 updated: "2026-09-15"
 tags:
-  - "AI Video"
   - "Business & Money"
 summary: "The US middle class is demonstrably shrinking, facing a convergence of economic pressures that erode financial stability. While definitions vary, data shows a significant drop in its proportion since 1971, with declining savings rates and increasing inability to cover emergency expenses. This trend results from stagnant median incomes, rising costs in essential sectors like housing and energy, and a frozen labor market, creating an environment where wealth accumulation becomes increasingly challenging for average households."
 metaDescription: "Discover why the US middle class is shrinking, with insights into stagnating incomes, rising costs, and declining savings."

@@ -7,7 +7,6 @@ publishedAt: "2026-06-27T00:34:13Z"
 date: "2026-08-05"
 updated: "2026-09-14"
 tags:
-  - "AI Video"
   - "AI & Tech"
 summary: "Microsoft has quietly extended free security updates for Windows 10 by another year, pushing the end-of-support date to October 2027. This decision reflects a large user base still relying on the operating system, necessitating continued protection against vulnerabilities. Accessing these extended patches, however, comes with specific conditions, including backing up data to a Microsoft account, a direct payment, or earning Microsoft Rewards points."
 metaDescription: "Understand what Windows 10 extended support is, its new end date, and the conditions for securing your system until October 2027."

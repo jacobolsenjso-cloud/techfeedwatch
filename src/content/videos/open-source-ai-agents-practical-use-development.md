@@ -8,7 +8,6 @@ date: "2026-08-05"
 updated: "2026-09-14"
 tags:
   - "AI Agents"
-  - "AI Video"
 summary: "Open source AI agents represent a pivotal shift in artificial intelligence development, providing transparent, customizable, and community-driven autonomous tools. These agents execute complex tasks, collaborate with users, and adapt through recursive loops, democratizing advanced AI capabilities. Their open nature fosters rapid innovation and reduces proprietary vendor lock-in, enabling broader adoption across various applications."
 metaDescription: "Understand what open source AI agents are, how they work, their benefits for developers, and where to find practical project examples."
 targetQuestion: "what are open source ai agents"
