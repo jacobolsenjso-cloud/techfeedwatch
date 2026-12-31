@@ -1,98 +1,166 @@
 ---
-title: "What AI Engineer Skills Are Needed for System Deployment?"
+title: "What Skills Does an AI Engineer Need? What Job Ads Ask For"
 seoTitled: true
 youtubeId: "TQwwK7P_J4I"
 channelTitle: "CodeHead"
 channelId: "UCFVteOob_YXJHPaGTqlDV2Q"
 publishedAt: "2025-07-07T15:00:56Z"
 date: "2026-07-12"
-updated: "2026-08-16"
+updated: "2026-12-31"
 tags:
   - "AI & Tech"
   - "Coding"
-summary: "The decision to pursue a career in AI engineering requires a clear understanding of its evolving demands and specific skill sets. This role extends beyond model development, encompassing system integration, MLOps, and ethical considerations. While the job market offers significant opportunities, success depends on continuous learning and a multidisciplinary approach, blending theoretical knowledge with practical application. Aspiring AI engineers must recognize the distinction from data science and machine learning roles, focusing on deployment and maintenance of AI systems."
-metaDescription: "The decision to pursue a career in AI engineering requires a clear understanding of its evolving demands and specific skill sets."
 targetQuestion: "what skills does ai engineer need"
+summary: "An AI engineer builds products on top of ready-made AI models. Job ads from late 2026 mention Python, large language models, AI agents and document search most often. You also need to test AI answers and keep the system safe. You do not need to train your own models for most of this work, but few ads for beginners mention AI skills."
+metaDescription: "Python, language models, agents and testing: see which skills 2,629 AI engineer job ads mention, what they mean, and what the closest jobs pay."
 duration: "5:44"
 viewCount: 196604
 viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
-revised: true
+recipe: 3
+rewrittenAt: "2026-12-31"
 faqs:
-  - question: "What's the difference between an AI engineer and a data scientist?"
-    answer: "An AI engineer focuses on designing, implementing, and maintaining AI systems in production, bridging the gap between models and real-world applications. A data scientist primarily concentrates on model research, analysis, and extracting insights from data."
-  - question: "What programming languages are essential for AI engineers?"
-    answer: "Python is the primary language for AI engineers, used for scripting, data handling, and model development with libraries like PyTorch or TensorFlow. SQL is also important for data extraction and management."
-  - question: "How important is mathematics in AI engineering?"
-    answer: "Mathematics is highly important, requiring a strong understanding of linear algebra, calculus, and statistics. This theoretical foundation is crucial for comprehending how algorithms work, debugging models, and optimizing their performance."
-  - question: "What are the typical daily tasks of an AI engineer?"
-    answer: "Daily tasks often involve exploring and cleaning datasets, setting up and training machine learning models, tweaking hyperparameters, and debugging model performance. They also include infrastructure work like deploying models with containers and managing cloud resources."
-rewrittenAt: "2026-08-16"
+  - question: "Do AI engineers need Python?"
+    answer: "In most cases, yes. Incumbently found Python in 76% of 2,629 AI engineer job ads from October and November 2026. Only language models were mentioned more often, in 79%."
+  - question: "Do you need a degree to become an AI engineer?"
+    answer: "There is no single rule. The US Bureau of Labor Statistics lists a bachelor's degree as the usual start for software developers and data scientists, and a master's for research scientists. It has no separate page for AI engineers."
+  - question: "How much does an AI engineer earn?"
+    answer: "There is no official US figure for the title. The closest jobs had median pay of $134,040 for software developers and testers and $120,230 for data scientists in May 2025, says the Bureau of Labor Statistics."
+  - question: "Is an AI engineer the same as a machine learning engineer?"
+    answer: "No, but they overlap. AI engineers mostly build products with ready-made models. Machine learning engineers more often train models and keep them running."
+keyFacts:
+  - text: "Language models appear in 79% of AI engineer job ads, Python in 76% and AI agents in 72%, in a count of 2,629 ads from October 1 to November 22, 2026."
+    source: "Incumbently"
+    url: "https://www.incumbently.com/research/ai-engineer-jobs"
+  - text: "Only 1.4% of job ads for people with 0 to 2 years of experience mention AI skills, against 9.3% of ads that ask for 5 years or more."
+    source: "Lightcast"
+    url: "https://lightcast.io/resources/blog/tracking-ai-workforce-trends-october-2026-update"
+  - text: "US data scientist jobs are expected to grow 35% from 2025 to 2035."
+    source: "U.S. Bureau of Labor Statistics"
+    url: "https://www.bls.gov/ooh/math/data-scientists.htm"
 ---
 
-An AI engineer is a specialized professional focused on designing, building, and maintaining intelligent systems that leverage [machine learning](/video/ml-engineer-vs-ai-engineer-don-t-get-trapped-in-the-wrong-career-path/) and deep learning. This career path combines the analytical rigor of a data scientist with the practical implementation skills of a back-end engineer, extending beyond mere model development to encompass system integration, MLOps (Machine Learning Operations), and considerations for ethical deployment.
+An AI engineer needs Python and a good grip on AI language models. You must also be able to connect a model to data and other programs, and test its answers. Job ads from late 2026 point to building with ready-made models more than training new ones.
 
-Aspiring AI engineers must cultivate a multidisciplinary skill set, blending theoretical understanding with hands-on application to bring AI models from concept to production.
+A language model is the kind of AI behind ChatGPT, Claude and Gemini. It reads text and writes text back.
 
-## Defining the AI Engineer Role
+## Which skills do job ads mention most?
 
-The AI engineer role is a hybrid discipline, drawing from data science, back-end engineering, and specialized machine learning expertise. At its core, an AI engineer is responsible for designing and implementing systems that use machine learning or deep learning to perform specific tasks.
+Incumbently, a job data site, counted words in 2,629 AI engineer ads posted from October 1 to November 22, 2026. The table shows how many of them mention each skill:
 
-These tasks can range from recognizing speech and generating text to detecting fraud and powering recommendation engines. Unlike data scientists who primarily focus on model research and analysis, or machine learning engineers who might concentrate on core algorithm development, AI engineers are often tasked with the end-to-end deployment and maintenance of AI systems within a larger software ecosystem.
+| Skill | Share of ads | In plain words |
+| --- | --- | --- |
+| Language models | 79% | Using AI that reads and writes text |
+| Python | 76% | The main programming language for AI |
+| AI agents | 72% | AI that carries out tasks in steps |
+| RAG | 51% | Letting AI look things up in your documents |
+| Azure / AWS | 39% / 38% | Running the product on rented computers |
+| Vector databases | 29% | Storage that finds text by meaning |
+| Prompt engineering | 28% | Writing clear instructions for the AI |
+| MCP | 24% | A shared way to connect AI to other programs |
+| Evals | 21% | Tests that measure how good the answers are |
 
-This means the work extends significantly beyond just training models. It involves substantial infrastructure work, ensuring that AI models can operate efficiently and reliably in real-world environments.
+A word in an ad is not always a demand. It can also describe the team or the product, and Incumbently says so itself.
 
-This includes writing code to integrate models with existing software, orchestrating containers for deployment, and tuning cloud resources like GPU instances to manage computational demands. The goal is to transform experimental AI models into functional, scalable, and maintainable components of a product or service.
+Another count, of 3,449 ads on the job site InterviewStack in May 2026, gives the same picture with lower numbers. It found Python in 71% of the ads and RAG in 40%.
 
-## Essential Skills for Aspiring AI Engineers
+## What do these skills look like at work?
 
-Success as an AI engineer hinges on a diverse set of skills, blending theoretical knowledge with practical programming and data management.
+Think of a shop that wants an AI helper to answer questions about returns. The AI engineer has to do four things:
 
-First and foremost is a strong foundation in **mathematics**. This isn't just basic arithmetic; it requires a deep understanding of linear algebra, calculus, and statistics. AI engineers need to grasp the underlying principles of how algorithms work, such as the mechanics of gradient descent, the purpose of activation functions in [neural networks](/video/from-ml-to-neural-networks-your-essential-guide-to-kicking-off-an-ai/), and the significance of concepts like eigenvectors.
+1. **Give it the right facts.** The model does not know the shop's rules. With RAG, short for [retrieval-augmented generation](/glossary/retrieval-augmented-generation/), the system first finds the right page and then writes the answer from it.
+2. **Let it do things.** The helper may need to look up an order. Anthropic's guide calls this tool use: the model asks for a function, and your own code runs it.
+3. **Test it.** Collect real questions with known answers, and run them again after every change. Anthropic advises clear goals that you can measure, and many automatic tests.
+4. **Watch it in use.** Follow the cost, the speed and the wrong answers once real customers use it.
 
-This theoretical grounding is essential for debugging models, understanding their limitations, and making informed decisions about model architecture and optimization. Relying solely on pre-built libraries without understanding their mathematical basis can lead to significant challenges when models fail or require fine-tuning.
+Step 3 is easy to skip. A demo that works five times can still fail one time in twenty, and only a larger test will show it.
 
-**Programming proficiency** is equally vital, with Python being the undisputed language of choice. An AI engineer must be comfortable writing complex scripts, working within Jupyter notebooks for experimentation, handling large datasets efficiently, and debugging intricate model behaviors. Familiarity with key machine learning libraries like PyTorch or TensorFlow is expected.
+## How is it different from a machine learning engineer?
 
-Beyond Python, SQL skills are highly beneficial, as AI models are useless without the ability to extract and manipulate data from databases. The role also demands comfort with APIs for system integration and containerization technologies like Docker for deployment.
+The newsletter Latent Space described the AI engineer in 2023 as a developer who builds products with existing models. You do not need a PhD for that, the essay says. The machine learning engineer works closer to the model itself, with training and data.
 
-Finally, **data expertise** is paramount. A significant portion of an AI engineer's time—as much as 80%—is dedicated to cleaning, normalizing, and labeling data. Real-world data is often inconsistent, incomplete, and riddled with errors, making data quality a constant challenge.
+The job ads show a similar split. Incumbently found agents in 72% of AI engineer ads, but in 32% of ads for machine learning engineers. PyTorch, a tool for training models, was in 15% against 44%.
 
-Engineers must develop a keen eye for identifying data issues and implementing reliable pipelines to prepare data for model training. The quality of the input data directly impacts model performance, often more so than the complexity of the model itself.
+Incumbently warns that some jobs have only changed name, so read the tasks in the ad and not just the title. The article on [the two career paths](/video/ml-engineer-vs-ai-engineer-don-t-get-trapped-in-the-wrong-career-path/) goes deeper.
 
-## A Glimpse into the Daily Work
+## Do you need a degree and advanced math?
 
-A typical day for an AI engineer is often immersed in code and data, marked by a cycle of experimentation, iteration, and problem-solving. It might begin with exploring a new dataset, cleaning it to remove inconsistencies, and identifying meaningful features that could inform a model.
+It depends on which kind of job you want. The US Bureau of Labor Statistics has no page for AI engineers, but it covers three jobs close by.
 
-This preparatory work is followed by setting up and training a machine learning model, which could be anything from a neural network to a random forest or an XGBoost model.
+Pay is the median for May 2025, and growth is the forecast for 2025 to 2035. The degree is the usual one for a first job:
 
-The training phase involves monitoring the model's performance, often by staring at loss curves, and tweaking hyperparameters to optimize results. This can be a time-consuming process, sometimes requiring hours for a model to converge. The reality is that initial model results might only be slightly better than random chance, demanding persistent iteration and refinement.
+| Job | Median pay | Degree | Growth |
+| --- | --- | --- | --- |
+| Software developer or tester | $134,040 | Bachelor's | 10% |
+| Data scientist | $120,230 | Bachelor's | 35% |
+| Computer research scientist | $140,300 | Master's | 22% |
 
-Beyond model training, AI engineers are deeply involved in the operational aspects of AI. This includes:
+Math is harder to pin down. As a rule of thumb, building with ready-made models takes solid programming and enough statistics to read a test result. Training models yourself takes more: linear algebra, calculus and probability.
 
-- Writing Dockerfiles to package models for deployment
-- Configuring and monitoring GPU instances on cloud platforms
-- Troubleshooting unexpected cost increases
+## Which security skills matter?
 
-Debugging is a constant companion; engineers might spend weeks trying to understand why a GPU isn't being utilized, only to discover a missed function call. The work is characterized by ambiguity and the need to solve complex problems where clear answers are rare, and models that perform well in controlled training environments can behave unpredictably in the real world.
+An AI system can be fooled by text. OWASP, a group that works on software security, puts prompt injection first on its 2025 list of risks for language models. For example, someone hides instructions in a text the AI reads.
 
-## The AI Engineering Job Market and Future Outlook
+Three questions should be asked for every AI product:
 
-The demand for skilled AI engineers is high, positioning it among the best-paid roles in the tech industry. Professionals with the right expertise can command six-figure salaries, particularly those specializing in large language models or applied AI in high-value sectors like fintech, healthcare, and autonomous systems.
+- What can the AI read, and could any of it come from a stranger?
+- What can it do without a person saying yes?
+- Could it show private information to the wrong person?
 
-This strong compensation reflects the complexity of the role and the significant impact AI systems have on modern businesses.
+Try the page on [how AI agents get tricked](/tools/how-ai-agents-get-tricked/) to see the first problem for yourself.
 
-However, this attractive market also brings intense competition. The field has seen a rapid proliferation of boot camps and certification programs, with many aspiring professionals eager to enter the space. While enthusiasm is high, genuine expertise remains the differentiator.
+## Is most of the job really cleaning data?
 
-The future outlook for AI engineers is bright, driven by the continuous expansion of AI applications across industries. As more companies seek to integrate intelligent systems into their operations, the need for engineers who can bridge the gap between theoretical AI models and practical, deployed solutions will only grow.
+You often hear that 80% of the time goes to cleaning data. Leigh Dodds, who works with open data, tried to find the source. He traced it mainly to a 2016 survey of data scientists.
 
-## Is AI Engineering the Right Path for You?
+In that survey, cleaning and sorting took 60% of the time and collecting data took 19%. You only reach about 80% by adding the two. A later survey he looked at, from 2018, put cleaning at about 15%.
 
-Pursuing a career as an AI engineer is not for everyone, and it's important to approach it with realistic expectations. If you dislike mathematics, struggle with ambiguity, or prefer quick feedback loops and clear-cut answers, this path might prove frustrating.
+So the 80% figure is not well supported. Those surveys asked data scientists, not AI engineers. Messy data is still part of the job: an AI helper that reads old or wrong documents will give old or wrong answers.
 
-The work often involves repeated failures and incremental improvements, such as moving a model's accuracy by only point2% after significant effort. Models can perform perfectly in training environments only to collapse when exposed to real-world data.
+## Is it hard to get the first job?
 
-Conversely, if you are drawn to solving complex puzzles, enjoy getting hands-on with messy data, and thrive on the challenge of probabilistic problem-solving, [AI engineering](/video/gstack-transforms-ai-from-coding-assistant-to-full-engineering-team/) could be an incredibly rewarding career. It requires a curious mind, a love for continuous learning, and a willingness to be humbled by models that sometimes produce unexpected or even comical results.
+It can be. We found no figure that measures it directly, and the numbers point in different directions:
 
-The journey into AI engineering is less about building super-intelligent systems on day one and more about the persistent, detailed work of making intelligent systems function reliably. Ultimately, success in this field often comes down to understanding that good data consistently outperforms even the most sophisticated models.
+- **A bigger share of the ads:** Indeed says 7.8% of US job ads in November 2026 were linked to AI. The old record was 3.3% in 2022.
+- **Few for beginners:** Lightcast says 1.4% of ads for people with 0 to 2 years of experience mention AI skills. For ads that ask for 5 years or more, it is 9.3%.
+- **Fewer young workers in some jobs:** Stanford researchers looked at people aged 22 to 25. In the jobs most open to AI, their employment fell about 11% from November 2022 to June 2026. In the least open jobs, it grew about 10%. The researchers say this does not prove that AI is the cause.
+- **A brighter sign:** NACE, a US group for colleges and employers, asked 185 employers in early 2026. The typical one planned to hire 5.6% more new graduates than the year before. That covers all kinds of jobs.
+
+One possible way in is to start as a software developer or data analyst, and take on AI tasks there.
+
+## What does the video say?
+
+The channel CodeHead gives a funny and blunt picture of the job in a video from July 2025. It talks about Python, math, messy data and long waits while a model trains. It also says good pay brings tough competition.
+
+Much of it fits a machine learning engineer better than the AI engineer in the job ads from 2026. Agents, RAG and tests of AI answers are hardly part of it. The video repeats the 80% claim about data without a source, and it has a paid sponsor section at the end.
+
+## In what order should you learn the skills?
+
+1. **Python and the basics of programming.** Learn to read files, call other services and find errors.
+2. **SQL.** It is the language used to get data out of databases.
+3. **One AI model through its API.** An API is a way for programs to talk to each other. Send a question from your own code, and handle the answer.
+4. **RAG on your own documents.** Start with a few pages that you know well, so that you can spot mistakes. The AI service receives the text, so leave out private and work files.
+5. **Tests.** Write a list of questions with correct answers, and measure how many the system gets right.
+6. **One tool and one limit.** Let the AI do one small task, and make it ask before it changes anything.
+7. **Put it online.** Learn one cloud service well enough to keep a small product running. You pay for what you use, so set a spending limit and an alert first.
+
+One finished project with test results shows more than a long list of courses. Write down what failed and how you fixed it, because that is what the job is like.
+
+## Sources
+
+- [AI Engineer Jobs](https://www.incumbently.com/research/ai-engineer-jobs) — incumbently.com
+- [AI Engineer Skills Companies Want in 2026](https://dev.to/gnana_6392e836fd500a957dc/ai-engineer-skills-companies-want-in-2026-3449-posting-analysis-5f9l) — dev.to
+- [Tool Use Overview](https://platform.claude.com/docs/en/build-with-claude/tool-use/overview) — platform.claude.com
+- [Define Success and Build Evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — platform.claude.com
+- [File Search](https://developers.openai.com/api/docs/guides/tools-file-search) — developers.openai.com
+- [The Rise of the AI Engineer](https://www.latent.space/p/ai-engineer) — latent.space
+- [Software Developers, Quality Assurance Analysts, and Testers](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm) — bls.gov
+- [Data Scientists](https://www.bls.gov/ooh/math/data-scientists.htm) — bls.gov
+- [Computer and Information Research Scientists](https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm) — bls.gov
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) — genai.owasp.org
+- [Do Data Scientists Spend 80% of Their Time Cleaning Data?](https://blog.ldodds.com/2020/01/31/do-data-scientists-spend-80-of-their-time-cleaning-data-turns-out-no/) — blog.ldodds.com
+- [US Labor Market Snapshot, November 2026](https://hiringlab.indeed.com/2026/11/24/us-labor-market-snapshot-november-2026/) — hiringlab.indeed.com
+- [Tracking AI Workforce Trends, October 2026](https://lightcast.io/resources/blog/tracking-ai-workforce-trends-october-2026-update) — lightcast.io
+- [Canaries in the Coal Mine, August 2026 Update](https://digitaleconomy.stanford.edu/news/canariesaug26) — digitaleconomy.stanford.edu
+- [Outlook Brightens for College Class of 2026](https://naceweb.org/about-us/press/2026/outlook-brightens-for-college-class-of-2026-entry-level-hiring) — naceweb.org

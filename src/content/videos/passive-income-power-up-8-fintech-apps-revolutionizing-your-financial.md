@@ -1,114 +1,176 @@
 ---
-title: "Can Fintech Applications Effectively Generate Passive Income?"
+title: "Can Fintech Apps Generate Passive Income? What They Pay"
 youtubeId: "G4InB8RaS_Y"
 channelTitle: "Jeremy Quainoo"
 channelId: "UCNvXDyiZSkpkAuwGiAIdXtA"
 publishedAt: "2023-03-26T18:33:40Z"
 date: "2026-07-11"
-updated: "2026-09-12"
+updated: "2026-12-31"
 tags:
   - "Fintech"
-  - "AI & Tech"
-summary: "Financial technology has profoundly reshaped personal finance, making wealth generation more accessible through diverse digital platforms. These innovations extend beyond traditional banking, offering avenues for passive income via investments, savings, lending, and rewards. While fintech democratizes access to earning opportunities, understanding the inherent risks and platform-specific terms remains essential for informed participation."
-metaDescription: "Explore how fintech applications like investment, savings, and P2P lending platforms democratize passive income generation, offering new financial avenues."
+  - "Business & Money"
+targetQuestion: "can fintech apps generate passive income"
+summary: "Yes, some fintech apps pay you for money you already have, but the amounts are small. At Ally's rate in late December 2026, $1,000 in savings earned about $33.50 a year before tax. Real estate and lending apps have paid more in some years, but you can also lose money. Cashback works like a discount, because you must spend to get it."
+metaDescription: "Fintech apps can pay you, but how much? See what $1,000 earns in savings, investing, real estate and lending apps, plus the fees and risks."
 duration: "1:07:21"
 viewCount: 2237
 viewsUpdated: "2026-12-28"
 thumbMax: true
 isShort: false
-rewrittenAt: "2026-09-12"
+recipe: 3
+rewrittenAt: "2026-12-31"
 faqs:
-  - question: "What types of fintech apps facilitate passive income?"
-    answer: "Fintech apps offer diverse passive income streams through categories like investment platforms, high-yield savings accounts, cashback and reward programs, and peer-to-peer lending applications. These tools expand on traditional methods, making earning opportunities more accessible."
-  - question: "Are there risks associated with using fintech for passive income?"
-    answer: "Yes, risks exist, especially with investment and lending apps, including potential loss of capital if markets perform poorly or borrowers default. It is essential for users to conduct thorough research, diversify portfolios, and understand the terms and conditions of each platform to mitigate these risks."
-  - question: "How do cashback and reward apps generate passive income?"
-    answer: "Cashback and reward apps partner with retailers, earning a commission on purchases made through their platforms. They then share a portion of this commission with users as cashback or rewards, effectively allowing individuals to earn without direct investment simply by making everyday purchases at participating merchants."
-  - question: "What defines passive income in the context of fintech?"
-    answer: "Passive income, enabled by fintech, is a type of earnings that requires minimal ongoing effort after an initial setup. Fintech applications allow individuals to generate income through mechanisms such as investment returns, interest on savings, or commissions from purchases, often requiring little to no daily involvement."
+  - question: "Which fintech apps pay passive income?"
+    answer: "Four kinds can pay you for money you put in. Savings apps pay interest, investing apps can pay dividends, real estate funds can pay out part of their income, and lending apps pass on interest from borrowers. The last three can also lose you money."
+  - question: "How much money do you need to earn $100 a month?"
+    answer: "About $35,800 at a 3.35% savings rate, which was Ally's rate on December 29, 2026. The sum is $1,200 a year divided by 0.0335. That is before tax, and the rate can change at any time."
+  - question: "Is cashback passive income?"
+    answer: "Not really. It works like a discount, because you have to spend money to get it. If you get 5% back on a $100 purchase, you have still spent $95. You only come out ahead if you needed the item anyway."
+  - question: "Is money in a fintech app FDIC insured?"
+    answer: "Not always. Some apps are run by a bank, but the FDIC says nonbank companies are never FDIC insured. Your money may be covered if the app places it in an insured bank and keeps correct records of who owns it, but that covers the bank failing, not the app."
+keyFacts:
+  - text: "The average US savings account paid 0.43% a year on December 21, 2026, so $1,000 earned about $4.30."
+    source: "FDIC"
+    url: "https://www.fdic.gov/national-rates-and-rate-caps"
+  - text: "After the fintech middleman Synapse went bankrupt in 2024, its partner banks found they held $60 million to $90 million less than its records showed for customers."
+    source: "Consumer Financial Protection Bureau"
+    url: "https://www.consumerfinance.gov/enforcement/actions/synapse-financial-technologies-inc/"
+  - text: "Fundrise's Flagship real estate fund returned 29.35% in 2021 and lost 11.79% in 2023."
+    source: "SEC filing"
+    url: "https://www.sec.gov/Archives/edgar/data/1777677/000177767726000017/primary-document.htm"
 ---
 
-Fintech has fundamentally revolutionized the way individuals manage their finances, enhancing both ease and accessibility. This transformation extends beyond routine banking tasks, opening new opportunities for generating passive income, allowing individuals to earn money without active daily involvement. Through a range of innovative tools and platforms, fintech makes passive income generation more attainable than ever before.
+Yes, some fintech apps can earn you passive income, but the amounts are small unless you already have a lot of money saved. At Ally's rate in late December 2026, $1,000 in savings earned about $33.50 a year before tax. Apps that promise more also carry a real risk of loss.
 
-Traditionally, passive income was primarily derived from substantial investments in stocks, bonds, and real estate, often requiring significant capital or expertise. However, the rise of financial technology has introduced novel pathways, making these income streams available to a broader audience.
+The rates, insurance and tax rules here are for the United States.
 
-Today's digital field supports various methods for earning passively, from fractional investing to earning rewards on everyday purchases, democratizing financial growth potential.
+Fintech apps are phone apps for money: saving, investing, lending or shopping. Passive income is money you earn without working for it each day. This article gives general information, not advice about your own money.
 
-## Core insights on fintech passive income tools and risks
+## How much does each kind of app pay?
 
-* Fintech significantly expands the scope of passive income generation, moving beyond conventional assets like stocks and real estate.
-* A diverse array of fintech applications caters to varying financial goals and risk tolerances, from secure savings to higher-return investments.
-* Many fintech platforms distinguish themselves by offering lower fees and superior customer experiences compared to traditional financial institutions.
-* Despite increased accessibility, the principles of thorough research, understanding terms, and portfolio diversification remain paramount to mitigate inherent financial risks.
+The table shows what $1,000 would earn in one year, before tax. A few words first:
 
-## How investment and savings apps generate passive income
+- **Interest** is what a bank pays you for keeping money there.
+- **A Treasury bill** is a short loan to the US government. Many investing apps sell them.
+- **The FDIC** is the US agency that insures bank deposits.
 
-Passive income, in its essence, represents a type of earning that demands minimal daily involvement, allowing individuals to accumulate wealth while focusing on other pursuits, sleeping, or traveling. Fintech applications streamline and diversify these opportunities.
+The rates come from the FDIC, Ally, Betterment, the US Treasury, Fundrise's SEC filing and Prosper. We assume the rate stays the same all year. For the Treasury bill, that means buying a new one every 13 weeks.
 
-Jeremy points out that "fintech has created a range of tools and platforms that enable individuals to earn passive income in a variety of ways whether it's through investing in stocks lending money to others renting out assets or earning rewards on purchases." This broadens the definition of passive income to include several accessible digital avenues.
+| Where | Yearly return | $1,000 earns | Can you lose money? |
+| --- | --- | --- | --- |
+| Average US savings | 0.43% (Dec 21, 2026) | +$4.30 | No, if insured |
+| Ally savings | 3.35% (Dec 29, 2026) | +$33.50 | No, if insured |
+| Betterment cash | 3.75% (Dec 14, 2026) | +$37.50 | No, if insured |
+| 13-week Treasury bill | 4.43% (Dec 30, 2026) | +$44.30 | US-backed |
+| Fundrise real estate | 1.33% (all of 2025) | +$13.30 | Yes |
+| Prosper loans | 5.3% (to Mar 31, 2025) | +$53 | Yes |
 
-One primary category is **investment apps**. These fintech platforms empower users to invest in a diverse array of assets, including stocks, bonds, and real estate, with the potential to earn passive income from the resulting returns. Users can select investment options and portfolios tailored to their risk tolerance and financial objectives.
+"Insured" means up to a limit, and Betterment uses partner banks for its cover. The section on safety below explains the rules.
 
-For instance, investing in dividend-paying stocks generates passive income through regular payments from the companies in which one holds shares. Prominent examples in the US market include Acorns, Betterment, Robinhood, Fundrise, and Wealth Funds. For users in Africa, platforms such as Bamboo, Trove, Rice Vest, Curry Rice, and Chaka offer similar investment opportunities.
+The last two rows are past results, not promises. The Fundrise figure also counts changes in what the property is worth, so it is not all money paid out to you. The Prosper figure is the newest one on its page, but it is almost two years old.
 
-**Savings apps** constitute another significant category. These applications foster habits of saving while simultaneously generating interest on deposited funds. They typically offer higher interest rates than traditional banks and often incorporate features like automatic savings and budgeting tools.
+To earn $100 a month at 3.35%, you would need about $35,800 in the account. You can test your own numbers in our [compound interest calculator](/tools/compound-calculator/).
 
-While many traditional banking apps now integrate savings features, fintech solutions frequently excel in this area. Popular savings apps include Chime, Digits, Capital, and Stash.
+## Do the fees eat the income?
 
-In Africa, notable examples are Piggyvest, Curry Buys A Lot, and Carbon. It is important to remember that while convenient, "savings is still savings and the interest rates tend to be lower than actual investment options,", underscoring the distinction between saving and active investing for growth.
+On a small balance, they can. Acorns invests your money for a flat fee that starts at $4 a month, or $48 a year.
 
-**Cashback and reward apps** provide a straightforward mechanism for passive earning by allowing users to earn rebates or rewards on everyday purchases. These apps operate by partnering with retailers, earning a commission on sales made through their platform, and then sharing a portion of that commission with the user.
+That equals 4.8% of a $1,000 balance. On $10,000 the same fee is 0.48%, so a flat fee weighs less as your balance grows.
 
-To participate, users typically link their credit or debit cards to the app, which then automatically tracks purchases at affiliated retailers and credits the user's account with cashback or rewards. Some apps further incentivize usage through referral bonuses or task completion.
+Betterment charges $5 a month for its basic investing plan. The fee changes to 0.25% a year if you have at least $24,000 or add $200 or more each month. On $24,000, that is $60 a year.
 
-Examples include Rakuten, Dosh, Swagbucks, Honey, Ibotta, and Drop. African equivalents encompass Jumia Pay, Pompei, Work World, and Conga Pay. This model highlights how fintech business models can create value by bridging consumers and merchants.
+Check these three things before you open an account:
 
-**Peer-to-peer (P2P) lending apps** facilitate direct lending between individuals or businesses, bypassing traditional banks to earn interest income. These platforms connect borrowers with lenders through a digital interface. Borrowers apply for loans and undergo creditworthiness assessments.
+- **The fee in dollars per year.** Divide it by your balance to see it as a percentage.
+- **The rate without the bonus.** Betterment's 4.45% offer for new customers is its 3.75% rate plus a 0.70% bonus. Ask how long a bonus lasts.
+- **The way out.** Find out how long it takes to get your money back.
 
-Approved loans are then listed for lenders to browse and invest in. The app manages the repayment process, distributing interest and principal back to the lenders. Lending Club, Prosper, Peerform, Upstart, and Funding Circle are well-known platforms in this space.
+## Can investing apps pay you without selling shares?
 
-Other fintech avenues contributing to passive income, though with varying degrees of involvement and risk, include rental income apps that monetize unused assets, cryptocurrency apps for digital asset trading and staking, cash management apps that optimize finances for interest or investment returns, and micro-investing apps enabling small, regular investments into fractional shares or ETFs. Each category leverages technology to simplify access to financial mechanisms traditionally reserved for institutions or high-net-worth individuals.
+Yes, through dividends. A dividend is a share of a company's profit paid to the people who own its stock.
 
-## How fintech apps make passive wealth building accessible
+Snowball Analytics puts the dividend yield of the S&P 500 at 1.11% for November 2026, partly based on an estimate. The yield is the yearly dividend as a percentage of the share price. The S&P 500 is a list of about 500 large US companies.
 
-The proliferation of fintech for passive income carries significant real-world implications, primarily by democratizing wealth-building opportunities. As the source indicates, "fintech has made passive income generation more accessible than ever before."
+That is about $11 a year on $1,000. Most people who buy stocks hope the price will rise, and a price can also fall. Our guide to [index funds and ETFs](/video/index-funds-vs-etfs-difference-tax-savings-for-investors/) explains two common ways to own many stocks at once.
 
-This accessibility means individuals with varying levels of capital or financial literacy can now participate in markets and earning strategies previously out of reach. These tools "have the potential to provide consistent and predictable streams of income," making them attractive for those aiming to increase their personal wealth.
+## What happened to real estate and lending apps?
 
-The concrete impact is seen in several areas:
-* **Reduced Barriers to Entry:** Investment apps, for example, allow users to invest with smaller sums through fractional shares, removing the prohibitive cost of buying full shares of high-value stocks.
-* **Enhanced User Experience and Cost Efficiency:** Many fintech apps charge lower fees and offer a more intuitive digital experience than their traditional counterparts. This efficiency can translate into higher net returns for users over time.
-* **Monetization of Everyday Activities:** Cashback and reward apps transform routine spending into a source of passive income, requiring no additional investment risk beyond normal purchases. This means consumers can earn money on groceries, travel, and other daily expenses. As the source mentions, "cashback and reward apps can be a great way to earn passive income especially if you already make regular purchases at the partner retailers because it has the pros such as easy savings on everyday purchases no investment risk and the potential for high rewards."
-* **Diversification Potential:** The sheer variety of fintech passive income options allows individuals to diversify their income streams beyond a single employer or traditional asset class. This can build greater financial resilience.
+Real estate apps pool money from many people to buy property. Fundrise's filing with the SEC, the US market regulator, covers its Flagship Fund. It shows how much the results can swing from year to year:
 
-## Overlooked risks and drawbacks of fintech passive income
+- **2021:** up 29.35%
+- **2022:** down 1.96%
+- **2023:** down 11.79%
+- **2024:** up 7.50%
+- **2025:** up 1.33%
 
-While fintech undeniably broadens passive income opportunities, a critical analysis reveals inherent risks and limitations often overshadowed by the convenience and promise of easy earnings. A key aspect often overlooked is the pervasive nature of financial risk.
+A letter to investors measures the same fund in another way. It looks at what customer accounts earned, which depends on when people put money in.
 
-As Jeremy Quainoo states, "investing regardless of the channel carries a level of risk and there's a good chance of losing money if the market or the specific Investments that the apps are focusing on perform poorly so it's critical to do your research and diversify your portfolio to minimize this risk."
+For the five years to June 30, 2026, that was 0.93% a year on average. In the first half of 2026 alone, it was about 6.18%.
 
-This principle applies across all investment-oriented fintech, from micro-investing platforms to cryptocurrency apps. The perceived simplicity of these apps can sometimes mask the underlying market volatility and potential for capital loss.
+Fundrise also runs an Income Fund that is built to pay out cash. The same letter gives its payout rate as nearly 8% a year in June 2026. The value of that fund can still fall.
 
-For **savings apps**, while offering higher interest rates than many traditional banks, their primary limitation is that "savings is still savings and the interest rates tend to be lower than actual investment options."
+Peer-to-peer lending means you lend money to strangers through an app and earn interest. LendingClub was one of the best-known names. The company is now called Happen Bank, and its help page says the lending program for private investors is closed.
 
-This means they are effective for preserving capital and earning modest returns, but typically not for significant wealth accumulation over the long term. Users must "read the fine print" carefully, as some savings apps "may have fees or restrictions on withdrawals for a time period," impacting liquidity.
+Prosper still lets people invest from $25. Its 5.3% average is what was left after fees and unpaid loans. Prosper warns that the loans are not FDIC insured and that you can lose some or all of your money.
 
-With **cashback and reward apps**, the passive nature can lead to overspending. The temptation to maximize rewards might encourage purchases of items not truly needed, turning a passive gain into an active loss.
+## Is your money safe if the app fails?
 
-It is "very important to read the terms and conditions of each app and ensure that you are not overspending or purchasing items you don't need just to earn cashback or reward," as highlighted in the fact sheet. The rewards themselves can also be capped or tied to specific retailers, limiting their scope.
+Not always. The FDIC says companies that are not banks are never FDIC insured. Your money may be covered if the app puts it in an insured bank and keeps correct records of who owns what.
 
-**P2P lending apps** introduce the distinct risk of borrower default. While platforms often assess creditworthiness, there is no guarantee that loans will be repaid in full or on time, potentially leading to losses for lenders.
+That cover applies when the bank fails, not when the app fails. The standard limit is $250,000 per person, per insured bank and per ownership type, such as a single or a joint account.
 
-Additionally, these apps can impose restrictions on withdrawing funds, making it challenging to liquidate investments quickly. The ease of access often comes with less direct control over the underlying assets or loans compared to traditional investing.
+Synapse shows why the records matter. It was a middleman between fintech apps and banks, and it went bankrupt in 2024.
 
-Finally, the regulatory field for fintech is continuously evolving. Some platforms, especially in emerging categories like cryptocurrency, may operate in less regulated environments, introducing additional risks related to fraud, security breaches, or unexpected policy changes. The perceived anonymity or decentralized nature of certain fintech services can, paradoxically, make recourse difficult in case of issues.
+The Consumer Financial Protection Bureau says the partner banks found they held $60 million to $90 million less than Synapse's records showed for customers. People lost access to their money for weeks or months.
 
-## Why fintech passive income requires informed user strategy
+Investing apps have different cover. SIPC is a US fund that protects customers when a member brokerage, a company that holds your investments, fails.
 
-Fintech's impact on passive income generation is not a passing trend but a fundamental, enduring shift in how individuals interact with financial opportunities. By leveraging technology, fintech has succeeded in breaking down traditional barriers, making a diverse array of earning methods more accessible to the average person.
+It covers up to $500,000, including $250,000 in cash. It does not cover a drop in the value of your investments.
 
-These advancements provide genuine potential for individuals to build financial stability and increase their wealth through mechanisms ranging from sophisticated investment portfolios to simple everyday spending rewards.
+## Do you pay tax on the money?
 
-The ability of fintech apps to offer lower fees, improved customer experiences, and flexible investment thresholds marks a significant departure from conventional financial services. This democratization of finance empowers more people to take control of their financial futures, fostering a more inclusive economic field. However, the efficacy of these tools hinges on informed user engagement.
+In the US, yes. The IRS, the US tax agency, says interest and dividends are both taxable. You must report all interest, even if no form arrives.
 
-The onus remains on individuals to exercise due diligence, understand the specific risks associated with each platform, and align their choices with their personal financial goals and risk tolerance. While fintech provides the tools, strategic application and continuous learning are what ultimately determine success in this evolving domain.
+Treasury bill interest is free from state and local income tax, but not from federal tax. Other countries have their own rules.
+
+## Is cashback passive income?
+
+Not really, because you have to spend money to get any of it. If you get 5% back on a $100 purchase, you have still spent $95. It works like a discount, and it only helps if you needed the item anyway.
+
+Rakuten says stores pay it a commission when it sends them a shopper. It keeps part of that money and gives you the rest as cashback. It pays out four times a year, once you have earned at least $5.
+
+## What does the video add?
+
+Jeremy Quainoo sorts these apps into eight groups in a video from March 2023. He also covers apps for renting out things you own, crypto apps and apps for investing very small sums. He names African services too, such as PiggyVest, Bamboo and Luno.
+
+Some of the advice has aged. He lists LendingClub as an app for lending to others, which it no longer offers to private investors. The rates and fees in this article are newer than his video.
+
+## Which kind of account fits which goal?
+
+This list goes from the lowest risk to the highest:
+
+1. **Money you may need soon:** an insured savings account keeps it within reach. Check the name of the bank behind the app.
+2. **Money you can leave for a few months:** a 13-week Treasury bill paid more than our savings examples in late December 2026.
+3. **Money you can leave for many years:** funds that own many stocks can grow, but some years they lose value.
+4. **Money you can afford to lose:** real estate funds and personal loans belong here. So does crypto, where prices can swing sharply.
+
+Prices also rise while you save. Use our [inflation calculator](/tools/inflation-calculator/) to see what your money could buy later.
+
+## Sources
+
+- [National Rates and Rate Caps](https://www.fdic.gov/national-rates-and-rate-caps) — fdic.gov
+- [Banking With Third-Party Apps](https://www.fdic.gov/consumer-resource-center/2024-06/banking-third-party-apps) — fdic.gov
+- [Synapse Financial Technologies, Inc.](https://www.consumerfinance.gov/enforcement/actions/synapse-financial-technologies-inc/) — consumerfinance.gov
+- [Daily Treasury Bill Rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates&field_tdr_date_value=2026) — treasury.gov
+- [Online Savings Account](https://www.ally.com/bank/online-savings-account/) — ally.com
+- [Pricing](https://www.betterment.com/pricing) — betterment.com
+- [Pricing](https://www.acorns.com/pricing/) — acorns.com
+- [S&P 500 Dividend Yield](https://snowball-analytics.com/tools/calculator/sp500/dividend-yield) — snowball-analytics.com
+- [What SIPC Protects](https://www.sipc.org/for-investors/what-sipc-protects) — sipc.org
+- [Fundrise Real Estate Interval Fund, yearly report for 2025](https://www.sec.gov/Archives/edgar/data/1777677/000177767726000017/primary-document.htm) — sec.gov
+- [Q2 2026 Letter to Investors](https://fundrise.com/education/q2-2026-letter) — fundrise.com
+- [Why Is the Retail Notes Program Closing?](https://www.happen.com/help/investing-faq/why-is-the-lendingclub-retail-notes-program-closing) — happen.com
+- [Invest in Loans](https://www.prosper.com/invest) — prosper.com
+- [How Does Rakuten Work?](https://www.rakuten.com/help/article/how-does-rakuten-work-360002117047) — rakuten.com
+- [Topic 403, Interest Received](https://www.irs.gov/taxtopics/tc403) — irs.gov
+- [Topic 404, Dividends](https://www.irs.gov/taxtopics/tc404) — irs.gov

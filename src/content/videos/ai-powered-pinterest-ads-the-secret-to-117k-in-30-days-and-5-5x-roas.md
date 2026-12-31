@@ -1,85 +1,175 @@
 ---
-title: "How Do Pinterest Ads Work with AI Creatives? A Case Study"
-targetQuestion: "how do pinterest ads work"
+title: "How Do Pinterest Ads Work? Auction, Costs and AI Images"
 seoTitled: true
 youtubeId: "Zpz8nFRw-Lg"
 channelTitle: "Luc Bermond - EN"
 channelId: "UCuZr-oSyZ3hndfWOvf3r_KQ"
 publishedAt: "2026-06-11T18:30:33Z"
 date: "2026-06-15"
-updated: "2026-11-18"
+updated: "2026-12-31"
 tags:
-  - "AI & Tech"
   - "Business & Money"
-summary: "An AI-powered advertising system recently reported generating $117,000 in revenue within 30 days on Pinterest, achieving a 5.5x return on ad spend (ROAS). This success highlights the increasing efficiency of generative AI in producing diverse creative assets for targeted campaigns. It also underscores Pinterest's emerging role as a less competitive platform for e-commerce, offering lower CPMs and high purchase intent for specific visual niches. The strategy emphasizes rapid iteration of AI creatives, strategic budget allocation, and a deep understanding of Pinterest's unique visual search algorithm and user behavior."
-metaDescription: "An AI-powered advertising system recently reported generating substantial revenue on Pinterest, achieving a high return on ad spend (ROAS)."
+  - "AI & Tech"
+targetQuestion: "how do pinterest ads work"
+summary: "Pinterest ads are Pins you pay to show to more people. Each time there is room for an ad, an auction picks the one that is most likely to work and worth the most to the advertiser. You set the goal, the budget and the audience. A click on a Pin is not always a visit to your shop, so check outbound clicks too."
+metaDescription: "Pinterest ads run in an auction. See what you pay for, how much to budget, how long learning takes, and what the rules say about AI images."
 duration: "9:57"
 viewCount: 36348
 viewsUpdated: "2026-12-31"
 thumbMax: true
 isShort: false
-revised: true
+recipe: 3
+rewrittenAt: "2026-12-31"
 faqs:
-  - question: "What makes Pinterest an attractive platform for AI-powered advertising?"
-    answer: "Pinterest offers lower competition and cheaper CPMs compared to other major ad platforms, making it a 'blue ocean' for advertisers. Its nature as a visual search engine means users have high purchase intent, especially for visually appealing products, which AI can efficiently generate."
-  - question: "How does AI contribute to the success of Pinterest ad campaigns?"
-    answer: "AI enables rapid and extensive generation of diverse creative assets like images, videos, and carousels. This allows advertisers to quickly test many visuals, helping Pinterest's algorithm learn faster and identify winning creatives, leading to stable and high returns on ad spend even as campaigns scale."
-  - question: "What are key strategies for setting up a successful Pinterest ad account?"
-    answer: "Essential strategies include creating a strong brand presence with 8 to 10 boards, each featuring 15 to 20 original pins, and plugging in a shopping catalog to enable 'shop the look' features. It's also effective to split budgets across many smaller campaigns to test various creatives and targeting options."
-  - question: "What campaign settings are recommended when starting on Pinterest?"
-    answer: "For businesses with fewer than 20 products, a conversion campaign is suggested, while catalog sales are better for more than 20 products. It's wise to test both Performance+ and non-Performance+ campaign types, start with a low daily budget like $5 due to the learning phase, and optimize for checkout conversions."
-rewrittenAt: "2026-08-15"
-factChecked: "2026-11-18"
+  - question: "How much do Pinterest ads cost?"
+    answer: "Pinterest does not publish an average price. Improvado, a marketing data company, found a median of $0.89 per click from October 2025 to September 2026, based on just over 30 advertisers. Your own price depends on your goal, country, audience and competition."
+  - question: "Is there a minimum budget for Pinterest ads?"
+    answer: "Pinterest says there is no minimum for its automated Performance+ campaigns. If you judge them by the cost of each result, it advises a daily budget of at least five times that cost."
+  - question: "How long does it take before Pinterest ads work?"
+    answer: "Pinterest says its learning label takes two weeks on average to go away. There is no fixed time, and changes you make along the way can start the learning over."
+  - question: "Can you use AI images in Pinterest ads?"
+    answer: "Yes, but they must not mislead people about the product. When you create an ad, Pinterest asks you to mark if it was changed with AI or shows an AI-made person. The ad may then carry a label."
+keyFacts:
+  - text: "Pinterest had 661 million monthly users in the quarter that ended September 30, 2026, up 10% from a year earlier."
+    source: "Pinterest, SEC filing"
+    url: "https://www.sec.gov/Archives/edgar/data/0001506293/000150629326000151/q3-26xpressrelease.htm"
+  - text: "When you pay for clicks, Pinterest charges for Pin clicks, not for clicks that leave Pinterest. In the app, the first tap usually opens the ad larger and counts as a Pin click."
+    source: "Pinterest Business Help Center"
+    url: "https://help.pinterest.com/en/business/article/pinterest-description-of-methodology"
+  - text: "Pinterest says the learning label takes two weeks on average to go away."
+    source: "Pinterest Business Help Center"
+    url: "https://help.pinterest.com/en/business/article/learning-mode"
 ---
 
-Generative AI is proving to be a powerful ally in digital advertising, particularly on platforms like Pinterest. A recent campaign leveraging AI-powered creative generation on Pinterest achieved strong revenue, demonstrating a high return on ad spend (ROAS).
+Pinterest ads are Pins that you pay to show to more people. An auction picks each ad by how likely it is to work and what a result is worth to you. You choose the goal, the budget, the audience and the picture.
 
-This success underscores the potential for AI to drive significant e-commerce growth by efficiently producing diverse visual assets for highly targeted campaigns.
+A Pin is a picture or video that people save on Pinterest, often to plan something they want to buy or make. The company says it had 661 million monthly users in the quarter that ended September 30, 2026.
 
-## The Pinterest Advantage: A Visual "Blue Ocean"
+## How does the auction choose an ad?
 
-Pinterest stands out as a unique advertising environment, often described as a "blue ocean" due to its comparatively lower competition and cheaper Cost Per Mille (CPM) rates compared to platforms like Meta or Google. This makes it an attractive channel for advertisers seeking to escape the saturated markets of other major ad networks.
+An auction runs each time there is room for an ad. Pinterest says it looks at two things:
 
-Unlike traditional social media platforms, Pinterest functions primarily as a visual search engine, where users actively seek inspiration, ideas, and products. This inherent user behavior translates into high purchase intent, especially for visually driven products.
+- how likely the person is to do what you want
+- how much that action is worth to you
 
-The platform's audience also presents a valuable demographic for many e-commerce businesses. Campaigns targeting women aged 25 and older on Pinterest have shown a tendency to generate a higher Average Order Value (AOV), sometimes 20 to 30% more than on other platforms.
+The highest bid does not win by itself. Pinterest names the quality of your web page and how well the ad fits the audience as things that count. If you win, you pay only enough to beat the next-best ad.
 
-This demographic, combined with the visual search nature, means that products with strong visual appeal, capable of achieving a high Click-Through Rate (CTR), are particularly well-suited for Pinterest advertising.
+You can set a bid yourself, or let Pinterest set it. The automated choice is called Performance+, and it is switched on by default for most goals. A bid that is too low can mean that your ad is hardly shown.
 
-## AI's Role in Creative Iteration and Scaling
+## What do you pay for?
 
-The core of this successful strategy lies in the rapid and extensive generation of creative assets using AI. Tools such as Flow from Google and ChatGPT image 2.0 enable advertisers to produce a vast array of images, videos, and carousel pins specifically tailored for Pinterest.
+It depends on the goal you pick. These are the main goals in Pinterest's help pages, and what you bid on for each one:
 
-This iterative approach is important because Pinterest's algorithm, like many others, requires a learning phase, typically between 7 to 10 days, to understand which creatives resonate with which audiences. During this initial period, the algorithm's performance may not be optimal as it experiments with different combinations.
+| Your goal | What you bid on |
+| --- | --- |
+| Get seen (brand awareness) | Every 1,000 times the ad is shown |
+| Get interest (consideration) | Each click |
+| Get sales or sign-ups | The average price you aim to pay for each |
+| Get app installs | The average price you aim to pay for each |
 
-By continuously pushing new AI-generated creatives, advertisers can quickly identify winning visuals and marketing angles. This constant influx of fresh content helps the algorithm learn faster and more effectively, leading to stable ROAS even as ad spend scales.
+These are bids, not bills. A target price per sale is a goal and not a promise, so you can spend money without getting a sale.
 
-For instance, a campaign might start with a modest daily spend, then scale to $1,000, and eventually over $5,500 in daily revenue, all while maintaining a high ROAS of 5.5x. The ability of AI to generate diverse, inspirational, and high-quality visuals on demand is a significant factor in achieving such consistent performance.
+There is also a catch when you pay for clicks. Pinterest says it charges for Pin clicks, not for outbound clicks. An outbound click is the one that takes the person to your website.
 
-## Strategic Account Setup and Budget Allocation
+In the app, the first tap usually just opens the ad larger, and that counts as a Pin click. On a computer, the first click opens your website and counts as both.
 
-Effective advertising on Pinterest extends beyond just compelling creatives; it requires a thoughtful account setup. A well-structured profile with strong branding is essential, as users often click on a creative to visit the profile before moving to the website.
+So 100 paid clicks can mean far fewer than 100 visits. Look at outbound clicks in your report before you judge the price. Our [UTM link builder](/tools/utm-builder/) can help you see the visits in your own statistics.
 
-This means creating 8 to 10 distinct boards, each containing 15 to 20 original pins, to showcase product categories and provide inspiration.
+## How much do Pinterest ads cost?
 
-Integrating a shopping catalog is another vital step. This feature allows Pinterest to notify users about "shop the look" options, enabling them to directly purchase items seen in pins. This functionality caters to the high purchase intent of Pinterest users, who are often in a discovery mindset and ready to convert.
+Pinterest does not publish an average price. Other companies make estimates, and they do not agree:
 
-Budget allocation on Pinterest also differs from other platforms. Instead of consolidating spend into a few large campaigns, a common strategy involves splitting the budget across numerous smaller campaigns. This allows for extensive testing of different:
+- **Improvado:** a median of $0.89 per click from October 2025 to September 2026. Median means the middle value: half paid more, and half paid less. The group was small, with just over 30 advertisers, and it left out the smallest budgets.
+- **Affect Group:** an early estimate for the US in late 2026 of $0.60 to $1.40 per Pin click. It puts outbound clicks at $1.35 to $2.85. The figures come mostly from the agency's own clients.
 
-- Creatives
-- Targeting options
-- Marketing angles
+Both companies sell to advertisers, so read the numbers as a rough guide.
 
-For example, total ad spend might be distributed among campaigns with daily budgets ranging from modest amounts, such as $20, $25, $30, or $50 per day. This granular approach helps identify what works best without risking large sums on unproven strategies.
+## How big should your budget be?
 
-## Optimizing Campaign Performance
+Pinterest also uses the name Performance+ for campaigns where it automates most of the setup. It says they have no minimum budget. If you judge them by the cost of each result, it advises a daily budget of at least five times that cost.
 
-When setting up campaigns, advertisers have several options to consider. For businesses with fewer than 20 products, starting with a conversion campaign is generally recommended. If a business has more than 20 products, a catalog sales campaign can be more effective, as it allows Pinterest to experiment with a wider range of products to find those that perform best.
+Say you can afford to pay $20 for a sale. Five times $20 is $100 a day, or $1,400 over two weeks.
 
-Pinterest also offers a "Performance+" option for campaigns. It is often beneficial to test both Performance+ and non-Performance+ campaigns, as they can complement each other. Campaigns without Performance+ can help the algorithm learn and improve the performance of Performance+ campaigns.
+That is Pinterest's advice and not a rule, and no sales are guaranteed. Decide first how much you can afford to lose, and set an end date.
 
-When setting up, it's advisable to start with a low daily budget, such as $5, due to the platform's learning phase. Optimizing for checkout conversions is essential, ensuring that the campaign's goal aligns directly with sales. Targeting can be refined using interests and keywords, alongside demographic filters like age, for instance, targeting users 21 years and older.
+Pinterest also says sales campaigns work best with 50 or more sales or sign-ups a week. Below that, it suggests that you start with the consideration goal.
 
-The visual nature of Pinterest means that creatives must be highly inspirational. AI tools excel at generating visuals that capture attention and encourage engagement, leading to higher CTRs and ultimately more conversions.
+Next, work out what you must earn back. ROAS means return on ad spend: sales divided by what the ads cost.
 
-This approach has proven successful not only in the US market but also in other regions, with some campaigns generating substantial daily revenue in European markets, indicating its broad applicability across various niches and geographies.
+Say half of each sale is left after the product and shipping. Then you need $2 in sales for each $1 in ads just to break even. Paying $20 in ads for a $40 sale leaves you with nothing, and payment fees and returns push the limit higher.
+
+## How long before you can judge the results?
+
+Expect about two weeks. Pinterest calls the first period learning mode, while the system tests who responds to your ad.
+
+It says the learning label takes two weeks on average to go away. The label is still being rolled out, so you may not see it.
+
+Two habits help in this period:
+
+- **Change as little as possible.** Pinterest says changes can start the learning over.
+- **Look at whole weeks.** Pinterest advises weekly or monthly checks, because single days go up and down.
+
+You also need to tell Pinterest when a sale happens. The Pinterest tag is a small piece of code on your website that does this.
+
+The Conversions API sends the same kind of information from your server. Without one of them, the system cannot learn who buys.
+
+## What can AI do, and what are the rules?
+
+Pinterest has its own AI tools. In sales campaigns, it can make new backgrounds for product pictures and change their size.
+
+In June 2026, Pinterest said a new AI model gave 7.5% more clicks in its own test. That is a figure for clicks, not for sales.
+
+You can also make pictures in other AI tools. These are the rules to know:
+
+- **Do not mislead.** Pinterest bans ads that use AI to give a false picture of a product.
+- **Mark it.** When you create an ad, you are asked to say if it was changed with AI or shows an AI-made person.
+- **Expect a label.** People may see a note that the ad was changed with AI.
+- **Keep Pinterest's own AI pictures on Pinterest.** Its terms do not let you use them elsewhere, or remove the marks that show they were made with AI.
+
+Show the product as the buyer will receive it. If AI changes the color, size or shape, the picture can break the rules, and the buyer may send the item back.
+
+## What does the $117,000 case tell you?
+
+Luc Bermond, who makes videos about Pinterest ads, shows an account with $117,000 in sales in 30 days. He says it spent $21,000 on ads and made about 5.5 times that in sales. We have not been able to check the numbers.
+
+His method is to make many pictures and videos with AI and test them in many small campaigns. Then he spends more on the ones that sell. He suggests 8 to 10 boards on your profile with 15 to 20 of your own Pins in each.
+
+Some of his advice differs from Pinterest's own. He says you can start at $5 a day and that learning takes 7 to 10 days.
+
+The sales figure is also not profit, because products, shipping and other costs come out of it. One good account does not show what a normal shop can expect.
+
+## How do you set up your first campaign?
+
+1. **Create a business account** and connect your website.
+2. **Add the Pinterest tag** and check that it records a test sale.
+3. **Upload your products** as a catalog if you run a shop. Pinterest can then turn them into product Pins.
+4. **Pick one goal.** Choose clicks if you have few sales, and sales if you already get many each week.
+5. **Choose who sees it.** You can use interests, search words, age, place, or people who have visited your site.
+6. **Make several different Pins.** For Performance+, Pinterest recommends at least 10 ads in each ad group, which is a set of ads with the same audience. It also recommends an upright picture that is two parts wide and three parts high.
+7. **Set a total limit and wait about two weeks.** If you chose sales, compare the cost per sale with what you can afford. If you chose clicks, look at the cost per outbound click and at what the visitors do.
+
+Pins can also keep working after the campaign. Pinterest says people may find a Pin hours, months or even years later, but it does not promise how long.
+
+## Sources
+
+- [How Ad Delivery Works](https://help.pinterest.com/en/business/article/ad-delivery) — help.pinterest.com
+- [Set Your Bid](https://help.pinterest.com/en/business/article/set-your-bid) — help.pinterest.com
+- [Campaign Objectives](https://help.pinterest.com/en/business/article/campaign-objectives) — help.pinterest.com
+- [Description of Methodology](https://help.pinterest.com/en/business/article/pinterest-description-of-methodology) — help.pinterest.com
+- [Pinterest Performance+](https://help.pinterest.com/en/business/article/performance-plus) — help.pinterest.com
+- [Performance+ Questions and Answers](https://business.pinterest.com/pinterest-performance-plus/) — business.pinterest.com
+- [Learning Mode](https://help.pinterest.com/en/business/article/learning-mode) — help.pinterest.com
+- [Pinterest Conversions API](https://help.pinterest.com/en/business/article/the-pinterest-api-for-conversions) — help.pinterest.com
+- [Targeting Overview](https://help.pinterest.com/business/article/targeting-overview) — help.pinterest.com
+- [Product Specs](https://help.pinterest.com/en/business/article/pinterest-product-specs) — help.pinterest.com
+- [Get Started With Retail Catalogs](https://help.pinterest.com/en/business/article/before-you-get-started-with-catalogs) — help.pinterest.com
+- [Performance+ Creative](https://help.pinterest.com/en/business/article/pinterest-performance-plus-creative) — help.pinterest.com
+- [Create an Ad](https://help.pinterest.com/en/business/article/pick-pins-to-promote) — help.pinterest.com
+- [AI at Pinterest](https://help.pinterest.com/en/article/ai-at-pinterest) — help.pinterest.com
+- [Creative Generative AI Terms](https://business.pinterest.com/creative-generative-ai-business-terms-of-service/) — business.pinterest.com
+- [Advertising Guidelines](https://policy.pinterest.com/en/advertising-guidelines) — policy.pinterest.com
+- [Pin Performance and Distribution](https://help.pinterest.com/en/business/article/pin-performance-and-distribution) — help.pinterest.com
+- [Pinterest at Cannes 2026](https://newsroom.pinterest.com/news/cannes-2026/) — newsroom.pinterest.com
+- [Third Quarter 2026 Results](https://www.sec.gov/Archives/edgar/data/0001506293/000150629326000151/q3-26xpressrelease.htm) — sec.gov
+- [Paid Ads Prices 2026](https://improvado.io/marketing-research/paid-ads-prices-2026) — improvado.io
+- [Pinterest Ads CTR and CPC](https://affectgroup.com/blog/pinterest-ads-ctr-and-cpc-what-is-a-good-click-rate-and-cost) — affectgroup.com
