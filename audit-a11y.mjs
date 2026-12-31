@@ -26,7 +26,7 @@ const VIEWPORTS = [['mobil', 390, 844, false], ['mobil-mørk', 390, 844, true],
 // Én side pr. skabelon. Flere sider af samme type finder de samme fejl igen.
 const PAGES = [
   ['forside', '/'],
-  ['artikel', '/video/altcoin-bull-market-signal-decoding-macroeconomic-impact/'],
+  ['artikel', '/video/robotics-explained-how-automated-machines-work/'],
   ['tag', '/tag/crypto/'],
   ['latest', '/latest/'],
   ['best by topic', '/popular/'],
