@@ -27,7 +27,7 @@ faqs:
   - question: "Is cashback passive income?"
     answer: "Not really. It works like a discount, because you have to spend money to get it. If you get 5% back on a $100 purchase, you have still spent $95. You only come out ahead if you needed the item anyway."
   - question: "Is money in a fintech app FDIC insured?"
-    answer: "Not by the app itself. The FDIC says nonbank companies are never FDIC insured. Your money may be covered if the app places it in an insured bank and keeps correct records of who owns it, but that covers the bank failing, not the app."
+    answer: "Not always. Some apps are run by a bank, but the FDIC says nonbank companies are never FDIC insured. Your money may be covered if the app places it in an insured bank and keeps correct records of who owns it, but that covers the bank failing, not the app."
 keyFacts:
   - text: "The average US savings account paid 0.43% a year on December 21, 2026, so $1,000 earned about $4.30."
     source: "FDIC"
@@ -42,6 +42,8 @@ keyFacts:
 
 Yes, some fintech apps can earn you passive income, but the amounts are small unless you already have a lot of money saved. At Ally's rate in late December 2026, $1,000 in savings earned about $33.50 a year before tax. Apps that promise more also carry a real risk of loss.
 
+The rates, insurance and tax rules here are for the United States.
+
 Fintech apps are phone apps for money: saving, investing, lending or shopping. Passive income is money you earn without working for it each day. This article gives general information, not advice about your own money.
 
 ## How much does each kind of app pay?
@@ -54,7 +56,7 @@ The table shows what $1,000 would earn in one year, before tax. A few words firs
 
 The rates come from the FDIC, Ally, Betterment, the US Treasury, Fundrise's SEC filing and Prosper. We assume the rate stays the same all year. For the Treasury bill, that means buying a new one every 13 weeks.
 
-| Where | Yearly rate | $1,000 earns | Can you lose money? |
+| Where | Yearly return | $1,000 earns | Can you lose money? |
 | --- | --- | --- | --- |
 | Average US savings | 0.43% (Dec 21, 2026) | +$4.30 | No, if insured |
 | Ally savings | 3.35% (Dec 29, 2026) | +$33.50 | No, if insured |
@@ -93,7 +95,7 @@ That is about $11 a year on $1,000. Most people who buy stocks hope the price wi
 
 ## What happened to real estate and lending apps?
 
-Real estate apps pool money from many people to buy property. Fundrise's filing with the SEC, the US market regulator, shows how much the results can swing:
+Real estate apps pool money from many people to buy property. Fundrise's filing with the SEC, the US market regulator, covers its Flagship Fund. It shows how much the results can swing from year to year:
 
 - **2021:** up 29.35%
 - **2022:** down 1.96%
@@ -101,7 +103,9 @@ Real estate apps pool money from many people to buy property. Fundrise's filing 
 - **2024:** up 7.50%
 - **2025:** up 1.33%
 
-Fundrise says in a letter to investors that customers in that fund earned 0.93% a year on average. That covers the five years to June 30, 2026. In the first half of 2026 alone, the figure was about 6.18%.
+A letter to investors measures the same fund in another way. It looks at what customer accounts earned, which depends on when people put money in.
+
+For the five years to June 30, 2026, that was 0.93% a year on average. In the first half of 2026 alone, it was about 6.18%.
 
 Fundrise also runs an Income Fund that is built to pay out cash. The same letter gives its payout rate as nearly 8% a year in June 2026. The value of that fund can still fall.
 
@@ -113,13 +117,13 @@ Prosper still lets people invest from $25. Its 5.3% average is what was left aft
 
 Not always. The FDIC says companies that are not banks are never FDIC insured. Your money may be covered if the app puts it in an insured bank and keeps correct records of who owns what.
 
-That cover applies when the bank fails, not when the app fails. The limit is at least $250,000 per person, per insured bank and per type of account.
+That cover applies when the bank fails, not when the app fails. The standard limit is $250,000 per person, per insured bank and per ownership type, such as a single or a joint account.
 
 Synapse shows why the records matter. It was a middleman between fintech apps and banks, and it went bankrupt in 2024.
 
 The Consumer Financial Protection Bureau says the partner banks found they held $60 million to $90 million less than Synapse's records showed for customers. People lost access to their money for weeks or months.
 
-Investing apps have different cover. SIPC protects customers when a brokerage, a company that holds your investments, fails.
+Investing apps have different cover. SIPC is a US fund that protects customers when a member brokerage, a company that holds your investments, fails.
 
 It covers up to $500,000, including $250,000 in cash. It does not cover a drop in the value of your investments.
 
