@@ -857,6 +857,7 @@
 "is robotics engineering hard":{"d":"2027-01-01","t":{"v":40,"kd":0,"j":true,"a":-50}},
 "is robotics hard":{"d":"2027-01-01","t":{"v":90,"kd":4,"j":true,"a":40}},
 "is robotics in demand":{"d":"2027-01-01","t":{"v":10,"kd":14,"j":true,"a":100}},
+"is robotics the next big thing":{"d":"2027-01-01","t":{"v":30,"kd":null,"j":false,"a":350}},
 "is robotics warehouse associate easy":{"d":"2027-01-01","t":{"v":20,"kd":null,"j":false,"a":null}},
 "is robotics worth it":{"d":"2027-01-01","t":{"v":10,"kd":0,"j":true,"a":0}},
 "is robots":{"d":"2027-01-01","t":{"v":110,"kd":29,"j":true,"a":-18}},
