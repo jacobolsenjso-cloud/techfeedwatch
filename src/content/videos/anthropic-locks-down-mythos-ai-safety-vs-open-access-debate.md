@@ -13,8 +13,8 @@ summary: "The Mythos AI risk centers on an advanced frontier model's autonomous 
 metaDescription: "Learn what the Mythos AI risk is, why Anthropic withheld the model, and how enterprise security architectures defend against automated AI exploits."
 targetQuestion: "what is the mythos ai risk"
 duration: "5:37"
-viewCount: 1121364
-viewsUpdated: "2026-12-31"
+viewCount: 1121467
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-10-13"

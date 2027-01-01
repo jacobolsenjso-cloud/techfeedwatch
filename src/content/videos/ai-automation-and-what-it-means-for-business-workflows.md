@@ -13,8 +13,8 @@ summary: "AI automation combines smart software with digital workflows to comple
 metaDescription: "What is AI automation? Learn how smart software and robotic workflows handle business tasks, save time, and adapt to changing needs."
 targetQuestion: "what is ai automation"
 duration: "6:55"
-viewCount: 14
-viewsUpdated: "2026-12-07"
+viewCount: 15
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

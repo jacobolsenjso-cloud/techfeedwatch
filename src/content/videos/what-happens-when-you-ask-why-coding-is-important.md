@@ -13,8 +13,8 @@ summary: "Coding matters because it teaches people to solve problems in clear st
 metaDescription: "Why is coding important? It builds problem-solving skills, opens well-paid jobs and still matters when AI writes code. See what the data says."
 targetQuestion: "why is coding important"
 duration: "7:57"
-viewCount: 11203
-viewsUpdated: "2026-12-31"
+viewCount: 11205
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

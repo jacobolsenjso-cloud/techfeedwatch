@@ -12,8 +12,8 @@ summary: "Virtual reality (VR) replaces your surroundings with a digital world. 
 metaDescription: "Virtual reality replaces the real world with a digital one, while augmented reality adds to it. See how the two differ in hardware, use and sales."
 targetQuestion: "difference between virtual reality and augmented reality"
 duration: "9:18"
-viewCount: 7466
-viewsUpdated: "2026-12-30"
+viewCount: 7487
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

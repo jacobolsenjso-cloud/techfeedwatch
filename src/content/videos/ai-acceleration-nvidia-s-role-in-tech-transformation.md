@@ -13,8 +13,8 @@ summary: "GPUs power most AI because neural networks need huge amounts of simple
 metaDescription: "Why are GPUs used for AI? They run huge amounts of math at once. See how GPUs compare with CPUs, TPUs and other chips, and when each one fits."
 targetQuestion: "why are gpus used for ai"
 duration: "15:59"
-viewCount: 2411024
-viewsUpdated: "2026-12-31"
+viewCount: 2413920
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

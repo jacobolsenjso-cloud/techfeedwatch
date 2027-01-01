@@ -14,8 +14,8 @@ targetQuestion: "what skills does ai engineer need"
 summary: "An AI engineer builds products on top of ready-made AI models. Job ads from late 2026 mention Python, large language models, AI agents and document search most often. You also need to test AI answers and keep the system safe. You do not need to train your own models for most of this work, but few ads for beginners mention AI skills."
 metaDescription: "Python, language models, agents and testing: see which skills 2,629 AI engineer job ads mention, what they mean, and what the closest jobs pay."
 duration: "5:44"
-viewCount: 196604
-viewsUpdated: "2026-12-31"
+viewCount: 196640
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -12,8 +12,8 @@ summary: "Creators can monetize AI-generated videos on YouTube through the YouTu
 metaDescription: "Learn if you can monetize AI videos on YouTube, the strict policies on inauthentic content, required synthetic labels, and channel earnings."
 targetQuestion: "can i monetize ai videos on youtube"
 duration: "23:13"
-viewCount: 17443
-viewsUpdated: "2026-12-31"
+viewCount: 17485
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

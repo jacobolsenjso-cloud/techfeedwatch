@@ -13,8 +13,8 @@ summary: "Cryptocurrency is regulated in the United States through an interlocki
 metaDescription: "Is cryptocurrency regulated in the US? Discover how federal agencies, state licensing, and tax codes govern digital assets across the nation."
 targetQuestion: "is cryptocurrency regulated in the us"
 duration: "42:43"
-viewCount: 11003
-viewsUpdated: "2026-12-31"
+viewCount: 11005
+viewsUpdated: "2027-01-01"
 thumbMax: false
 isShort: false
 recipe: 3

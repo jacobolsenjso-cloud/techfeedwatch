@@ -14,8 +14,8 @@ targetQuestion: "how to automate content creation"
 summary: "To automate content creation, start with one small task you repeat often. Connect two apps, let AI make a draft if you need one, and read it yourself before it goes out. Free plans from Zapier, Make and Buffer are enough for a first try. Facts, quotes and replies to upset customers should stay with a person."
 metaDescription: "Automate one content task in eight steps. See what the free plans from Zapier, Make and Buffer give you, what to keep by hand, and what Google says."
 duration: "11:36"
-viewCount: 72799
-viewsUpdated: "2026-12-31"
+viewCount: 73503
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

@@ -13,8 +13,8 @@ summary: "AI agent orchestration provides a structured framework for managing mu
 metaDescription: "Discover what AI agent orchestration is, how it enables autonomous AI teams with structured roles."
 targetQuestion: "what is ai agent orchestration"
 duration: "53:07"
-viewCount: 610
-viewsUpdated: "2026-12-31"
+viewCount: 611
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-14"

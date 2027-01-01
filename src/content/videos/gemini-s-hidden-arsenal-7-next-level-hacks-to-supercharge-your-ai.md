@@ -13,8 +13,8 @@ summary: "Gemini agent skills are modular packages that provide autonomous AI ag
 metaDescription: "Learn what Gemini agent skills are, how they work through progressive disclosure, and how they differ from standard custom prompts."
 targetQuestion: "what are gemini agent skills"
 duration: "11:40"
-viewCount: 10415
-viewsUpdated: "2026-12-31"
+viewCount: 10422
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

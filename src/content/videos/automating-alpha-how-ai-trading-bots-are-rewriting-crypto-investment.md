@@ -14,8 +14,8 @@ summary: "The integration of artificial intelligence into cryptocurrency trading
 metaDescription: "AI trading assistants in crypto offer efficiency and insights but present AI-specific risks, signaling a human-AI collaborative model."
 targetQuestion: "what is ai crypto trading bot"
 duration: "17:44"
-viewCount: 108121
-viewsUpdated: "2026-12-31"
+viewCount: 108197
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 revised: true

@@ -14,8 +14,8 @@ targetQuestion: "what does ai engineering include"
 summary: "AI engineering is the work of turning an AI model into something people can use and trust. It includes choosing the model, writing its instructions, giving it the right facts, connecting it to other programs, testing it, and keeping it safe, affordable and up to date. Training a new model is often not needed."
 metaDescription: "AI engineering covers eight parts, from choosing a model to testing, security and cost. See what each one means, with one simple example throughout."
 duration: "6:09"
-viewCount: 149184
-viewsUpdated: "2026-12-31"
+viewCount: 149521
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

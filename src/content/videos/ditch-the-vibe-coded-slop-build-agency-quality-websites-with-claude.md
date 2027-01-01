@@ -13,8 +13,8 @@ summary: "Default code from AI assistants often looks generic because models gra
 metaDescription: "Learn how to make Claude Code websites look better by using custom typography, visual references, and modular design skills to avoid generic AI layouts."
 targetQuestion: "how to make claude code websites look better"
 duration: "16:05"
-viewCount: 62646
-viewsUpdated: "2026-12-31"
+viewCount: 62691
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

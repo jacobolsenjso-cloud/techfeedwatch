@@ -14,8 +14,8 @@ targetQuestion: "how do pinterest ads work"
 summary: "Pinterest ads are Pins you pay to show to more people. Each time there is room for an ad, an auction picks the one that is most likely to work and worth the most to the advertiser. You set the goal, the budget and the audience. A click on a Pin is not always a visit to your shop, so check outbound clicks too."
 metaDescription: "Pinterest ads run in an auction. See what you pay for, how much to budget, how long learning takes, and what the rules say about AI images."
 duration: "9:57"
-viewCount: 36348
-viewsUpdated: "2026-12-31"
+viewCount: 36368
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

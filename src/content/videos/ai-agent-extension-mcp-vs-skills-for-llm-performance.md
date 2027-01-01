@@ -13,8 +13,8 @@ summary: "Model Context Protocol gives artificial intelligence models a standard
 metaDescription: "Wondering about MCP vs skills for AI agents? Discover how Model Context Protocol connects tools while skills deliver step-by-step procedural workflows."
 targetQuestion: "mcp vs skills"
 duration: "8:03"
-viewCount: 156138
-viewsUpdated: "2026-12-31"
+viewCount: 156378
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3

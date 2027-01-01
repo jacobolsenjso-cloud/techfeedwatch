@@ -13,8 +13,8 @@ summary: "Test-Driven Development (TDD) AI integrates established TDD practices 
 metaDescription: "Explore Test Driven Development AI, understanding how TDD provides essential guardrails for autonomous AI coding agents to prevent bugs."
 targetQuestion: "what is tdd ai"
 duration: "14:17"
-viewCount: 13131
-viewsUpdated: "2026-12-31"
+viewCount: 13136
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 rewrittenAt: "2026-09-12"

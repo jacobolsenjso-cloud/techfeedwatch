@@ -13,8 +13,8 @@ summary: "Quantum computing could become a very large market, but today it is an
 metaDescription: "Is quantum computing a good investment? Forecasts are huge, but Gartner expects many start-ups to fail by 2030. See the risks and how to spread them."
 targetQuestion: "is quantum computing a good investment"
 duration: "7:27"
-viewCount: 699477
-viewsUpdated: "2026-12-31"
+viewCount: 699506
+viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
 recipe: 3
