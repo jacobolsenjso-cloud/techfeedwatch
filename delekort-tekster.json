@@ -1,4 +1,5 @@
 {
+ "cart-trap": "Only 3 left! | (Not really.) A pretend store that shows you its sales tricks. Nothing is for sale.",
  "data-ai-api-prices": "AI API Prices per Million Tokens | Input and output prices for OpenAI, Claude and Gemini models, read from each provider's pricing page.",
  "data-gemini-flash-price-increase": "Gemini 3.8 Flash Price Doubles: Our Real Bill | We ran the 2027 price on our own API calls. This is what the bill does.",
  "guides": "Guides | In-depth guides to AI, tech, fintech and crypto.",
@@ -68,7 +69,6 @@
  "tools-pc-passport": "PC Passport | Paste one list from Windows and see which programs need an update, have lost support or are installed twice.",
  "tools-pc-power-cost-calculator": "PC Power Cost Calculator | Energy use and running cost of a computer per month and year, from its wattage and your electricity price.",
  "tools-percentage-calculator": "Percentage Calculator | Percentage change, discounts, VAT, working backwards from a total, and what a headline return actually means per year.",
- "tools-pretend-shop": "Pretend Shop | Fill a basket in a shop where nothing is for sale, then see which sales tricks it used on you.",
  "tools-prompt-cache-timer": "Claude Prompt Cache Timer & Cost Calculator | See when your Claude chat cache goes cold, what the next message costs warm or cold, and when a keep-warm ping pays off.",
  "tools-quantum-speedup-calculator": "Quantum Speed-up Calculator | How the state space grows with each qubit, and how many steps Grover’s search needs versus an ordinary computer.",
  "tools-random-file-generator": "Random File Generator | Generate a dummy file of an exact size, random bytes or zeros, for testing upload limits and storage.",

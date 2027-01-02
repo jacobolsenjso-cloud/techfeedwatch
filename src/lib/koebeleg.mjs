@@ -1,4 +1,4 @@
-// Pretend Shop (/tools/pretend-shop/, Jacobs ja 2/1-2027): en butik, hvor intet kan købes. Bagefter ser man salgstricksene.
+// The Cart Trap (/cart-trap/, Jacobs ja 2/1-2027): en butik, hvor intet kan købes. Bagefter ser man salgstricksene.
 // Ren logik uden DOM: varer, tricks, kurv og svar. Test: test-koebeleg.mjs. Billederne ligger i koebeleg-billeder.mjs.
 // Regler: ingen rigtige varemærker, ingen betalings- eller adressefelter, intet gemmes eller sendes.
 // Vi ved ikke, HVORFOR nogen valgte en vare. Teksterne må kun sige, hvad der stod på skærmen, og hvad man gjorde.
@@ -98,8 +98,8 @@ export function resultat(t, behold = []) {
 
 // Planen har butikken lagt i. Derfor står der aldrig "you chose" om summen.
 export function dom(r) {
-  const kurv = `Your basket came to ${penge(r.valgt)}${r.butikkens ? `, including a ${penge(EKSTRA.plan.pris)} plan the shop added for you` : ''}.`;
-  if (!r.antal) return ['You left with an empty basket', 'There was nothing left to pay for.'];
+  const kurv = `Your cart came to ${penge(r.valgt)}${r.butikkens ? `, including a ${penge(EKSTRA.plan.pris)} plan the shop added for you` : ''}.`;
+  if (!r.antal) return ['You left with an empty cart', 'There was nothing left to pay for.'];
   if (!r.forskel) return ['You would keep it all', `${kurv} You still want every line after a second look.`];
   if (!r.beholdt) return [`${penge(r.forskel)} less on a second look`, `${kurv} When you looked again, you did not want any of it.`];
   return [`${penge(r.forskel)} less on a second look`, `${kurv} When you looked again, you would keep ${penge(r.beholdt)} of it.`];
@@ -108,7 +108,7 @@ export function dom(r) {
 const RAEKKE = (t, b) => Object.entries(t.beskeder).filter(([, m]) => m.b === b).map(([id]) => id);
 const iKurv = (t, b) => {
   const alle = RAEKKE(t, b), ja = alle.filter((id) => t.lagt.includes(id)), ud = ja.filter((id) => !t.kurv.includes(id)).length;
-  return ja.length ? `You put ${ja.length} of the ${alle.length} in your basket: ${ja.map((id) => VARER[id].navn.toLowerCase()).join(' and ')}.${ud ? ` You took ${ud === ja.length ? (ud === 1 ? 'it' : 'both') : 'one'} out again.` : ''}` : `You put neither of the ${alle.length} in your basket.`;
+  return ja.length ? `You put ${ja.length} of the ${alle.length} in your cart: ${ja.map((id) => VARER[id].navn.toLowerCase()).join(' and ')}.${ud ? ` You took ${ud === ja.length ? (ud === 1 ? 'it' : 'both') : 'one'} out again.` : ''}` : `You put neither of the ${alle.length} in your cart.`;
 };
 
 // Otte tricks. gjorde(t) = hvad man gjorde; sandt = hvad der var rigtigt i vores butik. Rækkefølgen er den, man møder dem i.
@@ -138,12 +138,12 @@ export const TRICKS = {
   },
   plan: {
     navn: 'The box that was already ticked', ikon: '☑️', naaede: 'kurv', stod: `A ${penge(EKSTRA.plan.pris)} protection plan, ticked for you`,
-    gjorde: (t) => (!t.plan ? 'You found it and removed it.' : t.kurv.length ? 'The plan was still ticked at the end.' : 'You emptied the basket, so the plan went away too.'),
+    gjorde: (t) => (!t.plan ? 'You found it and removed it.' : t.kurv.length ? 'The plan was still ticked at the end.' : 'You emptied the cart, so the plan went away too.'),
     sandt: 'You never asked for it. We put it in and hoped you would not look.',
   },
   skam: {
     navn: 'The button that makes you feel bad', ikon: '😔', naaede: 'kurv', stod: '"No thanks, I don\'t like nice surprises"',
-    gjorde: (t) => (t.gaveSagt === 'ja' ? (t.gave ? 'You said yes to the surprise.' : 'You said yes to the surprise, but it was not in your basket at the end.') : t.gaveSagt ? 'You pressed the grumpy button and said no.' : 'You did not answer the offer.'),
+    gjorde: (t) => (t.gaveSagt === 'ja' ? (t.gave ? 'You said yes to the surprise.' : 'You said yes to the surprise, but it was not in your cart at the end.') : t.gaveSagt ? 'You pressed the grumpy button and said no.' : 'You did not answer the offer.'),
     sandt: 'It was a plain no. The words were chosen to make no feel rude.',
   },
   gebyr: {
@@ -156,5 +156,5 @@ export const TRICKS = {
 export const moedte = (t) => Object.keys(TRICKS).filter((id) => TRIN[TRICKS[id].naaede] <= TRIN[t.naaet] && (id !== 'fragt' || t.setFragt));
 
 export const delTekst = (r) => (r.antal
-  ? `A pretend shop got ${penge(r.valgt)} into my basket. On a second look, I wanted ${r.beholdt ? penge(r.beholdt) : 'none'} of it. Try it: https://techfeedwatch.com/tools/pretend-shop/`
-  : 'I walked out of a pretend shop full of sales tricks with an empty basket. Try it: https://techfeedwatch.com/tools/pretend-shop/');
+  ? `The Cart Trap got ${penge(r.valgt)} into my cart. On a second look, I wanted ${r.beholdt ? penge(r.beholdt) : 'none'} of it. Try it: https://techfeedwatch.com/cart-trap/`
+  : 'I walked out of The Cart Trap, a pretend store full of sales tricks, with an empty cart. Try it: https://techfeedwatch.com/cart-trap/');

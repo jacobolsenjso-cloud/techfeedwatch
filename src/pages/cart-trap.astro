@@ -1,28 +1,28 @@
 ---
-// Pretend Shop (2/1-2027, Jacobs "Ja, byg den"): en butik, hvor intet kan købes. Bagefter ser man, hvilke salgstricks man mødte.
+// The Cart Trap (før: Pretend Shop under /tools/, flyttet 2/1-2027: Jacob syntes, en butik var misvisende blandt værktøjerne): en butik, hvor intet kan købes. Bagefter ser man, hvilke salgstricks man mødte.
 // Logik og tekster: src/lib/koebeleg.mjs (test-koebeleg.mjs). Tegninger: src/lib/koebeleg-billeder.mjs. Fakta: src/lib/koebeleg-fakta.mjs.
 // Faste regler: linjen "Nothing is for sale" står altid øverst, ingen felter til betaling eller adresse, intet gemmes eller sendes,
 // og MainLayout henter ikke annoncer her, så en rigtig annonce ikke kan forveksles med butikken.
-import MainLayout from '../../layouts/MainLayout.astro';
-import ToolTop from '../../components/ToolTop.astro';
-import SeoToolStyles from '../../components/SeoToolStyles.astro';
-import { VARER, EKSTRA, TRICKS, penge } from '../../lib/koebeleg.mjs';
-import { BILLEDER } from '../../lib/koebeleg-billeder.mjs';
-import { FAKTA, TJEKKET } from '../../lib/koebeleg-fakta.mjs';
+import MainLayout from '../layouts/MainLayout.astro';
+import ToolTop from '../components/ToolTop.astro';
+import SeoToolStyles from '../components/SeoToolStyles.astro';
+import { VARER, EKSTRA, TRICKS, penge } from '../lib/koebeleg.mjs';
+import { BILLEDER } from '../lib/koebeleg-billeder.mjs';
+import { FAKTA, TJEKKET } from '../lib/koebeleg-fakta.mjs';
 
-const title = 'Pretend Shop: See Eight Sales Tricks at Work';
-const description = 'Fill a basket in a pretend gadget shop where nothing is for sale. Then see the eight sales tricks it used, and what you would still want without them.';
+const title = 'The Cart Trap: A Pretend Store That Shows You Its Tricks';
+const description = 'Fill a cart in a pretend gadget store where nothing is for sale. Then see the eight sales tricks it used, and what you would still want without them.';
 ---
 
 <MainLayout title={title} description={description}>
   <SeoToolStyles />
   <div class="st-wrapper ps-side">
-    <ToolTop slug="pretend-shop"
-      beskrivelse="Shop as much as you like. Nothing is for sale, and you pay nothing. Afterwards you see which sales tricks the shop used, and what you did when you met them."
+    <ToolTop side={{ titel: 'The Cart Trap', ikon: '🛒', dato: '2027-01-02' }}
+      beskrivelse="A pretend store that shows you its tricks. Nothing is for sale, and you pay nothing. Fill your cart, then see which sales tricks were used on you."
       tillid="Runs in your browser · Your choices are not saved or sent · No payment" />
 
     <div class="tf-flade" id="psFlade">
-      <div class="ps-skilt"><strong>Pretend shop</strong><span>Nothing is for sale. You pay $0.</span></div>
+      <div class="ps-skilt"><strong>Pretend store</strong><span>Nothing is for sale. You pay $0.</span></div>
       <noscript><p>The shop needs JavaScript. You can still read about the eight tricks below.</p></noscript>
 
       <section data-trin="start" class="ps-start">
@@ -50,19 +50,19 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
               <p class="ps-om">{v.tekst}</p>
               <p class="ps-pris"><b>{penge(v.pris)}</b> <s hidden></s></p>
               <p class="ps-besked" hidden></p>
-              <button type="button" class="ps-laeg" aria-label={`Add to basket: ${v.navn}`}>Add to basket</button>
+              <button type="button" class="ps-laeg" aria-label={`Add to cart: ${v.navn}`}>Add to cart</button>
             </li>
           ))}
         </ul>
         <div class="ps-bund">
-          <p><b id="psAntal">Your basket is empty</b><span id="psFragtA"></span></p>
-          <button type="button" id="psTilKurv" disabled>Go to basket</button>
+          <p><b id="psAntal">Your cart is empty</b><span id="psFragtA"></span></p>
+          <button type="button" id="psTilKurv" disabled>Go to cart</button>
         </div>
         <button type="button" class="ps-link" data-ud>Leave the shop</button>
       </section>
 
       <section data-trin="kurv" hidden>
-        <h2 tabindex="-1">Your basket</h2>
+        <h2 tabindex="-1">Your cart</h2>
         <p class="ps-fragt" id="psFragtB" hidden></p>
         <ul class="ps-linjer" id="psLinjer"></ul>
         <label class="ps-plan"><input type="checkbox" id="psPlan" /><span>{EKSTRA.plan.navn}, {penge(EKSTRA.plan.pris)}</span></label>
@@ -85,7 +85,7 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
         <dl class="ps-sum" id="psSumB"></dl>
         <div class="ps-knapper">
           <button type="button" class="st-btn st-btn-primary" id="psBestil">Place pretend order</button>
-          <button type="button" class="st-btn" id="psRet">Back to basket</button>
+          <button type="button" class="st-btn" id="psRet">Back to cart</button>
         </div>
         <button type="button" class="ps-link" data-ud>Leave the shop</button>
       </section>
@@ -102,7 +102,7 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
       <section data-trin="svar" hidden>
         <div class="ps-dom" id="psDom">
           <h2 tabindex="-1"></h2><p></p>
-          <dl><div><dt>In your basket</dt><dd id="psT1"></dd></div><div><dt>Still want</dt><dd id="psT2"></dd></div><div><dt>You paid</dt><dd>$0</dd></div></dl>
+          <dl><div><dt>In your cart</dt><dd id="psT1"></dd></div><div><dt>Still want</dt><dd id="psT2"></dd></div><div><dt>You paid</dt><dd>$0</dd></div></dl>
         </div>
         <p id="psTael"></p>
         <h2 class="ps-h">The tricks you met</h2>
@@ -126,8 +126,9 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
     </div>
 
     <div class="st-info-section">
-      <h2>What are pretend shops?</h2>
+      <h2>What are pretend stores?</h2>
       <Fragment set:html={FAKTA.intro} />
+      <p><strong>A pretend store is not the same as a scam store.</strong> A pretend store, also called a fake shopping site, tells you that nothing is for sale, and it never takes your money. A scam store looks real. It takes your money or your card details, and you may get nothing back. If a page asks for your card, it is not a game.</p>
       <h2>The eight tricks in real shops</h2>
       <p>A trick like these is not always against the rules. Often it depends on whether the message is true.</p>
       {Object.entries(TRICKS).map(([id, x]) => (
@@ -144,7 +145,7 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
 </MainLayout>
 
 <script>
-  import { VARER, EKSTRA, TRICKS, GEBYR, nyTur, laegI, tagUd, gaaTil, svarGave, saetPlan, varesum, fragt, mangler, kurvsum, kassesum, linjer, taelling, resultat, dom, moedte, beskedTekst, penge, delTekst } from '../../lib/koebeleg.mjs';
+  import { VARER, EKSTRA, TRICKS, GEBYR, nyTur, laegI, tagUd, gaaTil, svarGave, saetPlan, varesum, fragt, mangler, kurvsum, kassesum, linjer, taelling, resultat, dom, moedte, beskedTekst, penge, delTekst } from '../lib/koebeleg.mjs';
   const $ = (id: string) => document.getElementById(id)!;
   const flade = $('psFlade'), V = VARER as Record<string, { navn: string; pris: number }>;
   const el = (tag: string, tekst = '', cls = '') => { const e = document.createElement(tag); if (tekst) e.textContent = tekst; if (cls) e.className = cls; return e; };
@@ -181,10 +182,10 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
       const s = li.querySelector('s')!, p = li.querySelector<HTMLElement>('.ps-besked')!;
       s.hidden = b?.b !== 'foer'; s.replaceChildren(...(b?.b === 'foer' ? [el('span', 'Old price ', 'ps-skjult'), penge(b.tal)] : []));
       p.hidden = !b; p.textContent = b?.b === 'foer' ? 'Big price drop!' : beskedTekst(b); p.className = `ps-besked ps-b-${b?.b || 'ingen'}`;
-      k.textContent = i ? 'In your basket' : 'Add to basket'; li.classList.toggle('ps-i', i);
-      k.setAttribute('aria-label', i ? `In your basket: ${V[id].navn}. Press to remove.` : `Add to basket: ${V[id].navn}`);
+      k.textContent = i ? 'In your cart' : 'Add to cart'; li.classList.toggle('ps-i', i);
+      k.setAttribute('aria-label', i ? `In your cart: ${V[id].navn}. Press to remove.` : `Add to cart: ${V[id].navn}`);
     }
-    $('psAntal').textContent = n ? `${n} ${n === 1 ? 'item' : 'items'} · ${penge(varesum(t))}` : 'Your basket is empty';
+    $('psAntal').textContent = n ? `${n} ${n === 1 ? 'item' : 'items'} · ${penge(varesum(t))}` : 'Your cart is empty';
     $('psFragtA').textContent = fri; $('psFragtB').textContent = fri; $('psFragtB').hidden = !n;
     ($('psTilKurv') as HTMLButtonElement).disabled = !n; ($('psTilKasse') as HTMLButtonElement).disabled = !n;
     $('psLinjer').replaceChildren(...(n ? [...t.kurv, ...(t.gave ? ['gave'] : [])].map((id: string) => {
@@ -192,7 +193,7 @@ const description = 'Fill a basket in a pretend gadget shop where nothing is for
       const li = el('li'), k = el('button', 'Remove', 'ps-link') as HTMLButtonElement;
       k.type = 'button'; k.dataset.fjern = id; k.setAttribute('aria-label', `Remove ${v.navn}`);
       li.append(el('span', v.navn), el('b', penge(v.pris)), k); return li;
-    }) : [el('li', 'Your basket is empty.')]));
+    }) : [el('li', 'Your cart is empty.')]));
     ($('psPlan') as HTMLInputElement).checked = t.plan; ($('psPlan') as HTMLInputElement).closest('label')!.hidden = !n;
     $('psGave').hidden = t.gave !== null || !n;
     $('psSumA').hidden = !n;

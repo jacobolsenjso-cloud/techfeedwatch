@@ -7,28 +7,30 @@ import '../styles/vaerktoej-flade.css';
 import { findTool, TOOL_CATEGORIES } from '../lib/tools';
 
 interface Props {
-  slug: string;
+  slug?: string;
+  /** En side uden for /tools/ med samme top (The Cart Trap, 2/1-2027): egen titel, og brødkrummen går til forsiden */
+  side?: { titel: string; ikon: string; dato: string };
   /** Kort tekst under overskriften */
   beskrivelse: string;
   /** Tillidslinjen. Standard er for værktøjer, der intet sender. Værktøjer, der henter noget over nettet,
       skal skrive her, hvad der sendes hvorhen (21/12-2026). */
   tillid?: string;
 }
-const { slug, beskrivelse, tillid = 'Runs in your browser · Nothing is uploaded · No sign-up' } = Astro.props;
-const tool = findTool(slug);
-if (!tool) throw new Error(`ToolTop: ukendt værktøj "${slug}" - findes det i src/lib/tools.ts?`);
-const kat = TOOL_CATEGORIES.find((k) => k.id === tool.category);
-if (!kat) throw new Error(`ToolTop: ukendt kategori "${tool.category}" for "${slug}"`);
+const { slug = '', side, beskrivelse, tillid = 'Runs in your browser · Nothing is uploaded · No sign-up' } = Astro.props;
+const tool = side ? null : findTool(slug);
+if (!side && !tool) throw new Error(`ToolTop: ukendt værktøj "${slug}" - findes det i src/lib/tools.ts?`);
+const kat = TOOL_CATEGORIES.find((k) => k.id === tool?.category);
+if (!side && !kat) throw new Error(`ToolTop: ukendt kategori "${tool?.category}" for "${slug}"`);
 ---
 <header class="tool-top">
   <nav class="tool-top-krummer" aria-label="Breadcrumb">
-    <a href="/tools/">Tools</a><span aria-hidden="true">/</span><a href={`/tools/${kat.slug}/`}>{kat.name}</a><span aria-hidden="true">/</span><span aria-current="page">{tool.short ?? tool.title}</span>
+    {side ? <a href="/">Home</a> : <><a href="/tools/">Tools</a><span aria-hidden="true">/</span><a href={`/tools/${kat!.slug}/`}>{kat!.name}</a></>}<span aria-hidden="true">/</span><span aria-current="page">{side ? side.titel : tool!.short ?? tool!.title}</span>
   </nav>
-  <h1><span class="tool-top-ikon" aria-hidden="true">{tool.icon}</span> {tool.title}</h1>
+  <h1><span class="tool-top-ikon" aria-hidden="true">{side ? side.ikon : tool!.icon}</span> {side ? side.titel : tool!.title}</h1>
   <p class="tool-top-beskrivelse">{beskrivelse}</p>
   <div class="tool-top-linje">
     <span>🔒 {tillid}</span>
-    <ToolUpdated slug={slug} />
+    {side ? <span>Last updated: <time datetime={side.dato}>{new Date(side.dato).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time></span> : <ToolUpdated slug={slug} />}
   </div>
 </header>
 

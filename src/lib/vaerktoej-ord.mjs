@@ -81,7 +81,6 @@ export const VAERKTOEJ_ORD = {
   'crypto-tax-calculator': 'bitcoin tax capital gains report skat fifo sold crypto',
   'trading-fee-calculator': 'broker exchange cost compare fees stocks binance spread commission',
   'ai-subscription-vs-api': 'chatgpt plus claude pro worth it cheaper pay per use subscription cost compare',
-  'pretend-shop': 'dopamine shopping fake shopping site fake store online pretend shopping simulator dark patterns sales tricks impulse buying countdown timer shop without money',
   'loan-calculator': 'mortgage car loan monthly payment interest borrow money house',
   'inflation-calculator': 'value of money over time prices rise future cost buying power',
   'local-ai-calculator': 'run llm locally ollama lm studio vram graphics card llama ram enough gpu own computer',

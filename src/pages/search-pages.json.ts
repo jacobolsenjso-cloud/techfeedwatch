@@ -30,6 +30,7 @@ const emner = [...new Set(videos.flatMap((v) => liste(v.frontmatter.tags || v.fr
 const HOVEDSIDER = [
   { title: 'All free tools', text: 'tools calculators generators converters', url: '/tools/', icon: '🧰' },
   { title: 'AI & Web Checks', text: 'check verify ai bots quotes websites fact special tools news globe bot radar passport', url: '/tools/ai-web-checks/', icon: '⭐' },
+  { title: 'The Cart Trap', text: 'pretend shop store dopamine shopping fake shopping site simulator dark patterns sales tricks impulse buying countdown game', url: '/cart-trap/', icon: '🛒' },
   { title: 'Glossary', text: 'glossary definitions terms dictionary', url: '/glossary/', icon: '📖' },
   { title: 'Guides', text: 'guides overview topics', url: '/guides/', icon: '🧭' },
   { title: 'Trends', text: 'trends trending topics', url: '/trends/', icon: '📈' },
