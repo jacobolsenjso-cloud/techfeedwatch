@@ -1,5 +1,6 @@
 ---
 import { BILLEDER } from '../lib/koebeleg-billeder.mjs';
+import { RUM } from '../lib/hjemmetjek-billeder.mjs';
 import { visKanal } from '../lib/kanal.mjs';
 import { kunAabne } from '../lib/aabne-artikler.mjs';
 import fs from 'node:fs';
@@ -251,6 +252,8 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
     .home-trap:hover .home-trap-knap { background: #dbeafe; }
     .home-trap-billeder { display: flex; gap: 8px; flex: none; }
     .home-trap-billeder svg { width: 92px; height: 69px; border-radius: 12px; }
+    .home-trap-hus { background-color: #0f4c5c; background-image: linear-gradient(120deg, #0f4c5c, #1e2f66); }
+    .home-trap-hus svg:last-child { filter: brightness(.5) saturate(.6); }
     .home-trap-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; line-height: 1.4; }
     .home-trap-tekst strong { font-size: 1.35rem; line-height: 1.2; }
     .home-trap-maerke { padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; font-size: .85rem; font-weight: 800; }
@@ -570,6 +573,16 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
           </ol>
         </section>
       )}
+
+      {/* Home Tech Check (Jacobs ja 2/1-2027): samme slags felt som The Cart Trap, men længere nede, så de ikke står lige efter hinanden */}
+      <a href="/home-tech-check/" class="home-trap home-trap-hus">
+        <span class="home-trap-billeder" aria-hidden="true">{['telefon', 'kamera', 'router'].map((id) => <svg viewBox="0 0 160 120" set:html={RUM[id]} />)}</span>
+        <span class="home-trap-tekst">
+          <strong>Home Tech Check</strong>
+          <span>Walk through a house and check your router, phone, camera and more. You get a to-do list at the end.</span>
+        </span>
+        <span class="home-trap-knap">Enter the house</span>
+      </a>
 
       {/* 5) Karruseller pr. emne, adskilt af talstriben og værktøjerne. */}
       {karruselEmner.map((k: any, ki: number) => (

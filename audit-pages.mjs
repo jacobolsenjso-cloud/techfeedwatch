@@ -43,6 +43,7 @@ const PAGES = [
   ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
   ['værktøj: skabeloner', '/tools/claude-md-templates/'],
   ['the cart trap', '/cart-trap/'],
+  ['home tech check', '/home-tech-check/'],
   ['glossar-opslag', '/glossary/api/'],
   ['vaerktoej: kategori', '/tools/developer/'],
   ['vaerktoej: sort-list', '/tools/sort-list/'],

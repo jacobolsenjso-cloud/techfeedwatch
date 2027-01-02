@@ -1,0 +1,286 @@
+---
+// Home Tech Check (Jacobs ja 2/1-2027): et hus, man går rundt i. Lyset tændes i hvert rum, man har tjekket, og til sidst får man en huskeliste.
+// Logik, tekster og kilder: src/lib/hjemmetjek.mjs (test-hjemmetjek.mjs). Tegninger: src/lib/hjemmetjek-billeder.mjs.
+// Faste regler: ingen score, intet gemmes eller sendes, og delteksten nævner aldrig, hvad man har, eller hvad der mangler.
+import MainLayout from '../layouts/MainLayout.astro';
+import ToolTop from '../components/ToolTop.astro';
+import SeoToolStyles from '../components/SeoToolStyles.astro';
+import { TING, KILDER, SVAR, TJEKKET } from '../lib/hjemmetjek.mjs';
+import { RUM } from '../lib/hjemmetjek-billeder.mjs';
+
+const title = 'Home Tech Check: Walk Through Your Smart Home';
+const description = 'Walk through a house and check your router, phone, TV, camera and more. Answer easy questions and get a to-do list you can print. Nothing is saved.';
+const ting = Object.entries(TING) as [string, any][];
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper ht-side">
+    <ToolTop side={{ titel: 'Home Tech Check', ikon: '🏠', dato: '2027-01-02' }}
+      beskrivelse="Walk through the house and check the tech you have at home. Turn on the light in every room, then get a to-do list."
+      tillid="Runs in your browser · Your answers are not saved or sent · No sign-up" />
+
+    <div class="tf-flade" id="htFlade">
+      <noscript><p>The house needs JavaScript. You can still read the advice below.</p></noscript>
+
+      <section data-trin="hus">
+        <h2 tabindex="-1">Pick a room</h2>
+        <p class="ht-graa">Each room has one thing to check. It takes two or three easy questions.</p>
+        <div class="ht-hus">
+          <svg class="ht-tag" viewBox="0 0 800 120" aria-hidden="true"><g fill="#fef9c3"><circle cx="60" cy="26" r="2.500"/><circle cx="150" cy="52" r="2"/><circle cx="250" cy="18" r="2"/><circle cx="690" cy="60" r="2.500"/><circle cx="590" cy="20" r="2"/></g><circle cx="738" cy="32" r="17" fill="#fef3c7"/><path d="M556 30h44v66h-44z" fill="#7f1d1d"/><path d="M20 120 400 14l380 106z" fill="#b91c1c"/><path d="M20 120 400 14l380 106" fill="none" stroke="#7f1d1d" stroke-width="9" stroke-linejoin="round"/><circle cx="400" cy="74" r="19" fill="#fde68a" stroke="#7f1d1d" stroke-width="6"/><path d="M400 55v38M381 74h38" stroke="#7f1d1d" stroke-width="4"/></svg>
+          <div class="ht-rum">
+            {ting.map(([id, x]) => (
+              <button type="button" data-ting={id} aria-haspopup="dialog">
+                <svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={RUM[id as keyof typeof RUM]} />
+                <span class="ht-navn"><small>{x.rum}</small><b>{x.navn}</b></span>
+                <span class="ht-skilt" data-slags="ny">Check</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="ht-knapper">
+          <p id="htFremgang">0 of {ting.length} rooms checked</p>
+          <button type="button" class="st-btn st-btn-primary" id="htSe" disabled>Show my list</button>
+        </div>
+      </section>
+
+      <section data-trin="liste" class="ht-liste" hidden>
+        <div class="ht-dom" id="htDom"><h2 tabindex="-1"></h2><p></p></div>
+        <div id="htOpgaver"></div>
+        <p class="ht-lille">This list comes from your answers only. We do not scan your home, and we cannot see your devices.</p>
+        <div class="ht-knapper ht-ikke-print">
+          <button type="button" class="st-btn st-btn-primary" id="htPrint">Print my list</button>
+          <button type="button" class="st-btn" id="htKopi">Copy my list</button>
+          <button type="button" class="st-btn" id="htTilbage">Back to the house</button>
+          <button type="button" class="st-btn" id="htForfra">Start over</button>
+        </div>
+        <p class="ht-ikke-print"><button type="button" class="ht-link" id="htDel">Copy a link to share</button> <span class="ht-lille">It does not show your answers.</span></p>
+      </section>
+      <p class="ht-skjult" role="status" id="htStatus"></p>
+    </div>
+
+    {ting.map(([id, x]) => (
+      <dialog class="ht-boks" id={`ht-${id}`} aria-labelledby={`ht-${id}-h`}>
+        <div class="ht-boks-top">
+          <svg viewBox="0 0 160 120" aria-hidden="true" set:html={RUM[id as keyof typeof RUM]} />
+          <div><small>{x.rum}</small><h2 id={`ht-${id}-h`}>{x.navn}</h2></div>
+        </div>
+        <p>{x.kan}</p>
+        <form method="dialog" data-svar={id}>
+          {Object.entries(x.spoerg as Record<string, any>).map(([q, s]) => (
+            <fieldset>
+              <legend>{s.q}</legend>
+              <p class="ht-graa" id={`ht-${id}-${q}`}>{s.hjaelp}</p>
+              {q === 'opdatering' && <p class="ht-maerker">{x.maerker.map((m: any) => <a href={m.url} target="_blank" rel="noopener">{m.navn}</a>)}</p>}
+              <div class="ht-valg">{Object.entries(SVAR).map(([v, t]) => <label><input type="radio" name={q} value={v} aria-describedby={`ht-${id}-${q}`} /><span>{t}</span></label>)}</div>
+            </fieldset>
+          ))}
+          <div class="ht-knapper">
+            <button type="submit" class="st-btn st-btn-primary">Back to the house</button>
+            <button type="button" class="st-btn" data-ikke={id}>I do not have this</button>
+          </div>
+        </form>
+      </dialog>
+    ))}
+
+    <div class="st-info-section">
+      <h2>Why do updates matter so much?</h2>
+      <p>Makers find security problems in their products after you buy them, and they send out updates to fix them. One day, the updates stop. The device still works, but <a href={KILDER.enheder.url} target="_blank" rel="noopener">new security problems may no longer be fixed</a>.</p>
+      <p>Old routers are a good example. In May 2025, the FBI warned that criminals had <a href={KILDER.fbi.url} target="_blank" rel="noopener">broken into routers that no longer got updates</a>. They used them to hide who they were online. The FBI's advice is to replace a router like that if you can.</p>
+
+      <h2>Where can you see if a device still gets updates?</h2>
+      <p>Look at the maker's own page. Some makers list dates, and others only list the models that get updates now. The lists can differ from country to country.</p>
+      <ul>
+        {ting.map(([, x]) => <li><strong>{x.navn}:</strong> {x.maerker.map((m: any, i: number) => <>{i ? ', ' : ''}<a href={m.url} target="_blank" rel="noopener">{m.navn}</a></>)}</li>)}
+      </ul>
+      <p>Is your brand not here? Search for the brand, the model and the words "security updates". Use the maker's own website.</p>
+
+      <h2>What should you look for when you buy?</h2>
+      <p>Ask how long the device will get updates. In the UK, makers of smart devices <a href={KILDER.smart.url} target="_blank" rel="noopener">must say when support ends</a>, and they may not ship devices with an easy default password. The EU has a similar rule on the way. For products that come on the market from December 2027, makers must <a href="https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng" target="_blank" rel="noopener">show the month and year when support ends</a> at the time you buy.</p>
+
+      <h2>What do you do with an old device?</h2>
+      <p>Before you sell it or give it away, save your photos and files, sign out of your accounts and <a href={KILDER.brugt.url} target="_blank" rel="noopener">erase the device</a>. This is often called a factory reset. Do the same if you buy a used device, before you start to use it.</p>
+
+      <h2>Questions</h2>
+      <h3>Do you save my answers?</h3>
+      <p>No. Your answers stay in this browser tab. They are gone when you close it or load the page again, so print or copy your list first.</p>
+      <h3>Do you scan my home?</h3>
+      <p>No. We only use what you answer. We cannot see your Wi-Fi or your devices.</p>
+      <h3>Is an old device always dangerous?</h3>
+      <p>No. But without updates, the risk grows over time. It matters most for things that are always online, such as a router or a camera, and for things that hold your accounts.</p>
+      <h3>What if I think someone is in my device?</h3>
+      <p><a href={KILDER.smart.url} target="_blank" rel="noopener">Reset it</a>. Look at the maker's website for how to do it. Then set a new password and install all updates.</p>
+      <p class="ht-lille">This is general advice and cannot cover every device. Sources last checked {TJEKKET}: {Object.values(KILDER).map((k, i) => <>{i ? ', ' : ''}<a href={k.url} target="_blank" rel="noopener">{k.navn}</a></>)}.</p>
+      <p>More to check: has your password been in a leak? Try the <a href="/tools/password-leak-checker/">Password Leak Checker</a>. Or make a new one with the <a href="/tools/password-generator/">Password Generator</a>.</p>
+    </div>
+  </div>
+</MainLayout>
+
+<script>
+  import { TING, KILDER, NAAR, nytHus, svarPaa, harIkke, faerdig, opgaver, skilt, status, overskrift, listeTekst, DELTEKST } from '../lib/hjemmetjek.mjs';
+  const $ = (id: string) => document.getElementById(id)!;
+  const flade = $('htFlade'), T = TING as Record<string, any>;
+  const el = (tag: string, tekst = '', cls = '') => { const e = document.createElement(tag); if (tekst) e.textContent = tekst; if (cls) e.className = cls; return e; };
+  const link = (x: { navn: string; url: string }) => { const a = el('a', x.navn) as HTMLAnchorElement; a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  // Tømmes først: en skærmlæser siger ikke den samme tekst to gange
+  const sig = (t: string) => { $('htStatus').textContent = ''; setTimeout(() => { $('htStatus').textContent = t; }, 60); };
+  const boks = (id: string) => $(`ht-${id}`) as HTMLDialogElement;
+  let hus: any = nytHus();
+  const krydset = new Set<string>(); // opgaver, man har sat flueben ved
+
+  function tegn() {
+    for (const k of flade.querySelectorAll<HTMLElement>('[data-ting]')) {
+      const id = k.dataset.ting!, s = skilt(hus, id), m = k.querySelector<HTMLElement>('.ht-skilt')!;
+      m.textContent = s.tekst; m.dataset.slags = s.slags;
+      k.classList.toggle('ht-lys', faerdig(hus, id) && !hus[id].ikke); k.classList.toggle('ht-vaek', !!hus[id]?.ikke);
+    }
+    const s = status(hus);
+    $('htFremgang').textContent = s.tjekket === s.ialt ? 'The whole house is checked' : `${s.tjekket} of ${s.ialt} rooms checked`;
+    ($('htSe') as HTMLButtonElement).disabled = !s.har && s.tjekket < s.ialt;
+  }
+
+  function vis(trin: string) {
+    for (const s of flade.querySelectorAll<HTMLElement>('[data-trin]')) s.hidden = s.dataset.trin !== trin;
+    flade.querySelector<HTMLElement>(`[data-trin="${trin}"] h2`)!.focus({ preventScroll: true });
+    flade.scrollIntoView({ block: 'start' });
+  }
+
+  function visListe() {
+    const [h, p] = overskrift(hus), o = opgaver(hus), d = $('htDom');
+    d.children[0].textContent = h; d.children[1].textContent = p;
+    $('htOpgaver').replaceChildren(...[1, 2, 3].flatMap((n) => {
+      const g = o.filter((x: any) => x.naar === n); if (!g.length) return [];
+      const ul = el('ul', '', 'ht-opgaver');
+      ul.append(...g.map((x: any) => {
+        const li = el('li'), lab = el('label'), i = document.createElement('input'), tekst = el('div'), hj = el('p', x.h), k = el('p', '', 'ht-lille');
+        i.type = 'checkbox'; i.checked = krydset.has(x.id); i.addEventListener('change', () => { krydset[i.checked ? 'add' : 'delete'](x.id); }); lab.append(i, el('b', x.t));
+        if (x.maerker) { k.append('Maker pages: '); T[x.ting].maerker.forEach((m: any, j: number) => k.append(j ? ', ' : '', link(m))); k.append('. '); }
+        k.append('Advice from ', link((KILDER as any)[x.kilde]));
+        tekst.append(hj, k); li.append(lab, tekst); return li;
+      }));
+      return [el('h3', (NAAR as any)[n]), ul];
+    }));
+    $('htKopi').hidden = !o.length; $('htPrint').hidden = !o.length;
+    $('htKopi').textContent = 'Copy my list'; $('htDel').textContent = 'Copy a link to share';
+    vis('liste');
+  }
+
+  async function kopier(id: string, tekst: string) {
+    try { await navigator.clipboard.writeText(tekst); $(id).textContent = 'Copied'; sig('Copied.'); }
+    catch { $(id).textContent = 'Could not copy'; sig('Your browser did not allow copying.'); }
+  }
+
+  flade.addEventListener('click', (e) => {
+    const k = (e.target as HTMLElement).closest<HTMLElement>('[data-ting]'); if (!k) return;
+    const b = boks(k.dataset.ting!); b.showModal(); b.scrollTop = 0;
+  });
+  for (const id of Object.keys(T)) {
+    const b = boks(id);
+    b.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; hus = svarPaa(hus, id, i.name, i.value); tegn(); });
+    b.addEventListener('click', (e) => { // kun klik uden for boksen lukker, ikke på dens egen kant
+      const r = b.getBoundingClientRect();
+      if (e.target === b && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) b.close();
+    });
+    b.addEventListener('close', () => { sig(`${T[id].navn}: ${skilt(hus, id).tekst}. ${$('htFremgang').textContent}.`); });
+    b.querySelector('[data-ikke]')!.addEventListener('click', () => {
+      hus = harIkke(hus, id); b.querySelector('form')!.reset(); tegn(); b.close();
+    });
+  }
+  $('htSe').addEventListener('click', visListe);
+  $('htTilbage').addEventListener('click', () => vis('hus'));
+  $('htForfra').addEventListener('click', () => {
+    hus = nytHus(); krydset.clear(); for (const f of document.querySelectorAll<HTMLFormElement>('form[data-svar]')) f.reset(); tegn(); vis('hus');
+  });
+  $('htPrint').addEventListener('click', () => window.print());
+  $('htKopi').addEventListener('click', () => kopier('htKopi', listeTekst(hus)));
+  $('htDel').addEventListener('click', () => kopier('htDel', DELTEKST));
+  for (const f of document.querySelectorAll<HTMLFormElement>('form[data-svar]')) f.reset(); // Firefox husker ellers gamle valg efter genindlæsning
+  tegn();
+</script>
+
+<style is:global>
+  .ht-side { --ht-kant: #2563eb; --ht-graa: #4b5563; --ht-valgt: #eaf0ff; }
+  body.dark-mode .ht-side { --ht-kant: #60a5fa; --ht-graa: #b6bcc7; --ht-valgt: #1b2a55; }
+  .ht-side [hidden] { display: none !important; }
+  .ht-skjult { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #htFlade { position: relative; scroll-margin-top: 76px; }
+  #htFlade h2 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; outline: none; }
+  .ht-side button { font-family: inherit; cursor: pointer; }
+  .ht-side button:disabled { opacity: .55; cursor: not-allowed; }
+  .ht-side button:focus-visible, .ht-side a:focus-visible { outline: 3px solid var(--ht-kant); outline-offset: 2px; }
+  .ht-side .ht-graa { margin: 0 0 14px; color: var(--ht-graa); }
+  .ht-side .ht-lille { font-size: .88rem; color: var(--ht-graa); }
+
+  /* Huset: aftenhimmel, tag og syv rum. Et rum er mørkt, til det er tjekket. */
+  .ht-hus { padding: 14px 18px 18px; border-radius: 18px; background-color: #1e2f66; background-image: linear-gradient(180deg, #0f1b45, #1e2f66 70%, #2c4a2c 70%); }
+  .ht-tag { display: block; width: 100%; height: auto; }
+  .ht-rum { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 2.500%; padding: 8px; border-radius: 0 0 10px 10px; background: #7f1d1d; }
+  .ht-rum button { position: relative; grid-column: span 3; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: #111a3a; color: #fff; text-align: left; }
+  .ht-rum button:nth-child(n+5) { grid-column: span 2; }
+  .ht-rum svg { display: block; width: 100%; aspect-ratio: 2 / 1; filter: brightness(.5) saturate(.6); transition: filter .5s; }
+  .ht-rum button:nth-child(n+5) svg { aspect-ratio: 4 / 3; }
+  .ht-rum button:hover svg { filter: brightness(.75) saturate(.85); }
+  .ht-rum .ht-lys svg { filter: none; }
+  .ht-rum .ht-vaek svg { filter: grayscale(1) brightness(.45); }
+  .ht-side .ht-rum button:focus-visible { outline: 3px solid #fde047; outline-offset: -3px; }
+  .ht-navn { display: block; padding: 7px 10px 9px; line-height: 1.25; } .ht-navn small { display: block; font-size: .82rem; color: #cbd5e1; } .ht-navn b { font-size: 1rem; overflow-wrap: anywhere; }
+  .ht-skilt { position: absolute; top: 7px; right: 7px; padding: 2px 10px; border-radius: 999px; background: #fff; color: #1e2f66; font-size: .84rem; font-weight: 800; }
+  .ht-skilt[data-slags="delvis"] { background: #dbeafe; } .ht-skilt[data-slags="goer"] { background: #fde68a; color: #713f12; }
+  .ht-skilt[data-slags="klar"] { background: #bbf7d0; color: #14532d; } .ht-skilt[data-slags="ikke"] { background: #e2e8f0; color: #334155; }
+
+  .ht-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0; }
+  .ht-side .ht-knapper p { flex: 1 1 auto; margin: 0; font-weight: 700; }
+  .ht-link { padding: 0 4px; border: 0; background: transparent; color: var(--teal-text); font-size: .95rem; text-decoration: underline; }
+
+  .ht-boks { box-sizing: border-box; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px 22px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border-color); border-radius: 20px; background: var(--card-bg); color: var(--text-color); }
+  .ht-boks::backdrop { background: rgba(8, 13, 34, .72); }
+  .ht-boks-top { display: flex; align-items: center; gap: 14px; } .ht-boks-top svg { flex: none; width: 96px; border-radius: 12px; }
+  .ht-boks-top small { color: var(--ht-graa); font-size: .88rem; } .ht-boks h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+  .ht-boks p { margin: 12px 0; line-height: 1.5; }
+  .ht-boks fieldset { margin: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--border-color); min-width: 0; }
+  .ht-boks legend { float: left; width: 100%; padding: 0; font-size: 1.05rem; font-weight: 700; } .ht-boks legend + * { clear: both; }
+  .ht-side .ht-boks fieldset p { margin: 2px 0 8px; font-size: .92rem; }
+  .ht-maerker { display: flex; flex-wrap: wrap; gap: 0 16px; } .ht-maerker a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-weight: 600; }
+  .ht-valg { display: flex; gap: 8px; }
+  body .ht-side .ht-valg label { flex: 1; justify-content: center; box-sizing: border-box; min-height: 48px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 12px; cursor: pointer; }
+  .ht-valg label:has(:checked) { border-color: var(--ht-kant); background: var(--ht-valgt); font-weight: 700; }
+  .ht-valg label:focus-within { outline: 2px solid var(--ht-kant); outline-offset: 2px; }
+  .ht-valg input { width: 18px; height: 18px; margin: 0; accent-color: #2563eb; }
+  .ht-boks .st-btn { min-height: 46px; padding: 0 18px; border-radius: 12px; }
+  .ht-boks .st-btn-primary { background-color: #2563eb; background-image: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; }
+
+  /* background-color er gradientens lyseste hjørne, så kontrasttjekket måler det sværeste sted */
+  .ht-dom { margin: 0 0 20px; padding: 22px 24px; border-radius: 18px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+  #htFlade .ht-dom h2 { font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; color: #fff; } .ht-side .ht-dom p { margin: 0; color: #fff; }
+  #htOpgaver h3 { margin: 18px 0 6px; font-size: 1.12rem; }
+  .ht-opgaver { list-style: none; margin: 0; padding: 0; }
+  .ht-opgaver li { margin: 0 0 10px; padding: 8px 16px 12px; border: 1px solid var(--border-color); border-radius: 14px; }
+  body .ht-side .ht-opgaver label { display: flex; gap: 12px; cursor: pointer; } .ht-opgaver b { font-size: 1.03rem; line-height: 1.35; }
+  .ht-opgaver input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #15803d; }
+  .ht-opgaver div { margin-left: 34px; } .ht-side .ht-opgaver p { margin: 0 0 4px; line-height: 1.5; }
+  .ht-opgaver li:has(:checked) b { text-decoration: line-through; }
+  .ht-opgaver a { color: var(--teal-text); }
+  .ht-side .st-info-section h3 { margin: 16px 0 2px; font-size: 1.06rem; }
+
+  @media (max-width: 768px) {
+    .ht-hus { margin: 0 -6px; padding: 10px 8px 12px; }
+    .ht-rum { gap: 6px; padding: 6px; }
+    .ht-navn { padding: 6px 8px 8px; } .ht-navn b { font-size: .92rem; }
+    .ht-rum button:nth-child(n+5) svg { aspect-ratio: 1; }
+  }
+  @media (max-width: 480px) {
+    .ht-boks { padding: 16px; } .ht-valg { gap: 6px; } body .ht-side .ht-valg label { flex: 1 1 auto; gap: 5px; padding: 0 4px; }
+    .ht-navn { padding: 5px 6px 7px; } .ht-navn b { font-size: .86rem; } .ht-skilt { top: 5px; right: 5px; padding: 1px 8px; font-size: .78rem; }
+    .ht-knapper .st-btn { flex: 1 1 100%; } .ht-side .ht-knapper p { flex-basis: 100%; }
+    .ht-opgaver div { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ht-rum svg { transition: none; } }
+  /* Udskrift: kun listen. Alt, der hverken er listen, i listen eller rundt om den, tages ud, så den står øverst til venstre. */
+  @media print {
+    .ht-ikke-print { display: none !important; }
+    body:has(.ht-liste:not([hidden])) :not(.ht-liste, .ht-liste *, :has(.ht-liste)) { display: none !important; }
+    :has(.ht-liste:not([hidden])) { display: block !important; position: static !important; height: auto !important; overflow: visible !important; width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+    .ht-side .ht-liste * { color: #000 !important; }
+    .ht-side .ht-dom { padding: 0; background: none; } .ht-opgaver li { break-inside: avoid; }
+  }
+</style>
