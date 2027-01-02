@@ -1,6 +1,6 @@
 # TechFeedWatch
 
-Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 89 free tools that run in your browser.
+Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answers on AI, tech, fintech and crypto, plus 90 free tools that run in your browser.
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
@@ -106,6 +106,7 @@ Every tool works without an account. Most do all their work in the browser, so n
 - [Crypto Gains & Tax Estimator (FIFO)](https://techfeedwatch.com/tools/crypto-tax-calculator/): Realized gain or loss on crypto sales with the FIFO method, fees included, and an estimated tax at your own rate.
 - [Crypto Profit & ROI Calculator](https://techfeedwatch.com/tools/crypto-profit-calculator/): Calculate your crypto profit, loss, and ROI from buy and sell price, including trading fees.
 - [Inflation & Purchasing Power Calculator](https://techfeedwatch.com/tools/inflation-calculator/): What things will cost in the future, and what your money will really be worth, at a given inflation rate.
+- [Pretend Shop](https://techfeedwatch.com/tools/pretend-shop/): Fill a basket in a shop where nothing is for sale, then see which sales tricks it used on you.
 - [Loan Payment Calculator](https://techfeedwatch.com/tools/loan-calculator/): Monthly payment, total interest and total cost of a fixed-rate loan.
 - [Percentage Calculator](https://techfeedwatch.com/tools/percentage-calculator/): Percentage change, discounts, VAT, working backwards from a total, and what a headline return actually means per year.
 - [Trading Fee & Spread Calculator](https://techfeedwatch.com/tools/trading-fee-calculator/): Compare what fees and spreads really cost per trade and per year on up to three platforms.

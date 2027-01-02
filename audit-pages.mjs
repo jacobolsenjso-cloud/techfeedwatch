@@ -42,6 +42,7 @@ const PAGES = [
   ['guide', '/guides/ultimate-guide-to-ai-coding/'],
   ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
   ['værktøj: skabeloner', '/tools/claude-md-templates/'],
+  ['værktøj: købeleg', '/tools/pretend-shop/'],
   ['glossar-opslag', '/glossary/api/'],
   ['vaerktoej: kategori', '/tools/developer/'],
   ['vaerktoej: sort-list', '/tools/sort-list/'],

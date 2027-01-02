@@ -484,6 +484,7 @@ const siteSchema = [
     <script is:inline>
       (function () {
         if (location.pathname.indexOf('/embed/') === 0) return; // ingen annoncer i indsæt-udgaven
+        if (location.pathname.indexOf('/tools/pretend-shop') === 0) return; // en rigtig annonce kan forveksles med legebutikken
         var startet = false;
         function start() {
           if (startet) return;

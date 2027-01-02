@@ -39,6 +39,7 @@ const PAGES = [
   ['guide med tabel', '/guides/before-you-install-an-ai-add-on/'],
   ['værktøj: advarselstegn', '/tools/claude-md-checker/'],
   ['værktøj: skabeloner', '/tools/claude-md-templates/'],
+  ['værktøj: købeleg', '/tools/pretend-shop/'],
   ['glossar', '/glossary/ai-agent/'],
   ['about', '/about/'],
   ['start here', '/start-here/'],
