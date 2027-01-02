@@ -936,6 +936,17 @@ export const TOOLS: Tool[] = [
     updated: '2026-12-27',
   },
   {
+    slug: 'pretend-shop',
+    icon: '🛍️',
+    title: 'Pretend Shop',
+    short: 'Pretend Shop',
+    description:
+      'Fill a basket in a shop where nothing is for sale, then see which sales tricks it used on you.',
+    category: 'finance',
+    added: '2027-01-02',
+    updated: '2027-01-02',
+  },
+  {
     slug: 'loan-calculator',
     icon: '🏦',
     title: 'Loan Payment Calculator',

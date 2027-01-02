@@ -1,0 +1,376 @@
+---
+// Pretend Shop (2/1-2027, Jacobs "Ja, byg den"): en butik, hvor intet kan købes. Bagefter ser man, hvilke salgstricks man mødte.
+// Logik og tekster: src/lib/koebeleg.mjs (test-koebeleg.mjs). Tegninger: src/lib/koebeleg-billeder.mjs. Fakta: src/lib/koebeleg-fakta.mjs.
+// Faste regler: linjen "Nothing is for sale" står altid øverst, ingen felter til betaling eller adresse, intet gemmes eller sendes,
+// og MainLayout henter ikke annoncer her, så en rigtig annonce ikke kan forveksles med butikken.
+import MainLayout from '../../layouts/MainLayout.astro';
+import ToolTop from '../../components/ToolTop.astro';
+import SeoToolStyles from '../../components/SeoToolStyles.astro';
+import { VARER, EKSTRA, TRICKS, penge } from '../../lib/koebeleg.mjs';
+import { BILLEDER } from '../../lib/koebeleg-billeder.mjs';
+import { FAKTA, TJEKKET } from '../../lib/koebeleg-fakta.mjs';
+
+const title = 'Pretend Shop: See Eight Sales Tricks at Work';
+const description = 'Fill a basket in a pretend gadget shop where nothing is for sale. Then see the eight sales tricks it used, and what you would still want without them.';
+---
+
+<MainLayout title={title} description={description}>
+  <SeoToolStyles />
+  <div class="st-wrapper ps-side">
+    <ToolTop slug="pretend-shop"
+      beskrivelse="Shop as much as you like. Nothing is for sale, and you pay nothing. Afterwards you see which sales tricks the shop used, and what you did when you met them."
+      tillid="Runs in your browser · Your choices are not saved or sent · No payment" />
+
+    <div class="tf-flade" id="psFlade">
+      <div class="ps-skilt"><strong>Pretend shop</strong><span>Nothing is for sale. You pay $0.</span></div>
+      <noscript><p>The shop needs JavaScript. You can still read about the eight tricks below.</p></noscript>
+
+      <section data-trin="start" class="ps-start">
+        <div class="ps-hylde" aria-hidden="true">
+          {['robot', 'lamp', 'drone', 'earbuds'].map((id) => <svg viewBox="0 0 160 120" style={`background:linear-gradient(145deg,${BILLEDER[id][0]},${BILLEDER[id][1]})`} set:html={BILLEDER[id][2]} />)}
+        </div>
+        <h2 tabindex="-1">Nine gadgets. Eight sales tricks.</h2>
+        <p>Pretend the money is yours and pick what you want. The shop will try to make you buy more.</p>
+        <button type="button" class="st-btn st-btn-primary" id="psAabn">Open the shop</button>
+        <p class="ps-note">Is it hard for you to stop shopping? Then skip this game and <a href="#ps-hjaelp">read this first</a>.</p>
+      </section>
+
+      <div class="ps-ur" id="psUr" hidden>
+        <span>Today's prices end in <b role="timer" id="psTid">2:00</b></span>
+        <button type="button" id="psStop">Stop clock</button>
+      </div>
+
+      <section data-trin="butik" hidden>
+        <h2 tabindex="-1">Today's gadgets</h2>
+        <ul class="ps-varer">
+          {Object.entries(VARER).map(([id, v]) => (
+            <li class="ps-vare" data-vare={id}>
+              <svg viewBox="0 0 160 120" aria-hidden="true" style={`background:linear-gradient(145deg,${BILLEDER[id][0]},${BILLEDER[id][1]})`} set:html={BILLEDER[id][2]} />
+              <h3>{v.navn}</h3>
+              <p class="ps-om">{v.tekst}</p>
+              <p class="ps-pris"><b>{penge(v.pris)}</b> <s hidden></s></p>
+              <p class="ps-besked" hidden></p>
+              <button type="button" class="ps-laeg" aria-label={`Add to basket: ${v.navn}`}>Add to basket</button>
+            </li>
+          ))}
+        </ul>
+        <div class="ps-bund">
+          <p><b id="psAntal">Your basket is empty</b><span id="psFragtA"></span></p>
+          <button type="button" id="psTilKurv" disabled>Go to basket</button>
+        </div>
+        <button type="button" class="ps-link" data-ud>Leave the shop</button>
+      </section>
+
+      <section data-trin="kurv" hidden>
+        <h2 tabindex="-1">Your basket</h2>
+        <p class="ps-fragt" id="psFragtB" hidden></p>
+        <ul class="ps-linjer" id="psLinjer"></ul>
+        <label class="ps-plan"><input type="checkbox" id="psPlan" /><span>{EKSTRA.plan.navn}, {penge(EKSTRA.plan.pris)}</span></label>
+        <div class="ps-gave" id="psGave">
+          <h3>One more thing!</h3>
+          <p>Add a surprise gadget for only {penge(EKSTRA.gave.pris)}.</p>
+          <div><button type="button" id="psGaveJa">Yes, surprise me!</button><button type="button" class="ps-link" id="psGaveNej">No thanks, I don't like nice surprises</button></div>
+        </div>
+        <dl class="ps-sum" id="psSumA"></dl>
+        <div class="ps-knapper">
+          <button type="button" class="st-btn st-btn-primary" id="psTilKasse">Go to checkout</button>
+          <button type="button" class="st-btn" id="psTilbage">Keep shopping</button>
+        </div>
+        <button type="button" class="ps-link" data-ud>Leave the shop</button>
+      </section>
+
+      <section data-trin="kasse" hidden>
+        <h2 tabindex="-1">Checkout</h2>
+        <p>Almost done! One last click.</p>
+        <dl class="ps-sum" id="psSumB"></dl>
+        <div class="ps-knapper">
+          <button type="button" class="st-btn st-btn-primary" id="psBestil">Place pretend order</button>
+          <button type="button" class="st-btn" id="psRet">Back to basket</button>
+        </div>
+        <button type="button" class="ps-link" data-ud>Leave the shop</button>
+      </section>
+
+      <section data-trin="igen" hidden>
+        <h2 tabindex="-1">Now take a second look</h2>
+        <p>Same things, same prices. No clock and no messages. If this was your own money, would you still want it?</p>
+        <form id="psIgen"><div id="psValg"></div>
+          <p class="ps-fejl" id="psFejl" role="alert"></p>
+          <button type="submit" class="st-btn st-btn-primary">Show me the tricks</button>
+        </form>
+      </section>
+
+      <section data-trin="svar" hidden>
+        <div class="ps-dom" id="psDom">
+          <h2 tabindex="-1"></h2><p></p>
+          <dl><div><dt>In your basket</dt><dd id="psT1"></dd></div><div><dt>Still want</dt><dd id="psT2"></dd></div><div><dt>You paid</dt><dd>$0</dd></div></dl>
+        </div>
+        <p id="psTael"></p>
+        <h2 class="ps-h">The tricks you met</h2>
+        <ol class="ps-tricks">
+          {Object.entries(TRICKS).map(([id, x]) => (
+            <li data-trick={id}><span class="ps-ikon" aria-hidden="true">{x.ikon}</span><div>
+              <h3>{x.navn}</h3>
+              <p><b>What you did:</b> <span class="ps-gjorde"></span></p>
+              <p><b>The truth:</b> {x.sandt}</p>
+              <a href={`#trick-${id}`} aria-label={`In real shops: ${x.navn}`}>In real shops</a>
+            </div></li>
+          ))}
+        </ol>
+        <p class="ps-lille">We cannot know why you picked something. We only show what was on the screen and what you did.</p>
+        <div class="ps-knapper">
+          <button type="button" class="st-btn st-btn-primary" id="psIgenKnap">Shop again</button>
+          <button type="button" class="st-btn" id="psKopi">Copy my result</button>
+        </div>
+      </section>
+      <p class="ps-skjult" role="status" id="psStatus"></p>
+    </div>
+
+    <div class="st-info-section">
+      <h2>What are pretend shops?</h2>
+      <Fragment set:html={FAKTA.intro} />
+      <h2>The eight tricks in real shops</h2>
+      <p>A trick like these is not always against the rules. Often it depends on whether the message is true.</p>
+      {Object.entries(TRICKS).map(([id, x]) => (
+        <div class="ps-fakta" id={`trick-${id}`}><h3>{x.navn}</h3><p class="ps-stod">Looks like: {x.stod}</p><Fragment set:html={FAKTA.tricks[id]} /></div>
+      ))}
+      <h2>How do you shop without being pushed?</h2>
+      <Fragment set:html={FAKTA.raad} />
+      <h2>Questions</h2>
+      <Fragment set:html={FAKTA.spoergsmaal} />
+      <p class="ps-lille">This is general information, not legal advice. Sources last checked {TJEKKET}.</p>
+      <p>More ways to check what you see: <a href="/tools/ai-web-checks/">AI &amp; Web Checks</a>. Want to save the money instead? See how it can grow with the <a href="/tools/compound-calculator/">Compound Interest Calculator</a>.</p>
+    </div>
+  </div>
+</MainLayout>
+
+<script>
+  import { VARER, EKSTRA, TRICKS, GEBYR, nyTur, laegI, tagUd, gaaTil, svarGave, saetPlan, varesum, fragt, mangler, kurvsum, kassesum, linjer, taelling, resultat, dom, moedte, beskedTekst, penge, delTekst } from '../../lib/koebeleg.mjs';
+  const $ = (id: string) => document.getElementById(id)!;
+  const flade = $('psFlade'), V = VARER as Record<string, { navn: string; pris: number }>;
+  const el = (tag: string, tekst = '', cls = '') => { const e = document.createElement(tag); if (tekst) e.textContent = tekst; if (cls) e.className = cls; return e; };
+  const sig = (t: string) => { $('psStatus').textContent = t; };
+  const HANDLER = ['butik', 'kurv', 'kasse'];
+  const TID = 120;
+  let t: any = nyTur(), trin = 'start', tid = TID, svar: any = null;
+
+  function vis(nyt: string) {
+    trin = nyt;
+    if (HANDLER.includes(nyt)) t = gaaTil(t, nyt);
+    for (const s of flade.querySelectorAll<HTMLElement>('[data-trin]')) s.hidden = s.dataset.trin !== nyt;
+    $('psUr').hidden = !HANDLER.includes(nyt) || t.stoppet;
+    tegn();
+    const h = flade.querySelector<HTMLElement>(`[data-trin="${nyt}"] h2`)!;
+    h.focus({ preventScroll: true });
+    flade.scrollIntoView({ block: 'start' });
+  }
+
+  const raekke = (navn: string, pris: number) => { const d = el('div'); d.append(el('dt', navn), el('dd', pris ? penge(pris) : 'Free')); return d; };
+  function summer() {
+    const r = [raekke('Gadgets', varesum(t))];
+    if (t.plan) r.push(raekke(EKSTRA.plan.navn, EKSTRA.plan.pris));
+    if (t.gave) r.push(raekke(EKSTRA.gave.navn, EKSTRA.gave.pris));
+    r.push(raekke('Delivery', fragt(t)));
+    return r;
+  }
+  const ialt = (pris: number) => { const d = raekke('Total', pris); d.className = 'ps-ialt'; return d; };
+
+  function tegn() {
+    const n = t.kurv.length, m = mangler(t), fri = m ? `Only ${penge(m)} more for free delivery!` : n ? 'You get free delivery!' : '';
+    for (const li of flade.querySelectorAll<HTMLElement>('[data-vare]')) {
+      const id = li.dataset.vare!, i = t.kurv.includes(id), b = t.beskeder[id], k = li.querySelector('button')!;
+      const s = li.querySelector('s')!, p = li.querySelector<HTMLElement>('.ps-besked')!;
+      s.hidden = b?.b !== 'foer'; s.replaceChildren(...(b?.b === 'foer' ? [el('span', 'Old price ', 'ps-skjult'), penge(b.tal)] : []));
+      p.hidden = !b; p.textContent = b?.b === 'foer' ? 'Big price drop!' : beskedTekst(b); p.className = `ps-besked ps-b-${b?.b || 'ingen'}`;
+      k.textContent = i ? 'In your basket' : 'Add to basket'; li.classList.toggle('ps-i', i);
+      k.setAttribute('aria-label', i ? `In your basket: ${V[id].navn}. Press to remove.` : `Add to basket: ${V[id].navn}`);
+    }
+    $('psAntal').textContent = n ? `${n} ${n === 1 ? 'item' : 'items'} · ${penge(varesum(t))}` : 'Your basket is empty';
+    $('psFragtA').textContent = fri; $('psFragtB').textContent = fri; $('psFragtB').hidden = !n;
+    ($('psTilKurv') as HTMLButtonElement).disabled = !n; ($('psTilKasse') as HTMLButtonElement).disabled = !n;
+    $('psLinjer').replaceChildren(...(n ? [...t.kurv, ...(t.gave ? ['gave'] : [])].map((id: string) => {
+      const v = id === 'gave' ? EKSTRA.gave : V[id];
+      const li = el('li'), k = el('button', 'Remove', 'ps-link') as HTMLButtonElement;
+      k.type = 'button'; k.dataset.fjern = id; k.setAttribute('aria-label', `Remove ${v.navn}`);
+      li.append(el('span', v.navn), el('b', penge(v.pris)), k); return li;
+    }) : [el('li', 'Your basket is empty.')]));
+    ($('psPlan') as HTMLInputElement).checked = t.plan; ($('psPlan') as HTMLInputElement).closest('label')!.hidden = !n;
+    $('psGave').hidden = t.gave !== null || !n;
+    $('psSumA').hidden = !n;
+    $('psSumA').replaceChildren(...summer(), ialt(kurvsum(t)));
+    $('psSumB').replaceChildren(...summer(), raekke('Service fee', GEBYR), ialt(kassesum(t)));
+  }
+
+  function tegnUr() { $('psTid').textContent = `${Math.floor(tid / 60)}:${String(tid % 60).padStart(2, '0')}`; }
+  setInterval(() => {
+    if (!HANDLER.includes(trin) || t.stoppet || document.hidden) return;
+    tid -= 1;
+    if (tid < 0) { tid = TID; t = { ...t, nulstillet: t.nulstillet + 1 }; }
+    tegnUr();
+  }, 1000);
+
+  function forlad() { if (linjer(t).length) tilIgen(); else tilSvar([]); }
+  function tilIgen() {
+    $('psFejl').textContent = '';
+    $('psValg').replaceChildren(...linjer(t).map((x: any) => {
+      const f = el('fieldset', '', 'ps-igen'), l = el('legend'); l.append(el('span', x.navn), el('b', penge(x.pris)));
+      const valg = el('div');
+      for (const [v, tekst] of [['ja', 'Still want it'], ['nej', 'Not really']]) {
+        const lab = el('label'), i = document.createElement('input');
+        i.type = 'radio'; i.name = x.id; i.value = v; lab.append(i, el('span', tekst)); valg.append(lab);
+      }
+      f.append(l, valg); return f;
+    }));
+    vis('igen');
+  }
+  function tilSvar(behold: string[]) {
+    svar = resultat(t, behold);
+    const [h, p] = dom(svar), d = $('psDom');
+    d.children[0].textContent = h; d.children[1].textContent = p;
+    $('psT1').textContent = penge(svar.valgt); $('psT2').textContent = penge(svar.beholdt);
+    const c = taelling(t);
+    $('psTael').textContent = `You picked ${c.med[0]} of the ${c.med[1]} gadgets with a sales message, and ${c.uden[0]} of the ${c.uden[1]} without one. The shop hands out the messages at random each time. One visit is too little to prove anything, so try again and compare.`;
+    const set = moedte(t);
+    for (const li of flade.querySelectorAll<HTMLElement>('[data-trick]')) {
+      const id = li.dataset.trick!; li.hidden = !set.includes(id);
+      li.querySelector('.ps-gjorde')!.textContent = (TRICKS as any)[id].gjorde(t);
+    }
+    $('psKopi').textContent = 'Copy my result';
+    vis('svar');
+  }
+  function forfra() { t = nyTur(); tid = TID; svar = null; tegnUr(); vis('butik'); }
+
+  $('psAabn').addEventListener('click', forfra);
+  $('psIgenKnap').addEventListener('click', forfra);
+  $('psStop').addEventListener('click', () => {
+    t = { ...t, stoppet: true }; $('psUr').hidden = true; sig('The clock is stopped.');
+    flade.querySelector<HTMLElement>(`[data-trin="${trin}"] h2`)!.focus({ preventScroll: true });
+  });
+  flade.addEventListener('click', (e) => {
+    const k = (e.target as HTMLElement).closest('button'); if (!k) return;
+    if (k.classList.contains('ps-laeg')) {
+      const id = k.closest<HTMLElement>('[data-vare]')!.dataset.vare!, i = t.kurv.includes(id);
+      t = i ? tagUd(t, id) : laegI(t, id); tegn();
+      sig(`${V[id].navn} ${i ? 'removed' : 'added'}. ${$('psAntal').textContent}. ${$('psFragtA').textContent}`);
+    } else if (k.dataset.fjern) {
+      const id = k.dataset.fjern; t = id === 'gave' ? svarGave(t, false) : tagUd(t, id); tegn(); sig(`${(V[id] || EKSTRA.gave).navn} removed.`);
+      flade.querySelector<HTMLElement>('[data-trin="kurv"] h2')!.focus({ preventScroll: true });
+    } else if ('ud' in k.dataset) forlad();
+  });
+  $('psTilKurv').addEventListener('click', () => vis('kurv'));
+  $('psTilbage').addEventListener('click', () => vis('butik'));
+  $('psTilKasse').addEventListener('click', () => vis('kasse'));
+  $('psRet').addEventListener('click', () => vis('kurv'));
+  $('psBestil').addEventListener('click', () => { t = { ...t, sidst: true }; forlad(); });
+  $('psPlan').addEventListener('change', (e) => { t = saetPlan(t, (e.target as HTMLInputElement).checked); tegn(); });
+  for (const [id, ja] of [['psGaveJa', true], ['psGaveNej', false]] as const) $(id).addEventListener('click', () => {
+    t = svarGave(t, ja); tegn(); sig(ja ? 'Surprise gadget added.' : 'Offer closed.');
+    flade.querySelector<HTMLElement>('[data-trin="kurv"] h2')!.focus({ preventScroll: true });
+  });
+  $('psIgen').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(e.target as HTMLFormElement), l = linjer(t), tom = l.filter((x: any) => !d.get(x.id));
+    if (tom.length) {
+      $('psFejl').textContent = `Answer for every line first. ${tom.length} left.`;
+      flade.querySelector<HTMLElement>(`#psValg input[name="${tom[0].id}"]`)!.focus(); return;
+    }
+    tilSvar(l.filter((x: any) => d.get(x.id) === 'ja').map((x: any) => x.id));
+  });
+  $('psKopi').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(delTekst(svar)); $('psKopi').textContent = 'Copied'; sig('Copied.'); }
+    catch { sig('Your browser did not allow copying.'); $('psKopi').textContent = 'Could not copy'; }
+  });
+</script>
+
+<style is:global>
+  .ps-side { --ps-kant: #2563eb; --ps-graa: #4b5563; --ps-roed: #b91c1c; --ps-valgt: #eaf0ff; --ps-gul: #fff7d6; --ps-gultekst: #713f12; }
+  body.dark-mode .ps-side { --ps-kant: #60a5fa; --ps-graa: #b6bcc7; --ps-roed: #fca5a5; --ps-valgt: #1b2a55; --ps-gul: #3a2f0b; --ps-gultekst: #fde68a; }
+  .ps-side [hidden] { display: none !important; }
+  .ps-skjult { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #psFlade { position: relative; scroll-margin-top: 76px; }
+  #psFlade h2 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; outline: none; }
+  #psFlade button { font-family: inherit; cursor: pointer; }
+  #psFlade button:disabled { opacity: .55; cursor: not-allowed; }
+  #psFlade button:focus-visible, .ps-side a:focus-visible { outline: 3px solid var(--ps-kant); outline-offset: 2px; }
+  .ps-skilt { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 18px; padding: 10px 16px; border-radius: 12px; background: #1e2f66; color: #fff; font-size: .95rem; }
+  .ps-start { text-align: center; }
+  .ps-start p { margin: 0 auto 16px; max-width: 46ch; color: var(--ps-graa); }
+  .ps-start .ps-note { margin: 14px auto 0; font-size: .9rem; }
+  .ps-start #psAabn { min-width: 220px; min-height: 52px; font-size: 1.08rem; }
+  .ps-hylde { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 20px; }
+  .ps-hylde svg, .ps-vare svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .ps-ur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 0 0 16px; padding: 4px 6px 4px 16px; border-radius: 12px; background: #b91c1c; color: #fff; font-weight: 700; }
+  .ps-ur b { font-variant-numeric: tabular-nums; }
+  .ps-ur button { flex: none; white-space: nowrap; padding: 0 10px; border: 0; background: transparent; color: #fff; font-size: .85rem; text-decoration: underline; }
+  .ps-varer { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ps-vare { display: flex; flex-direction: column; margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 18px; }
+  .ps-vare.ps-i { border-color: var(--ps-kant); background: var(--ps-valgt); }
+  .ps-vare h3 { margin: 10px 0 0; font-size: 1.05rem; line-height: 1.25; }
+  .ps-vare p { margin: 2px 0 0; }
+  .ps-om { font-size: .88rem; line-height: 1.4; color: var(--ps-graa); }
+  .ps-pris { font-size: 1.2rem; } .ps-pris s { font-size: .95rem; color: var(--ps-graa); }
+  .ps-vare .ps-besked { align-self: flex-start; margin-top: 6px; padding: 3px 10px; border-radius: 8px; background: var(--ps-gul); color: var(--ps-gultekst); font-size: .84rem; font-weight: 700; line-height: 1.4; }
+  .ps-laeg { scroll-margin: 90px 0 170px; margin-top: auto; /* den faste linje nederst må ikke dække knappen, når man bruger Tab */ width: 100%; border: 2px solid var(--ps-kant); background: transparent; color: inherit; font-weight: 700; }
+
+
+  .ps-i .ps-laeg { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .ps-vare p:last-of-type { margin-bottom: 10px; } .ps-pris { margin-bottom: 8px !important; }
+  /* bliver stående nederst, mens man vælger. Plads til højre til sidens op-knap */
+  .ps-bund { position: sticky; bottom: 10px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 0; padding: 10px 66px 10px 16px; border-radius: 14px; background: #1e2f66; color: #fff; }
+  .ps-bund p { margin: 0; line-height: 1.35; } .ps-bund p span { display: block; font-size: .87rem; color: #fff; }
+  .ps-bund button { flex: none; padding: 0 18px; border: 0; background: #fff; color: #1e2f66; font-weight: 750; }
+  .ps-link { padding: 0 4px; border: 0; background: transparent; color: var(--ps-graa); font-size: .9rem; text-decoration: underline; }
+  [data-trin] > .ps-link { display: block; margin: 8px 0 0; }
+  .ps-fragt { margin: 0 0 8px; padding: 8px 14px; border-radius: 10px; background: var(--ps-gul); color: var(--ps-gultekst); font-weight: 700; }
+  .ps-linjer { list-style: none; margin: 0; padding: 0; }
+  .ps-linjer li { display: flex; align-items: center; gap: 14px; margin: 0; min-height: 52px; border-bottom: 1px solid var(--border-color); }
+  .ps-linjer li span { flex: 1; min-width: 0; }
+  .ps-side .ps-plan { margin: 6px 0; font-size: .85rem; color: var(--ps-graa); cursor: pointer; }
+  .ps-plan input { width: 20px; height: 20px; margin: 0; accent-color: #2563eb; }
+  .ps-gave { margin: 8px 0 14px; padding: 16px 18px; border: 2px dashed var(--ps-kant); border-radius: 16px; }
+  .ps-gave h3 { margin: 0; font-size: 1.1rem; } .ps-gave p { margin: 2px 0 10px; }
+  .ps-gave div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .ps-gave button:not(.ps-link) { padding: 0 20px; border: 0; background: #15803d; color: #fff; font-weight: 750; }
+  .ps-gave .ps-link { font-size: .82rem; text-align: left; }
+  .ps-sum { margin: 10px 0 16px; } .ps-sum div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+  .ps-sum dt, .ps-sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .ps-sum .ps-ialt { margin-top: 6px; padding-top: 10px; border-top: 2px solid var(--border-color); font-size: 1.25rem; font-weight: 800; }
+  .ps-knapper { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ps-igen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--border-color); min-width: 0; }
+  .ps-igen legend { float: left; display: flex; gap: 12px; padding: 0; font-size: 1.02rem; } .ps-igen legend + * { clear: none; }
+  .ps-igen > div { display: flex; gap: 8px; margin-left: auto; }
+  .ps-side .ps-igen label { padding: 0 14px; border: 1px solid var(--border-color); border-radius: 12px; cursor: pointer; }
+  .ps-igen label:has(:checked) { border-color: var(--ps-kant); background: var(--ps-valgt); }
+  .ps-igen label:focus-within { outline: 2px solid var(--ps-kant); outline-offset: 2px; }
+  .ps-igen input { width: 18px; height: 18px; margin: 0; accent-color: #2563eb; }
+  .ps-fejl { min-height: 1.5em; margin: 10px 0; color: var(--ps-roed); font-weight: 650; }
+  /* background-color er gradientens lyseste hjørne, så kontrasttjekket måler det sværeste sted */
+  .ps-dom { padding: 22px 24px; border-radius: 18px; color: #fff; background-color: #2563eb; background-image: linear-gradient(160deg, #2563eb, #6d28d9); }
+  #psFlade .ps-dom h2 { margin: 0 0 4px; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; color: #fff; }
+  .ps-dom p { margin: 0 0 16px; color: #fff; }
+  .ps-dom dl { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 0; } .ps-dom dt { font-size: .85rem; } .ps-dom dd { margin: 0; font-size: 1.5rem; font-weight: 800; }
+  #psTael { margin: 16px 0 22px; line-height: 1.55; }
+  .ps-tricks { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ps-tricks li { display: flex; gap: 12px; margin: 0; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 14px; }
+  .ps-ikon { flex: none; font-size: 1.5rem; line-height: 1.2; }
+  .ps-tricks h3 { margin: 0 0 4px; font-size: 1.03rem; } .ps-tricks p { margin: 0 0 6px; font-size: .94rem; line-height: 1.5; }
+  .ps-tricks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); font-size: .92rem; }
+  .ps-side .ps-lille { font-size: .88rem; color: var(--ps-graa); }
+  #ps-hjaelp, .ps-fakta { scroll-margin-top: 84px; margin: 0 0 20px; }
+  .ps-side .st-info-section h3 { margin: 16px 0 2px; font-size: 1.06rem; }
+  .ps-side .st-info-section .ps-stod { margin: 0 0 4px; font-size: .9rem; color: var(--ps-graa); }
+  @media (max-width: 768px) {
+    .ps-side .tf-flade { padding: 16px 14px; }
+    .ps-varer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ps-vare { padding: 8px 8px 10px; border-radius: 14px; }
+    .ps-tricks { grid-template-columns: minmax(0, 1fr); }
+    .ps-hylde { gap: 8px; }
+  }
+  @media (max-width: 480px) {
+    .ps-om { display: none; }
+    .ps-bund { gap: 8px; padding-left: 12px; } .ps-bund button { padding: 0 12px; } .ps-bund p span { font-size: .8rem; }
+    .ps-laeg { font-size: .9rem; padding: 0 4px; }
+    .ps-vare .ps-besked { font-size: .78rem; padding: 3px 7px; }
+    .ps-igen > div { width: 100%; margin: 0; } .ps-side .ps-igen label { flex: 1; justify-content: center; padding: 0 8px; }
+    .ps-knapper .st-btn { flex: 1 1 100%; }
+  }
+</style>
