@@ -5,76 +5,152 @@ channelTitle: "Ahrefs"
 channelId: "UCWquNQV8Y0_defMKnGKrFOQ"
 publishedAt: "2026-07-15T12:00:02Z"
 date: "2026-08-03"
-updated: "2026-09-12"
+updated: "2027-01-02"
 tags:
-  - "AI & Tech"
   - "SEO"
-summary: "Google AI Overviews significantly impact organic search traffic for content creators by providing synthesized answers directly on the Search Engine Results Page (SERP). This practice often leads to a substantial reduction in clicks to publisher websites, even when their content ranks highly. AI Overviews can misrepresent original content, generating 'Frankenstein results' that dilute brand trust and authenticity. The shift reflects an incentive for AI search to retain users on the SERP, directly conflicting with publisher goals for traffic and monetization."
-metaDescription: "Understand how Google AI Overviews dramatically reduce organic search traffic, misrepresent content, and impact creator revenue. Learn what creators face."
+  - "AI & Tech"
 targetQuestion: "how do ai overviews impact organic search traffic"
+summary: "When Google shows an AI Overview, fewer people click on to a website. In a 2026 experiment, clicks to normal results fell by about 40% on those searches. How much you lose depends on your topic, and you can now check your own numbers in Search Console."
+metaDescription: "AI Overviews cut clicks to websites by about 40% in a 2026 experiment. See what the studies measured, what Google says, and how to check your own traffic."
 duration: "17:12"
 viewCount: 19225
 viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
-rewrittenAt: "2026-09-12"
+recipe: 3
+rewrittenAt: "2027-01-02"
 faqs:
-  - question: "What are Google AI Overviews?"
-    answer: "Google AI Overviews are generative AI summaries that appear at the top of search results, aiming to answer user queries directly without requiring a click to another website. They often blend information from various sources to synthesize a response."
-  - question: "How do AI Overviews affect website clicks?"
-    answer: "AI Overviews significantly reduce clicks to original content sources. For example, Ahrefs found they decrease clicks to the top-ranking page by 58%, as users often find the answer within the overview itself."
-  - question: "Can AI Overviews misrepresent brand content?"
-    answer: "Yes, AI Overviews can misrepresent brand content by blending original recipes or instructions with others, creating 'Frankenstein results' that appear to be from a specific brand but contain altered information. This risks hard-earned trust and brand integrity."
-  - question: "Why does Google AI search prioritize keeping users on the SERP?"
-    answer: "Google AI search is incentivized to keep users on the SERP by providing comprehensive answers directly, enhancing the search experience and potentially retaining users within Google's ecosystem. This often conflicts with publisher goals for driving traffic to their sites."
+  - question: "How do AI Overviews affect organic search traffic?"
+    answer: "They lower it on the searches where they appear. In an experiment from 2026, clicks to normal results fell by about 40% when an AI Overview was shown. Searches without one are not hit in the same way."
+  - question: "Do AI Overviews send any traffic to websites?"
+    answer: "Yes, but little. Pew Research Center found that people clicked a link inside the AI summary in 1% of visits to such pages. Seer Interactive found that sites named in the answer still got more clicks than sites that were not."
+  - question: "Can I remove my site from Google AI Overviews?"
+    answer: "Yes. Since August 31, 2026, every site has a setting for this in Search Console. If you turn it off, you also lose the visits these AI answers would send. Google says that it does not change your place in normal results."
+  - question: "How can I see traffic from AI Overviews?"
+    answer: "Google Search Console has a report for its AI features. It shows views, and since December 2026 it also shows clicks. The clicks are already part of your normal search numbers, so do not add them together."
+keyFacts:
+  - text: "People clicked a normal result in 8% of visits to Google pages with an AI summary, against 15% without one."
+    source: "Pew Research Center"
+    url: "https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/"
+  - text: "In a 2026 experiment, AI Overviews cut clicks to normal results by 39.8% on the searches where they appeared."
+    source: "Agarwal and Sen, working paper"
+    url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6513059"
+  - text: "Every website can now opt out of AI Overviews and AI Mode in Search Console."
+    source: "Google"
+    url: "https://support.google.com/webmasters/answer/16908024"
 ---
 
-Google AI Overviews directly impact organic search traffic by synthesizing information and presenting answers on the Search Engine Results Page (SERP), which often reduces clicks to original content sources. This shift challenges the traditional web model where content creators relied on search traffic for audience engagement and monetization.
+AI Overviews lower the number of visitors that Google sends to websites. In a 2026 experiment, clicks to normal results fell by about 40% on the searches where an AI Overview was shown. The loss is not the same for everyone, because many searches do not show one.
 
-## How Creators Historically Built Audiences Through Organic Search
+An **AI Overview** is the short answer written by AI that Google may put at the top of the results. **Organic** traffic means visitors from normal results, not from ads.
 
-The internet's expansion was built on the premise that focusing on the user and providing quality content would naturally lead to success. For years, content creators and independent website owners thrived by producing valuable information, from recipes to travel guides and DIY tutorials, which search engines then directed users to.
+## What do the studies show?
 
-A prime example is Inspired Taste, a business founded by Adam and Joanne, which operated for 16 years. They began with zero sessions and grew to millions of sessions per month by consistently publishing high-quality content that resonated with users and ranked well in search results, supported by a straightforward monetization strategy.
+| Study | What it measured | Result |
+| --- | --- | --- |
+| Agarwal and Sen, 2026 | An experiment in the US with and without AI Overviews | 39.8% fewer clicks to normal results |
+| Pew Research Center, 2025 | What 900 US adults did on Google in March 2025 | Clicks on a normal result in 8% of visits with an AI summary, 15% without |
+| Ahrefs, 2026 | 300,000 search terms, desktop only | 58% fewer clicks than expected for the top result |
 
-This model fostered a diverse web ecosystem where publishers could invest in creating authoritative resources, knowing that discoverability through organic search traffic would follow.
+The first one is the strongest kind of proof. People were put into groups by chance, and only some of them saw AI Overviews. So the difference most likely comes from the AI Overviews. But the test was small and narrow: about 1,000 people in the US, using Chrome on a computer, in early 2026. It is also a working paper, which means that other researchers may not have checked it yet.
 
-## How Google AI Overviews Intercept Clicks with Blended Content
+The other two compare searches with and without an AI answer. Those searches can also differ in other ways. Ahrefs sells SEO tools and itself calls its number a **correlation**. That means that two things happen together, but it does not prove that one causes the other.
 
-The introduction of Google AI Overviews marks a significant change in how search results are presented and consumed. These generative AI summaries appear prominently at the top of the SERP, offering direct answers to user queries.
+## Is it getting worse?
 
-While intended to provide quick information, this mechanism often bypasses the need for users to click through to the original source. For content creators like Inspired Taste, this means AI Overviews are now blending their meticulously tested recipes with other sources.
+The studies do not agree. Ahrefs found a larger loss in its 2026 study than in its 2025 study, but the two cover periods of different length. Seer Interactive, a marketing agency, follows 53 brands. It looked at how often people click a normal result when an AI Overview is shown:
 
-This results in "branded Frankenstein results," where the AI generates a new answer that appears above the original content, even for branded searches. The core issue, as creators observe, is that "It looks like their recipe, it is not." This blending and re-presentation of content undercuts the authenticity and unique value content creators strive to establish.
+- January 2025: 3.2%
+- December 2025: 1.3%
+- February 2026: 2.4%
 
-## Declining Search Traffic and the Risk of Brand Misrepresentation
+So for these brands, clicks came partly back in early 2026. On searches with no AI Overview, the share went up from 2.8% to 3.8% from January 2025 to February 2026.
 
-The consequences of AI Overviews extend beyond mere visibility, impacting core aspects of content creation and digital publishing. An immediate and tangible effect is the decline in organic search traffic to publisher sites.
+These are the agency's own clients, so your site may look different.
 
-Publishers accessing their Google Search Console data report a concerning trend where their rankings for specific queries might rise or remain stable, yet the actual clicks to their pages fall. This disconnect highlights how AI Overviews intercept user intent before it translates into site visits.
+## Who loses the most?
 
-Quantifying this impact, Ahrefs conducted an independent study, revealing that AI Overviews reduce clicks by 58% to the top-ranking page. This substantial reduction directly affects a publisher's ability to monetize their content through advertising, subscriptions, or product sales, which are directly tied to traffic volume.
+- **Sites that answer questions.** Pew found that longer searches and searches with words like "who", "what" and "why" show an AI summary more often. So these pages meet the AI answer more often.
+- **The top result.** Ahrefs found the largest loss in first place. It was smaller further down the page.
+- **Small publishers.** Chartbeat measures traffic for publishers. From December 2024 to December 2025, page views from Google Search fell by 60% for its small sites, with 1,000 to 10,000 page views a day. Sites with more than 100,000 a day lost 22%.
 
-Beyond lost clicks, AI Overviews introduce a significant risk of brand misrepresentation. When AI blends and rephrases content, subtle changes in ingredients for a recipe or steps in a DIY project can lead to dramatically different, and often inferior, outcomes.
+Chartbeat's numbers cover everything that changed in Google Search, not only AI Overviews.
 
-This degradation of quality creates a negative user experience that is falsely attributed to the original brand. As creators observe, "That is more than lost clicks, it is misrepresentation that risks hard earned trust." A concrete illustration of this problem emerged from a side-by-side taste test comparing AI-generated tacos with the legitimate Inspired Taste version.
+## What does Google say?
 
-The AI version, with small ingredient alterations, led to a "big disappointment," demonstrating how slight variations can significantly compromise the integrity and quality associated with a brand. This challenge is not confined to food blogs; it affects any site dependent on specific instructions or expert advice, from travel planning to home improvement guides.
+In August 2025, Google said that the total number of clicks to websites was "relatively stable" from year to year. It also said that the clicks were of better quality, so people did not leave again right away. It called outside reports of large drops inaccurate, but it did not publish its own numbers. It did say that some sites get less traffic and others get more.
 
-The fundamental issue lies in Google AI search's inherent incentive to keep users on the SERP, a goal that inherently conflicts with publishers' need to drive users to their websites. [SEO Explained: What It Is and How Search Engines Work](/video/master-the-digital-spotlight-your-essential-guide-to-search-engine/) examines this tension in more detail.
+The 2026 experiment tested part of that idea. If AI Overviews only took away poor clicks, the clicks that were left should look better. They did not. The study found no clear difference in how often people went back, how many left within 10 seconds, or how long they stayed.
 
-## How Creators Are Tracking Misuse and Adapting Their Strategies
+The two do not measure the same thing. Google compares one year with the year before, where many things can change at once. The experiment compares people with and without AI Overviews at the same time.
 
-The evolving field necessitates that content creators adapt and demand changes to ensure their work is properly valued and attributed. One immediate focus is on developing methods to identify and document instances of content misuse.
+## Does it help to be named in the AI answer?
 
-Tools like Brand Radar and a new AI-powered Frankenstein tracker are emerging to help creators find and document these "Frankenstein recipes" at scale. These tools compare AI Overview outputs with source recipes, flag mismatches, and surface where a brand is being misused on the SERP.
+Yes, but it does not bring back everything. Seer counted clicks for every one million views in normal results, on searches where people look for information:
 
-For creators, building direct community engagement becomes more important, shifting reliance away from transient search traffic. Leaning into video content, where AI has not yet fully replicated the human trust factor, also offers an avenue for audience connection and brand building.
+| Situation | Clicks per million views |
+| --- | --- |
+| No AI Overview | About 33,500 |
+| AI Overview, and your site is named | About 20,700 |
+| AI Overview, and your site is not named | About 9,400 |
 
-The creator community is also actively pressuring for specific user experience changes from search providers. These demands include:
+Seer's numbers do not prove that being named is the cause. Well-known sites may get both more mentions and more clicks.
 
-- More prominent links back to source content
-- A commitment to not rewrite directions or core information
-- Clear, unambiguous attribution for all referenced material
+## How can you check your own site?
 
-Understanding how to optimize content for Google AI Overviews remains a key part of these discussions. The ongoing tension between AI search platforms aiming to keep users on their pages and content publishers needing to draw traffic to their sites will continue to shape the future of digital content and its discoverability.
+Do this before you change anything:
+
+1. Open Google Search Console and find the report for generative AI.
+2. Look at the views and clicks. Google added clicks in December 2026, so you may not see everything yet.
+3. Compare with your normal search report for the same days.
+4. Look for pages where views are steady but clicks fall.
+
+The AI clicks are already counted in your normal numbers, so do not add them together. Our free [AI search clicks tool](/tools/ai-search-clicks/) reads both files and shows the share for you.
+
+## Can you say no to AI Overviews?
+
+Yes. Since August 31, 2026, every website has a setting called **Search generative AI control** in Search Console. If you choose to leave your site out, Google will not use or link to it in AI Overviews, AI Mode and the AI features in Discover.
+
+Know this before you do it:
+
+- You lose the visits that these AI answers send you.
+- The AI answer can still be there, built on other sites.
+- Google says that it does not change your place in normal results.
+- It does not stop AI training. To limit that, you add a rule called **Google-Extended** to your robots.txt file.
+
+Authorities are looking at this too. In June 2026, the UK's competition authority put rules on Google about how it uses content from publishers. The EU opened a case in December 2025. We found no decision in the EU case when we checked on January 2, 2027.
+
+## What can creators do?
+
+- **Make what a short answer cannot replace.** Own tests, photos, tools, numbers and opinions are harder to sum up.
+- **Get people to come back on their own.** Visitors who know your name do not need Google.
+- **Do not chase every simple question.** Pick topics where people want more than one line.
+- **Keep the basics in order.** Google says that work on its AI answers is still SEO. Read more about [the difference between GEO and SEO](/video/beyond-seo-why-generative-engine-optimization-geo-is-your-2026-must/).
+
+None of this is sure to bring the lost clicks back.
+
+## What does the video add?
+
+The video is from Ahrefs and was published in July 2026. It lasts about 17 minutes. It follows Adam and Joanne Gallagher, who run the food blog Inspired Taste. They show how AI answers mixed their recipes with recipes from other sites, so the result was wrong.
+
+It is a good look at how this feels for one small business. It is still one story, and Ahrefs shows its own tools along the way. The video also notes that Google changed how AI Overviews look for recipes after it was filmed.
+
+## So how bad is it?
+
+If your site lives on short answers to simple questions, be ready for fewer visitors from Google. If people come for your own work, the loss may be smaller. Look at your own numbers first, because an average from a study can be far from your site.
+
+## Sources
+
+- [The effect of AI Overviews, a field experiment by Agarwal and Sen](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6513059) — ssrn.com
+- [Report on the updated experiment and click quality](https://www.searchenginejournal.com/google-ai-overviews-study-finds-lost-clicks-werent-lower-quality/581298) — searchenginejournal.com
+- [Google users are less likely to click on links when an AI summary appears](https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/) — pewresearch.org
+- [Update: AI Overviews reduce clicks by 58%](https://ahrefs.com/blog/ai-overviews-reduce-clicks-update/) — ahrefs.com
+- [AI Overviews and click rates, 2026 update](https://www.seerinteractive.com/insights/aio-impact-on-google-ctr-2026-update) — seerinteractive.com
+- [Page views and the effect of AI](https://chartbeat.com/resources/articles/pageviews-down-ai-impact) — chartbeat.com
+- [AI in Search is driving more queries and higher quality clicks](https://blog.google/products-and-platforms/products/search/ai-search-driving-more-queries-higher-quality-clicks) — blog.google
+- [New generative AI insights in Search Console, December 2026](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) — developers.google.com
+- [Search generative AI control](https://support.google.com/webmasters/answer/16908024) — support.google.com
+- [Google-Extended](https://developers.google.com/crawling/docs/google-extended) — developers.google.com
+- [Google's guide to generative AI features in Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) — developers.google.com
+- [Google search publisher conduct requirement](https://www.gov.uk/find-digital-markets-measures/google-search-publisher-conduct-requirement) — gov.uk
+- [EU Commission opens a case on Google's use of content for AI](https://ec.europa.eu/commission/presscorner/detail/en/ip_25_2964) — ec.europa.eu

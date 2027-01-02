@@ -5,108 +5,161 @@ channelTitle: "TechLinked"
 channelId: "UCeeFfhMcJa1kjtfZAGskOCA"
 publishedAt: "2026-06-27T00:34:13Z"
 date: "2026-08-05"
-updated: "2026-09-14"
+updated: "2027-01-02"
 tags:
   - "AI & Tech"
-summary: "Microsoft has quietly extended free security updates for Windows 10 by another year, pushing the end-of-support date to October 2027. This decision reflects a large user base still relying on the operating system, necessitating continued protection against vulnerabilities. Accessing these extended patches, however, comes with specific conditions, including backing up data to a Microsoft account, a direct payment, or earning Microsoft Rewards points."
-metaDescription: "Understand what Windows 10 extended support is, its new end date, and the conditions for securing your system until October 2027."
+  - "Cybersecurity"
 targetQuestion: "what is windows 10 extended support"
+summary: "Windows 10 extended support gives your PC security updates after normal support ended on October 14, 2025. For home users it now runs until October 12, 2027, and it can cost nothing extra. Businesses have their own program, with a price per PC that doubles each year."
+metaDescription: "Windows 10 extended support now runs until October 12, 2027 for home users. See what it covers, what it costs, how to enroll, and the rules for businesses."
 duration: "7:52"
 viewCount: 244498
 viewsUpdated: "2027-01-01"
 thumbMax: true
 isShort: false
-rewrittenAt: "2026-09-14"
+recipe: 3
+rewrittenAt: "2027-01-02"
 faqs:
   - question: "What is Windows 10 extended support?"
-    answer: "Windows 10 extended support refers to continued security updates provided by Microsoft beyond the initial mainstream support period. This offers users protection against critical vulnerabilities even as the operating system nears its official end-of-life."
-  - question: "Until when has Windows 10's free security support been extended?"
-    answer: "Microsoft extended free security updates for Windows 10 until October 2027. This adds another year to its previously announced support timeline, giving users more time before requiring an upgrade or paid extended security updates."
-  - question: "How can users access these extended free security patches for Windows 10?"
-    answer: "Users can access these security patches in one of three ways: backing up all data to a Microsoft account, making a direct payment of $30, or cashing in 1,000 Microsoft Rewards points earned through activities like Bing searches."
+    answer: "It is a Microsoft program called Extended Security Updates, or ESU. Your PC keeps getting critical and important security updates after normal support ended on October 14, 2025. It does not bring new features, other fixes or general technical support."
+  - question: "How long will Windows 10 get security updates?"
+    answer: "Home users who enroll in ESU get security updates until October 12, 2027. Businesses can buy up to three years, until October 10, 2028. A Windows 10 PC without ESU no longer gets them."
+  - question: "Is Windows 10 extended support free?"
+    answer: "It can be. In the US, home users pay nothing extra if they sync their PC settings to a Microsoft account. They can also use 1,000 Microsoft Rewards points or pay $30 once, plus tax. Businesses have to pay per PC."
+  - question: "Can I use Windows 10 after support ends?"
+    answer: "Yes. The PC keeps working. But without security updates, new holes in Windows stay open, and the risk of viruses and other attacks grows over time."
+keyFacts:
+  - text: "Windows 10 extended support for home users runs until October 12, 2027."
+    source: "Microsoft"
+    url: "https://www.microsoft.com/en-us/windows/extended-security-updates"
+  - text: "Home users can use one ESU license on up to 10 PCs."
+    source: "Microsoft"
+    url: "https://www.microsoft.com/en-us/windows/extended-security-updates"
+  - text: "For businesses, the first year costs $61 per PC, and the price doubles each year."
+    source: "Microsoft"
+    url: "https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates"
 ---
 
-Microsoft's recent decision to extend free security updates for Windows 10 until October 2027 represents a significant, though subtly announced, shift in its operating system lifecycle strategy. This move directly addresses the substantial portion of the Windows user base still operating on Windows 10, offering a temporary reprieve from forced upgrades while introducing new, somewhat unconventional, methods for continued security.
+Windows 10 extended support is a Microsoft program that keeps sending security updates to your PC after normal support ended on October 14, 2025. For home users it now runs until October 12, 2027. You have to enroll to get it, but it can cost nothing extra.
 
-The persistent presence of Windows 10 in the market highlights a user inertia that Microsoft cannot ignore, forcing a re-evaluation of its end-of-life timelines. With roughly 1/4 of all Windows users still on Windows 10 and in no hurry to transition to Windows 11, the company faces a practical dilemma: how to balance product evolution with user base realities.
+The official name is **Extended Security Updates**, or ESU. There is one program for home users and another for businesses, and the rules are not the same.
 
-The answer, at least for the short term, involves a nuanced approach to extended security, which maintains system integrity for older installations, albeit with conditions that might surprise some users.
+## What do you get, and what is left out?
 
-## Microsoft quietly extends Windows 10 updates to 2027
+You get the security updates that Microsoft rates as critical or important. These close holes that attackers could use.
 
-* **Extended Lifeline:** Microsoft has extended free security updates for Windows 10 for an additional 1 year, pushing the official end date to October 2027, primarily due to the significant number of users still on the older OS.
-* **Quiet Announcement:** The extension was not made via a major announcement but was quietly added as a one-line editor's note in an old blog post, a detail first caught by the tech news site Windows Latest.
-* **Conditional "Free" Patches:** Access to these extended security patches is contingent on one of three methods: backing up data to a Microsoft account, a $30 payment, or redeeming 1,000 Microsoft Rewards points.
-* **Strategic Deferment:** This extension buys both Microsoft and its users more time, allowing for a more gradual transition to Windows 11 while maintaining essential security protocols for a widely used operating system.
+You do not get:
 
-## What Windows 10 Extended Support Is And Why It Exists
+- new features
+- fixes for problems that are not about security
+- general technical support from Microsoft
 
-Windows 10 extended support refers to the provision of continued security updates for the operating system beyond its standard lifecycle. Typically, Microsoft provides a defined period of mainstream support, followed by extended support. During this extended phase, the focus shifts primarily to security updates, patching critical vulnerabilities that could otherwise expose users to malware, data breaches, and other cyber threats.
+So ESU keeps an old PC safer for a while. It does not make it newer.
 
-Functional updates or new features are generally not part of this phase. For Windows 10, the initial end-of-support date was set, signaling to users and businesses that they would eventually need to upgrade to a newer version, namely Windows 11, to receive ongoing support and security.
+## When does it end?
 
-However, the reality of a vast and diverse user base often necessitates adjustments to these timelines. Operating systems like Windows 10 become deeply embedded in both personal and corporate infrastructures, making rapid migration a significant challenge.
+| Who you are | Last day of security updates |
+| --- | --- |
+| Windows 10 without ESU | October 14, 2025 (already passed) |
+| Home user with ESU | October 12, 2027 |
+| Business with ESU, all three years | October 10, 2028 |
 
-Many users might have older hardware that does not meet Windows 11's stricter requirements, or they simply may not see a compelling reason to upgrade. Businesses often face complex compatibility issues with legacy software and hardware, significant retraining costs, and the sheer logistical effort of rolling out a new OS across thousands of machines.
+The home program was first meant to end in October 2026. In June 2026, Microsoft added a year. It did so in a short note on top of an older blog post, so many people missed it.
 
-Microsoft’s decision to grant Windows 10 another 1 year of free security updates until October 2027 acknowledges these widespread challenges. It is a pragmatic response to the fact that roughly 1/4 of all Windows users are still on Windows 10.
+If you were already enrolled, you do not have to do anything. Your PC stays covered until the new date.
 
-Cutting off support abruptly for such a large segment of the market would create a massive security risk globally, leaving millions of systems vulnerable and potentially destabilizing vast parts of the digital ecosystem. This extension buys critical time, allowing for a more staggered transition and mitigating the immediate risks associated with an unsupported operating system.
+## What does it cost for home users?
 
-## The Nuances of "Free" Security Patches
+In the US, Microsoft gives you three ways to enroll:
 
-While Microsoft announced an extension of "free security updates," the reality is more intricate than the term "free" might suggest. The security patches are accessible through one of three specific pathways, each with its own implications. This tiered access mechanism deviates from traditional free security updates, which typically roll out universally to all users within the supported lifecycle.
+1. **Sync your PC settings** to a Microsoft account. This costs nothing extra.
+2. **Use 1,000 Microsoft Rewards points.** You earn them by using Microsoft services.
+3. **Pay $30 once,** plus tax.
 
-The first option for continued security patches involves backing up all data to a Microsoft account. This method, while seemingly straightforward, ties a user's local data to Microsoft's cloud services, raising potential privacy considerations for some.
+All three give the same updates until the same date. One license works on up to 10 PCs. You enroll each PC with the same Microsoft account.
 
-While cloud backups offer convenience and data redundancy, they also mean entrusting personal or sensitive information to a third-party service, a decision not all users may be comfortable with.
+You need a Microsoft account in every case, even if you pay. It cannot be a child account.
 
-The second pathway involves a direct payment of $30. This straightforward financial transaction immediately qualifies as "not free at all," as the source highlights.
+**In the European Economic Area,** the rules are a little different. That is the EU plus Iceland, Liechtenstein and Norway, but not the UK. You pay nothing extra as long as you stay signed in to the PC with your Microsoft account. If you stop, the updates stop after a while, and you have to enroll again. If you would rather use a local account, you can pay once instead.
 
-Users who opt for this method essentially purchase an additional year of security coverage. This approach offers a clear-cut way for individuals and businesses to maintain security without engaging in data backup or specific online activities, but it comes at a monetary cost.
+## How do you enroll?
 
-The third, and perhaps most interesting, option is to cash in 1,000 Microsoft Rewards points. Microsoft Rewards is a loyalty program where users can earn points by engaging with various Microsoft services, most notably by running searches through Bing.
+First, check that your PC runs Windows 10 version 22H2. You can see it under **Settings > System > About**. Install all waiting updates.
 
-This method leverages user activity within Microsoft's ecosystem to provide access to security patches. As TechLinked points out, "every joyless Bing search that you've ever suffered through was secretly a savings plan for this very moment."
+Then do this:
 
-While technically no direct money changes hands, it requires a commitment of time and a shift in search engine preference, effectively exchanging personal data and attention for security updates. This strategy subtly incentivizes engagement with Microsoft's lesser-used services like Bing, transforming routine online activity into a form of currency for essential software support.
+1. Open **Settings > Update & Security > Windows Update**.
+2. Look for the link **Enroll now** and select it.
+3. Sign in with your Microsoft account if you are asked to.
+4. Pick one of the options and follow the steps.
 
-## The Strategic Implications of Microsoft's Extension
+You can enroll at any time until the program ends. But your PC is less safe while you wait. Once you are in, you also get the updates you have missed.
 
-Microsoft's decision to extend Windows 10 support, rather than enforce a strict end-of-life, is a strategic maneuver with multiple layers. Primarily, it prevents a mass exodus of unsupported systems, which would undoubtedly become targets for cyberattacks.
+## What are the rules for businesses?
 
-An unsupported Windows 10 installation past its end-of-life becomes a significant liability, not just for individual users but also for the broader internet, as compromised machines can be used in botnets or to spread malware. By continuing support, even conditionally, Microsoft maintains a level of ecosystem stability.
+The home program is not for business use. Microsoft does not offer it to PCs that a company manages, such as a work laptop run by an IT department. In technical terms, that means PCs joined to Active Directory or Microsoft Entra, or managed through MDM.
 
-The quiet nature of the announcement—a one-line editor's note slipped into an old blog post and caught by Windows Latest—suggests a careful balancing act. Microsoft aims to provide necessary support without overtly undermining its push for Windows 11 adoption.
+Businesses buy ESU by the year, for each PC. Microsoft states a price of $61 for year one and says that it doubles each year. That gives these prices:
 
-A high-profile announcement of extended Windows 10 support could potentially signal to users that there is no urgency to upgrade, counteracting marketing efforts for the newer operating system. The subtle approach maintains a general expectation of eventually migrating to Windows 11 while offering a safety net for those who cannot, or will not, upgrade immediately.
+| Year | Covers until | Price per PC |
+| --- | --- | --- |
+| 1 | October 13, 2026 | $61 |
+| 2 | October 12, 2027 | $122 |
+| 3 | October 10, 2028 | $244 |
 
-The introduction of varied methods to access security patches, especially the Microsoft Rewards points system tied to Bing, reveals an attempt to drive engagement with other Microsoft products. Forcing users to interact with Bing to accumulate 1,000 points is a clever way to boost usage statistics for a service that consistently trails competitors.
+**You cannot skip a year.** If a business joins now, in year two, it has to pay for year one as well. That is $183 per PC. All three years come to $427 per PC.
 
-This move transforms a necessary security measure into a subtle incentive program, blurring the lines between product support and user acquisition tactics. It reflects an evolving strategy where fundamental software services are increasingly intertwined with a broader ecosystem of platforms and incentives.
+There is no extra charge for Windows 10 running as a virtual PC in some Microsoft cloud services, such as Windows 365 and Azure Virtual Desktop.
 
-## Why free Windows 10 updates carry hidden costs
+One more date matters right now. Some companies use a special long-term version called **Windows 10 Enterprise LTSC 2021**. Its normal support ends on January 12, 2027.
 
-Beyond the immediate fees and requirements, the Windows 10 extended support policy introduces several less obvious considerations for users and organizations. While the $30 payment is a clear cost, the "free" options carry their own non-monetary price tags.
+## Do Office and antivirus still work?
 
-Relying on a Microsoft account backup means implicitly agreeing to Microsoft's terms of service for cloud storage, which some users might find intrusive or simply prefer to avoid for data sovereignty reasons.
+Yes, for now.
 
-The effort to accrue 1,000 Microsoft Rewards points through Bing searches, while seemingly benign, represents a commitment of time and a concession in personal browsing habits. For many, the mental overhead and the incremental effort might outweigh the direct monetary cost of $30, making the "free" option less appealing in practice.
+- **Microsoft 365 apps,** such as Word and Excel, get security updates on Windows 10 until October 10, 2028. New features stopped with Version 2608.
+- **Microsoft Defender,** the built-in antivirus, gets new virus definitions through October 2028.
 
-For businesses, the implications extend to compliance and IT management. While the extension provides a buffer, it does not alleviate the long-term necessity of migrating to a modern, fully supported operating system.
+Neither of them replaces updates to Windows itself. An antivirus program cannot close a hole in the system under it.
 
-Delaying the upgrade to Windows 11 could incur higher costs down the line as older hardware becomes less compatible, and the pool of IT professionals familiar with maintaining Windows 10 shrinks. The temporary nature of this extension means organizations still need a concrete upgrade strategy, or they risk facing higher Extended Security Update (ESU) fees in subsequent years, which typically escalate annually.
+## Should you move to Windows 11 instead?
 
-Remaining on an older operating system, even with security patches, can limit access to new features, performance improvements, and compatibility with the latest software and hardware advancements. While security is paramount, the broader technological progress often occurs on newer platforms.
+If your PC can run it, yes. Windows 11 is a free update for PCs that meet the requirements, and it keeps getting updates after 2027. The main requirements are:
 
-Users who defer upgrading might find themselves at a disadvantage in terms of productivity, innovation, and access to modern applications that increasingly leverage Windows 11's capabilities. This extended support is a shield against immediate threats, but it is not a pathway to future-proofing.
+- a supported 64-bit processor with at least two cores
+- 4 GB of memory and 64 GB of storage
+- Secure Boot, which checks that the PC starts safely, and a security chip called TPM 2.0
 
-## What conditional support reveals about Microsoft strategy
+Microsoft's free PC Health Check app tells you if your PC is good enough. Many older PCs fail on the processor or the security chip.
 
-The extended support for Windows 10 is a clear indicator of the complexities involved in modern operating system lifecycles. It underscores the immense challenge of transitioning a global user base and highlights Microsoft's willingness to adapt its policies in response to market realities.
+Windows 10 is still common. In December 2026, it ran on about 27% of the Windows desktop PCs that StatCounter measured through web visits. Windows 11 had about 73%.
 
-This is not merely a gesture of goodwill but a calculated move to maintain ecosystem health and gently guide users towards newer platforms.
+Not sure what is on your PC? The free [PC Passport](/tools/pc-passport/) shows which of your programs need an update or have lost support. [Home Tech Check](/home-tech-check/) does the same kind of check for the rest of your home.
 
-The introduction of conditional "free" security patches represents an innovative, if somewhat controversial, approach to user engagement and product support. It blurs the lines between security service and ecosystem integration, requiring users to actively participate or pay for continued protection.
+## What does the video add?
 
-While it offers a valuable lifeline for users unable or unwilling to upgrade immediately, it also serves as a reminder that prolonged reliance on older software, even with extended support, comes with its own set of considerations and indirect costs. For users, understanding these nuances is essential to making informed decisions about their operating system choices until October 2027 and beyond.
+The video is from TechLinked. It was published in June 2026, two days after Microsoft added the extra year. Only the first minute or so is about Windows 10. The other seven minutes cover other tech news from that week.
+
+The video says you have to back up all your data to a Microsoft account to get the updates for free. Microsoft's own page asks for less: you need to sync your PC settings.
+
+## What should you do now?
+
+- **Your PC can run Windows 11:** plan the move. Save a copy of your files first.
+- **Your PC cannot run it:** enroll in ESU today, and use the time until October 2027 to save up for a new PC.
+- **You run a business:** count your Windows 10 PCs and compare the ESU price with the price of new ones. It gets more expensive each year.
+
+Do not keep using Windows 10 online without ESU. The PC will still start, but new security holes will not be closed.
+
+## Sources
+
+- [Windows 10 Consumer Extended Security Updates](https://www.microsoft.com/en-us/windows/extended-security-updates) — microsoft.com
+- [Windows 10 Extended Security Updates, page for Ireland](https://www.microsoft.com/en-ie/windows/extended-security-updates) — microsoft.com
+- [Extended Security Updates for organizations](https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates) — learn.microsoft.com
+- [Lifecycle FAQ: Extended Security Updates](https://learn.microsoft.com/en-us/lifecycle/faq/extended-security-updates) — learn.microsoft.com
+- [Windows 10 support has ended on October 14, 2025](https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025) — support.microsoft.com
+- [Blog post with the June 2026 note on the extra year](https://blogs.windows.com/windowsexperience/2025/06/24/stay-secure-with-windows-11-copilot-pcs-and-windows-365-before-support-ends-for-windows-10/) — blogs.windows.com
+- [Windows 10 release information](https://learn.microsoft.com/en-us/windows/release-health/release-information) — learn.microsoft.com
+- [Windows 10 end of support and Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/end-of-support/windows-10-support) — learn.microsoft.com
+- [End of Windows 10 support: what Defender customers need to know](https://techcommunity.microsoft.com/blog/microsoftdefenderatpblog/end-of-windows-10-support-what-defender-customers-need-to-know/4461349) — techcommunity.microsoft.com
+- [Windows 11 specifications](https://www.microsoft.com/en-us/windows/windows-11-specifications) — microsoft.com
+- [Desktop Windows version market share, December 2026](https://gs.statcounter.com/os-version-market-share/windows/desktop/worldwide) — statcounter.com
