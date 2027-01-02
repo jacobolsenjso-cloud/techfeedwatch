@@ -22,6 +22,8 @@ t('Gemini: hele længden i sekunder står', sekunderFraTransskript({ offset: 0, 
 const uv = fs.readFileSync('update-view-counts.mjs', 'utf8'), av = fs.readFileSync('add-video.mjs', 'utf8');
 t('robotten spørger om længden og retter den', /part=[a-z,]*contentDetails/i.test(uv) && /retLaengde\(/.test(uv));
 t('add-video bruger reserven herfra', /sekunderFraTransskript\(/.test(av) && !/lastT\.duration\)/.test(av));
+t('en rettet længde bliver skrevet, selv om visningstallet er det samme', /if \(already && [^\n]*&& laengdeSame\) \{ unchanged/.test(uv));
+t('YouTubes længde går forud for underteksterne i kortvideo-værnet', /if \(metaSek === 0 && totalSeconds > 0 && totalSeconds < MIN_DURATION_SECONDS\)/.test(av));
 
 console.log(fejl ? `\n${fejl} FEJL af ${n}` : `\nAlle OK (${n} test)`);
 process.exit(fejl ? 1 : 0);

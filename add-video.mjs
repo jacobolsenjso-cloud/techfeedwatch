@@ -528,7 +528,8 @@ async function run() {
       const lastT = transcript[transcript.length - 1];
       const totalSeconds = sekunderFraTransskript(lastT);
       // Sikkerhedsnet: hvis metadata-kaldet ovenfor fejlede, fanges korte videoer her
-      if (totalSeconds > 0 && totalSeconds < MIN_DURATION_SECONDS) {
+      // (kun da: undertekster kan slutte før videoen, så YouTubes eget tal går forud)
+      if (metaSek === 0 && totalSeconds > 0 && totalSeconds < MIN_DURATION_SECONDS) {
         console.log(`⏭️ Sprunget over: videoen er ${totalSeconds}s (under ${MIN_DURATION_SECONDS}s).`);
         return;
       }
