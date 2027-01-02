@@ -12,7 +12,7 @@ tags:
 targetQuestion: "can fintech apps generate passive income"
 summary: "Yes, some fintech apps pay you for money you already have, but the amounts are small. At Ally's rate in late December 2026, $1,000 in savings earned about $33.50 a year before tax. Real estate and lending apps have paid more in some years, but you can also lose money. Cashback works like a discount, because you must spend to get it."
 metaDescription: "Fintech apps can pay you, but how much? See what $1,000 earns in savings, investing, real estate and lending apps, plus the fees and risks."
-duration: "1:07:21"
+duration: "13:09"
 viewCount: 2237
 viewsUpdated: "2026-12-28"
 thumbMax: true

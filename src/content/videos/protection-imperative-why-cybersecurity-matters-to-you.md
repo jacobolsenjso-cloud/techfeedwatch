@@ -12,7 +12,7 @@ tags:
 summary: "AI agents represent a powerful technological advancement, capable of autonomously executing complex tasks and acting as a significant force multiplier for human capabilities. However, this autonomy also introduces unprecedented security challenges, making solid cybersecurity measures critically important. Without proper controls, the inherent self-directed nature of AI agents can amplify risks dramatically, leading to unintended and potentially catastrophic outcomes that traditional security protocols may not detect. Understanding these vulnerabilities is key to safely integrating AI agents into operations."
 metaDescription: "Understand why cybersecurity matters for AI agents. Explore the unique vulnerabilities autonomous AI systems introduce and how to mitigate them."
 targetQuestion: "why cybersecurity matters"
-duration: "1:45:40"
+duration: "8:58"
 viewCount: 67273
 viewsUpdated: "2027-01-01"
 thumbMax: true

@@ -12,7 +12,7 @@ tags:
 summary: "AI tools now offer comprehensive solutions for SEO and content optimization, automating tasks from full website audits to specific schema generation. These platforms, like Claude SEO, integrate multiple specialized skills to analyze website performance, identify areas for improvement, and generate actionable recommendations. They aim to significantly reduce the time and effort traditionally required for effective search engine visibility, optimizing content for both traditional search engines and AI citation."
 metaDescription: "Learn how AI tools automate SEO audits, schema generation, and content optimization to boost your search engine ranking and AI citation readiness."
 targetQuestion: "how to use ai for seo and content optimization"
-duration: "34:57"
+duration: "12:52"
 viewCount: 82148
 viewsUpdated: "2027-01-01"
 thumbMax: true

@@ -12,7 +12,7 @@ tags:
 summary: "Artificial intelligence is reshaping the fintech industry by addressing critical challenges in compliance, fraud detection, and user engagement. AI-powered platforms automate regulatory processes, provide real-time security, and deliver highly personalized financial insights, moving beyond generic services. This transformation is poised to drive significant market growth and attract new user segments, positioning FinTech at the forefront of financial innovation."
 metaDescription: "Discover how AI is changing fintech, enhancing fraud detection, compliance, and user personalization to open up new market opportunities."
 targetQuestion: "how is ai changing fintech"
-duration: "1:01:28"
+duration: "11:45"
 viewCount: 10943
 viewsUpdated: "2027-01-01"
 thumbMax: true

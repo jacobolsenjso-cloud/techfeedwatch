@@ -12,7 +12,7 @@ tags:
 summary: "Individual sovereignty, defined as the authority to act as one sees fit, is a foundational concept tied to both personal freedom and societal structures. Historically concentrated in figures like ancient pharaohs, it has gradually decentralized, yet its manifestation today remains deeply interconnected with economic systems and property rights. Understanding individual sovereignty reveals how monetary policy and governance can either uphold or compromise personal autonomy."
 metaDescription: "Explore individual sovereignty: what it means, its historical evolution, and how money and property rights define personal freedom in contemporary society."
 targetQuestion: "what is individual sovereignty"
-duration: "5:10:18"
+duration: "4:03:49"
 viewCount: 499228
 viewsUpdated: "2027-01-01"
 thumbMax: true

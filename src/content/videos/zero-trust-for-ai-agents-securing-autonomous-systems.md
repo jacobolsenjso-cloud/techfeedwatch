@@ -12,7 +12,7 @@ tags:
 summary: "The rise of agentic AI introduces new security challenges, as systems that act autonomously expand potential attack surfaces. Applying Zero Trust principles offers a critical framework for protecting these sophisticated AI agents. This approach shifts from perimeter defense to continuous verification, just-in-time access, and an assumption of breach. It addresses unique AI agent vulnerabilities like prompt injection, model poisoning, and securing non-human identities."
 metaDescription: "Learn how to secure AI agents using Zero Trust principles, protecting against prompt injection, credential attacks, and evolving cyber threats."
 targetQuestion: "how to secure ai agents"
-duration: "1:37:16"
+duration: "13:32"
 viewCount: 238720
 viewsUpdated: "2027-01-01"
 thumbMax: true

@@ -12,7 +12,7 @@ tags:
 summary: "AI agent orchestration provides a structured framework for managing multiple AI agents as a coordinated team, moving beyond individual chat interactions. This approach assigns agents specific roles within an organizational chart, enabling them to self-manage tasks and collaborate toward overarching business goals. It introduces essential controls like usage limits and scheduled activity, ensuring oversight and preventing unmonitored operations while improving efficiency significantly."
 metaDescription: "Discover what AI agent orchestration is, how it enables autonomous AI teams with structured roles."
 targetQuestion: "what is ai agent orchestration"
-duration: "53:07"
+duration: "7:48"
 viewCount: 611
 viewsUpdated: "2027-01-01"
 thumbMax: true

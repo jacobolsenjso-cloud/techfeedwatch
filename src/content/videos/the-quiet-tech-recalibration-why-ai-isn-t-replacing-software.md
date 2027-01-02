@@ -12,7 +12,7 @@ tags:
 summary: "Claims of AI significantly boosting developer productivity often rely on misinterpretations and anecdotes, rather than direct evidence. While AI excels at generating code quickly, controlled experiments show developers can become slower and introduce more issues when using these tools, despite their own perceptions. The true value of AI lies in amplifying strong engineering practices, shifting focus from rote coding to critical judgment and design."
 metaDescription: "Uncover the real impact of AI on developer productivity, separating hype from evidence. Learn why AI coding tools don't always speed up development."
 targetQuestion: "how much does ai increase developer productivity"
-duration: "49:08"
+duration: "15:33"
 viewCount: 97021
 viewsUpdated: "2027-01-01"
 thumbMax: true

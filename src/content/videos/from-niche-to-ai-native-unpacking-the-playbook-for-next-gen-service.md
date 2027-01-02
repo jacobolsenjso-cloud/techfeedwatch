@@ -12,7 +12,7 @@ tags:
 summary: "AI-native service companies represent a new breed of businesses rebuilt from the ground up with artificial intelligence performing the majority of the work, targeting multi-trillion-dollar markets. They focus on delivering outcomes rather than tools, leveraging AI to scale human expertise non-linearly. These firms prioritize operational rigor, specialized talent, and unique pricing models to achieve margins significantly higher than traditional service providers."
 metaDescription: "Discover what AI native service companies are, how they operate, their financial models, and why they're poised to capture trillions in new market value."
 targetQuestion: "what are ai native service companies"
-duration: "52:31"
+duration: "11:22"
 viewCount: 232503
 viewsUpdated: "2027-01-01"
 thumbMax: true

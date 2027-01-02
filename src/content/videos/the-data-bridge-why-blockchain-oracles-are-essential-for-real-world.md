@@ -12,7 +12,7 @@ tags:
 summary: "The blockchain oracle problem addresses the challenge of securely and reliably feeding external, real-world data into immutable smart contracts. Smart contracts, while powerful, cannot access information beyond their native blockchain without assistance. This dependency on external data sources, known as oracles, introduces complexities related to data validation, security, and the potential for re-centralization in decentralized systems."
 metaDescription: "Understand the blockchain oracle problem: how smart contracts get external data reliably without compromising decentralization or security."
 targetQuestion: "what is the blockchain oracle problem"
-duration: "52:16"
+duration: "11:17"
 viewCount: 36200
 viewsUpdated: "2026-12-31"
 thumbMax: true

@@ -12,7 +12,7 @@ tags:
 summary: "AI is emerging as a significant support tool for individuals with Attention-Deficit/Hyperactivity Disorder (ADHD), particularly in addressing common executive function challenges. While not a cure, AI acts as external cognitive scaffolding, mitigating issues like task initiation, context switching, and decision paralysis. By providing a reactive interface instead of a blank slate, AI reduces the friction associated with neurodivergent work processes, enabling more sustained productivity and clarity."
 metaDescription: "Discover how AI helps ADHD brains manage executive function challenges."
 targetQuestion: "how does ai help adhd"
-duration: "1:15:46"
+duration: "9:09"
 viewCount: 45041
 viewsUpdated: "2027-01-01"
 thumbMax: true

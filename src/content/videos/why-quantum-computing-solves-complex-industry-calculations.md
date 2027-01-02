@@ -11,7 +11,7 @@ tags:
 summary: "Quantum computing processes information using quantum physics to evaluate massive mathematical spaces at speeds classical machines cannot match. These specialized processors tackle complex molecular modeling, logistics routing, and advanced statistical equations. They function as partner systems rather than replacements for ordinary computers."
 metaDescription: "Find out what quantum computing does, how qubits process complex calculations, and why these systems work alongside classical computers today."
 targetQuestion: "what does quantum computing do"
-duration: "1:42:10"
+duration: "1:29:47"
 viewCount: 13448
 viewsUpdated: "2027-01-01"
 thumbMax: true
