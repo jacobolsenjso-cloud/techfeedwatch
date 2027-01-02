@@ -5,7 +5,7 @@ channelTitle: "Code Brew Labs"
 channelId: "UCh6EaKNcFhtxgF27KUQGw1w"
 publishedAt: "2025-12-10T14:15:07Z"
 date: "2026-07-12"
-updated: "2026-09-14"
+updated: "2027-01-02"
 tags:
   - "Fintech"
   - "AI & Tech"
@@ -70,7 +70,7 @@ The introduction of AI into FinTech is creating significant ripple effects acros
 
 As Code Brew Labs points out, platforms can launch compliant AI-powered FinTech systems that integrate AIdriven fraud detection, automated compliance, and personalized financial insights within 45 days. This rapid deployment enables businesses to capture market share quickly.
 
-The timing for this shift is particularly opportune. Fintech investments are projected to hit $37 billion by 2026, indicating strong investor confidence in the sector's growth potential.
+Investors are putting money into the field. Global fintech investment reached [$103.1 billion in the first half of 2026](https://kpmg.com/xx/en/what-we-do/industries/financial-services/pulse-of-fintech.html), according to KPMG. A single deal, the purchase of a large payments company, made up $24.3 billion of that.
 
 This growth is partly fueled by substantial market gaps: only 15% of small businesses currently use digital banking, and merely 30% of gig workers have access to proper payment solutions. AI-powered FinTech can effectively address these underserved segments, driving financial inclusion which is now recognized as a vital growth strategy, not just good ethics.
 
