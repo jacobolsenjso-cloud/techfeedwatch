@@ -31,7 +31,7 @@ jobs:
 
       # 13/12-2026: fejler den, røres ingen artikler. Den sikrer, at artikler med egne webkilder aldrig slettes.
       - name: Selvtest - artikler med webkilder må ikke slettes
-        run: node test-video-vaek.mjs
+        run: node test-video-vaek.mjs && node test-video-laengde.mjs
 
       - name: Scan døde videoer (skjul videoen, eller fjern artikler uden webkilder)
         run: node prune-deleted-videos.mjs --apply

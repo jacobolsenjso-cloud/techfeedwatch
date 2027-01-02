@@ -12,7 +12,7 @@ tags:
 summary: "The internet has evolved through distinct phases: Web 1.0 as a static information highway, Web 2.0 as a centralized platform economy, and Web 3.0 as an emerging decentralized vision. Web 2.0 facilitated user interaction but concentrated power and data with major tech corporations. Web 3.0 aims to redistribute control through blockchain, smart contracts, and cryptocurrencies, promising a more equitable digital field where users regain ownership of their data and digital assets. This shift introduces new technical complexities, economic models, and significant debates about scalability and market integrity."
 metaDescription: "How Web 2.0 and Web 3.0 differ on data ownership and control, what blockchains change, and the criticism and 2022 crash that tested Web3."
 targetQuestion: "what is web2 and what is web3"
-duration: "1:16:46"
+duration: "9:28"
 viewCount: 1105272
 viewsUpdated: "2027-01-01"
 thumbMax: true

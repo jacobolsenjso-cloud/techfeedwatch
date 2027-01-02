@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import 'dotenv/config';
+import { isoTilSekunder, retLaengde } from './src/lib/video-laengde.mjs';
 
 const DIR = 'src/content/videos';
 // Nøglen hedder Youtube_API_KEY i .env lokalt. Windows er ligeglad med store og
@@ -37,9 +38,10 @@ console.log(`${entries.length} artikler med video-id af ${files.length} filer`);
 // et billede der giver 404 for 18 af videoerne.
 const views = new Map();
 const hasMaxres = new Map();
+const laengder = new Map(); // contentDetails: videoens længde, heller ingen ekstra kvote
 for (let i = 0; i < entries.length; i += 50) {
   const batch = entries.slice(i, i + 50);
-  const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${batch.map((e) => e.id).join(',')}&key=${KEY}`;
+  const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${batch.map((e) => e.id).join(',')}&key=${KEY}`;
   const res = await fetch(url);
   if (!res.ok) { console.error(`Kald ${i / 50 + 1} fejlede: ${res.status}`); continue; }
   const data = await res.json();
@@ -47,6 +49,7 @@ for (let i = 0; i < entries.length; i += 50) {
     const v = Number(item.statistics?.viewCount);
     if (Number.isFinite(v)) views.set(item.id, v);
     hasMaxres.set(item.id, Boolean(item.snippet?.thumbnails?.maxres));
+    laengder.set(item.id, isoTilSekunder(item.contentDetails?.duration));
   }
   console.log(`kald ${i / 50 + 1}: ${data.items?.length || 0} svar`);
 }
@@ -60,13 +63,17 @@ for (const e of entries) {
   // prune-videos.yml's opgave at fjerne artikler hvis kilden er væk.
   if (v === undefined) { missing++; continue; }
 
+  // Forkert længde rettes efter YouTubes tal (se src/lib/video-laengde.mjs).
+  const rettet = retLaengde(e.raw, laengder.get(e.id));
+  const laengdeSame = rettet === e.raw;
+  if (!laengdeSame) { console.log(`Længde rettet: ${e.file}`); e.raw = rettet; }
+
   const already = e.raw.match(/^viewCount:\s*(\d+)/m)?.[1];
   const maxres = hasMaxres.get(e.id) === true;
   const maxresLine = e.raw.match(/^thumbMax:\s*(true|false)\s*$/m)?.[1];
   const maxresSame = maxresLine !== undefined && (maxresLine === 'true') === maxres;
-  // Skriv kun hvis noget faktisk har ændret sig — hverken visningstal eller
-  // thumbMax. Ellers rører vi 371 filer hver tredje dag for ingenting.
-  if (already && Number(already) === v && maxresSame) { unchanged++; continue; }
+  // Skriv kun hvis noget faktisk har ændret sig: visningstal, thumbMax eller længde. Ellers rører vi 371 filer hver tredje dag for ingenting.
+  if (already && Number(already) === v && maxresSame && laengdeSame) { unchanged++; continue; }
 
   let out;
   if (already !== undefined) {

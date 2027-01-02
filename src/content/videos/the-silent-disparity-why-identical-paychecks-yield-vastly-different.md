@@ -12,7 +12,7 @@ tags:
 summary: "Wealth accumulation involves consistently positioning money in assets that outpace inflation, leveraging the power of compounding over extended periods. This process often feels slow initially, but leads to significant growth by strategically overcoming behavioral biases like chasing short-term gains. True accumulation prioritizes 'time in the market' over market timing, focusing on asset selection and sustained contributions to amplify returns."
 metaDescription: "Understand wealth accumulation: how consistent investing in growth assets beats inflation and compounds wealth over time for financial stability."
 targetQuestion: "what is wealth accumulation"
-duration: "1:04:54"
+duration: "5:36"
 viewCount: 3
 viewsUpdated: "2026-09-14"
 thumbMax: false

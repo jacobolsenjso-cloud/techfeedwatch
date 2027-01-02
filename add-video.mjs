@@ -38,6 +38,7 @@ import { hentForslag, PRAEFIKSER, godtForslag } from './src/lib/suggest.mjs';
 import { gemKladde } from './src/lib/kladder.mjs';
 import { emneskift } from './src/lib/emnevaern.mjs';
 import { vurderRest } from './src/lib/naestenfaerdig.mjs';
+import { sekunderFraTransskript } from './src/lib/video-laengde.mjs';
 // Videoen må højst levere så mange konkrete detaljer, at den forbliver et supplement (var 5).
 const MIN_VIDEO_DETALJER = 2;
 // Så mange ensidige sætninger må stå tilbage efter redaktørens rettelse (12/10, se stoppet nedenfor).
@@ -525,9 +526,10 @@ async function run() {
       text = transcript.map(t => t.text).join(' ');
 
       const lastT = transcript[transcript.length - 1];
-      const totalSeconds = Math.floor(lastT.offset / 1000 + lastT.duration);
+      const totalSeconds = sekunderFraTransskript(lastT);
       // Sikkerhedsnet: hvis metadata-kaldet ovenfor fejlede, fanges korte videoer her
-      if (totalSeconds > 0 && totalSeconds < MIN_DURATION_SECONDS) {
+      // (kun da: undertekster kan slutte før videoen, så YouTubes eget tal går forud)
+      if (metaSek === 0 && totalSeconds > 0 && totalSeconds < MIN_DURATION_SECONDS) {
         console.log(`⏭️ Sprunget over: videoen er ${totalSeconds}s (under ${MIN_DURATION_SECONDS}s).`);
         return;
       }

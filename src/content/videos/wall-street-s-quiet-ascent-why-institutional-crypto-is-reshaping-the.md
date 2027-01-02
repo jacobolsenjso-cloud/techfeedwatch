@@ -12,7 +12,7 @@ tags:
 summary: "Institutional adoption of crypto signifies the growing involvement of large financial entities in digital asset markets and blockchain technology. This extends beyond simple asset acquisition to complex financial engineering and integration of underlying distributed ledger technology. The shift is prompting market consolidation, where established players leverage blockchain for infrastructure and services, often without requiring direct token ownership. This evolving dynamic highlights a strategic reorientation by traditional finance towards digital assets, redefining the industry's future."
 metaDescription: "Understand institutional adoption of crypto: how big money, from MicroStrategy to JP Morgan, is integrating digital assets."
 targetQuestion: "what is institutional adoption of crypto"
-duration: "1:08:10"
+duration: "14:52"
 viewCount: 15497
 viewsUpdated: "2026-12-28"
 thumbMax: true

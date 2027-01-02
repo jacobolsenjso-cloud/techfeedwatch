@@ -12,7 +12,7 @@ tags:
 targetQuestion: "how to earn passive income with crypto"
 summary: "Yes, you can earn passive income with crypto, mostly through staking, but the pay is small and the risk is large. Staking ether paid about 2.44% a year on January 1, 2027. During 2026, the price of ether fell about 46%, so anyone who held it all year lost far more than they earned."
 metaDescription: "Crypto can pay you, but how much? See what $1,000 in staked ether earns, why it can still lose value, and how to spot fake rewards and airdrops."
-duration: "52:55"
+duration: "9:36"
 viewCount: 149878
 viewsUpdated: "2027-01-01"
 thumbMax: true
