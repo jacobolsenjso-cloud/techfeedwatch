@@ -30,6 +30,7 @@ Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`)
 | `omskriv-gamle.yml` | starter 06:37, kun ons | selvtest (`test-brain-check`) → op til 2 omskrivninger + faktatjek → kladder; kun når under 2 kladder venter (`KLADDE_LOFT`). Stikprøven er slukket 30/11-2026 |
 | `daglig-rapport.yml` | starter 07:37 | morgenrapport (`daglig-rapport.mjs`) |
 | `hent-kurser.yml` | starter den 1. kl. 03:37 | kryptokurser til DCA-værktøjet |
+| `hent-robotlister.yml` | starter 05:37 hver dag | AI-firmaernes IP-lister til AI Bot Radar og AI Bot Verifier (`hent-robotlister.mjs`), gratis |
 | `indexnow.yml` | egen tidsplan 02:41, 08:41, 14:41, 20:41 | melder nye/ændrede adresser til Bing |
 | `tomgang.yml` | egen tidsplan 03:43, 11:43, 19:43 | alarm hvis robotten ikke har SKREVET i 100 t (ingen alarm når køen er fuld) |
 | `prune-videos.yml` | egen tidsplan hver 3. dag 04:00 | fjerner artikler med slettet video (301), opdaterer visningstal, trend-punkt |
@@ -41,7 +42,7 @@ Omskrivning af gamle artikler (`omskriv-gamle.mjs` → `add-video.mjs --erstat`)
 
 ## Cloudflare
 - **Pages-projektet `techfeedwatch`** (konto `jacob-sites`): variabler `ACCESS_TEAM`, `ACCESS_AUD`, `GODKEND_EMAIL` (tekst), `KLADDE_NOEGLE`, `YOUTUBE_API_KEY` (Secret). KV-binding `GODKEND` = `tfw-godkend`.
-- **Funktioner (`functions/api/`):** `godkend.js` (Access-låst: kladder + beslutninger), `kladde-beslutninger.js` (offentlig kun-læs), `video-data.js`.
+- **Funktioner (`functions/api/`):** `godkend.js` (Access-låst: kladder + beslutninger), `kladde-beslutninger.js` (offentlig kun-læs), `video-data.js`, `site-passport.js` (læser robots.txt og forsiden på det site, den besøgende skriver; gemmer intet), `website-inspection.js` (én side eller ét sitemap pr. kald; gemmer intet).
 - **Access-app "TechFeedWatch godkend":** kun `/godkend` og `/api/godkend`, kun Jacobs e-mail.
 - **Workers:** `tfw-starter` (tidsplan + push-kald), `tfw-push` (app-beskeder, `cloudflare/push/`), `cloudflare/pagespeed/` og `cloudflare/transskript-proxy/` (status ikke målt; transskript-vejen lukket 16/9 — YouTube blokerer datacentre). Sendes op med `npx wrangler deploy` i mappen.
 
