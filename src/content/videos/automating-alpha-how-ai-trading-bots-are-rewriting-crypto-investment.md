@@ -115,7 +115,7 @@ The video is from Coin Bureau and was published in October 2025. It shows the di
 
 Its most useful point is that the AI should be a helper. It gets a trade ready, and you check it before you say yes. Treat the answer as a first draft.
 
-The video came out before the 2026 studies above, so those results are not in it.
+Keep in mind that the video also promotes one product. It shows an AI helper inside the Bitget exchange, with a link and a sign-up bonus. It does not show test results for how much the helper earns. It also came out before the 2026 studies above.
 
 ## Is it worth it?
 

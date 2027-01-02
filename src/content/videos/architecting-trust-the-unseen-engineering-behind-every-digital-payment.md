@@ -115,7 +115,7 @@ Instant payments make this more important. When money moves in seconds, there is
 
 ## What does the video add?
 
-The video is from Code with Lucian and was published in January 2023. It lasts about 31 minutes and is made for people who build software. It goes deeper into how to design a payment system that can handle errors.
+The video is from Code with Lucian and was published in January 2023. It lasts about 32 minutes and is made for people who build software and want to practice for job interviews. The first three minutes follow a card payment from the shop to your bank and back, much like steps 1 to 4 above. The rest is about how to build a payment system that can handle errors, so it is more technical than this article.
 
 The ideas about retries and double payments still hold. The video is older than FedNow, which opened in July 2023, so look at newer sources for instant payments.
 

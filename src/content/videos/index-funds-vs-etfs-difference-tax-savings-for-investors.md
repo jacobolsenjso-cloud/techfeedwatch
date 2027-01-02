@@ -125,7 +125,7 @@ The line between the two is also getting thinner. Some funds now sell both a mut
 
 The video is from WealthBlueprint. It was published in June 2026 and lasts about five minutes. It compares the ETF method to swapping one house for another, where no cash changes hands. That is a handy way to remember it.
 
-The video leans toward ETFs in normal accounts. It is worth adding that many index mutual funds pay out no gains, and that a switch can cost tax.
+The video tells you to change from a mutual fund to an ETF in a normal account, and it links to three brokers. It says this can save a lot of money over 20 or 30 years, but it does not show the sums. It also leaves out two things: many index mutual funds pay out no gains, and the switch itself can cost tax.
 
 ## Is it worth it?
 
