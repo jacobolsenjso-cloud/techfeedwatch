@@ -5,7 +5,7 @@ channelTitle: "Ask Leo!"
 channelId: "UCIcDD_2ewPpM6dk9rZlHEBA"
 publishedAt: "2026-09-26T15:00:01Z"
 date: "2026-09-27"
-updated: "2026-12-17"
+updated: "2027-01-02"
 tags:
   - "Coding"
   - "AI & Tech"
@@ -67,7 +67,7 @@ Coding is used in almost every industry. Banks use it to move money and spot fra
 
 When software sits behind money and medical records, small mistakes can grow into big ones. That is why I think the security side of tech deserves extra patience. In cybersecurity especially, certifications and thoroughness matter, because one error there can damage the whole job you are protecting.
 
-Many people who build software no longer work in a tech department. [Gartner](https://www.gartner.com/en/articles/ai-in-software-engineering), a technology research firm, projects that developers and business technologists outside formal IT departments will make up at least 80% of low-code tool users by 2026. Low-code tools let people build apps by connecting ready-made blocks instead of typing every line. A business technologist is an employee who builds tools for their own team without being a full-time programmer.
+Many people who build software no longer work in a tech department. In 2022, the technology research firm Gartner [forecast](https://www.gartner.com/en/newsroom/press-releases/2022-12-13-gartner-forecasts-worldwide-low-code-development-technologies-market-to-grow-20-percent-in-2023) that developers outside formal IT departments would make up at least 80% of low-code tool users by 2026, up from 60% in 2021. We found no later count that shows whether it came true. Low-code tools let people build apps by connecting ready-made blocks instead of typing every line.
 
 A nurse, an accountant or a warehouse manager can now automate a boring task. That work still follows coding logic: define the steps, test them, fix what breaks.
 
@@ -87,7 +87,7 @@ Some tools now act on their own. [Coding agents](/video/how-coding-agents-work-a
 
 For many people who want a tech career, yes, though how much coding is needed depends on the role, and some jobs involve less hands-on coding than others. AI tools are common among developers, yet the survey figures above show that many of them distrust how accurate AI-generated code is.
 
-Gartner's 80% low-code figure shows that many people now build tools without being full-time programmers. Not every student needs to become a software engineer.
+Gartner put 60% of low-code users outside formal IT departments in 2021. So many people build tools without programming being their main job. Not every student needs to become a software engineer.
 
 AI tools also depend on the instructions they receive. Clear, narrow requests often work better than long, vague ones, though some tasks do need more detail. A sensible habit is to ask one or two questions at a time and ask the tool to repeat the task back before it starts.
 
@@ -116,6 +116,7 @@ Start small, pick one language, and build something you care about. The skills i
 
 ## Sources
 
+- [Gartner Forecasts Worldwide Low-Code Development Technologies Market to Grow 20% in 2023](https://www.gartner.com/en/newsroom/press-releases/2022-12-13-gartner-forecasts-worldwide-low-code-development-technologies-market-to-grow-20-percent-in-2023) — gartner.com
 - [Software Developer Cost 2026: What Hiring Costs | Ryz Labs](https://www.ryzlabs.com/rates/cost-to-hire-software-developer) — ryzlabs.com
 - [Software engineer salary statistics 2026: pay by country, level and stack Blog | RocketDevs](https://rocketdevs.com/blog/software-engineer-salary-statistics) — rocketdevs.com
 - [How much does a software developer make?](https://www.herzing.edu/faq/how-much-software-developer-makes) — herzing.edu

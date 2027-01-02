@@ -5,7 +5,7 @@ channelTitle: "The wealth matrix "
 channelId: "UCACBsyRzPLJGdyFbEd6b-HA"
 publishedAt: "2025-10-28T13:21:04Z"
 date: "2026-07-12"
-updated: "2026-10-25"
+updated: "2027-01-02"
 tags:
   - "Fintech"
   - "Business & Money"
@@ -30,7 +30,7 @@ keyFacts:
   - text: "The global fintech sector generated approximately $650 billion in revenues in 2025, but still represents only about 4% of the total $15 trillion financial services industry revenue pool."
     source: "McKinsey & Company"
     url: "https://www.mckinsey.com/industries/financial-services/our-insights/the-next-age-of-fintech-ai-digital-assets-and-new-paths-to-success"
-  - text: "Global fintech venture capital began recovering in 2026, with the Americas generating $47.1 billion in deal activity in the first half of the year following two years of sharp post-2021 market contraction."
+  - text: "Fintech investment in the Americas rose to $86.9 billion in the first half of 2026, up from $47.1 billion in the half-year before."
     source: "KPMG International"
     url: "https://kpmg.com/xx/en/what-we-do/industries/financial-services/pulse-of-fintech.html"
 ---
@@ -78,7 +78,7 @@ To survive, consumer platforms have overhauled their fintech business models. Th
 
 Boston Consulting Group and FT Partners recorded 22% year-over-year revenue growth. They noted that 74% of the largest publicly traded fintech firms achieved profitability.
 
-Capital markets now demand sustainable cash flow instead of unmonetized user numbers. According to KPMG International, fintech venture capital in the Americas generated $47.1 billion in deal activity in the first half of 2026. This figure follows two years of sharp post-2021 market contraction, according to KPMG International.
+Capital markets now demand sustainable cash flow instead of unmonetized user numbers. According to KPMG International, fintech investment in the Americas rose to $86.9 billion in the first half of 2026. It was $47.1 billion in the half-year before. The figures cover company purchases, private equity and venture capital.
 
 ## How are regulators restricting AI lending and open banking?
 
@@ -115,7 +115,7 @@ This process bypasses payment networks like Visa and Mastercard. The creator obs
 
 Asset management giants are moving traditional investments onto distributed systems. The wealth matrix notes that [BlackRock](https://www.blackrock.com/dk) and Franklin Templeton are already tokenizing assets like US treasuries and real estate.
 
-The wealth matrix projects that traditional assets will trade on chain 24/7 by 2026. On chain means transactions are recorded directly on shared blockchain networks.
+The wealth matrix predicted that traditional assets would trade on chain 24/7 by 2026. On chain means transactions are recorded directly on shared blockchain networks. The prediction has only partly come true. In October 2026, DTCC, a company that handles the paperwork behind US stock trades, [opened a service for tokens](https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-goes-live). Banks and brokers that sign up can turn some of the securities it holds into digital tokens. Nasdaq plans [a separate market for tokenized shares](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-launch-issuer-centric-venue-tokenized-equities) in the second quarter of 2027, if regulators approve it.
 
 The creator also explains that the ISO 20022 messaging standard became the universal financial communication format in 2025. This standard reduces cross-border transfer errors. In Europe, the European Digital Identity Wallet enables instant verification for new financial accounts.
 
@@ -125,6 +125,8 @@ Biometrics help defend consumers as criminals deploy voice cloning and deepfakes
 
 ## Sources
 
+- [DTCC Tokenization Service Goes Live](https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-goes-live) — dtcc.com
+- [Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-launch-issuer-centric-venue-tokenized-equities) — nasdaq.com
 - [1june2026 global fintech revenues surpass half trillion dollars](https://www.bcg.com/press/1june2026-global-fintech-revenues-surpass-half-trillion-dollars) — bcg.com
 - [The next age of fintech ai digital assets and new paths to success](https://www.mckinsey.com/industries/financial-services/our-insights/the-next-age-of-fintech-ai-digital-assets-and-new-paths-to-success) — mckinsey.com
 - [Fintechs scaled winners emerging disruptors](https://www.bcg.com/publications/2025/fintechs-scaled-winners-emerging-disruptors) — bcg.com

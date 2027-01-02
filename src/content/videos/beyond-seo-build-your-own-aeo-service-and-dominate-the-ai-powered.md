@@ -5,7 +5,7 @@ channelTitle: "Dedi Styawan"
 channelId: "UCexGb-0JJMsKzqp7bSD-6UQ"
 publishedAt: "2026-04-08T10:54:46Z"
 date: "2026-07-11"
-updated: "2026-10-26"
+updated: "2027-01-02"
 tags:
   - "AI & Tech"
   - "SEO"
@@ -30,12 +30,12 @@ keyFacts:
   - text: "There are no separate markup requirements, special tags, or files such as LLMS.txt required to appear in generative AI search experiences, and site owners should avoid third-party services that claim proprietary hacks for AEO."
     source: "Google Search Central documentation"
     url: "https://developers.google.com/search/docs/appearance/ai-features"
-  - text: "Traditional search engine volume was forecast in February 2024 to drop 25% by 2026 as search marketing lost market share to AI chatbots and conversational virtual agents."
-    source: "Gartner"
-    url: "https://www.gartner.com/en/newsroom/press-releases/2024-02-19-gartner-predicts-search-engine-volume-will-drop-25-percent-by-2026-due-to-ai-chatbots-and-other-virtual-agents"
-  - text: "Marketing leaders must integrate answer engine optimization alongside search engine optimization because more than one-third of web content was projected to be produced exclusively for AI and search engine consumption by 2026."
-    source: "Gartner"
-    url: "https://www.gartner.com/en/webinar/775391/1757027-integrate-aeo-and-seo-improve-online-search-and-answer-engine-visibility"
+  - text: "Google searches grew at their fastest yearly rate in five years, Alphabet said in October 2026."
+    source: "Alphabet"
+    url: "https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/"
+  - text: "Over one-third of the web pages published after ChatGPT came out show signs of AI writing, based on a sample from July 2026."
+    source: "Pew Research Center"
+    url: "https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/"
 factChecked: "2026-10-26"
 ---
 
@@ -106,13 +106,15 @@ For a deeper look at related strategies, explore [the difference between GEO and
 
 AEO is not replacing traditional search engine optimization. Conversational engines rely entirely on classic SEO indexing to discover source material. Generative models cannot answer questions without accessing an underlying web index.
 
-User search behavior, however, is undergoing a measurable realignment. According to Gartner, traditional search engine volume was forecast in February 2024 to drop 25% by 2026.
+In February 2024, Gartner forecast that traditional search engine volume would drop 25% by 2026, because people would ask AI chatbots instead.
 
-This drop occurs as search marketing loses market share to AI chatbots and conversational virtual agents. People increasingly treat search bars like research assistants.
+Google's own growth figure points the other way. In October 2026, its parent company Alphabet said searches were [growing at the fastest rate in five years](https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/). Alphabet said its AI features helped drive that growth.
+
+Search habits are changing too. People increasingly treat search bars like research assistants.
 
 This shift does not eliminate the need for websites. According to Gartner, marketing leaders must integrate answer engine optimization alongside search engine optimization.
 
-Gartner projected that more than one-third of web content would be produced exclusively for AI and search engine consumption by 2026. Websites now serve human readers and automated evaluation agents simultaneously.
+AI also writes more of the web. Pew Research Center checked web pages in July 2026 and found [signs of AI writing in over one-third of pages](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) published after ChatGPT came out. Websites now serve human readers and automated evaluation agents simultaneously.
 
 Smaller publishers face genuine hurdles in this evolving environment. An empirical study was published on arXiv in June 2026 analyzing 102,025 prompt responses across five AI search engines, according to arXiv:2606.20065. According to this study, corporate websites accounted for 78% of all source citations in AI answers.
 
@@ -176,6 +178,8 @@ Styawan warns that if business owners wait, the space will become far more crowd
 I completely agree with the skepticism around push-button software that promises top rankings, because that simply never holds true. AI is a fantastic helper for drafting and shaping content, but it cannot replace manual work and real human thought.
 ## Sources
 
+- [Q3 2026 earnings call: Remarks from our CEO](https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/) — blog.google
+- [How Much of the Internet Is Written With AI?](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) — pewresearch.org
 - [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) — google.com
 - [Generative engine optimization - Wikipedia](https://en.wikipedia.org/wiki/Generative_engine_optimization) — wikipedia.org
 - [AI Features and Your Website | Google Search Central &nbsp;|&nbsp; Documentation &nbsp;|&nbsp; Google for Developers](https://developers.google.com/search/docs/appearance/ai-features) — google.com
