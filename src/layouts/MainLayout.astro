@@ -114,7 +114,7 @@ if (currentPath.startsWith('/video/')) {
   if (title) breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 3, "name": title, "item": `https://techfeedwatch.com${currentPath}` });
 } else if (currentPath !== '/') {
   // Gør f.eks. '/watch-later' til 'Watch later'
-  let sectionName = currentPath === '/watch-later' ? 'read later' : currentPath.replace('/', '').replace(/-/g, ' ');
+  let sectionName = currentPath === '/watch-later' ? 'read later' : currentPath.startsWith('/cart-trap') ? 'The Cart Trap' : currentPath.replace('/', '').replace(/-/g, ' ');
   sectionName = sectionName.charAt(0).toUpperCase() + sectionName.slice(1);
   breadcrumbSchema.itemListElement.push({ "@type": "ListItem", "position": 2, "name": sectionName, "item": `https://techfeedwatch.com${currentPath}` });
 }
@@ -484,7 +484,7 @@ const siteSchema = [
     <script is:inline>
       (function () {
         if (location.pathname.indexOf('/embed/') === 0) return; // ingen annoncer i indsæt-udgaven
-        if (location.pathname.indexOf('/tools/pretend-shop') === 0) return; // en rigtig annonce kan forveksles med legebutikken
+        if (location.pathname.indexOf('/cart-trap') === 0) return; // en rigtig annonce kan forveksles med legebutikken
         var startet = false;
         function start() {
           if (startet) return;
@@ -999,6 +999,10 @@ const siteSchema = [
         <a href="/trends" class={`nav-item ${currentPath.startsWith('/trends') ? 'active' : ''}`}>
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 5.5-5.5 3.5 3.5L21 5"/><path d="M15 5h6v6"/></svg>
           Trends
+        </a>
+        <a href="/cart-trap/" class={`nav-item ${currentPath.startsWith('/cart-trap') ? 'active' : ''}`}>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2.300 11h10l2-8H6.300"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/></svg>
+          The Cart Trap
         </a>
         {/* Kun telefon: samme handling som #themeToggle i topbjælken */}
         <button type="button" id="temaMenu" class="nav-item nav-tema">

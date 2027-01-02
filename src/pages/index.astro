@@ -1,4 +1,5 @@
 ---
+import { BILLEDER } from '../lib/koebeleg-billeder.mjs';
 import { visKanal } from '../lib/kanal.mjs';
 import { kunAabne } from '../lib/aabne-artikler.mjs';
 import fs from 'node:fs';
@@ -246,6 +247,16 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
 
     /* Værktøjsstribe. Visuelt tydeligt adskilt fra artikelgriddet, så det ikke
        læses som endnu en række artikler. */
+    .home-trap { display: flex; align-items: center; gap: 24px; margin: 36px 0; padding: 20px 24px; border-radius: 18px; background-color: #1e2f66; background-image: linear-gradient(120deg, #1e2f66, #4c1d95); color: #fff; text-decoration: none; }
+    .home-trap:hover .home-trap-knap { background: #dbeafe; }
+    .home-trap-billeder { display: flex; gap: 8px; flex: none; }
+    .home-trap-billeder svg { width: 92px; height: 69px; border-radius: 12px; }
+    .home-trap-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; line-height: 1.4; }
+    .home-trap-tekst strong { font-size: 1.35rem; line-height: 1.2; }
+    .home-trap-maerke { padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; font-size: .85rem; font-weight: 800; }
+    .home-trap-maerke small { font-size: 1em; font-weight: 500; }
+    .home-trap-knap { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 12px; background: #fff; color: #1e2f66; font-weight: 700; }
+    @media (max-width: 768px) { .home-trap { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; } .home-trap-billeder svg { flex: 1; width: 0; height: auto; aspect-ratio: 4 / 3; } .home-trap-knap { justify-content: center; } }
     .home-tools {
       margin: 44px 0; padding: 26px;
       background: var(--hover-bg);
@@ -499,6 +510,17 @@ const antalOrd = Object.keys(import.meta.glob('../content/glossary/*.md')).lengt
           <a href="/latest/" class="tab-more">All latest articles →</a>
         </div>
       </section>
+
+      {/* The Cart Trap (Jacob 2/1-2027: butikken skal have sin egen side og ikke ligge blandt værktøjerne) */}
+      <a href="/cart-trap/" class="home-trap">
+        <span class="home-trap-billeder" aria-hidden="true">{['earbuds', 'robot', 'lamp'].map((id) => <svg viewBox="0 0 160 120" style={`background:linear-gradient(145deg,${BILLEDER[id][0]},${BILLEDER[id][1]})`} set:html={BILLEDER[id][2]} />)}</span>
+        <span class="home-trap-tekst">
+          <span class="home-trap-maerke">Only 3 left! <small>(Not really.)</small></span>
+          <strong>The Cart Trap</strong>
+          <span>A pretend store where nothing is for sale. Can you spot the tricks?</span>
+        </span>
+        <span class="home-trap-knap">Step inside</span>
+      </a>
 
       {/* 3) Ét stort kort: bryder rækken af ens kort. */}
       {stortKort && (

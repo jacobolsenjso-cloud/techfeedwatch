@@ -2,6 +2,7 @@
 // /tools/news-globe/ -> tools-news-globe, /tools/ -> tools. Andre sider: null (standardbilledet).
 // Billederne laves af lav-delekort.mjs. Mangler et, laver lav-delekort-reserve.mjs det under bygningen.
 export function delekortNavn(sti) {
+  if (/^\/cart-trap\/?$/.test(String(sti))) return 'cart-trap';
   const m = String(sti).match(/^\/(tools|guides|data)(?:\/([a-z0-9-]+))?\/?$/);
   return m ? [m[1], m[2]].filter(Boolean).join('-') : null;
 }

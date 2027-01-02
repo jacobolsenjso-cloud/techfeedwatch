@@ -75,7 +75,8 @@ const SKUD = {
   'tools-ai-bot-radar': { felt: '#rrCanvas', b: 620 },
   'tools-ai-bot-verifier': { felt: '.pk-scene', b: 480, goer: klik('bvEks'), foto: { ro: 16000 } },
   'tools-attack-tracer': { felt: '#atDom', videre: true, b: 620, goer: klik('atEks') },
-  'tools-pretend-shop': { felt: '.ps-varer', b: 620, goer: klik('psAabn') },
+  // Butikken deler beskederne tilfældigt ud: start forfra, til den første vare har "Only 3 left!"
+  'cart-trap': { felt: '.ps-varer', b: 620, goer: (p) => p.evaluate(() => { for (let i = 0; i < 2000; i++) { document.getElementById('psAabn').click(); if (document.querySelector('.ps-varer li .ps-besked').textContent.trim() === 'Only 3 left!') return; } throw new Error('ingen "Only 3 left!"'); }) },
   'tools-claude-md-templates': { felt: '.sk-flade', videre: true, b: 760 },
   'tools-how-ai-agents-get-tricked': { felt: '#asDom', videre: true, b: 620 },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
@@ -141,6 +142,7 @@ function pynt(s) {
   if (k) return { ikon: k.icon, farve: KATEGORIFARVE[k.id], over: 'Free tools' };
   if (s.navn.startsWith('guides')) return { ikon: '🧭', farve: `color-mix(in srgb, ${TAG_COLORS[s.emne] || '#22d3ee'} 55%, #dbeafe)`, over: s.emne ? `Guide · ${s.emne}` : 'Guides' };
   if (s.navn.startsWith('data')) return { ikon: '📊', farve: '#34d399', over: 'Data' };
+  if (s.navn === 'cart-trap') return { ikon: '🛒', farve: '#fbbf24', over: 'The Cart Trap' };
   return { ikon: '🧰', farve: '#22d3ee', over: 'Free tools' };
 }
 
@@ -154,7 +156,7 @@ body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;colo
 .stribe{position:absolute;inset:0 auto 0 0;width:16px;background:${farve}}
 .tekst{position:absolute;left:72px;top:56px;bottom:138px;width:${foto ? 470 : 700}px;display:flex;flex-direction:column;justify-content:center}
 .over{font-size:25px;font-weight:650;color:${farve};margin-bottom:20px}
-h1{font-size:${foto ? 66 : 84}px;line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+h1{font-size:${s.navn === 'cart-trap' ? 104 : foto ? 66 : 84}px;line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
 p{font-size:${foto ? 25 : 29}px;line-height:1.36;color:#cbd5e1;margin-top:${foto ? 18 : 24}px;font-weight:450}
 .maerke{position:absolute;left:72px;bottom:50px;display:flex;align-items:center;gap:14px;font-size:30px}
 .maerke svg{width:52px;height:52px}

@@ -2,7 +2,7 @@
 # Filen sorteres af sort-redirects.mjs — tilføj gerne nye regler i bunden
 # og kør scriptet igen, så havner de det rigtige sted.
 
-# --- Statiske (1539) ---
+# --- Statiske (1541) ---
 /tag/ai-&-tech /tag/ai-tech/ 301
 /tag/ai-&-tech/ /tag/ai-tech/ 301
 /tag/business-&-money /tag/business-money/ 301
@@ -1542,6 +1542,8 @@
 /video/us-crypto-regulation-fit21-bill-vote-implications/ /tag/fintech/ 301
 /video/8TEauEFzqAI /tag/fintech/ 301
 /video/8TEauEFzqAI/ /tag/fintech/ 301
+/tools/pretend-shop/ /cart-trap/ 301
+/tools/pretend-shop /cart-trap/ 301
 
 # --- Dynamiske (3) ---
 /tag/ai-&-tech/page/* /tag/ai-tech/page/:splat 301

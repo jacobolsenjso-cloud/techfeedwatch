@@ -1,4 +1,4 @@
-// Små tegninger til Pretend Shop (src/pages/tools/pretend-shop.astro). Kun til bygget, så de ikke sendes med i scriptet.
+// Små tegninger til The Cart Trap (src/pages/cart-trap.astro) og feltet på forsiden. Kun til bygget, så de ikke sendes med i scriptet.
 // viewBox 0 0 160 120. [baggrund fra, baggrund til, tegning]
 export const BILLEDER = {
   earbuds: ['#dbeafe', '#a5b4fc', `<rect x="44" y="50" width="72" height="46" rx="20" fill="#fff"/><path d="M44 70h72" stroke="#c7d2fe" stroke-width="3"/><circle cx="80" cy="82" r="3" fill="#22c55e"/><g fill="#1e1b4b"><rect x="57" y="30" width="9" height="32" rx="4.5"/><circle cx="63" cy="30" r="11"/><rect x="94" y="30" width="9" height="32" rx="4.5"/><circle cx="97" cy="30" r="11"/></g><g fill="#818cf8"><circle cx="66" cy="29" r="4"/><circle cx="94" cy="29" r="4"/></g>`],

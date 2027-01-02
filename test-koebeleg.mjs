@@ -1,4 +1,4 @@
-// Pretend Shop: summerne skal passe, og rapporten må aldrig nævne et trick, man ikke så. Kør: node test-koebeleg.mjs
+// The Cart Trap: summerne skal passe, og rapporten må aldrig nævne et trick, man ikke så. Kør: node test-koebeleg.mjs
 import fs from 'node:fs';
 import * as K from './src/lib/koebeleg.mjs';
 import { BILLEDER } from './src/lib/koebeleg-billeder.mjs';
@@ -47,9 +47,9 @@ er('tages en vare ud, kan linjen dukke op', K.moedte(K.tagUd(K.laegI(dyr, 'lamp'
 // Svaret
 const r = K.resultat(k, ['fan']);
 t('forskel', [r.valgt, r.beholdt, r.forskel, r.antal, r.beholdtAntal], [7800, 1900, 5900, 2, 1]);
-t('intet beholdt', K.dom(K.resultat(k, [])), ['$78 less on a second look', 'Your basket came to $78. When you looked again, you did not want any of it.']);
+t('intet beholdt', K.dom(K.resultat(k, [])), ['$78 less on a second look', 'Your cart came to $78. When you looked again, you did not want any of it.']);
 t('alt beholdt', K.dom(K.resultat(k, ['fan', 'earbuds']))[0], 'You would keep it all');
-t('tom kurv', K.dom(K.resultat(K.nyTur(), []))[0], 'You left with an empty basket');
+t('tom kurv', K.dom(K.resultat(K.nyTur(), []))[0], 'You left with an empty cart');
 t('id der ikke er i kurven tæller ikke', K.resultat(k, ['drone', 'plan']).beholdt, 0);
 // Fundet i gennemgangen 2/1: overraskelsen fulgte med over i den næste kurv, og rapporten glemte varer, man tog ud igen
 let o = K.gaaTil(K.laegI(K.nyTur(), 'fan'), 'kurv'); o = K.svarGave(o, true);
@@ -58,7 +58,7 @@ er('krydser man selv planen af igen, siger vi det ikke', !K.resultat(K.saetPlan(
 o = K.tagUd(o, 'fan'); t('tom kurv: overraskelsen er væk', [o.gave, K.linjer(o).length], [null, 0]);
 t('ny kurv uden overraskelse', K.linjer(K.laegI(o, 'lamp')).map((x) => x.id), ['lamp', 'plan']);
 const bm = { ...o, beskeder: { fan: { b: 'lav', tal: 2 }, drone: { b: 'lav', tal: 3 } } };
-t('taget ud igen', K.TRICKS.lav.gjorde(bm), 'You put 1 of the 2 in your basket: phone cooling fan. You took it out again.');
+t('taget ud igen', K.TRICKS.lav.gjorde(bm), 'You put 1 of the 2 in your cart: phone cooling fan. You took it out again.');
 const c = K.taelling({ ...k, beskeder: { fan: { b: 'lav', tal: 2 }, drone: { b: 'folk', tal: 9 } } });
 t('med og uden besked', c, { med: [1, 2], uden: [1, 7] });
 t('penge', [K.penge(5900), K.penge(795), K.penge(0)], ['$59', '$7.95', '$0']);
@@ -68,9 +68,9 @@ for (const tur of [K.nyTur(), k, { ...k, nulstillet: 1, gave: true, sidst: true 
   const g = x.gjorde(tur); er(`${id}: tekst`, typeof g === 'string' && g.length > 10 && !/undefined|NaN/.test(g));
 }
 // Siden må ikke kunne forveksles med en rigtig butik og må ikke gemme eller sende noget
-const side = fs.readFileSync('src/pages/tools/pretend-shop.astro', 'utf8');
+const side = fs.readFileSync('src/pages/cart-trap.astro', 'utf8');
 er('siden siger, at intet er til salg', /Nothing is for sale/i.test(side));
 er('ingen betalings- eller adressefelter', !/type="(text|email|tel|number|password)"|autocomplete="(cc|street|address)/.test(side));
 er('intet gemmes eller sendes', !/localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon/.test(side));
-er('ingen annoncer på siden', /pretend-shop/.test(fs.readFileSync('src/layouts/MainLayout.astro', 'utf8')));
+er('ingen annoncer på siden', /indexOf\('\/cart-trap'\) === 0\) return/.test(fs.readFileSync('src/layouts/MainLayout.astro', 'utf8')));
 console.log(fejl ? `${fejl} af ${antal} fejlede` : `OK: ${antal} tjek`); process.exit(fejl ? 1 : 0);
