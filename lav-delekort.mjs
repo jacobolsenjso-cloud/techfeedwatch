@@ -77,6 +77,8 @@ const SKUD = {
   'tools-attack-tracer': { felt: '#atDom', videre: true, b: 620, goer: klik('atEks') },
   // Butikken deler beskederne tilfældigt ud: start forfra, til den første vare har "Only 3 left!"
   'cart-trap': { felt: '.ps-varer', b: 620, goer: (p) => p.evaluate(() => { for (let i = 0; i < 2000; i++) { document.getElementById('psAabn').click(); if (document.querySelector('.ps-varer li .ps-besked').textContent.trim() === 'Only 3 left!') return; } throw new Error('ingen "Only 3 left!"'); }) },
+  // Nogle rum er tjekket og lyser, resten er mørke, så man kan se, hvad det går ud på
+  'home-tech-check': { felt: '.ht-hus', b: 620, goer: (p) => p.evaluate(() => { for (const id of ['tablet', 'tv', 'telefon', 'kamera']) for (const i of document.querySelectorAll(`#ht-${id} input[value="ja"]`)) i.click(); }) },
   'tools-claude-md-templates': { felt: '.sk-flade', videre: true, b: 760 },
   'tools-how-ai-agents-get-tricked': { felt: '#asDom', videre: true, b: 620 },
   'tools-ai-crawler-checker': { felt: '.st-stats', b: 620, videre: true },
@@ -143,6 +145,7 @@ function pynt(s) {
   if (s.navn.startsWith('guides')) return { ikon: '🧭', farve: `color-mix(in srgb, ${TAG_COLORS[s.emne] || '#22d3ee'} 55%, #dbeafe)`, over: s.emne ? `Guide · ${s.emne}` : 'Guides' };
   if (s.navn.startsWith('data')) return { ikon: '📊', farve: '#34d399', over: 'Data' };
   if (s.navn === 'cart-trap') return { ikon: '🛒', farve: '#fbbf24', over: 'The Cart Trap' };
+  if (s.navn === 'home-tech-check') return { ikon: '🏠', farve: '#fbbf24', over: 'Home Tech Check' };
   return { ikon: '🧰', farve: '#22d3ee', over: 'Free tools' };
 }
 

@@ -22,6 +22,7 @@ export function delekortSider(dist, { TOOLS = [], TOOL_CATEGORIES = [] } = {}) {
   const ud = [];
   // The Cart Trap har sin egen tekst på kortet (Jacobs valg 2/1-2027)
   if (fs.existsSync(path.join(dist, 'cart-trap', 'index.html'))) ud.push({ navn: 'cart-trap', sti: '/cart-trap/', titel: 'Only 3 left!', linje: '(Not really.) A pretend store that shows you its sales tricks. Nothing is for sale.', emne: '' });
+  if (fs.existsSync(path.join(dist, 'home-tech-check', 'index.html'))) ud.push({ navn: 'home-tech-check', sti: '/home-tech-check/', titel: 'Is your home tech safe?', linje: 'Walk through the house, turn on the lights and get a to-do list.', emne: '' });
   for (const del of ['tools', 'guides', 'data']) {
     const rod = path.join(dist, del);
     if (!fs.existsSync(rod)) continue;

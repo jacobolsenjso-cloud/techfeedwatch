@@ -40,6 +40,7 @@ const PAGES = [
   ['værktøj: advarselstegn', '/tools/claude-md-checker/'],
   ['værktøj: skabeloner', '/tools/claude-md-templates/'],
   ['the cart trap', '/cart-trap/'],
+  ['home tech check', '/home-tech-check/'],
   ['glossar', '/glossary/ai-agent/'],
   ['about', '/about/'],
   ['start here', '/start-here/'],

@@ -4,7 +4,7 @@ Source code for [techfeedwatch.com](https://techfeedwatch.com/): straight answer
 
 Every tool works without an account. Most do all their work in the browser, so nothing you paste or upload leaves your device; the few that fetch something over the network say so on the page.
 
-Also on the site: [The Cart Trap](https://techfeedwatch.com/cart-trap/), a pretend store where nothing is for sale. Fill a cart, then see which sales tricks were used on you.
+Also on the site: [The Cart Trap](https://techfeedwatch.com/cart-trap/), a pretend store where nothing is for sale. Fill a cart, then see which sales tricks were used on you. And [Home Tech Check](https://techfeedwatch.com/home-tech-check/), a house you walk through to check your router, phone, camera and more.
 
 ## Free tools
 
