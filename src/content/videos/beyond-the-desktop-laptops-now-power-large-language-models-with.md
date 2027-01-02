@@ -46,17 +46,17 @@ An LLM is the kind of AI that writes text, like the one behind ChatGPT. **Local*
 
 ## How much memory do popular models need?
 
-These are downloads from Ollama, a free program that runs AI models at home. They are all stored in a small 4-bit form, which is explained below.
+These are downloads from Ollama, a free program that runs AI models at home. They are all stored in a small 4-bit form, which is explained below. The number before the B in a name tells you roughly how many billion parameters the model has.
 
-| Model | Parameters | Download | Memory to plan for |
-| --- | --- | --- | --- |
-| Qwen3.5 4B | 4 billion | 3.3 GB | 6 GB |
-| Qwen3.5 9B | 9 billion | 6.6 GB | 10 to 12 GB |
-| Gemma 4 12B | 12 billion | 8 GB | 12 GB |
-| gpt-oss-20b | 21 billion | 14 GB | 16 GB |
-| Gemma 4 31B | 31 billion | 20 GB | 24 to 32 GB |
-| Llama 3.3 70B | 71 billion | 43 GB | About 50 GB |
-| gpt-oss-120b | 117 billion | 65 GB | 80 GB |
+| Model | Download | Memory to plan for |
+| --- | --- | --- |
+| Qwen3.5 4B | 3.3 GB | 6 GB |
+| Qwen3.5 9B | 6.6 GB | 10 to 12 GB |
+| Gemma 4 12B | 8 GB | 12 GB |
+| gpt-oss-20b | 14 GB | 16 GB |
+| Gemma 4 31B | 20 GB | 24 to 32 GB |
+| Llama 3.3 70B | 43 GB | About 50 GB |
+| gpt-oss-120b | 65 GB | 80 GB |
 
 OpenAI gives the numbers for its two gpt-oss models. Its 16 GB is a tight fit, so keep conversations short there. The rest of the last column is our own estimate, for a conversation of about 6,000 words.
 
